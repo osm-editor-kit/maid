@@ -46,6 +46,10 @@ export function tasks() {
       const offKept = store.subscribe((state, previous) => {
         if (state.list?.listKey !== previous.list?.listKey) void refreshKept(deps)
       })
+      // the overview shows each list's progress: read it again when the overview opens
+      const offBrowsing = overviewStore.subscribe((state, previous) => {
+        if (state.browsing && !previous.browsing) void refreshKept(deps)
+      })
       api.register('dock.view', {
         id: DOCK_VIEW,
         // the count of the kept lists: "Aufgabenlisten (3)"
@@ -99,6 +103,7 @@ export function tasks() {
       })
       return () => {
         offKept()
+        offBrowsing()
         unsubscribe()
         store.getState().actions.close()
       }

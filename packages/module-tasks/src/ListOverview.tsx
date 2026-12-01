@@ -1,9 +1,10 @@
-import { ClipboardDocumentListIcon } from '@heroicons/react/20/solid'
+import { CheckCircleIcon, ClipboardDocumentListIcon } from '@heroicons/react/20/solid'
 import { TASKS_TEXT } from '@osm-editor-kit/maid-ui'
 import { useRef, useState } from 'react'
+import { countStatuses } from './list.ts'
 import { m } from './messages.ts'
 import { forgetList, openCachedList, openTaskText, type OpenDeps } from './open.ts'
-import { refreshKept, setBrowsing, useOverview } from './overview.ts'
+import { type KeptProgress, refreshKept, setBrowsing, useOverview } from './overview.ts'
 import { useTasks } from './store.ts'
 
 const BUTTON =
@@ -18,6 +19,8 @@ export function ListOverview({ deps }: { deps: OpenDeps }) {
   const input = useRef<HTMLInputElement>(null)
   const kept = useOverview((state) => state.kept)
   const openKey = useTasks(deps.store, (state) => state.list?.listKey)
+  // the open list's progress from the store: its statuses may not be written to the storage yet
+  const openStatuses = useTasks(deps.store, (state) => state.statuses)
   const [asking, setAsking] = useState<string | null>(null)
   const done = () => {
     setBrowsing(false)
@@ -106,8 +109,13 @@ export function ListOverview({ deps }: { deps: OpenDeps }) {
                     </span>
                   )}
                 </span>
-                <span className="truncate text-xs text-zinc-500 dark:text-zinc-400">
-                  {file.fileName} · {new Date(file.savedAt).toLocaleDateString()}
+                <span className="flex min-w-0 items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+                  <span className="truncate">
+                    {file.fileName} · {new Date(file.savedAt).toLocaleDateString()}
+                  </span>
+                  <ListProgress
+                    progress={file.listKey === openKey ? progressOf(openStatuses) : file.progress}
+                  />
                 </span>
               </button>
               <button
@@ -130,5 +138,27 @@ export function ListOverview({ deps }: { deps: OpenDeps }) {
         </ul>
       )}
     </div>
+  )
+}
+
+function progressOf(statuses: Parameters<typeof countStatuses>[0]): KeptProgress {
+  const counts = countStatuses(statuses)
+  return { handled: counts.total - counts.open, total: counts.total }
+}
+
+/** "· 7 von 10 erledigt", in green with a check when every task is handled: which lists are finished, at a glance */
+function ListProgress({ progress }: { progress: KeptProgress | undefined }) {
+  if (!progress || progress.total === 0) return null
+  const complete = progress.handled === progress.total
+  return (
+    <span
+      data-testid="tasks-recent-progress"
+      data-complete={complete || undefined}
+      className={`flex shrink-0 items-center gap-1 tabular-nums ${complete ? 'text-emerald-600 dark:text-emerald-400' : ''}`}
+    >
+      <span aria-hidden="true">·</span>
+      {complete && <CheckCircleIcon aria-hidden="true" className="size-3.5" />}
+      {m.tasks_progress({ done: progress.handled, total: progress.total })}
+    </span>
   )
 }
