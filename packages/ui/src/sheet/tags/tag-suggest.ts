@@ -85,6 +85,7 @@ export function withTagSuggestions(
   columns: readonly SheetColumn[],
   source: TagSuggestSource | undefined,
   rows: readonly SheetRow[],
+  owners?: ValueOwners,
 ): SheetColumn[] {
   const keySuggest: Suggest = async (ctx, signal) => {
     // a group row's key is a pattern (`cycleway:{side}:width`): taginfo has no such keys
@@ -102,7 +103,11 @@ export function withTagSuggestions(
       ? keyOfPattern(written, ctx.cell.col === 'right' ? 'right' : 'left')
       : written
     if (key === '') return []
-    const offered = valueSuggestions(ctx.text, mixedValueSuggestions(ctx.row, ctx.cell.col))
+    const mixed = mixedValueSuggestions(ctx.row, ctx.cell.col)
+    // a mixed cell nobody typed in: only its values, each with the features that have it (Tobias, 2026-12-01). Typing
+    // asks the sources as before.
+    if (ctx.text === '' && mixed.length > 0) return withOwners(mixed, key, owners)
+    const offered = valueSuggestions(ctx.text, mixed)
     if (source === undefined) return offered
     const fromPresets = valueSuggestions(ctx.text, presetSuggestions(key, source))
     // the presets' values do not wait long for taginfo: a slow answer is left out this time (its query cache keeps
@@ -134,6 +139,43 @@ export function mixedValueSuggestions(row: SheetRow, col = 'value'): SheetSugges
   const cell = row.cells[col]?.value
   if (cell?.kind !== 'mixed') return []
   return cell.values.flatMap((entry) => (entry.text === undefined ? [] : [{ value: entry.text }]))
+}
+
+/** Who has which value of a key among several selected features: for the value list of a mixed cell */
+export type ValueOwners = {
+  /** The ids of the features whose value of `key` is `value` */
+  idsOf: (key: string, value: string) => readonly string[]
+  /** A feature's name for the list */
+  name: (id: string) => string
+  /** Show these features on the map, or none (`null`) */
+  highlight?: (ids: readonly string[] | null) => void
+}
+
+/** The mixed values with the names of the features that have each as the hint, and a map highlight while hovered */
+export function withOwners(
+  mixed: readonly SheetSuggestion[],
+  key: string,
+  owners: ValueOwners | undefined,
+): SheetSuggestion[] {
+  if (owners === undefined) return [...mixed]
+  return mixed.map((item) => {
+    const ids = owners.idsOf(key, item.value)
+    // a value the features do not have under this key (the sides view's `:both` split): no owners to name
+    if (ids.length === 0) return item
+    const highlight = owners.highlight
+    return {
+      ...item,
+      hint: ownersHint(ids.map((id) => owners.name(id))),
+      ...(highlight === undefined ? {} : { onHover: (on: boolean) => highlight(on ? ids : null) }),
+    }
+  })
+}
+
+/** The names as one line, a name that repeats once with its count: "Hauptstraße ×3, Weg 12" */
+export function ownersHint(names: readonly string[]): string {
+  const counts = new Map<string, number>()
+  for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1)
+  return [...counts].map(([name, count]) => (count === 1 ? name : `${name} ×${count}`)).join(', ')
 }
 
 /** The first of each value: a value both sources give is offered once. */

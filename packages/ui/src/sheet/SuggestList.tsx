@@ -7,6 +7,7 @@ import {
   size,
   useFloating,
 } from '@floating-ui/react'
+import { useEffect, useState } from 'react'
 import { listRow } from '../inspector/listbox.ts'
 import type { SheetSuggestion } from './types.ts'
 
@@ -30,6 +31,16 @@ export type SuggestListProps = {
  */
 export function SuggestList(props: SuggestListProps) {
   const { id, label, anchor, items, highlighted, optionId, onPick } = props
+  // the item under the pointer, else the one the keys highlighted: its `onHover` hears of it (the map shows its features)
+  const [pointed, setPointed] = useState<number | null>(null)
+  const active = items[pointed ?? highlighted]
+  useEffect(
+    function tellTheActiveItem() {
+      active?.onHover?.(true)
+      return () => active?.onHover?.(false)
+    },
+    [active],
+  )
   const { refs, floatingStyles } = useFloating({
     open: true,
     elements: { reference: anchor },
@@ -68,11 +79,16 @@ export function SuggestList(props: SuggestListProps) {
             role="option"
             aria-selected={index === highlighted}
             onClick={() => onPick(index)}
+            onPointerEnter={() => setPointed(index)}
+            onPointerLeave={() => setPointed((now) => (now === index ? null : now))}
             className={`flex min-h-7 cursor-pointer items-baseline gap-3 px-2 py-1 ${listRow({ active: index === highlighted })}`}
           >
             <span className="min-w-0 flex-1 truncate">{item.value}</span>
             {item.hint !== undefined ? (
-              <span className="max-w-[60%] min-w-0 shrink truncate font-sans text-xs text-zinc-500 dark:text-zinc-400">
+              <span
+                title={item.hint}
+                className="max-w-[60%] min-w-0 shrink truncate font-sans text-xs text-zinc-500 dark:text-zinc-400"
+              >
                 {item.hint}
               </span>
             ) : null}

@@ -82,7 +82,13 @@ export type SheetRow = {
 }
 
 /** A suggestion for a cell: what is written when it is taken, and how it is shown. */
-export type SheetSuggestion = { value: string; label?: string; hint?: string }
+export type SheetSuggestion = {
+  value: string
+  label?: string
+  hint?: string
+  /** Told while the item is under the pointer or highlighted by the keys, and when that ends (a map highlight) */
+  onHover?: (on: boolean) => void
+}
 
 /** What a suggestion provider gets: the cell, its row as it is now, and what is typed so far. */
 export type SuggestContext = { cell: CellRef; row: SheetRow; text: string }

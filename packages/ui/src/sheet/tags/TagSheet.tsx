@@ -47,7 +47,7 @@ import {
   type SideGroupRows,
   type TagStep,
 } from './tag-sides.ts'
-import { withTagSuggestions, type TagSuggestSource } from './tag-suggest.ts'
+import { withTagSuggestions, type TagSuggestSource, type ValueOwners } from './tag-suggest.ts'
 import {
   copyAllText,
   describePaste,
@@ -165,6 +165,8 @@ export type TagSheetProps = TagSheetCommon &
         combined?: undefined
         onChange?: undefined
         features?: undefined
+        featureNames?: undefined
+        onHighlight?: undefined
         onChangeEach?: undefined
       }
     | {
@@ -175,6 +177,13 @@ export type TagSheetProps = TagSheetCommon &
          * writes each feature's next tags with `onChangeEach`, as one step. Without them the view stays `exact`.
          */
         features?: readonly { id: string; tags: Tags }[]
+        /**
+         * The names of the features, by id: the value list of a mixed cell names the features that have each value
+         * (with `features`)
+         */
+        featureNames?: Readonly<Record<string, string>>
+        /** Shows these features on the map while a value of a mixed cell is hovered, or none (`null`) */
+        onHighlight?: (ids: readonly string[] | null) => void
         onChangeEach?: (changes: readonly { id: string; tags: Tags }[], label: string) => void
         tags?: undefined
         onChangeTags?: undefined
@@ -376,8 +385,23 @@ export function TagSheet(props: TagSheetProps) {
   // The columns are made again when the rows change: the key column leaves out the keys the other rows have, and
   // a mixed value cell offers the values its features have.
   const baseColumns = groups === undefined ? TAG_COLUMNS : sidesColumns(TAG_COLUMNS, shortGroups)
+  const featureNames = props.featureNames
+  const owners: ValueOwners | undefined =
+    features === undefined
+      ? undefined
+      : {
+          // the sides view asks for a side's own key: each feature's tags with `:both` as its two sides then
+          idsOf: (key, value) =>
+            features
+              .filter((feature, index) => (shownEach?.[index] ?? feature.tags)[key] === value)
+              .map((feature) => feature.id),
+          name: (id) => featureNames?.[id] ?? id,
+          highlight: props.onHighlight,
+        }
   const columns =
-    several || suggest !== undefined ? withTagSuggestions(baseColumns, suggest, rows) : baseColumns
+    several || suggest !== undefined
+      ? withTagSuggestions(baseColumns, suggest, rows, owners)
+      : baseColumns
 
   const clipboard: SheetClipboard = {
     serialize: groups === undefined ? serializeTagCells : serializeSides,

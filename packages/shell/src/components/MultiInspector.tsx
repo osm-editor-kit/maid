@@ -245,6 +245,11 @@ export function MultiInspector({
               onChange={write}
               view={tagView}
               features={derived.features}
+              featureNames={Object.fromEntries(
+                derived.ids.map((id, index) => [id, derived.names[index] ?? id]),
+              )}
+              // the features of a value in a mixed cell's list stand out on the map while it is hovered
+              onHighlight={(ids) => engine.setRelated(ids)}
               onChangeEach={writeEach}
               suggest={suggest}
               onUndo={() => engine.undo()}

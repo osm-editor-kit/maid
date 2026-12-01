@@ -3,6 +3,7 @@ import type { SheetRow, SheetSuggestion } from '../types.ts'
 import {
   keySuggestions,
   mixedValueSuggestions,
+  ownersHint,
   presetSuggestions,
   sortPrefixFirst,
   toSheetSuggestions,
@@ -194,5 +195,78 @@ describe('mixedValueSuggestions: the values of the cell asked about', () => {
     }
     expect(mixedValueSuggestions(row, 'right').map((item) => item.value)).toEqual(['track'])
     expect(mixedValueSuggestions(row).map((item) => item.value)).toEqual(['lane', 'no'])
+  })
+})
+
+describe('a mixed value cell nobody typed in', () => {
+  function recordingSource(): { source: TagSuggestSource; asked: string[][] } {
+    const asked: string[][] = []
+    const source: TagSuggestSource = {
+      keys: async (query) => {
+        asked.push(['keys', query])
+        return []
+      },
+      values: async (key, query) => {
+        asked.push(['values', key, query])
+        return [{ value: 'yes' }]
+      },
+    }
+    return { source, asked }
+  }
+  const mixedRow: SheetRow = {
+    id: 'm',
+    label: 'bicycle',
+    cells: {
+      key: { value: { kind: 'value', text: 'bicycle' } },
+      value: {
+        value: { kind: 'mixed', values: [{ text: 'no' }, { text: 'yes' }, { text: undefined }] },
+      },
+    },
+  }
+  const tagsOf: Record<string, Record<string, string>> = {
+    w1: { bicycle: 'no' },
+    w2: { bicycle: 'yes' },
+    w3: { bicycle: 'no' },
+    w4: {},
+  }
+  const highlighted: (readonly string[] | null)[] = []
+  const owners = {
+    idsOf: (key: string, value: string) =>
+      Object.keys(tagsOf).filter((id) => tagsOf[id]?.[key] === value),
+    name: (id: string) => (id === 'w2' ? 'Weg 2' : 'Ufer'),
+    highlight: (ids: readonly string[] | null) => void highlighted.push(ids),
+  }
+
+  test('lists only its values, each with the features that have it, and asks no source', async () => {
+    const { source, asked } = recordingSource()
+    const [, valueColumn] = withTagSuggestions(TAG_COLUMNS, source, [mixedRow], owners)
+    const result = await valueColumn!.suggest!(
+      { cell: { row: 'm', col: 'value' }, row: mixedRow, text: '' },
+      new AbortController().signal,
+    )
+    expect(asked).toEqual([])
+    expect(result.map((item) => [item.value, item.hint])).toEqual([
+      ['no', 'Ufer ×2'],
+      ['yes', 'Weg 2'],
+    ])
+    result[0]!.onHover!(true)
+    result[0]!.onHover!(false)
+    expect(highlighted).toEqual([['w1', 'w3'], null])
+  })
+
+  test('typing asks the source again', async () => {
+    const { source, asked } = recordingSource()
+    const [, valueColumn] = withTagSuggestions(TAG_COLUMNS, source, [mixedRow], owners)
+    await valueColumn!.suggest!(
+      { cell: { row: 'm', col: 'value' }, row: mixedRow, text: 'y' },
+      new AbortController().signal,
+    )
+    expect(asked.length).toBeGreaterThan(0)
+  })
+})
+
+describe('ownersHint', () => {
+  test('names a repeated name once with its count', () => {
+    expect(ownersHint(['A', 'B', 'A'])).toBe('A ×2, B')
   })
 })
