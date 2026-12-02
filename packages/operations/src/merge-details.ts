@@ -2,6 +2,7 @@
 // the selected features side by side, the rows that block first. iD only says the sentence; the table is Maid's.
 import { OsmWay, osmJoinWays } from '@osm-editor-kit/maid-model'
 import type { Graph, OsmEntity } from '@osm-editor-kit/maid-model'
+import { m } from './messages.ts'
 import type { OperationContext, OperationDetails } from './types.ts'
 
 type Row = OperationDetails['rows'][number]
@@ -12,7 +13,11 @@ function labelOf(entity: OsmEntity, graph: Graph, context: OperationContext): st
   if (name) return name
   const preset = context.presetOf?.(entity, graph)
   if (preset) return preset.name
-  return entity.type === 'way' ? 'Way' : entity.type === 'node' ? 'Point' : 'Relation'
+  return entity.type === 'way'
+    ? m.operations_merge_label_way()
+    : entity.type === 'node'
+      ? m.operations_merge_label_point()
+      : m.operations_merge_label_relation()
 }
 
 /**
@@ -75,13 +80,17 @@ export function relationRows(
       if (!options.strict && (relation.isRestriction() || relation.isConnectivity())) continue
       let row = relations.get(relation.id)
       if (!row) {
-        const name = relation.tags.name ?? relation.tags.ref ?? relation.tags.type ?? 'relation'
+        const name =
+          relation.tags.name ??
+          relation.tags.ref ??
+          relation.tags.type ??
+          m.operations_merge_relation_fallback()
         row = { label: `${name} (${relation.id})`, cells: entities.map(() => undefined) }
         relations.set(relation.id, row)
       }
       const roles = relation.members
         .filter((member) => member.id === entity.id)
-        .map((member) => member.role || 'member')
+        .map((member) => member.role || m.operations_merge_role_fallback())
       row.cells[column] = roles.sort().join('; ')
     }
   })
@@ -114,7 +123,7 @@ export function mergeDetails(
   const columns = entities.map((entity) => ({
     label: labelOf(context.graph.entity(entity.id), context.graph, context),
     id: entity.id,
-    note: reversed.has(entity.id) ? 'reversed' : undefined,
+    note: reversed.has(entity.id) ? m.operations_merge_note_reversed() : undefined,
   }))
   const rows =
     reason === 'conflicting_relations'

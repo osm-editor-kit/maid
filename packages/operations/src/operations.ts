@@ -27,23 +27,27 @@ import { deleteSegmentOperation } from './delete-segment.ts'
 import { isTooLargeToEdit } from './extent.ts'
 import { lineToAreaOperation } from './line-to-area.ts'
 import { mergeOperation } from './merge.ts'
+import { m } from './messages.ts'
 import { reasonOf, resolveSelection } from './selection.ts'
 import type { Operation, OperationContext } from './types.ts'
 
 export { mergeOperation } from './merge.ts'
 
-/** Used when an action gives a reason code that has no sentence here */
-const FALLBACK = 'This cannot be done here'
+/**
+ * A sentence for a reason: a message, or one for a single feature and a second for several. Functions, so the text is
+ * read when the reason is shown, in the page's language.
+ */
+type Sentence = (() => string) | readonly [single: () => string, several: () => string]
 
-/** A sentence for a reason: one form for a single feature, a second for several */
-type Sentence = string | readonly [single: string, several: string]
-
-/** The sentence for a reason code of an action, for a selection of `count` features */
+/**
+ * The sentence for a reason code of an action, for a selection of `count` features. A code with no sentence reads
+ * "This cannot be done here".
+ */
 function reasonSentence(reasons: Record<string, Sentence>, code: string, count: number) {
   const sentence = Object.hasOwn(reasons, code) ? reasons[code] : undefined
-  if (sentence === undefined) return FALLBACK
-  if (typeof sentence === 'string') return sentence
-  return count > 1 ? sentence[1] : sentence[0]
+  if (sentence === undefined) return m.operations_cannot_be_done_here()
+  if (typeof sentence === 'function') return sentence()
+  return count > 1 ? sentence[1]() : sentence[0]()
 }
 
 /** A node that belongs to at least one way (iD's "vertex") */
@@ -128,7 +132,9 @@ function reverseTargets(context: OperationContext) {
  */
 export const reverseOperation: Operation = {
   id: 'reverse',
-  label: 'Reverse',
+  get label() {
+    return m.operations_reverse_label()
+  },
   shortcut: 'v',
   group: 'structure',
   applies: (context) => reverseTargets(context).length > 0,
@@ -149,7 +155,11 @@ export const reverseOperation: Operation = {
       if (!was || !now || sameTags(was.tags, now.tags)) return []
       return [{ id, label: id, before: was.tags, after: now.tags }]
     })
-    return { title: 'Reverse changes these tags', features, submit: 'Reverse' }
+    return {
+      title: m.operations_reverse_changes_title(),
+      features,
+      submit: m.operations_reverse_label(),
+    }
   },
   run: (context) => {
     const targets = reverseTargets(context)
@@ -157,11 +167,11 @@ export const reverseOperation: Operation = {
     const n = targets.length
     let annotation: string
     if (nodes === 0) {
-      annotation = n === 1 ? 'Reversed a line' : `Reversed ${n} lines`
+      annotation = m.operations_reverse_annotation_line({ n })
     } else if (nodes === n) {
-      annotation = n === 1 ? 'Reversed a point' : `Reversed ${n} points`
+      annotation = m.operations_reverse_annotation_point({ n })
     } else {
-      annotation = n === 1 ? 'Reversed a feature' : `Reversed ${n} features`
+      annotation = m.operations_reverse_annotation_feature({ n })
     }
     return { actions: targets.map((entity) => reverseAction(entity.id)), annotation }
   },
@@ -170,7 +180,7 @@ export const reverseOperation: Operation = {
 // Split
 
 const SPLIT_REASONS: Record<string, Sentence> = {
-  not_eligible: "Lines can't be split at their beginning or end.",
+  not_eligible: () => m.operations_split_not_eligible(),
 }
 
 /** iD: one or more vertices, and nothing selected besides vertices and ways */
@@ -189,12 +199,12 @@ function splitPlan(context: OperationContext) {
 
 function splitAnnotation(geometries: string[], n: number) {
   if (geometries.length === 1 && geometries[0] === 'area') {
-    return n === 1 ? 'Split the edge of an area' : `Split ${n} areas`
+    return m.operations_split_annotation_area({ n })
   }
   if (geometries.length === 1 && geometries[0] === 'line') {
-    return n === 1 ? 'Split a line' : `Split ${n} lines`
+    return m.operations_split_annotation_line({ n })
   }
-  return n === 1 ? 'Split a feature' : `Split ${n} features`
+  return m.operations_split_annotation_feature({ n })
 }
 
 /**
@@ -203,7 +213,9 @@ function splitAnnotation(geometries: string[], n: number) {
  */
 export const splitOperation: Operation = {
   id: 'split',
-  label: 'Split',
+  get label() {
+    return m.operations_split_label()
+  },
   shortcut: 'x',
   group: 'structure',
   applies: (context) => splitPlan(context) !== undefined,
@@ -239,16 +251,16 @@ export const splitOperation: Operation = {
 
 const STRAIGHTEN_REASONS: Record<string, Sentence> = {
   too_bendy: [
-    'This line bends too much to be straightened.',
-    'These lines bend too much to be straightened.',
+    () => m.operations_straighten_too_bendy_single(),
+    () => m.operations_straighten_too_bendy_multiple(),
   ],
   straight_enough: [
-    'This is already as straight as it can be.',
-    'These are already as straight as they can be.',
+    () => m.operations_straighten_straight_enough_single(),
+    () => m.operations_straighten_straight_enough_multiple(),
   ],
   too_large: [
-    "This can't be straightened because not enough of it is currently visible.",
-    "These can't be straightened because not enough of them are currently visible.",
+    () => m.operations_straighten_too_large_single(),
+    () => m.operations_straighten_too_large_multiple(),
   ],
 }
 
@@ -314,7 +326,9 @@ function straightenPlan(context: OperationContext) {
 /** Straighten: removes the bends of lines, or puts groups of points in a row */
 export const straightenOperation: Operation = {
   id: 'straighten',
-  label: 'Straighten',
+  get label() {
+    return m.operations_straighten_label()
+  },
   shortcut: 's',
   group: 'shape',
   applies: (context) => straightenPlan(context) !== undefined,
@@ -332,9 +346,9 @@ export const straightenOperation: Operation = {
     const n = plan.count
     let annotation: string
     if (plan.kind === 'point') {
-      annotation = n === 1 ? 'Straightened a point' : `Straightened ${n} points`
+      annotation = m.operations_straighten_annotation_point({ n })
     } else {
-      annotation = n === 1 ? 'Straightened a line' : `Straightened ${n} lines`
+      annotation = m.operations_straighten_annotation_line({ n })
     }
     return { actions: [plan.action], annotation }
   },
@@ -344,21 +358,21 @@ export const straightenOperation: Operation = {
 
 const SQUARE_REASONS: Record<string, Sentence> = {
   end_vertex: [
-    "This can't be squared because it is an endpoint.",
-    "These can't be squared because they are endpoints.",
+    () => m.operations_square_end_vertex_single(),
+    () => m.operations_square_end_vertex_multiple(),
   ],
   square_enough: [
-    "This can't be made more square than it already is.",
-    "These can't be made more square than they already are.",
+    () => m.operations_square_square_enough_single(),
+    () => m.operations_square_square_enough_multiple(),
   ],
   not_squarish: [
-    "This can't be made square because it is not squarish.",
-    "These can't be made square because they are not squarish.",
+    () => m.operations_square_not_squarish_single(),
+    () => m.operations_square_not_squarish_multiple(),
   ],
-  multiple_blockers: "These can't be squared for multiple reasons.",
+  multiple_blockers: () => m.operations_square_multiple_blockers(),
   too_large: [
-    "This can't be made square because not enough of it is currently visible.",
-    "These can't be made square because not enough of them are currently visible.",
+    () => m.operations_square_too_large_single(),
+    () => m.operations_square_too_large_multiple(),
   ],
 }
 
@@ -422,7 +436,9 @@ function connectedWays(ways: OsmWay[]): OsmWay[][] {
 /** Square: makes the corners of a closed way (or of a line) right angles, or one corner */
 export const squareOperation: Operation = {
   id: 'square',
-  label: 'Square',
+  get label() {
+    return m.operations_square_label()
+  },
   shortcut: 'q',
   group: 'shape',
   applies: (context) => squareTargets(context) !== undefined,
@@ -453,10 +469,9 @@ export const squareOperation: Operation = {
     const corner = targets.some((target) => target.corner)
     let annotation: string
     if (corner) {
-      annotation = n === 1 ? 'Squared a corner' : `Squared ${n} corners`
+      annotation = m.operations_square_annotation_corner({ n })
     } else {
-      annotation =
-        n === 1 ? 'Squared the corners of a feature' : `Squared the corners of ${n} features`
+      annotation = m.operations_square_annotation_feature({ n })
     }
     return { actions, annotation }
   },
@@ -466,17 +481,17 @@ export const squareOperation: Operation = {
 
 const CIRCULARIZE_REASONS: Record<string, Sentence> = {
   not_closed: [
-    "This can't be made round because it is not a loop.",
-    "These can't be made round because they are not loops.",
+    () => m.operations_circularize_not_closed_single(),
+    () => m.operations_circularize_not_closed_multiple(),
   ],
   already_circular: [
-    "This can't be made more round than it already is.",
-    "These can't be made more round than they already are.",
+    () => m.operations_circularize_already_circular_single(),
+    () => m.operations_circularize_already_circular_multiple(),
   ],
-  multiple_blockers: "These can't be made round for multiple reasons.",
+  multiple_blockers: () => m.operations_circularize_multiple_blockers(),
   too_large: [
-    "This can't be made round because not enough of it is currently visible.",
-    "These can't be made round because not enough of them are currently visible.",
+    () => m.operations_circularize_too_large_single(),
+    () => m.operations_circularize_too_large_multiple(),
   ],
 }
 
@@ -495,7 +510,9 @@ function circularizeTargets(context: OperationContext) {
 /** Make round: turns a closed way into a circle */
 export const circularizeOperation: Operation = {
   id: 'circularize',
-  label: 'Make round',
+  get label() {
+    return m.operations_circularize_label()
+  },
   shortcut: 'o',
   group: 'shape',
   applies: (context) => circularizeTargets(context) !== undefined,
@@ -521,7 +538,7 @@ export const circularizeOperation: Operation = {
     const n = enabled.length
     return {
       actions: enabled,
-      annotation: n === 1 ? 'Made a feature circular' : `Made ${n} features circular`,
+      annotation: m.operations_circularize_annotation({ n }),
     }
   },
 }
@@ -529,11 +546,11 @@ export const circularizeOperation: Operation = {
 // Disconnect
 
 const DISCONNECT_REASONS: Record<string, Sentence> = {
-  not_connected: "There aren't enough lines or areas here to disconnect.",
-  relation: "This can't be disconnected because it connects members of a relation.",
+  not_connected: () => m.operations_disconnect_not_connected(),
+  relation: () => m.operations_disconnect_relation(),
   too_large: [
-    "This can't be disconnected because not enough of it is currently visible.",
-    "These can't be disconnected because not enough of them are currently visible.",
+    () => m.operations_disconnect_too_large_single(),
+    () => m.operations_disconnect_too_large_multiple(),
   ],
 }
 
@@ -601,7 +618,9 @@ function disconnectPlan(context: OperationContext) {
 /** Disconnect: separates lines and areas that share a node */
 export const disconnectOperation: Operation = {
   id: 'disconnect',
-  label: 'Disconnect',
+  get label() {
+    return m.operations_disconnect_label()
+  },
   shortcut: 'd',
   group: 'structure',
   applies: (context) => disconnectPlan(context) !== undefined,
@@ -622,8 +641,8 @@ export const disconnectOperation: Operation = {
     return {
       actions: plan.actions,
       annotation: plan.fromEachOther
-        ? 'Disconnected features from each other'
-        : 'Disconnected features',
+        ? m.operations_disconnect_annotation_from_each_other()
+        : m.operations_disconnect_annotation_features(),
     }
   },
 }
@@ -663,13 +682,16 @@ function extractTargets(context: OperationContext) {
 
 const EXTRACT_REASONS: Record<string, Sentence> = {
   too_large: [
-    "A point can't be extracted because not enough of this feature is visible.",
-    "Points can't be extracted because not enough of these features are visible.",
+    () => m.operations_extract_too_large_single(),
+    () => m.operations_extract_too_large_multiple(),
   ],
-  not_a_point: [
-    'There is nothing to extract: “{preset}” is not mapped as a point, so the point would have no tags.',
-    'There is nothing to extract: some of these features are not mapped as points, so their points would have no tags.',
-  ],
+}
+
+/** Why a point cannot come out of features whose preset is not a point: one feature names its preset */
+function notAPointSentence(count: number, preset: string) {
+  return count > 1
+    ? m.operations_extract_not_a_point_multiple()
+    : m.operations_extract_not_a_point_single({ preset })
 }
 
 /**
@@ -679,7 +701,9 @@ const EXTRACT_REASONS: Record<string, Sentence> = {
  */
 export const extractOperation: Operation = {
   id: 'extract',
-  label: 'Extract',
+  get label() {
+    return m.operations_extract_label()
+  },
   shortcut: 'e',
   group: 'structure',
   applies: (context) => extractTargets(context) !== undefined,
@@ -689,8 +713,7 @@ export const extractOperation: Operation = {
     const n = context.selected.length
     for (const entity of targets) {
       const preset = extractBlockingPreset(entity, context)
-      if (preset !== undefined)
-        return reasonSentence(EXTRACT_REASONS, 'not_a_point', n).replace('{preset}', preset)
+      if (preset !== undefined) return notAPointSentence(n, preset)
     }
     return isTooLargeToEdit(context) ? reasonSentence(EXTRACT_REASONS, 'too_large', n) : undefined
   },
@@ -700,7 +723,7 @@ export const extractOperation: Operation = {
     const n = actions.length
     return {
       actions,
-      annotation: n === 1 ? 'Extracted a point' : `Extracted ${n} points`,
+      annotation: m.operations_extract_annotation({ n }),
       select: () =>
         actions.map((action) => action.getExtractedNodeID()).filter((id) => id !== undefined),
     }
@@ -710,8 +733,8 @@ export const extractOperation: Operation = {
 /** iD's wording for both flips (core.yaml, reflect.too_large) */
 const REFLECT_REASONS: Record<string, Sentence> = {
   too_large: [
-    "This feature can't be flipped because not enough of it is currently visible.",
-    "These features can't be flipped because not enough of them are currently visible.",
+    () => m.operations_reflect_too_large_single(),
+    () => m.operations_reflect_too_large_multiple(),
   ],
 }
 
@@ -726,7 +749,11 @@ function reflectOperation(axis: 'long' | 'short') {
   }
   return {
     id: `reflect-${axis}`,
-    label: axis === 'long' ? 'Flip long' : 'Flip short',
+    get label() {
+      return axis === 'long'
+        ? m.operations_reflect_long_label()
+        : m.operations_reflect_short_label()
+    },
     shortcut: axis === 'long' ? 't' : 'y',
     group: 'shape',
     applies: (context) => targets(context) !== undefined,
@@ -742,7 +769,7 @@ function reflectOperation(axis: 'long' | 'short') {
       const n = ids.length
       return {
         actions: [actionReflect([...ids]).useLongAxis(axis === 'long')],
-        annotation: n === 1 ? 'Flipped a feature' : `Flipped ${n} features`,
+        annotation: m.operations_reflect_annotation({ n }),
       }
     },
   } satisfies Operation
@@ -756,30 +783,30 @@ export const reflectShortOperation = reflectOperation('short')
 /** iD's reasons for delete that the data can decide, with iD's wording (core.yaml, operations.delete) */
 const DELETE_REASONS: Record<string, Sentence> = {
   part_of_relation: [
-    "This feature can't be deleted because it is part of a larger relation. You must remove it from the relation first.",
-    "These features can't be deleted because they are part of larger relations. You must remove them from the relations first.",
+    () => m.operations_delete_part_of_relation_single(),
+    () => m.operations_delete_part_of_relation_multiple(),
   ],
   incomplete_relation: [
-    "This feature can't be deleted because it hasn't been fully downloaded.",
-    "These features can't be deleted because they haven't been fully downloaded.",
+    () => m.operations_delete_incomplete_relation_single(),
+    () => m.operations_delete_incomplete_relation_multiple(),
   ],
   has_wikidata_tag: [
-    "This feature can't be deleted because it has a Wikidata tag.",
-    "These features can't be deleted because some have Wikidata tags.",
+    () => m.operations_delete_has_wikidata_tag_single(),
+    () => m.operations_delete_has_wikidata_tag_multiple(),
   ],
   too_large: [
-    "This feature can't be deleted because not enough of it is currently visible.",
-    "These features can't be deleted because not enough of them are currently visible.",
+    () => m.operations_delete_too_large_single(),
+    () => m.operations_delete_too_large_multiple(),
   ],
 }
 
 /** iD's annotation of one deleted feature, by its geometry. Several features: "Deleted 3 features". */
-const DELETE_ANNOTATIONS: Record<string, string> = {
-  point: 'Deleted a point',
-  vertex: 'Deleted a node from a way',
-  line: 'Deleted a line',
-  area: 'Deleted an area',
-  relation: 'Deleted a relation',
+const DELETE_ANNOTATIONS: Record<string, () => string> = {
+  point: () => m.operations_delete_annotation_point(),
+  vertex: () => m.operations_delete_annotation_vertex(),
+  line: () => m.operations_delete_annotation_line(),
+  area: () => m.operations_delete_annotation_area(),
+  relation: () => m.operations_delete_annotation_relation(),
 }
 
 /** Equatorial and polar radius in metres, as in iD's geo module */
@@ -872,7 +899,9 @@ export function deleteReason(
  */
 export const deleteOperation: Operation = {
   id: 'delete',
-  label: 'Delete',
+  get label() {
+    return m.operations_delete_label()
+  },
   group: 'remove',
   applies: (context) => resolveSelection(context) !== undefined,
   disabled: (context) => {
@@ -891,8 +920,8 @@ export const deleteOperation: Operation = {
     const graph = context.graph
     const only = entities.length === 1 ? entities[0] : undefined
     const annotation = only
-      ? (DELETE_ANNOTATIONS[only.geometry(graph)] ?? 'Deleted a feature')
-      : `Deleted ${entities.length} features`
+      ? (DELETE_ANNOTATIONS[only.geometry(graph)]?.() ?? m.operations_delete_annotation_feature())
+      : m.operations_delete_annotation_features({ n: entities.length })
     // computed on the graph before the delete, as iD does; select() checks it still exists after
     const next =
       only instanceof OsmNode && isVertex(only, graph) ? nextNodeOnWay(only, graph) : undefined

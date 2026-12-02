@@ -1,3 +1,226 @@
 {
-  "$schema": "https://inlang.com/schema/inlang-message-format"
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "operations_cannot_be_done_here": "This cannot be done here",
+  "operations_circularize_already_circular_multiple": "These can't be made more round than they already are.",
+  "operations_circularize_already_circular_single": "This can't be made more round than it already is.",
+  "operations_circularize_annotation": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Made a feature circular",
+        "nPlural=*": "Made {n} features circular"
+      }
+    }
+  ],
+  "operations_circularize_label": "Make round",
+  "operations_circularize_multiple_blockers": "These can't be made round for multiple reasons.",
+  "operations_circularize_not_closed_multiple": "These can't be made round because they are not loops.",
+  "operations_circularize_not_closed_single": "This can't be made round because it is not a loop.",
+  "operations_circularize_too_large_multiple": "These can't be made round because not enough of them are currently visible.",
+  "operations_circularize_too_large_single": "This can't be made round because not enough of it is currently visible.",
+  "operations_continue_annotation": "Continued a line",
+  "operations_continue_label": "Continue",
+  "operations_continue_multiple": "Several lines can be continued here. Add one to the selection to continue.",
+  "operations_continue_not_eligible": "No line can be continued here.",
+  "operations_delete_annotation_area": "Deleted an area",
+  "operations_delete_annotation_feature": "Deleted a feature",
+  "operations_delete_annotation_features": "Deleted {n} features",
+  "operations_delete_annotation_line": "Deleted a line",
+  "operations_delete_annotation_point": "Deleted a point",
+  "operations_delete_annotation_relation": "Deleted a relation",
+  "operations_delete_annotation_vertex": "Deleted a node from a way",
+  "operations_delete_has_wikidata_tag_multiple": "These features can't be deleted because some have Wikidata tags.",
+  "operations_delete_has_wikidata_tag_single": "This feature can't be deleted because it has a Wikidata tag.",
+  "operations_delete_incomplete_relation_multiple": "These features can't be deleted because they haven't been fully downloaded.",
+  "operations_delete_incomplete_relation_single": "This feature can't be deleted because it hasn't been fully downloaded.",
+  "operations_delete_label": "Delete",
+  "operations_delete_part_of_relation_multiple": "These features can't be deleted because they are part of larger relations. You must remove them from the relations first.",
+  "operations_delete_part_of_relation_single": "This feature can't be deleted because it is part of a larger relation. You must remove it from the relation first.",
+  "operations_delete_segment_annotation_line": "Deleted a line",
+  "operations_delete_segment_annotation_segment": "Deleted a segment of a line",
+  "operations_delete_segment_cannot_cut": "This segment can't be cut out of the line.",
+  "operations_delete_segment_label": "Delete segment",
+  "operations_delete_segment_ring_of_multipolygon": "This segment can't be deleted because the line is the ring of a multipolygon.",
+  "operations_delete_too_large_multiple": "These features can't be deleted because not enough of them are currently visible.",
+  "operations_delete_too_large_single": "This feature can't be deleted because not enough of it is currently visible.",
+  "operations_disconnect_annotation_features": "Disconnected features",
+  "operations_disconnect_annotation_from_each_other": "Disconnected features from each other",
+  "operations_disconnect_label": "Disconnect",
+  "operations_disconnect_not_connected": "There aren't enough lines or areas here to disconnect.",
+  "operations_disconnect_relation": "This can't be disconnected because it connects members of a relation.",
+  "operations_disconnect_too_large_multiple": "These can't be disconnected because not enough of them are currently visible.",
+  "operations_disconnect_too_large_single": "This can't be disconnected because not enough of it is currently visible.",
+  "operations_extract_annotation": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Extracted a point",
+        "nPlural=*": "Extracted {n} points"
+      }
+    }
+  ],
+  "operations_extract_label": "Extract",
+  "operations_extract_not_a_point_multiple": "There is nothing to extract: some of these features are not mapped as points, so their points would have no tags.",
+  "operations_extract_not_a_point_single": "There is nothing to extract: “{preset}” is not mapped as a point, so the point would have no tags.",
+  "operations_extract_too_large_multiple": "Points can't be extracted because not enough of these features are visible.",
+  "operations_extract_too_large_single": "A point can't be extracted because not enough of this feature is visible.",
+  "operations_line_to_area_annotation": "Treated a closed line as an area",
+  "operations_line_to_area_label": "Treat as area",
+  "operations_merge_annotation_features": "Merged {n} features.",
+  "operations_merge_annotation_lines": "Merged {n} lines",
+  "operations_merge_conflicting_relations": "These features can't be merged because they belong to conflicting relations.",
+  "operations_merge_conflicting_tags": "These features can't be merged because some of their tags have conflicting values.",
+  "operations_merge_incomplete_relation": "These features can't be merged because at least one hasn't been fully downloaded.",
+  "operations_merge_label": "Merge",
+  "operations_merge_label_point": "Point",
+  "operations_merge_label_relation": "Relation",
+  "operations_merge_label_way": "Way",
+  "operations_merge_not_adjacent": "These features can't be merged because their endpoints aren't connected.",
+  "operations_merge_not_eligible": "These features can't be merged.",
+  "operations_merge_note_reversed": "reversed",
+  "operations_merge_paths_intersect": "These features can't be merged because the resulting path would intersect itself.",
+  "operations_merge_relation": "These features can't be merged because they have conflicting relation roles.",
+  "operations_merge_relation_fallback": "relation",
+  "operations_merge_restriction": "These features can't be merged because it would damage a \"Turn Restriction\" relation.",
+  "operations_merge_role_fallback": "member",
+  "operations_point_to_area_annotation": "Turned a point into an area",
+  "operations_point_to_area_label": "Turn into an area",
+  "operations_point_to_area_member_of_relation": "This point is a member of a relation. Turning it into an area would change what the relation means, so remove it from the relation first.",
+  "operations_reflect_annotation": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Flipped a feature",
+        "nPlural=*": "Flipped {n} features"
+      }
+    }
+  ],
+  "operations_reflect_long_label": "Flip long",
+  "operations_reflect_short_label": "Flip short",
+  "operations_reflect_too_large_multiple": "These features can't be flipped because not enough of them are currently visible.",
+  "operations_reflect_too_large_single": "This feature can't be flipped because not enough of it is currently visible.",
+  "operations_reverse_annotation_feature": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Reversed a feature",
+        "nPlural=*": "Reversed {n} features"
+      }
+    }
+  ],
+  "operations_reverse_annotation_line": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Reversed a line",
+        "nPlural=*": "Reversed {n} lines"
+      }
+    }
+  ],
+  "operations_reverse_annotation_point": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Reversed a point",
+        "nPlural=*": "Reversed {n} points"
+      }
+    }
+  ],
+  "operations_reverse_changes_title": "Reverse changes these tags",
+  "operations_reverse_label": "Reverse",
+  "operations_split_annotation_area": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Split the edge of an area",
+        "nPlural=*": "Split {n} areas"
+      }
+    }
+  ],
+  "operations_split_annotation_feature": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Split a feature",
+        "nPlural=*": "Split {n} features"
+      }
+    }
+  ],
+  "operations_split_annotation_line": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Split a line",
+        "nPlural=*": "Split {n} lines"
+      }
+    }
+  ],
+  "operations_split_label": "Split",
+  "operations_split_not_eligible": "Lines can't be split at their beginning or end.",
+  "operations_square_annotation_corner": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Squared a corner",
+        "nPlural=*": "Squared {n} corners"
+      }
+    }
+  ],
+  "operations_square_annotation_feature": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Squared the corners of a feature",
+        "nPlural=*": "Squared the corners of {n} features"
+      }
+    }
+  ],
+  "operations_square_end_vertex_multiple": "These can't be squared because they are endpoints.",
+  "operations_square_end_vertex_single": "This can't be squared because it is an endpoint.",
+  "operations_square_label": "Square",
+  "operations_square_multiple_blockers": "These can't be squared for multiple reasons.",
+  "operations_square_not_squarish_multiple": "These can't be made square because they are not squarish.",
+  "operations_square_not_squarish_single": "This can't be made square because it is not squarish.",
+  "operations_square_square_enough_multiple": "These can't be made more square than they already are.",
+  "operations_square_square_enough_single": "This can't be made more square than it already is.",
+  "operations_square_too_large_multiple": "These can't be made square because not enough of them are currently visible.",
+  "operations_square_too_large_single": "This can't be made square because not enough of it is currently visible.",
+  "operations_straighten_annotation_line": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Straightened a line",
+        "nPlural=*": "Straightened {n} lines"
+      }
+    }
+  ],
+  "operations_straighten_annotation_point": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Straightened a point",
+        "nPlural=*": "Straightened {n} points"
+      }
+    }
+  ],
+  "operations_straighten_label": "Straighten",
+  "operations_straighten_straight_enough_multiple": "These are already as straight as they can be.",
+  "operations_straighten_straight_enough_single": "This is already as straight as it can be.",
+  "operations_straighten_too_bendy_multiple": "These lines bend too much to be straightened.",
+  "operations_straighten_too_bendy_single": "This line bends too much to be straightened.",
+  "operations_straighten_too_large_multiple": "These can't be straightened because not enough of them are currently visible.",
+  "operations_straighten_too_large_single": "This can't be straightened because not enough of it is currently visible."
 }

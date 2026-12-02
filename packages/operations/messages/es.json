@@ -1,3 +1,226 @@
 {
-  "$schema": "https://inlang.com/schema/inlang-message-format"
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "operations_cannot_be_done_here": "Esto no se puede hacer aquí",
+  "operations_circularize_already_circular_multiple": "Estos ya no se pueden hacer más circulares.",
+  "operations_circularize_already_circular_single": "Esto ya no se puede hacer más circular.",
+  "operations_circularize_annotation": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Hiciste circular un elemento.",
+        "nPlural=*": "Hiciste circulares {n} elementos."
+      }
+    }
+  ],
+  "operations_circularize_label": "Hacer circular",
+  "operations_circularize_multiple_blockers": "No se pueden hacer circulares por varias razones.",
+  "operations_circularize_not_closed_multiple": "Estos no se pueden hacer circulares porque no son bucles.",
+  "operations_circularize_not_closed_single": "Esto no se puede hacer circular porque no es un bucle.",
+  "operations_circularize_too_large_multiple": "No se pueden hacer circulares porque no están completamente visibles.",
+  "operations_circularize_too_large_single": "No se puede hacer circular porque no está completamente visible.",
+  "operations_continue_annotation": "Continuaste una línea",
+  "operations_continue_label": "Continuar",
+  "operations_continue_multiple": "Varias líneas se pueden continuar aquí. Añade una a la selección para continuar.",
+  "operations_continue_not_eligible": "No se pueden continuar líneas aquí.",
+  "operations_delete_annotation_area": "Eliminaste un área",
+  "operations_delete_annotation_feature": "Eliminaste un elemento",
+  "operations_delete_annotation_features": "Eliminaste {n} elementos",
+  "operations_delete_annotation_line": "Eliminaste una línea",
+  "operations_delete_annotation_point": "Eliminaste un punto",
+  "operations_delete_annotation_relation": "Eliminaste una relación",
+  "operations_delete_annotation_vertex": "Eliminaste un nodo de una vía",
+  "operations_delete_has_wikidata_tag_multiple": "Estos elementos no se pueden eliminar porque algunos tienen etiquetas de Wikidata.",
+  "operations_delete_has_wikidata_tag_single": "Este elemento no se puede eliminar porque tiene una etiqueta de Wikidata.",
+  "operations_delete_incomplete_relation_multiple": "No se pueden eliminar los elementos porque no se han descargado del todo.",
+  "operations_delete_incomplete_relation_single": "No se puede eliminar el elemento porque no se ha descargado del todo.",
+  "operations_delete_label": "Eliminar",
+  "operations_delete_part_of_relation_multiple": "Estos elementos no se pueden eliminar porque forman parte de relaciones más grandes. Primero debes quitarlos de las relaciones.",
+  "operations_delete_part_of_relation_single": "Este elemento no se puede eliminar porque es parte de una relación más grande. Primero debes quitarlo de la relación.",
+  "operations_delete_segment_annotation_line": "Eliminaste una línea",
+  "operations_delete_segment_annotation_segment": "Eliminaste un segmento de una línea",
+  "operations_delete_segment_cannot_cut": "Este segmento no se puede recortar de la línea.",
+  "operations_delete_segment_label": "Eliminar segmento",
+  "operations_delete_segment_ring_of_multipolygon": "Este segmento no se puede eliminar porque la línea es el anillo de un multipolígono.",
+  "operations_delete_too_large_multiple": "No se pueden eliminar los elementos porque no están completamente visibles.",
+  "operations_delete_too_large_single": "No se puede eliminar el elemento porque no está completamente visible.",
+  "operations_disconnect_annotation_features": "Desconectaste elementos",
+  "operations_disconnect_annotation_from_each_other": "Desconectaste elementos entre sí",
+  "operations_disconnect_label": "Desconectar",
+  "operations_disconnect_not_connected": "No hay suficientes líneas o áreas aquí para desconectar.",
+  "operations_disconnect_relation": "Esto no se puede desconectar porque conecta a los miembros de una relación.",
+  "operations_disconnect_too_large_multiple": "No se pueden desconectar porque no están completamente visibles.",
+  "operations_disconnect_too_large_single": "No se puede desconectar porque no está completamente visible.",
+  "operations_extract_annotation": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Extrajiste un punto.",
+        "nPlural=*": "Extrajiste {n} puntos."
+      }
+    }
+  ],
+  "operations_extract_label": "Extraer",
+  "operations_extract_not_a_point_multiple": "No hay nada que extraer: algunos de estos elementos no se mapean como puntos, así que sus puntos no tendrían etiquetas.",
+  "operations_extract_not_a_point_single": "No hay nada que extraer: «{preset}» no se mapea como punto, así que el punto no tendría etiquetas.",
+  "operations_extract_too_large_multiple": "No se pueden extraer puntos porque estos elementos no están completamente visibles.",
+  "operations_extract_too_large_single": "No se puede extraer un punto porque este elemento no está completamente visible.",
+  "operations_line_to_area_annotation": "Trataste una línea cerrada como un área",
+  "operations_line_to_area_label": "Tratar como área",
+  "operations_merge_annotation_features": "Combinaste {n} elementos.",
+  "operations_merge_annotation_lines": "Combinaste {n} líneas",
+  "operations_merge_conflicting_relations": "Estos elementos no se pueden combinar porque pertenecen a relaciones conflictivas.",
+  "operations_merge_conflicting_tags": "Estos elementos no se pueden combinar porque algunas de sus etiquetas tienen valores conflictivos.",
+  "operations_merge_incomplete_relation": "Estos elementos no se pueden combinar porque al menos uno no se ha descargado por completo.",
+  "operations_merge_label": "Combinar",
+  "operations_merge_label_point": "Punto",
+  "operations_merge_label_relation": "Relación",
+  "operations_merge_label_way": "Vía",
+  "operations_merge_not_adjacent": "Estos elementos no se pueden combinar porque sus extremos no están conectados.",
+  "operations_merge_not_eligible": "Estos elementos no se pueden combinar.",
+  "operations_merge_note_reversed": "invertido",
+  "operations_merge_paths_intersect": "Estos elementos no se pueden combinar porque la ruta resultante se intersecaría a sí misma.",
+  "operations_merge_relation": "Estos elementos no se pueden combinar porque tienen roles de relación en conflicto.",
+  "operations_merge_relation_fallback": "relación",
+  "operations_merge_restriction": "Estos elementos no se pueden combinar porque dañarían la relación «Restricción de giro».",
+  "operations_merge_role_fallback": "miembro",
+  "operations_point_to_area_annotation": "Convertiste un punto en un área",
+  "operations_point_to_area_label": "Convertir en área",
+  "operations_point_to_area_member_of_relation": "Este punto es miembro de una relación. Convertirlo en un área cambiaría el significado de la relación, así que quítalo primero de la relación.",
+  "operations_reflect_annotation": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Volteaste un elemento.",
+        "nPlural=*": "Volteaste {n} elementos."
+      }
+    }
+  ],
+  "operations_reflect_long_label": "Voltear largo",
+  "operations_reflect_short_label": "Voltear corto",
+  "operations_reflect_too_large_multiple": "Estos elementos no se pueden voltear porque no están lo suficientemente visibles.",
+  "operations_reflect_too_large_single": "Este elemento no se puede voltear porque no está lo suficientemente visible.",
+  "operations_reverse_annotation_feature": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Invertiste un elemento.",
+        "nPlural=*": "Invertiste {n} elementos."
+      }
+    }
+  ],
+  "operations_reverse_annotation_line": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Invertiste una línea.",
+        "nPlural=*": "Invertiste {n} líneas."
+      }
+    }
+  ],
+  "operations_reverse_annotation_point": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Invertiste un punto.",
+        "nPlural=*": "Invertiste {n} puntos."
+      }
+    }
+  ],
+  "operations_reverse_changes_title": "Invertir cambia estas etiquetas",
+  "operations_reverse_label": "Invertir",
+  "operations_split_annotation_area": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Dividiste el borde de un área.",
+        "nPlural=*": "Dividiste {n} áreas."
+      }
+    }
+  ],
+  "operations_split_annotation_feature": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Dividiste un elemento.",
+        "nPlural=*": "Dividiste {n} elementos."
+      }
+    }
+  ],
+  "operations_split_annotation_line": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Dividiste una línea.",
+        "nPlural=*": "Dividiste {n} líneas."
+      }
+    }
+  ],
+  "operations_split_label": "Dividir",
+  "operations_split_not_eligible": "Las líneas no se pueden dividir en su inicio o fin.",
+  "operations_square_annotation_corner": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Escuadraste una esquina.",
+        "nPlural=*": "Escuadraste {n} esquinas."
+      }
+    }
+  ],
+  "operations_square_annotation_feature": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Escuadraste las esquinas de un elemento.",
+        "nPlural=*": "Escuadraste las esquinas de {n} elementos."
+      }
+    }
+  ],
+  "operations_square_end_vertex_multiple": "Estos no se pueden escuadrar porque son extremos.",
+  "operations_square_end_vertex_single": "Esto no se puede escuadrar porque es un extremo.",
+  "operations_square_label": "Escuadrar",
+  "operations_square_multiple_blockers": "No se pueden escuadrar por varias razones.",
+  "operations_square_not_squarish_multiple": "Estos no se pueden escuadrar porque no son cuadrangulares.",
+  "operations_square_not_squarish_single": "Esto no se puede escuadrar porque no es cuadrangular.",
+  "operations_square_square_enough_multiple": "Estos no pueden hacerse más cuadrados de lo que ya son.",
+  "operations_square_square_enough_single": "Esto no puede hacerse más cuadrado de lo que ya es.",
+  "operations_square_too_large_multiple": "No se pueden escuadrar porque no están completamente visibles.",
+  "operations_square_too_large_single": "No se puede escuadrar porque no está completamente visible.",
+  "operations_straighten_annotation_line": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Enderezaste una línea.",
+        "nPlural=*": "Enderezaste {n} líneas."
+      }
+    }
+  ],
+  "operations_straighten_annotation_point": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Enderezaste un punto.",
+        "nPlural=*": "Enderezaste {n} puntos."
+      }
+    }
+  ],
+  "operations_straighten_label": "Enderezar",
+  "operations_straighten_straight_enough_multiple": "Estos no se pueden hacer más rectos de lo que ya son.",
+  "operations_straighten_straight_enough_single": "Esto no puede hacerse más recto de lo que ya es.",
+  "operations_straighten_too_bendy_multiple": "Estas líneas se doblan demasiado para enderezarlas.",
+  "operations_straighten_too_bendy_single": "Esta línea se dobla demasiado para enderezarla.",
+  "operations_straighten_too_large_multiple": "Estos no se pueden enderezar porque no están completamente visibles.",
+  "operations_straighten_too_large_single": "Esto no se puede enderezar porque no está completamente visible."
 }

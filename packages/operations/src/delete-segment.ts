@@ -4,6 +4,7 @@
 // (relations keep the remaining pieces, as after a split); a closed line is opened at the segment.
 import { Graph, OsmNode, OsmWay, actionDeleteWay, actionSplit } from '@osm-editor-kit/maid-model'
 import type { Action } from '@osm-editor-kit/maid-model'
+import { m } from './messages.ts'
 import type { Operation, OperationContext } from './types.ts'
 
 /** The selected line and the index of its segment nearest to where the menu was opened */
@@ -129,7 +130,9 @@ function deleteSegmentAction(plan: SegmentPlan) {
  */
 export const deleteSegmentOperation: Operation = {
   id: 'delete-segment',
-  label: 'Delete segment',
+  get label() {
+    return m.operations_delete_segment_label()
+  },
   icon: 'iD-operation-delete',
   group: 'remove',
   applies: (context) => segmentPlan(context) !== undefined,
@@ -144,12 +147,12 @@ export const deleteSegmentOperation: Operation = {
         .parentRelations(plan.way)
         .some((relation) => relation.tags.type === 'multipolygon')
     )
-      return "This segment can't be deleted because the line is the ring of a multipolygon."
+      return m.operations_delete_segment_ring_of_multipolygon()
     // a dry run on a copy: the graph is transactional, an action changes the one it is given
     try {
       deleteSegmentAction(plan).action(new Graph(context.graph))
     } catch {
-      return "This segment can't be cut out of the line."
+      return m.operations_delete_segment_cannot_cut()
     }
     return undefined
   },
@@ -163,7 +166,10 @@ export const deleteSegmentOperation: Operation = {
     const { action, remaining } = deleteSegmentAction(plan)
     return {
       actions: [action],
-      annotation: plan.way.nodes.length === 2 ? 'Deleted a line' : 'Deleted a segment of a line',
+      annotation:
+        plan.way.nodes.length === 2
+          ? m.operations_delete_segment_annotation_line()
+          : m.operations_delete_segment_annotation_segment(),
       select: (after) => remaining().filter((id) => after.hasEntity(id) !== undefined),
     }
   },

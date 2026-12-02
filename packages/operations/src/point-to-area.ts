@@ -2,6 +2,7 @@
 // closed way that carries those tags. Headless, like the rest of this package.
 import { OsmNode, OsmWay } from '@osm-editor-kit/maid-model'
 import type { Action, Graph } from '@osm-editor-kit/maid-model'
+import { m } from './messages.ts'
 import type { Operation, OperationContext } from './types.ts'
 
 /** Equatorial and polar radius in metres, as in iD's geo module (copied from packages/validation/src/geo.ts) */
@@ -57,7 +58,9 @@ export function pointToArea(options: {
 
   return {
     id: 'point-to-area',
-    label: 'Turn into an area',
+    get label() {
+      return m.operations_point_to_area_label()
+    },
     group: 'structure',
     applies: (context) => {
       const point = standalonePoint(context)
@@ -67,7 +70,7 @@ export function pointToArea(options: {
       const point = standalonePoint(context)
       if (!point) return undefined
       return context.graph.parentRelations(point).length > 0
-        ? 'This point is a member of a relation. Turning it into an area would change what the relation means, so remove it from the relation first.'
+        ? m.operations_point_to_area_member_of_relation()
         : undefined
     },
     run: (context) => {
@@ -106,7 +109,7 @@ export function pointToArea(options: {
 
       return {
         actions: [action],
-        annotation: 'Turned a point into an area',
+        annotation: m.operations_point_to_area_annotation(),
         select: (after) => (wayID !== undefined && after.hasEntity(wayID) ? [wayID] : []),
       }
     },

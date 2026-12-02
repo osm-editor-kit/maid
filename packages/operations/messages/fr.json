@@ -1,3 +1,226 @@
 {
-  "$schema": "https://inlang.com/schema/inlang-message-format"
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "operations_cannot_be_done_here": "Impossible à faire ici",
+  "operations_circularize_already_circular_multiple": "Ces éléments ne peuvent être arrondis davantage qu'actuellement.",
+  "operations_circularize_already_circular_single": "Cet élément ne peut être arrondi davantage qu'actuellement.",
+  "operations_circularize_annotation": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "L'élément a été arrondi.",
+        "nPlural=*": "{n} éléments ont été arrondis."
+      }
+    }
+  ],
+  "operations_circularize_label": "Arrondir",
+  "operations_circularize_multiple_blockers": "Ces éléments ne peuvent être arrondis pour plusieurs raisons.",
+  "operations_circularize_not_closed_multiple": "Ces éléments ne peuvent être arrondis car ce ne sont pas des boucles.",
+  "operations_circularize_not_closed_single": "Cet élément ne peut être arrondi car il ne s'agit pas d'une boucle.",
+  "operations_circularize_too_large_multiple": "Ces éléments ne peuvent être arrondis car ils ne sont pas assez visibles.",
+  "operations_circularize_too_large_single": "Cet élément ne peut être arrondi car il n'est pas assez visible.",
+  "operations_continue_annotation": "Poursuite d'une ligne",
+  "operations_continue_label": "Poursuivre",
+  "operations_continue_multiple": "Plusieurs lignes peuvent être poursuivies ici. Ajoutez-en une à la sélection pour la poursuivre.",
+  "operations_continue_not_eligible": "Aucune ligne ne peut être poursuivie ici.",
+  "operations_delete_annotation_area": "Suppression d'un polygone",
+  "operations_delete_annotation_feature": "Un élément supprimé",
+  "operations_delete_annotation_features": "{n} éléments supprimés",
+  "operations_delete_annotation_line": "Suppression d'une ligne",
+  "operations_delete_annotation_point": "Suppression d'un point",
+  "operations_delete_annotation_relation": "Suppression d'une relation",
+  "operations_delete_annotation_vertex": "Suppression d'un nœud d'une ligne",
+  "operations_delete_has_wikidata_tag_multiple": "Ces éléments ne peuvent être supprimés car certains ont un attribut Wikidata.",
+  "operations_delete_has_wikidata_tag_single": "Cet élément ne peut pas être supprimé car il a un attribut Wikidata.",
+  "operations_delete_incomplete_relation_multiple": "Ces éléments ne peuvent pas être supprimés car ils n'ont pas été téléchargés entièrement.",
+  "operations_delete_incomplete_relation_single": "Cet élément ne peut pas être supprimé car il n'a pas été téléchargé entièrement.",
+  "operations_delete_label": "Supprimer",
+  "operations_delete_part_of_relation_multiple": "Ces éléments ne peuvent pas être supprimés car ce sont des membres de relations plus grandes. Vous devez d'abord les retirer des relations.",
+  "operations_delete_part_of_relation_single": "Cet élément ne peut pas être supprimé car c'est un membre d'une relation plus grande. Vous devez d'abord le retirer de la relation.",
+  "operations_delete_segment_annotation_line": "Suppression d'une ligne",
+  "operations_delete_segment_annotation_segment": "Suppression d'un segment d'une ligne",
+  "operations_delete_segment_cannot_cut": "Ce segment ne peut pas être découpé de la ligne.",
+  "operations_delete_segment_label": "Supprimer le segment",
+  "operations_delete_segment_ring_of_multipolygon": "Ce segment ne peut pas être supprimé car la ligne est l'anneau d'un multipolygone.",
+  "operations_delete_too_large_multiple": "Ces éléments ne peuvent pas être supprimés car ils ne sont pas suffisamment visibles.",
+  "operations_delete_too_large_single": "Cet élément ne peut pas être supprimé car il n'est pas suffisamment visible.",
+  "operations_disconnect_annotation_features": "Éléments séparés",
+  "operations_disconnect_annotation_from_each_other": "Éléments séparés les uns des autres",
+  "operations_disconnect_label": "Séparer",
+  "operations_disconnect_not_connected": "Il n'y a pas ici assez de lignes ou de polygones à séparer.",
+  "operations_disconnect_relation": "Ceci ne peut être déconnecté parce que cela connecte les membres d'une relation.",
+  "operations_disconnect_too_large_multiple": "Ces éléments ne peuvent être séparés parce qu'ils ne sont pas tous suffisamment visibles.",
+  "operations_disconnect_too_large_single": "Cet élément ne peut être séparé car trop peu est actuellement visible.",
+  "operations_extract_annotation": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Un point extrait.",
+        "nPlural=*": "{n} points extraits."
+      }
+    }
+  ],
+  "operations_extract_label": "Extraire",
+  "operations_extract_not_a_point_multiple": "Il n'y a rien à extraire : certains de ces éléments ne sont pas cartographiés comme des points, leurs points n'auraient donc aucun attribut.",
+  "operations_extract_not_a_point_single": "Il n'y a rien à extraire : « {preset} » n'est pas cartographié comme un point, le point n'aurait donc aucun attribut.",
+  "operations_extract_too_large_multiple": "Les points ne peuvent être extraits car les éléments ne sont pas tous suffisamment visibles.",
+  "operations_extract_too_large_single": "Un point ne peut pas être extrait car cet élément n'est pas suffisamment visible.",
+  "operations_line_to_area_annotation": "Une ligne fermée traitée comme un polygone",
+  "operations_line_to_area_label": "Traiter comme un polygone",
+  "operations_merge_annotation_features": "{n} éléments ont été fusionnés.",
+  "operations_merge_annotation_lines": "{n} lignes ont été fusionnées",
+  "operations_merge_conflicting_relations": "Ces éléments ne peuvent pas être fusionnés car ils appartiennent à des relations en conflit.",
+  "operations_merge_conflicting_tags": "Ces éléments ne peuvent être fusionnés car certains de leurs attributs ont des valeurs conflictuelles.",
+  "operations_merge_incomplete_relation": "Ces éléments ne peuvent pas être fusionnés parce qu'au moins l'un d'entre eux n'a pas été complètement téléchargé.",
+  "operations_merge_label": "Fusionner",
+  "operations_merge_label_point": "Point",
+  "operations_merge_label_relation": "Relation",
+  "operations_merge_label_way": "Chemin",
+  "operations_merge_not_adjacent": "Ces éléments ne peuvent être fusionnés car leurs extrémités ne sont pas connectées.",
+  "operations_merge_not_eligible": "Ces éléments ne peuvent pas être fusionnés.",
+  "operations_merge_note_reversed": "inversé",
+  "operations_merge_paths_intersect": "Ces éléments ne peuvent être fusionnés car le chemin qui en résulterait se croiserait lui-même.",
+  "operations_merge_relation": "Ces éléments ne peuvent être fusionnés car leurs rôles sont incompatibles dans une relation.",
+  "operations_merge_relation_fallback": "relation",
+  "operations_merge_restriction": "Ces éléments ne peuvent pas être fusionnés car cela détériorerait une relation « Interdiction de tourner ».",
+  "operations_merge_role_fallback": "membre",
+  "operations_point_to_area_annotation": "Un point transformé en polygone",
+  "operations_point_to_area_label": "Transformer en polygone",
+  "operations_point_to_area_member_of_relation": "Ce point est membre d'une relation. Le transformer en polygone changerait le sens de la relation : retirez-le d'abord de la relation.",
+  "operations_reflect_annotation": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "L'élément a été retourné.",
+        "nPlural=*": "{n} éléments ont été retournés."
+      }
+    }
+  ],
+  "operations_reflect_long_label": "Retourner long",
+  "operations_reflect_short_label": "Retourner court",
+  "operations_reflect_too_large_multiple": "Ces éléments ne peuvent pas être retournés car ils ne sont pas suffisamment visibles.",
+  "operations_reflect_too_large_single": "Cet élément ne peut pas être retourné car il n'est pas suffisamment visible.",
+  "operations_reverse_annotation_feature": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Un élément inversé.",
+        "nPlural=*": "{n} éléments inversés."
+      }
+    }
+  ],
+  "operations_reverse_annotation_line": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Une ligne inversée.",
+        "nPlural=*": "{n} lignes inversées."
+      }
+    }
+  ],
+  "operations_reverse_annotation_point": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Un point inversé.",
+        "nPlural=*": "{n} points inversés."
+      }
+    }
+  ],
+  "operations_reverse_changes_title": "Inverser modifie ces attributs",
+  "operations_reverse_label": "Inverser",
+  "operations_split_annotation_area": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Un bord de polygone coupé.",
+        "nPlural=*": "{n} polygones coupés."
+      }
+    }
+  ],
+  "operations_split_annotation_feature": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Un élément coupé.",
+        "nPlural=*": "{n} éléments coupés."
+      }
+    }
+  ],
+  "operations_split_annotation_line": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Une ligne coupée.",
+        "nPlural=*": "{n} lignes coupées."
+      }
+    }
+  ],
+  "operations_split_label": "Couper",
+  "operations_split_not_eligible": "Les lignes ne peuvent pas être coupées à leurs extrémités.",
+  "operations_square_annotation_corner": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Un coin rendu orthogonal.",
+        "nPlural=*": "{n} coins rendus orthogonaux."
+      }
+    }
+  ],
+  "operations_square_annotation_feature": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Un élément rendu orthogonal.",
+        "nPlural=*": "{n} éléments rendus orthogonaux."
+      }
+    }
+  ],
+  "operations_square_end_vertex_multiple": "Ces éléments ne peuvent être orthogonalisés car ce sont des extrémités.",
+  "operations_square_end_vertex_single": "Cet élément ne peut être orthogonalisé car c'est une extrémité.",
+  "operations_square_label": "Carré",
+  "operations_square_multiple_blockers": "Ces éléments ne peuvent être orthogonalisés pour plusieurs raisons.",
+  "operations_square_not_squarish_multiple": "Ces éléments ne peuvent être orthogonalisés car ils n'ont pas une forme carrée.",
+  "operations_square_not_squarish_single": "Cet élément ne peut être orthogonalisé car il n'a pas une forme carrée.",
+  "operations_square_square_enough_multiple": "Ces éléments ne peuvent pas être plus orthogonaux qu'ils ne le sont déjà.",
+  "operations_square_square_enough_single": "Cet élément ne peut pas être plus orthogonal qu'il ne l'est déjà.",
+  "operations_square_too_large_multiple": "Ces éléments ne peuvent être rendus orthogonaux car ils ne sont pas assez visibles.",
+  "operations_square_too_large_single": "Cet élément ne peut être rendu orthogonal car il n'est pas assez visible.",
+  "operations_straighten_annotation_line": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Une ligne redressée.",
+        "nPlural=*": "{n} lignes redressées."
+      }
+    }
+  ],
+  "operations_straighten_annotation_point": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Un point aligné.",
+        "nPlural=*": "{n} points alignés."
+      }
+    }
+  ],
+  "operations_straighten_label": "Redresser",
+  "operations_straighten_straight_enough_multiple": "Impossible de rendre ces éléments plus droits qu'ils ne le sont déjà.",
+  "operations_straighten_straight_enough_single": "Impossible de rendre l'élément plus droit qu'il ne l'est déjà.",
+  "operations_straighten_too_bendy_multiple": "Ces lignes courbent trop pour être redressées.",
+  "operations_straighten_too_bendy_single": "Cette ligne courbe trop pour être redressée.",
+  "operations_straighten_too_large_multiple": "Ces lignes ne peuvent pas être redressées car elles ne sont pas toutes assez visibles.",
+  "operations_straighten_too_large_single": "Cette ligne ne peut pas être redressée car elle n'est pas suffisamment visible."
 }

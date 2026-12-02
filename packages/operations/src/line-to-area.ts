@@ -1,6 +1,7 @@
 // Treat as area: a closed line that says nothing about what it is gets `area=yes`, so that the type search
 // offers the area presets. Maid's own operation, not in iD. Headless, like the rest of this package.
 import { OsmWay, actionChangeTags } from '@osm-editor-kit/maid-model'
+import { m } from './messages.ts'
 import type { Operation, OperationContext } from './types.ts'
 
 /**
@@ -32,7 +33,9 @@ function closedLineOf(context: OperationContext): OsmWay | undefined {
  */
 export const lineToAreaOperation: Operation = {
   id: 'line-to-area',
-  label: 'Treat as area',
+  get label() {
+    return m.operations_line_to_area_label()
+  },
   group: 'structure',
   icon: 'iD-icon-area',
   applies: (context) => closedLineOf(context) !== undefined,
@@ -42,7 +45,7 @@ export const lineToAreaOperation: Operation = {
     if (!way) throw new Error('The line-to-area operation does not apply to this selection')
     return {
       actions: [actionChangeTags(way.id, { ...way.tags, area: 'yes' })],
-      annotation: 'Treated a closed line as an area',
+      annotation: m.operations_line_to_area_annotation(),
     }
   },
 }

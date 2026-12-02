@@ -13,33 +13,31 @@ import {
 } from '@osm-editor-kit/maid-model'
 import type { Action, Graph, OsmEntity } from '@osm-editor-kit/maid-model'
 import { mergeDetails } from './merge-details.ts'
+import { m } from './messages.ts'
 import { reasonOf, resolveSelection } from './selection.ts'
 import type { Operation, OperationContext } from './types.ts'
 
-/** Used when an action gives a reason code that has no sentence here */
-const FALLBACK = 'This cannot be done here'
-
-/** iD's sentences for operations.merge (data/core.yaml). A reason with no sentence here reads FALLBACK. */
-const MERGE_REASONS: Record<string, string> = {
-  not_eligible: "These features can't be merged.",
-  not_adjacent: "These features can't be merged because their endpoints aren't connected.",
-  paths_intersect:
-    "These features can't be merged because the resulting path would intersect itself.",
-  conflicting_tags:
-    "These features can't be merged because some of their tags have conflicting values.",
-  conflicting_relations:
-    "These features can't be merged because they belong to conflicting relations.",
-  incomplete_relation:
-    "These features can't be merged because at least one hasn't been fully downloaded.",
-  relation: "These features can't be merged because they have conflicting relation roles.",
+/**
+ * iD's sentences for operations.merge (data/core.yaml), each read when it is asked for. A reason with no sentence here
+ * reads "This cannot be done here".
+ */
+const MERGE_REASONS: Record<string, () => string> = {
+  not_eligible: () => m.operations_merge_not_eligible(),
+  not_adjacent: () => m.operations_merge_not_adjacent(),
+  paths_intersect: () => m.operations_merge_paths_intersect(),
+  conflicting_tags: () => m.operations_merge_conflicting_tags(),
+  conflicting_relations: () => m.operations_merge_conflicting_relations(),
+  incomplete_relation: () => m.operations_merge_incomplete_relation(),
+  relation: () => m.operations_merge_relation(),
   // iD names the preset of the relation ("Turn Restriction", id-tagging-schema's name for type=restriction)
-  restriction:
-    'These features can\'t be merged because it would damage a "Turn Restriction" relation.',
+  restriction: () => m.operations_merge_restriction(),
 }
 
 /** The sentence for a reason code */
 function sentenceOf(reason: string): string {
-  return Object.hasOwn(MERGE_REASONS, reason) ? MERGE_REASONS[reason]! : FALLBACK
+  return Object.hasOwn(MERGE_REASONS, reason)
+    ? MERGE_REASONS[reason]!()
+    : m.operations_cannot_be_done_here()
 }
 
 /** One of the four actions, with the kind it is and the ids it works on (in the order selected) */
@@ -117,7 +115,9 @@ function mergePlan(context: OperationContext): Candidate | undefined {
 /** Merge: joins lines, merges points into a line or an area, makes a multipolygon of areas, or merges points. */
 export const mergeOperation: Operation = {
   id: 'merge',
-  label: 'Merge',
+  get label() {
+    return m.operations_merge_label()
+  },
   shortcut: 'c',
   group: 'structure',
   applies: (context) => mergePlan(context) !== undefined,
@@ -142,7 +142,10 @@ export const mergeOperation: Operation = {
     const { ids, kind } = plan
     return {
       actions: [plan.action],
-      annotation: kind === 'join' ? `Merged ${ids.length} lines` : `Merged ${ids.length} features.`,
+      annotation:
+        kind === 'join'
+          ? m.operations_merge_annotation_lines({ n: ids.length })
+          : m.operations_merge_annotation_features({ n: ids.length }),
       // as iD: the selected features that still exist; when several do, only those with tags of their own
       select: (after) => {
         const survivors = ids.filter((id) => after.hasEntity(id) !== undefined)

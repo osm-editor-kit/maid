@@ -1,3 +1,226 @@
 {
-  "$schema": "https://inlang.com/schema/inlang-message-format"
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "operations_cannot_be_done_here": "Das kann hier nicht gemacht werden",
+  "operations_circularize_already_circular_multiple": "Diese können nicht noch kreisförmiger gemacht werden, weil sie bereits kreisförmig sind.",
+  "operations_circularize_already_circular_single": "Das kann nicht noch kreisförmiger gemacht werden, weil es bereits kreisförmig ist.",
+  "operations_circularize_annotation": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Objekt kreisförmig gemacht.",
+        "nPlural=*": "{n} Objekte kreisförmig gemacht."
+      }
+    }
+  ],
+  "operations_circularize_label": "Kreisförmig machen",
+  "operations_circularize_multiple_blockers": "Diese können aus mehreren Gründen nicht kreisförmig gemacht werden.",
+  "operations_circularize_not_closed_multiple": "Diese können nicht kreisförmig gemacht werden, weil sie keine Schleifen sind.",
+  "operations_circularize_not_closed_single": "Das kann nicht kreisförmig gemacht werden, weil es keine geschlossene Schleife bildet.",
+  "operations_circularize_too_large_multiple": "Diese können nicht kreisförmig gemacht werden, weil derzeit nicht genug davon sichtbar ist.",
+  "operations_circularize_too_large_single": "Das kann nicht kreisförmig gemacht werden, weil derzeit nicht genug davon sichtbar ist.",
+  "operations_continue_annotation": "Linie fortgesetzt",
+  "operations_continue_label": "Fortsetzen",
+  "operations_continue_multiple": "Mehrere Linien können hier fortgesetzt werden. Füge eine zur Auswahl hinzu, um sie fortzusetzen.",
+  "operations_continue_not_eligible": "Hier kann keine Linie fortgesetzt werden.",
+  "operations_delete_annotation_area": "Fläche gelöscht",
+  "operations_delete_annotation_feature": "Objekt gelöscht",
+  "operations_delete_annotation_features": "{n} Objekte gelöscht",
+  "operations_delete_annotation_line": "Linie gelöscht",
+  "operations_delete_annotation_point": "Punkt gelöscht",
+  "operations_delete_annotation_relation": "Relation gelöscht",
+  "operations_delete_annotation_vertex": "Stützpunkt aus einem Weg gelöscht",
+  "operations_delete_has_wikidata_tag_multiple": "Diese Objekte können nicht gelöscht werden, weil einige einen Wikidata-Tag haben.",
+  "operations_delete_has_wikidata_tag_single": "Dieses Objekt kann nicht gelöscht werden, weil es einen Wikidata-Tag hat.",
+  "operations_delete_incomplete_relation_multiple": "Diese Objekte können nicht gelöscht werden, weil sie nicht vollständig heruntergeladen wurden.",
+  "operations_delete_incomplete_relation_single": "Dieses Objekt kann nicht gelöscht werden, weil es nicht vollständig heruntergeladen wurde.",
+  "operations_delete_label": "Löschen",
+  "operations_delete_part_of_relation_multiple": "Diese Objekte können nicht gelöscht werden, weil sie Mitglieder einer Relation sind. Du musst sie zuerst aus der Relation entfernen.",
+  "operations_delete_part_of_relation_single": "Dieses Objekt kann nicht gelöscht werden, weil es Mitglied einer Relation ist. Du musst es zuerst aus der Relation entfernen.",
+  "operations_delete_segment_annotation_line": "Linie gelöscht",
+  "operations_delete_segment_annotation_segment": "Segment einer Linie gelöscht",
+  "operations_delete_segment_cannot_cut": "Dieses Segment kann nicht aus der Linie herausgeschnitten werden.",
+  "operations_delete_segment_label": "Segment löschen",
+  "operations_delete_segment_ring_of_multipolygon": "Dieses Segment kann nicht gelöscht werden, weil die Linie der Ring eines Multipolygons ist.",
+  "operations_delete_too_large_multiple": "Diese Objekte können nicht gelöscht werden, weil derzeit nicht genug davon sichtbar ist.",
+  "operations_delete_too_large_single": "Dieses Objekt kann nicht gelöscht werden, weil derzeit nicht genug davon sichtbar ist.",
+  "operations_disconnect_annotation_features": "Objekte getrennt",
+  "operations_disconnect_annotation_from_each_other": "Objekte voneinander getrennt",
+  "operations_disconnect_label": "Trennen",
+  "operations_disconnect_not_connected": "Es gibt hier nicht genug Linien oder Flächen, um sie zu trennen.",
+  "operations_disconnect_relation": "Das kann nicht getrennt werden, weil es Mitglieder einer Relation verbindet.",
+  "operations_disconnect_too_large_multiple": "Diese können nicht getrennt werden, weil derzeit nicht genug davon sichtbar ist.",
+  "operations_disconnect_too_large_single": "Das kann nicht getrennt werden, weil derzeit nicht genug davon sichtbar ist.",
+  "operations_extract_annotation": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Punkt entnommen.",
+        "nPlural=*": "{n} Punkte entnommen."
+      }
+    }
+  ],
+  "operations_extract_label": "Entnehmen",
+  "operations_extract_not_a_point_multiple": "Es gibt nichts zu entnehmen: Einige dieser Objekte sind nicht als Punkte kartiert, daher hätten ihre Punkte keine Tags.",
+  "operations_extract_not_a_point_single": "Es gibt nichts zu entnehmen: „{preset}“ ist nicht als Punkt kartiert, daher hätte der Punkt keine Tags.",
+  "operations_extract_too_large_multiple": "Die Punkte können nicht entnommen werden, weil von den Objekten derzeit nicht genug sichtbar ist.",
+  "operations_extract_too_large_single": "Ein Punkt kann nicht entnommen werden, weil derzeit nicht genug von diesem Objekt sichtbar ist.",
+  "operations_line_to_area_annotation": "Geschlossene Linie als Fläche behandelt",
+  "operations_line_to_area_label": "Als Fläche behandeln",
+  "operations_merge_annotation_features": "{n} Objekte vereinigt.",
+  "operations_merge_annotation_lines": "{n} Linien vereinigt",
+  "operations_merge_conflicting_relations": "Diese Objekte können nicht vereinigt werden, weil sie kollidierenden Relationen angehören.",
+  "operations_merge_conflicting_tags": "Diese Objekte können nicht vereinigt werden, weil einige ihrer Tags widersprüchliche Werte haben.",
+  "operations_merge_incomplete_relation": "Diese Objekte können nicht vereinigt werden, weil mindestens eines noch nicht vollständig heruntergeladen wurde.",
+  "operations_merge_label": "Vereinigen",
+  "operations_merge_label_point": "Punkt",
+  "operations_merge_label_relation": "Relation",
+  "operations_merge_label_way": "Weg",
+  "operations_merge_not_adjacent": "Diese Objekte können nicht vereinigt werden, weil ihre Endpunkte nicht verbunden sind.",
+  "operations_merge_not_eligible": "Diese Objekte können nicht vereinigt werden.",
+  "operations_merge_note_reversed": "umgedreht",
+  "operations_merge_paths_intersect": "Diese Objekte können nicht vereinigt werden, weil sich der entstehende Weg selbst kreuzen würde.",
+  "operations_merge_relation": "Diese Objekte können nicht vereinigt werden, weil sich ihre Rollen in Relationen widersprechen.",
+  "operations_merge_relation_fallback": "Relation",
+  "operations_merge_restriction": "Diese Objekte können nicht vereinigt werden, weil eine Relation „Abbiegebeschränkung“ beschädigt werden würde.",
+  "operations_merge_role_fallback": "Mitglied",
+  "operations_point_to_area_annotation": "Punkt in Fläche umgewandelt",
+  "operations_point_to_area_label": "In eine Fläche umwandeln",
+  "operations_point_to_area_member_of_relation": "Dieser Punkt ist Mitglied einer Relation. Ihn in eine Fläche umzuwandeln würde die Bedeutung der Relation ändern. Entferne ihn daher zuerst aus der Relation.",
+  "operations_reflect_annotation": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Objekt gespiegelt.",
+        "nPlural=*": "{n} Objekte gespiegelt."
+      }
+    }
+  ],
+  "operations_reflect_long_label": "An langer Achse spiegeln",
+  "operations_reflect_short_label": "An kurzer Achse spiegeln",
+  "operations_reflect_too_large_multiple": "Diese Objekte können nicht gespiegelt werden, weil derzeit nicht genug davon sichtbar ist.",
+  "operations_reflect_too_large_single": "Dieses Objekt kann nicht gespiegelt werden, weil derzeit nicht genug davon sichtbar ist.",
+  "operations_reverse_annotation_feature": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Objekt umgedreht.",
+        "nPlural=*": "{n} Objekte umgedreht."
+      }
+    }
+  ],
+  "operations_reverse_annotation_line": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Linie umgedreht.",
+        "nPlural=*": "{n} Linien umgedreht."
+      }
+    }
+  ],
+  "operations_reverse_annotation_point": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Punkt umgedreht.",
+        "nPlural=*": "{n} Punkte umgedreht."
+      }
+    }
+  ],
+  "operations_reverse_changes_title": "Richtung umdrehen ändert diese Tags",
+  "operations_reverse_label": "Richtung umdrehen",
+  "operations_split_annotation_area": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Rand einer Fläche geteilt.",
+        "nPlural=*": "{n} Flächen geteilt."
+      }
+    }
+  ],
+  "operations_split_annotation_feature": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Objekt geteilt.",
+        "nPlural=*": "{n} Objekte geteilt."
+      }
+    }
+  ],
+  "operations_split_annotation_line": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Linie geteilt.",
+        "nPlural=*": "{n} Linien geteilt."
+      }
+    }
+  ],
+  "operations_split_label": "Teilen",
+  "operations_split_not_eligible": "Linien können nicht am Anfang oder Ende geteilt werden.",
+  "operations_square_annotation_corner": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Ecke rechtwinklig gemacht.",
+        "nPlural=*": "{n} Ecken rechtwinklig gemacht."
+      }
+    }
+  ],
+  "operations_square_annotation_feature": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Ecken eines Objekts rechtwinklig gemacht.",
+        "nPlural=*": "Ecken von {n} Objekten rechtwinklig gemacht."
+      }
+    }
+  ],
+  "operations_square_end_vertex_multiple": "Diese können nicht rechtwinklig gemacht werden, weil es Endpunkte sind.",
+  "operations_square_end_vertex_single": "Das kann nicht rechtwinklig gemacht werden, weil es ein Endpunkt ist.",
+  "operations_square_label": "Rechtwinklig machen",
+  "operations_square_multiple_blockers": "Diese können aus mehreren Gründen nicht rechtwinklig gemacht werden.",
+  "operations_square_not_squarish_multiple": "Diese können nicht rechtwinklig gemacht werden, da sie nicht annähernd rechtwinklig sind.",
+  "operations_square_not_squarish_single": "Das kann nicht rechtwinklig gemacht werden, da es nicht annähernd rechtwinklig ist.",
+  "operations_square_square_enough_multiple": "Diese können nicht noch rechtwinkliger gemacht werden, als sie bereits sind.",
+  "operations_square_square_enough_single": "Das kann nicht noch rechtwinkliger gemacht werden, als es bereits ist.",
+  "operations_square_too_large_multiple": "Diese können nicht rechtwinklig gemacht werden, weil derzeit nicht genug davon sichtbar ist.",
+  "operations_square_too_large_single": "Das kann nicht rechtwinklig gemacht werden, weil derzeit nicht genug davon sichtbar ist.",
+  "operations_straighten_annotation_line": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Linie begradigt.",
+        "nPlural=*": "{n} Linien begradigt."
+      }
+    }
+  ],
+  "operations_straighten_annotation_point": [
+    {
+      "declarations": ["input n", "local nPlural = n: plural"],
+      "selectors": ["nPlural"],
+      "match": {
+        "nPlural=one": "Punkt begradigt.",
+        "nPlural=*": "{n} Punkte begradigt."
+      }
+    }
+  ],
+  "operations_straighten_label": "Begradigen",
+  "operations_straighten_straight_enough_multiple": "Diese können nicht noch gerader gemacht werden.",
+  "operations_straighten_straight_enough_single": "Das kann nicht noch gerader gemacht werden.",
+  "operations_straighten_too_bendy_multiple": "Diese Linien sind zu stark gebogen, um begradigt zu werden.",
+  "operations_straighten_too_bendy_single": "Diese Linie ist zu stark gebogen, um begradigt zu werden.",
+  "operations_straighten_too_large_multiple": "Diese können nicht begradigt werden, weil derzeit nicht genug davon sichtbar ist.",
+  "operations_straighten_too_large_single": "Das kann nicht begradigt werden, weil derzeit nicht genug davon sichtbar ist."
 }

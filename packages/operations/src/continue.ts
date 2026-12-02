@@ -5,11 +5,8 @@
 import { OsmNode, OsmWay } from '@osm-editor-kit/maid-model'
 import type { Graph } from '@osm-editor-kit/maid-model'
 import type { OperationHost } from './index.ts'
+import { m } from './messages.ts'
 import type { Operation, OperationContext } from './types.ts'
-
-/** iD's sentences for the two reasons it cannot run (en/core.yaml, operations.continue) */
-const NOT_ELIGIBLE = 'No line can be continued here.'
-const MULTIPLE = 'Several lines can be continued here. Add one to the selection to continue.'
 
 /** The selected vertex and the line selected with it, if any. Undefined for any other selection. */
 function selectionOf(context: OperationContext) {
@@ -53,7 +50,9 @@ function candidatesOf(context: OperationContext) {
 /** The Continue operation. The edit menu and the key A call `start`, which starts the line drawing from that end. */
 export const continueOperation: Operation = {
   id: 'continue',
-  label: 'Continue',
+  get label() {
+    return m.operations_continue_label()
+  },
   icon: 'iD-operation-continue',
   shortcut: 'a',
   group: 'structure',
@@ -64,12 +63,13 @@ export const continueOperation: Operation = {
   disabled: (context) => {
     if (!selectionOf(context)) return undefined
     const count = candidatesOf(context).length
-    if (count === 0) return NOT_ELIGIBLE
-    if (count > 1) return MULTIPLE
+    // iD's sentences for the two reasons it cannot run (en/core.yaml, operations.continue)
+    if (count === 0) return m.operations_continue_not_eligible()
+    if (count > 1) return m.operations_continue_multiple()
     return undefined
   },
   // not run: the drawing starts in the mode that `start` starts, and nothing is changed until a line is drawn
-  run: () => ({ actions: [], annotation: 'Continued a line' }),
+  run: () => ({ actions: [], annotation: m.operations_continue_annotation() }),
   start: (context, host: OperationHost) => {
     const candidates = candidatesOf(context)
     const vertex = selectionOf(context)?.vertex
