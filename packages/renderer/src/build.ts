@@ -528,7 +528,11 @@ function outlineTags(data: OsmData, relation: OsmRelation): Tags {
   return {}
 }
 
-/** iD hides boundaries by default (renderer/features.js, rule `boundaries`) */
+/**
+ * iD hides boundaries by default (renderer/features.js, rule `boundaries`). Only for a builder without filters (the
+ * benchmark's bare builder); with filters, the `boundaries` filter decides, also for the untagged ways of boundary
+ * relations.
+ */
 function isHiddenBoundary(t: Tags) {
   return (
     !!t.boundary &&
@@ -693,7 +697,7 @@ export class FeatureBuilder {
   private isFiltered(id: string, tags: Tags, geometry: Geometry, count: boolean) {
     const { filters } = this
     if (!filters) return false
-    const filter = filters.filterOf(tags, geometry)
+    const filter = filters.filterOf(tags, geometry, this.parentTags(id))
     // the filter of a set carries its current state
     let state = filter?.state ?? 'editable'
     if (state === 'readonly' && this.unlocked.has(id)) state = 'editable'
@@ -702,6 +706,22 @@ export class FeatureBuilder {
     if (state !== 'hidden') return false
     if (count && filter) this.hidden[filter.id] = (this.hidden[filter.id] ?? 0) + 1
     return true
+  }
+
+  /**
+   * The tags of the relations a way is a member of, for the filters: as in iD, a way that no filter takes on its own
+   * tags goes with its relation (a way of boundary relations only is a boundary). Undefined for anything else.
+   */
+  parentTags(id: string): Tags[] | undefined {
+    if (id[0] !== 'w') return undefined
+    const relationIds = this.data.wayRelations.get(id)
+    if (relationIds === undefined) return undefined
+    const tags: Tags[] = []
+    for (const relationId of relationIds) {
+      const relation = this.data.relation(relationId)
+      if (relation) tags.push(relation.tags)
+    }
+    return tags
   }
 
   /**
@@ -741,7 +761,7 @@ export class FeatureBuilder {
     const closed = way.nodes.length > 2 && way.nodes[0] === way.nodes[way.nodes.length - 1]
     const first = !this.built.has(id)
     this.built.add(id)
-    if (isHiddenBoundary(tags)) {
+    if (!this.filters && isHiddenBoundary(tags)) {
       if (first) this.hidden.boundaries = (this.hidden.boundaries ?? 0) + 1
       return undefined
     }

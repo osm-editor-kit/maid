@@ -1,8 +1,8 @@
 /**
  * The OSM data the renderer reads. The entities and the edit history live in the data model
- * (`@osm-editor-kit/maid-model`). This class adds what the feature builder needs on top: four
+ * (`@osm-editor-kit/maid-model`). This class adds what the feature builder needs on top: five
  * indexes keyed by entity id (`n123`, `w45`, `r6`), updated on every merge and on every edit
- * that changes which nodes a way has or which ways a multipolygon has.
+ * that changes which nodes a way has or which ways a relation has.
  */
 import {
   type Context,
@@ -37,6 +37,8 @@ export class OsmData {
   endpoints = new Map<string, number>()
   /** Multipolygon relations a way is a member of */
   wayMultipolygons = new Map<string, string[]>()
+  /** All relations a way is a member of, for the filters (a way of boundary relations only is a boundary) */
+  wayRelations = new Map<string, string[]>()
   /** Entities loaded so far, by type */
   private loaded = { nodes: 0, ways: 0, relations: 0 }
 
@@ -77,6 +79,7 @@ export class OsmData {
         this.indexWay(entity)
       } else if (entity instanceof OsmRelation) {
         added.relations.push(entity)
+        this.indexRelation(entity)
         if (entity.tags.type === 'multipolygon') this.indexMultipolygon(entity)
       }
     }
@@ -118,6 +121,12 @@ export class OsmData {
         if (to) this.indexWay(to, 1)
         continue
       }
+      const fromRelation = base instanceof OsmRelation ? base : undefined
+      const toRelation = head instanceof OsmRelation ? head : undefined
+      if ((fromRelation || toRelation) && fromRelation?.members !== toRelation?.members) {
+        if (fromRelation) this.indexRelation(fromRelation, -1)
+        if (toRelation) this.indexRelation(toRelation, 1)
+      }
       const before =
         base instanceof OsmRelation && base.tags.type === 'multipolygon' ? base : undefined
       const after =
@@ -145,6 +154,16 @@ export class OsmData {
     if (!closed && first !== undefined && end !== undefined) {
       count(this.endpoints, first, by)
       count(this.endpoints, end, by)
+    }
+  }
+
+  /** Relations per member way, each relation once per way */
+  private indexRelation(relation: OsmRelation, by: 1 | -1 = 1) {
+    const seen = new Set<string>()
+    for (const m of relation.members) {
+      if (m.type !== 'way' || seen.has(m.id)) continue
+      seen.add(m.id)
+      list(this.wayRelations, m.id, relation.id, by)
     }
   }
 

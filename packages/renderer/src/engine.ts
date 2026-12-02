@@ -804,6 +804,7 @@ export class MaidEngine {
     this.data.nodeWays.clear()
     this.data.endpoints.clear()
     this.data.wayMultipolygons.clear()
+    this.data.wayRelations.clear()
     this.tiles.restart()
     this.rebuildAll()
     this.setSelected(selection)
@@ -966,6 +967,11 @@ export class MaidEngine {
     // what is selected may be hidden or read-only now
     this.setSelected(this.selectedIds.filter((id) => this.featureSource.has(id)))
     this.changed()
+  }
+
+  /** The tags of a way's relations, to ask the filters about it as the map does (FilterSet `parents`) */
+  filterParents(id: string) {
+    return this.builder.parentTags(id)
   }
 
   /**

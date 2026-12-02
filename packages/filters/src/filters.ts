@@ -167,6 +167,43 @@ function decide(parts: Parts, tags: Tags, geometry: Geometry) {
   )
 }
 
+/** iD's geometry of a parent relation: a multipolygon is an area, every other relation a relation */
+function relationGeometry(tags: Tags): Geometry {
+  return tags.type === 'multipolygon' ? 'area' : 'relation'
+}
+
+/**
+ * The relation whose decision a way takes over, as iD's getMatches does for a way that matched no
+ * other rule (#2548, #2887, #5601): when the way is a member of one multipolygon only, or of boundary
+ * relations only, it goes with the (first) relation. A boundary way tagged only with `note` and
+ * `source` is a boundary. Undefined when the way decides on its own.
+ */
+function decidingParent(parents: readonly Tags[] | undefined) {
+  if (parents === undefined || parents.length === 0) return undefined
+  const first = parents[0]!
+  if (parents.length === 1 && first.type === 'multipolygon') return first
+  for (const parent of parents) if (parent.type !== 'boundary') return undefined
+  return first
+}
+
+/**
+ * `decide` for an object with its parent relations. A way that no rule and no category takes
+ * (nothing, or only a fallback) takes the decision of its parent relation (decidingParent).
+ */
+function decideWithParents(
+  parts: Parts,
+  tags: Tags,
+  geometry: Geometry,
+  parents: readonly Tags[] | undefined,
+) {
+  const own = decide(parts, tags, geometry)
+  if (own !== undefined && (own.filter.kind ?? 'rule') !== 'fallback') return own
+  if (geometry !== 'line' && geometry !== 'area') return own
+  const parent = decidingParent(parents)
+  if (parent === undefined) return own
+  return decide(parts, parent, relationGeometry(parent)) ?? own
+}
+
 /** Reads `id:state,id:state`. Unknown ids and unknown states are ignored. */
 function parseParam(ids: ReadonlySet<string>, param: string | null | undefined) {
   const overrides = new Map<string, FilterState>()
@@ -199,11 +236,16 @@ function makeSet(
       return out
     },
 
-    filterOf(tags, geometry) {
-      return decide(parts, tags, geometry)?.filter
+    filterOf(tags, geometry, parents) {
+      return decideWithParents(parts, tags, geometry, parents)?.filter
     },
 
-    categoriesOf(tags, geometry) {
+    categoriesOf(tags, geometry, parents) {
+      const parent = decidingParent(parents)
+      if (parent !== undefined && (geometry === 'line' || geometry === 'area')) {
+        const own = parts.categories.filter((rule) => ruleMatches(rule.matcher, tags, geometry))
+        if (own.length === 0) return set.categoriesOf(parent, relationGeometry(parent))
+      }
       const found = parts.categories
         .filter((rule) => ruleMatches(rule.matcher, tags, geometry))
         .map((rule) => rule.filter)
@@ -213,8 +255,8 @@ function makeSet(
         .map((rule) => rule.filter)
     },
 
-    stateOf(tags, geometry) {
-      return decide(parts, tags, geometry)?.filter.state ?? 'editable'
+    stateOf(tags, geometry, parents) {
+      return decideWithParents(parts, tags, geometry, parents)?.filter.state ?? 'editable'
     },
 
     with(id, state) {

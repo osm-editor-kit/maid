@@ -49,6 +49,10 @@ export type Filter = {
  * the first `rule` that matches decides; otherwise the categories it belongs to decide, and the
  * most permissive of their states is the object's. An object that nothing matches is editable.
  * A set never changes: `with` returns a new one.
+ *
+ * `parents` are the tags of the relations a way is a member of. As in iD, a way that no rule and no
+ * category takes goes with its relation when it is a member of one multipolygon only, or of
+ * boundary relations only: an untagged way of a boundary relation is a boundary.
  */
 export type FilterSet = {
   readonly filters: readonly Filter[]
@@ -58,14 +62,14 @@ export type FilterSet = {
    * The filter that decides for this object, if any. For a rule, that rule. For categories, the
    * first category of the object that has the state the object gets.
    */
-  filterOf(tags: Tags, geometry: Geometry): Filter | undefined
+  filterOf(tags: Tags, geometry: Geometry, parents?: readonly Tags[]): Filter | undefined
   /**
    * The categories the object belongs to, in list order, whatever their states. A fallback is
    * listed only when no other category is.
    */
-  categoriesOf(tags: Tags, geometry: Geometry): Filter[]
+  categoriesOf(tags: Tags, geometry: Geometry, parents?: readonly Tags[]): Filter[]
   /** What can be done with this object */
-  stateOf(tags: Tags, geometry: Geometry): FilterState
+  stateOf(tags: Tags, geometry: Geometry, parents?: readonly Tags[]): FilterState
   /** A set with the state of one filter changed. An unknown id returns the same set. */
   with(id: string, state: FilterState): FilterSet
   /**

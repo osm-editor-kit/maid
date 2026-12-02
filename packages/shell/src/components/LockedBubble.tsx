@@ -38,7 +38,10 @@ export function LockedBubble() {
     if (!e.isLockedFeature(bubble.id) || e.selected().length > 0 || e.mode !== 'browse') return null
     const entity = e.entity(bubble.id)
     if (!entity) return null
-    return { entity, filter: e.filters.filterOf(entity.tags, entity.geometry) }
+    return {
+      entity,
+      filter: e.filters.filterOf(entity.tags, entity.geometry, e.filterParents(entity.id)),
+    }
   })
   const stale = bubble !== null && info === null
   useEffect(

@@ -80,7 +80,10 @@ function protectedBy(engine: MaidEngine, id: string): boolean {
   const readOnly = (
     tags: Record<string, string>,
     geometries: Parameters<typeof filters.stateOf>[1][],
-  ) => geometries.some((geometry) => filters.stateOf(tags, geometry) === 'readonly')
+  ) => {
+    const parents = engine.filterParents(id)
+    return geometries.some((geometry) => filters.stateOf(tags, geometry, parents) === 'readonly')
+  }
   if (id.startsWith('w')) {
     const tags = engine.data.way(id)?.tags
     return tags !== undefined && readOnly(tags, ['area', 'line'])

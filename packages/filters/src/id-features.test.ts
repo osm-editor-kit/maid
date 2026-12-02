@@ -146,12 +146,35 @@ const graph = new Map<string, Entity>(
   ].map((entity) => [entity.id, entity]),
 )
 
+/** The relations each way is a member of, as in iD's graph */
+const parentsOf = new Map<string, string[]>([
+  ['outer', ['retail']],
+  ['inner1', ['retail']],
+  ['inner2', ['retail']],
+  ['inner3', ['retail']],
+  // ways can be members of several boundary relations
+  ['boundary_member', ['boundary_relation', 'boundary_relation2']],
+  ['boundary_member2', ['boundary_relation2']],
+])
+
+/** The tags of the parent relations of an object, or undefined when it has none */
+function parentTags(id: string) {
+  return parentsOf.get(id)?.map((parent) => graph.get(parent)!.tags)
+}
+
 /**
  * iD's getMatches for one category: does the object belong to it. Each category is judged on its
- * own tags, as in iD. `others` is what no other category takes, so it is read from the set.
+ * own tags, as in iD. `others` is what no other category takes, so it is read from the set, and so
+ * is a relation member, which takes its relation's categories when nothing else takes it.
  */
 function belongsTo(category: string, id: string): boolean {
   const entity = graph.get(id)!
+  const parents = parentTags(id)
+  if (parents) {
+    return set
+      .categoriesOf(entity.tags, entity.geometry, parents)
+      .some((filter) => filter.id === category)
+  }
   if (category === 'others') {
     return set.categoriesOf(entity.tags, entity.geometry).some((filter) => filter.id === 'others')
   }
@@ -582,7 +605,12 @@ describe('iD.rendererFeatures', () => {
     })
 
     // needs F-features-5: the untagged members of a multipolygon take the category of the relation
-    it.todo('matches landuse (non-interesting members of a landuse multipolygon)', () => {})
+    it('matches landuse (non-interesting members of a landuse multipolygon)', () => {
+      for (const id of ['outer', 'inner1', 'inner2']) expect(belongsTo('landuse', id)).toBe(true)
+      // a member of the landuse multipolygon, but tagged as a highway (#2887)
+      expect(belongsTo('landuse', 'inner3')).toBe(false)
+      expect(belongsTo('landuse', 'boundary_member')).toBe(false)
+    })
 
     it('matches boundaries', () => {
       for (const id of ['boundary', 'boundary_relation', 'boundary_relation2']) {
@@ -606,8 +634,15 @@ describe('iD.rendererFeatures', () => {
       }
     })
 
-    // needs F-features-5: ways that are members of a boundary relation take its category (#5601)
-    it.todo('matches boundaries (ways that are part of boundary relations)', () => {})
+    // ways that are members of a boundary relation take its category (#5601)
+    it('matches boundaries (ways that are part of boundary relations)', () => {
+      for (const id of ['boundary_member', 'boundary_member2']) {
+        expect(belongsTo('boundaries', id)).toBe(true)
+      }
+      for (const id of ['outer', 'inner1', 'inner2', 'inner3']) {
+        expect(belongsTo('boundaries', id)).toBe(false)
+      }
+    })
 
     it('matches water', () => {
       for (const id of [
@@ -741,13 +776,46 @@ describe('iD.rendererFeatures', () => {
       }
     })
 
-    // needs F-features-5: untagged members of multipolygons and boundary relations are not "others"
-    it.todo('matches others (members of multipolygons and boundary relations)', () => {})
+    // untagged members of multipolygons and boundary relations are not "others"
+    it('matches others (members of multipolygons and boundary relations)', () => {
+      for (const id of [
+        'boundary_member',
+        'boundary_member2',
+        'outer',
+        'inner1',
+        'inner2',
+        'inner3',
+      ]) {
+        expect(belongsTo('others', id)).toBe(false)
+      }
+    })
   })
 
   describe('hiding', () => {
-    // needs F-features-5: a hidden multipolygon hides its untagged member ways
-    it.todo('hides uninteresting (e.g. untagged or "other") member ways on a hidden multipolygon relation', () => {})
+    it('hides uninteresting (e.g. untagged or "other") member ways on a hidden multipolygon relation', () => {
+      const s = set.with('landuse', 'hidden')
+      const wood = [{ type: 'multipolygon', natural: 'wood' }]
+      expect(s.stateOf({}, 'line', wood)).toBe('hidden') // #2548
+      expect(s.stateOf({ barrier: 'fence' }, 'line', wood)).toBe('hidden') // #2548
+      expect(s.stateOf({ highway: 'residential' }, 'line', wood)).toBe('editable') // #2887
+    })
+
+    // the way of Tobias' report (w269631786): only `note` and `source`, in two boundary relations
+    it('hides and locks the untagged ways of boundary relations with the boundaries filter', () => {
+      const tags = { note: 'part of a bigger boundary', source: 'Geoportal Berlin' }
+      const postal = { type: 'boundary', boundary: 'postal_code' }
+      const admin = { type: 'boundary', boundary: 'administrative' }
+      expect(set.stateOf(tags, 'line', [postal, admin])).toBe('hidden')
+      expect(set.filterOf(tags, 'line', [postal, admin])?.id).toBe('boundaries')
+      expect(set.with('boundaries', 'readonly').stateOf(tags, 'line', [postal])).toBe('readonly')
+      expect(set.with('boundaries', 'editable').stateOf(tags, 'line', [postal])).toBe('editable')
+      // also in a route: it is not a boundary only, so it decides on its own tags
+      expect(set.stateOf(tags, 'line', [postal, { type: 'route', route: 'bus' }])).toBe('editable')
+      // without the relations it is one of the others
+      expect(set.stateOf(tags, 'line')).toBe('editable')
+      // a way with a category of its own keeps it
+      expect(set.stateOf({ highway: 'residential' }, 'line', [postal])).toBe('editable')
+    })
 
     // needs F-features-4: objects that are not saved yet (no version) are never hidden by a filter
     it.todo('hides only versioned entities', () => {})

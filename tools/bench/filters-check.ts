@@ -1,6 +1,6 @@
 /**
  * Filters check for Maid: hides buildings, makes them read-only, resets, and starts once with a
- * filter in the URL. Checks what the map has in its sources and that a read-only feature
+ * filter in the URL. Then the untagged way of a boundary relation with the boundaries filter. Checks what the map has in its sources and that a read-only feature
  * refuses edits.
  *
  *   bun tools/bench/filters-check.ts [scene]
@@ -149,6 +149,85 @@ let failed = await runCheck(sceneName, async ({ page, report, settle, drawnIn })
   }, building)
   report('reset: the building can be edited again', 'Filter test', changed)
   report('reset: a click on its outline selects it again', [building], await clickOutline(building))
+})
+
+// A way with only a `note`, in boundary relations only (w189443226 in the small scene, like w269631786 that Tobias
+// reported in Berlin): as in iD it is a boundary, so the boundaries filter hides it with its nodes, and read-only draws
+// it locked. Every Maid starts with boundaries hidden.
+const BOUNDARY_WAY = 'w189443226'
+failed += await runCheck(sceneName, async ({ page, report, settle, drawnIn }) => {
+  const look = async () => {
+    const point = await page.evaluate((wayId) => {
+      const { map, engine } = window.__maid
+      engine.setSelected(null)
+      const way = engine.data.way(wayId)
+      if (!way) return null
+      const a = engine.data.node(way.nodes[0]!)!.loc as [number, number]
+      const b = engine.data.node(way.nodes[1]!)!.loc as [number, number]
+      const middle: [number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+      map.jumpTo({ center: middle, zoom: 19 })
+      return map.project(middle)
+    }, BOUNDARY_WAY)
+    await settle()
+    return point
+  }
+  const read = async () => {
+    const end = await page.evaluate(
+      (wayId) => window.__maid.engine.data.way(wayId)!.nodes[0]!,
+      BOUNDARY_WAY,
+    )
+    const drawn = await drawnIn([BOUNDARY_WAY, end])
+    const state = await page.evaluate((wayId) => {
+      const { engine } = window.__maid
+      return {
+        relations: (engine.data.wayRelations.get(wayId) ?? []).map(
+          (id: string) => engine.data.relation(id)?.tags.type,
+        ),
+        locked: engine.isLockedFeature(wayId),
+        hidden: engine.hiddenCounts().boundaries ?? 0,
+      }
+    }, BOUNDARY_WAY)
+    return { lines: drawn[BOUNDARY_WAY], endDrawn: (drawn[end] ?? []).length > 0, ...state }
+  }
+  const click = async (point: { x: number; y: number }) => {
+    const box = await page.locator('.maplibregl-canvas').boundingBox()
+    await page.mouse.click(box!.x + point.x, box!.y + point.y)
+    await settle()
+    return page.evaluate(() => window.__maid.engine.selected() as string[])
+  }
+  const point = await look()
+  if (!point) {
+    report(`find ${BOUNDARY_WAY}`, 'loaded', 'missing')
+    return
+  }
+  let now = await read()
+  report(
+    'boundary member: only boundary relations, hidden with its end node and counted, a click selects nothing',
+    [true, [], false, true, []],
+    [
+      now.relations.length > 0 && now.relations.every((type) => type === 'boundary'),
+      now.lines,
+      now.endDrawn,
+      now.hidden > 0,
+      await click(point),
+    ],
+  )
+  await setFilter(page, 'boundaries', 'readonly')
+  await settle()
+  now = await read()
+  report(
+    'boundary member, boundaries read-only: drawn and locked, a click selects nothing',
+    [['lines'], true, []],
+    [now.lines, now.locked, await click(point)],
+  )
+  await setFilter(page, 'boundaries', 'editable')
+  await settle()
+  now = await read()
+  report(
+    'boundary member, boundaries editable: drawn, not locked, a click selects it',
+    [['lines'], false, [BOUNDARY_WAY]],
+    [now.lines, now.locked, await click(point)],
+  )
 })
 
 // a link with a filter starts with it, in Maid's form and in iD's
