@@ -2,7 +2,7 @@ import { create } from 'zustand'
 
 /**
  * The bubble of a read-only feature: a click on a feature a filter makes read-only does not select it, it opens this
- * bubble at the place of the click (LockedBubble.tsx). One at a time; a pan, a zoom, a selection or Escape closes it.
+ * bubble at the place of the click (LockedBubble.tsx). One at a time; a click, a pan, a zoom, a selection, a mode or Escape closes it (LockedBubble.tsx).
  */
 export type LockedBubble = { id: string; lon: number; lat: number }
 

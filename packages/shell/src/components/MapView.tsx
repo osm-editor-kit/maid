@@ -651,6 +651,9 @@ export function MapView() {
     zoomGuardTimer = setTimeout(() => setZoomGuard(false), 500)
   }
   const handleClick = (event: MapLayerMouseEvent) => {
+    // any click on the map closes a read-only feature's bubble, also one that adds a point or draws (a click on a
+    // read-only feature opens it again below)
+    closeLockedBubble()
     // the click that MapLibre sends after a turn that moved is not a click: the selection stays
     if (performance.now() - engine.turnedAt < 300) return
     // the click that the touch of a long press sent is not the map's: it placed or selected nothing (afterHold)
@@ -733,7 +736,6 @@ export function MapView() {
     // all the features at the place: the first is what a click selects, as `pick` gives it
     const ids = engine.pickAll(event.point, interactive)
     const id = ids[0] ?? null
-    closeLockedBubble()
     // a read-only feature first in the priority (engine.pickWithLocked): its bubble opens, and the selection is
     // cleared as on open ground (LockedBubble.tsx). Shift keeps the selection and opens nothing.
     const locked = event.originalEvent.shiftKey

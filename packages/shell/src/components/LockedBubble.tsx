@@ -18,7 +18,7 @@ const BUTTON =
 /**
  * The bubble of a read-only feature (locked-bubble.ts): its preset, name, the filter that locks it and its tags, with
  * three ways on: edit it once (engine.unlockOnce: until it leaves the selection), make its filter editable, or hide its
- * filter. Opened by a click, a tap or Enter on the feature; Escape, a click elsewhere or a move of the map closes it.
+ * filter. Opened by a click or a tap on the feature; Escape, a click elsewhere, a move of the map, a selection or a mode closes it.
  * Keyboard: the first button has the focus when it opens, Tab walks the buttons, Escape closes it.
  */
 export function LockedBubble() {
@@ -30,13 +30,23 @@ export function LockedBubble() {
   // "n more tags" was chosen for this bubble; a new bubble starts short again
   const [allFor, setAllFor] = useState<typeof bubble>(null)
   const showAll = bubble !== null && allFor === bubble
-  // the entity and its filter, read again when the data or the filters change
+  // the entity and its filter, read again when the data or the filters change. None once the bubble is out of date: the
+  // feature is no longer read-only (its filter changed in the panel, it was opened), something got selected (search, the
+  // list, the URL) or a mode started (drawing, moving)
   const info = useEngine((e) => {
     if (!bubble) return null
+    if (!e.isLockedFeature(bubble.id) || e.selected().length > 0 || e.mode !== 'browse') return null
     const entity = e.entity(bubble.id)
     if (!entity) return null
     return { entity, filter: e.filters.filterOf(entity.tags, entity.geometry) }
   })
+  const stale = bubble !== null && info === null
+  useEffect(
+    function closeAnOutOfDateBubble() {
+      if (stale) closeLockedBubble()
+    },
+    [stale],
+  )
 
   useEffect(() => {
     if (!bubble) return

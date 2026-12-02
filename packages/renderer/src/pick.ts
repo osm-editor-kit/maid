@@ -75,12 +75,24 @@ export function pickLockedFeature(
     ],
     { layers: layerIds },
   )
-  return pickBest(
+  const id = pickBest(
     features.filter((f) => {
       const id = featureId(f)
       return id !== undefined && engine.isLockedFeature(id)
     }),
   )
+  return id ? lockedOwner(engine, id) : id
+}
+
+/**
+ * A locked vertex (a junction, an end, a tagged node of a read-only road) stands for its road: the bubble names the road
+ * and its filter, and "edit once" opens the road with its nodes. A vertex alone is never opened (build.ts
+ * isVertexFiltered goes by its ways), so "edit once" on the vertex did nothing.
+ */
+function lockedOwner(engine: PickHost, id: string): string {
+  if (id[0] !== 'n') return id
+  const ways = engine.data.nodeWays.get(id) ?? []
+  return ways.find((way) => engine.isLockedFeature(way)) ?? id
 }
 
 export function pickAllFeatures(
