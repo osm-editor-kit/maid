@@ -82,7 +82,7 @@ import {
 } from './nearby'
 import { operationContextOf } from './operation-context'
 import { operationPreview } from './operation-preview'
-import { pickAllFeatures, pickFeature, pickLockedFeature } from './pick'
+import { pickAllFeatures, pickFeature, pickLockedFeature, pickWithLockedFeature } from './pick'
 import { PresetsHold } from './presets-hold'
 import { movedOf, redrawEntities } from './redraw'
 import { relatedIds } from './related'
@@ -163,14 +163,6 @@ export type EntityInfo = {
  * in `move` and `rotate` the selection follows the pointer until a click.
  */
 export type Mode = 'browse' | 'add-point' | 'draw-line' | 'draw-area' | 'move' | 'rotate'
-
-/** iD's picking priority by geometry, lowest first: vertex, point, line, area (pick.ts PRIORITY by source) */
-function rankOf(geometry: string | undefined) {
-  if (geometry === 'vertex') return 0
-  if (geometry === 'point') return 1
-  if (geometry === 'line') return 2
-  return 3
-}
 
 export class MaidEngine {
   /** The OSM data: entities and edit history (from the editor), plus the indexes of the builder */
@@ -993,12 +985,7 @@ export class MaidEngine {
    * landuse area is the road, so its bubble opens and the area is not selected under it.
    */
   pickWithLocked(point: { x: number; y: number }, layerIds: string[], tolerance = 6) {
-    const id = this.pick(point, layerIds, tolerance)
-    const locked = this.pickLocked(point, layerIds, tolerance)
-    if (!locked) return { id, locked: null }
-    if (!id || rankOf(this.entity(locked)?.geometry) < rankOf(this.entity(id)?.geometry))
-      return { id: null, locked }
-    return { id, locked: null }
+    return pickWithLockedFeature(this, point, layerIds, tolerance)
   }
 
   /** The read-only features opened for editing once (unlockOnce) */
@@ -1014,7 +1001,7 @@ export class MaidEngine {
   unlockOnce(id: string) {
     if (!this.builder.isReadOnly(id) || this.builder.unlocked.has(id)) return
     this.builder.unlocked.add(id)
-    this.rebuildAll()
+    this.redrawLock([id])
     this.changed()
   }
 
@@ -1025,15 +1012,32 @@ export class MaidEngine {
   private relockUnselected() {
     const { unlocked } = this.builder
     if (unlocked.size === 0) return
-    let changed = false
+    const relocked: string[] = []
     for (const id of unlocked) {
       const nodes = id[0] === 'w' ? (this.data.way(id)?.nodes ?? []) : []
       const kept = this.selectedSet.has(id) || nodes.some((n) => this.selectedSet.has(n))
       if (kept) continue
       unlocked.delete(id)
-      changed = true
+      relocked.push(id)
     }
-    if (changed) this.rebuildAll()
+    if (relocked.length > 0) this.redrawLock(relocked)
+  }
+
+  /**
+   * Draws features whose lock changed (unlockOnce, relockUnselected) again, with the nodes of a way: its vertices are
+   * open or locked with it (build.ts isVertexFiltered). Only these, not the whole map: a lock is decided per feature, a
+   * filter change (setFilters) still builds everything.
+   */
+  private redrawLock(ids: readonly string[]) {
+    const entities: { id: string; moved: boolean }[] = []
+    for (const id of ids) {
+      entities.push({ id, moved: false })
+      if (id[0] === 'w')
+        for (const node of this.data.way(id)?.nodes ?? []) entities.push({ id: node, moved: false })
+    }
+    const { batch, remove } = this.redraw(entities)
+    this.removeFeatures(remove)
+    this.sendBatch(batch)
   }
 
   private lensState: Lens | null = null

@@ -22,11 +22,17 @@ const PRIORITY: Record<string, number> = {
   [SOURCES.areas]: 3, [EDIT_SOURCES.areas]: 3, [SELECT_SOURCES.areas]: 3,
 } // prettier-ignore
 
-function pickBest(features: MapGeoJSONFeature[]) {
+const priorityOf = (f: MapGeoJSONFeature) => PRIORITY[f.source] ?? 9
+
+/** The feature that comes first in the priority; the first of the query among equals */
+function bestOf(features: readonly MapGeoJSONFeature[]) {
   let best: MapGeoJSONFeature | undefined
-  for (const f of features) {
-    if (!best || (PRIORITY[f.source] ?? 9) < (PRIORITY[best.source] ?? 9)) best = f
-  }
+  for (const f of features) if (!best || priorityOf(f) < priorityOf(best)) best = f
+  return best
+}
+
+function pickBest(features: MapGeoJSONFeature[]) {
+  const best = bestOf(features)
   return (best && featureId(best)) ?? null
 }
 
@@ -93,6 +99,44 @@ function lockedOwner(engine: PickHost, id: string): string {
   if (id[0] !== 'n') return id
   const ways = engine.data.nodeWays.get(id) ?? []
   return ways.find((way) => engine.isLockedFeature(way)) ?? id
+}
+
+/**
+ * What a pointer at this pixel lands on, the read-only features included, from one query (it runs on every pointer
+ * move): the editable feature `pickFeature` gives, or the read-only one (as `pickLockedFeature`) when it comes first in
+ * the priority. Equal priority: the editable one. A read-only road over an editable landuse area is the road.
+ */
+export function pickWithLockedFeature(
+  engine: PickHost,
+  point: { x: number; y: number },
+  layerIds: string[],
+  tolerance: number,
+): { id: string | null; locked: string | null } {
+  const { map } = engine
+  if (!map) return { id: null, locked: null }
+  const features = map.queryRenderedFeatures(
+    [
+      [point.x - tolerance, point.y - tolerance],
+      [point.x + tolerance, point.y + tolerance],
+    ],
+    { layers: layerIds },
+  )
+  const editable = bestOf(
+    features.filter((f) => {
+      const id = featureId(f)
+      return id === undefined || !engine.isUnpickable(id)
+    }),
+  )
+  const locked = bestOf(
+    features.filter((f) => {
+      const id = featureId(f)
+      return id !== undefined && engine.isLockedFeature(id)
+    }),
+  )
+  const lockedId = locked && featureId(locked)
+  if (lockedId && (!editable || priorityOf(locked) < priorityOf(editable)))
+    return { id: null, locked: lockedOwner(engine, lockedId) }
+  return { id: (editable && featureId(editable)) ?? null, locked: null }
 }
 
 export function pickAllFeatures(
