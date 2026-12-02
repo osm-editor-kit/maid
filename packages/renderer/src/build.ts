@@ -15,6 +15,7 @@ import {
   lensStyle,
   scaleAlpha,
   resolveWayStyle,
+  streetAreaLook,
   tagClasses,
   wayLayer,
   type Lens,
@@ -377,7 +378,9 @@ function partialFeature(
     hw: area.shadow.width,
     hwl: area.shadow.widthLow,
   }
-  if (stroke.color) props.sc = stroke.color
+  const street = barrier ? undefined : streetAreaLook(tags)
+  if (street) props.sc = street.stroke
+  else if (stroke.color) props.sc = stroke.color
   const sd = dashKey(stroke.dash, stroke.width)
   if (sd) props.sd = sd
   // the length the spaced glyphs ask for (layers.ts longEnough): without it a long outline had its middle glyph alone.
@@ -439,9 +442,13 @@ function areaFeature(
   if (stroke.color) props.sc = stroke.color
   const sd = dashKey(stroke.dash, stroke.width)
   if (sd) props.sd = sd
-  if (style.fill) {
-    props.fc = style.fill
-    props.fo = style.fill.replace(/rgba\(([^,]+),([^,]+),([^,]+),[^)]+\)/, 'rgb($1,$2,$3)')
+  // street space mapped as an area: Maid's own outline and fill, as a building's (iD has no look for it)
+  const street = outline === 'area' ? streetAreaLook(tags) : undefined
+  if (street) props.sc = street.stroke
+  const fill = street?.fill ?? style.fill
+  if (fill) {
+    props.fc = fill
+    props.fo = fill.replace(/rgba\(([^,]+),([^,]+),([^,]+),[^)]+\)/, 'rgb($1,$2,$3)')
   }
   const label = mapLabelOf(tags)
   if (label) props.name = label

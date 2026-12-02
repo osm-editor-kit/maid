@@ -273,6 +273,21 @@ export const paths: Filter = {
   kind: 'category',
 }
 
+/**
+ * Street space mapped as areas (`area:highway=*`): carriageways, junctions, footways, cycle lanes, traffic islands.
+ * Maid's own category, iD has none (it puts them in `others`), so that a person who maps street space can lock or
+ * hide these areas apart from the roads they lie under (Tobias, 2026-12-02). `area:highway` is not `highway`, so the
+ * road categories never take these areas; the order of the list does not matter for that (categories, not rules).
+ */
+export const streetAreas: Filter = {
+  id: 'area_highway',
+  label: 'Street Areas',
+  match: { 'area:highway': '*' },
+  geometry: ['line', 'area', 'relation'],
+  state: 'editable',
+  kind: 'category',
+}
+
 /** iD's `rail`: a railway or a railway landuse, but not on a road or path, and not `railway=disused` and the like */
 function isRail(tags: Tags) {
   return (
@@ -447,7 +462,8 @@ export const others: Filter = {
   kind: 'fallback',
 }
 
-/** iD's categories, with `points` split into `shops` and the other points. All editable but `boundaries`, which every
+/** iD's categories, with `points` split into `shops` and the other points, and Maid's `area_highway` after the roads
+ * and paths. All editable but `boundaries`, which every
  * Maid starts hidden (Tobias, 2026-11-12): they cross the streets one edits and are rarely what one came for. The order is the order of iD's list; it does not change which categories an object is in. */
 export const defaultFilters: Filter[] = [
   pastFuture,
@@ -461,6 +477,7 @@ export const defaultFilters: Filter[] = [
   trafficRoads,
   serviceRoads,
   paths,
+  streetAreas,
   rail,
   buildings,
   boundaries,

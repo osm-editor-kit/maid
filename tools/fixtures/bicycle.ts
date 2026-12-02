@@ -534,6 +534,68 @@ function sidepaths(west: number, east: number, top: number, firstId: number) {
   return { elements, last: id }
 }
 
+/**
+ * Street space as areas (`area:highway`), for their look and their filter: road C runs west to east as a line, its
+ * carriageway is an area around it up to a junction square (`junction=yes`, as Berlin maps its crossings), with a cycle
+ * lane area and a footway area on the north side, a footway area on the south side and a traffic island in the
+ * junction. The areas share their edges, as mapped street space does.
+ */
+function streetAreas(west: number, east: number, centre: number, firstId: number) {
+  const elements: Element[] = []
+  let id = firstId
+  const nodes = new Map<string, number>()
+  const node = (lon: number, lat: number) => {
+    const key = `${round(lon)},${round(lat)}`
+    const known = nodes.get(key)
+    if (known !== undefined) return known
+    elements.push({ type: 'node', id: ++id, lat: round(lat), lon: round(lon), version: 1 })
+    nodes.set(key, id)
+    return id
+  }
+  /** A closed way around the box from (w, s) to (e, n), counter-clockwise */
+  const box = (w: number, s: number, e: number, n: number, tags: Record<string, string>) => {
+    const ring = [node(w, s), node(e, s), node(e, n), node(w, n)]
+    elements.push({ type: 'way', id: ++id, nodes: [...ring, ring[0]!], version: 1, tags })
+  }
+  const split = east - 0.0008
+  const lat = (metres: number) => centre + metres * 0.000009
+  const roadNodes = [west, (west + split) / 2, split].map((lon) => node(lon, centre))
+  elements.push({
+    type: 'way',
+    id: ++id,
+    nodes: roadNodes,
+    version: 1,
+    tags: { highway: 'secondary', name: 'S road C with street areas' },
+  })
+  box(west, lat(-5), split, lat(5), {
+    'area:highway': 'secondary',
+    name: 'S carriageway of road C',
+  })
+  box(split, lat(-5), east, lat(5), {
+    'area:highway': 'secondary',
+    junction: 'yes',
+    name: 'S junction of road C',
+  })
+  box(west, lat(5), split, lat(7), {
+    'area:highway': 'cycleway',
+    name: 'S cycle lane north of road C',
+  })
+  box(west, lat(7), split, lat(10), {
+    'area:highway': 'footway',
+    name: 'S footway north of road C',
+  })
+  box(west, lat(-10), split, lat(-5), {
+    'area:highway': 'footway',
+    name: 'S footway south of road C',
+  })
+  const middle = (split + east) / 2
+  box(middle - 0.00003, lat(-1.5), middle + 0.00003, lat(1.5), {
+    'area:highway': 'traffic_island',
+    name: 'S traffic island',
+  })
+  return { elements, last: id }
+}
+
 if (import.meta.main) {
   const failures: string[] = []
   for (const item of [...PATHS, ...ROADS, ...DIRECTIONS]) {
@@ -554,11 +616,13 @@ if (import.meta.main) {
   const roads = column(ROADS, 13.3033, 13.3053, 0.0003, paths.last)
   const directions = column(DIRECTIONS, 13.3065, 13.3085, 0.0003, roads.last)
   const besideRoads = sidepaths(13.3093, 13.3113, round(scene.bbox[3] - 0.0003), directions.last)
+  const street = streetAreas(13.3093, 13.3113, round(scene.bbox[3] - 0.0018), besideRoads.last)
   const elements = [
     ...paths.elements,
     ...roads.elements,
     ...directions.elements,
     ...besideRoads.elements,
+    ...street.elements,
   ]
   // nodes first, then ways, as the OSM API answers
   elements.sort((a, b) => (a.type === b.type ? a.id - b.id : a.type === 'node' ? -1 : 1))

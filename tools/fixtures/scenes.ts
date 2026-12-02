@@ -57,7 +57,7 @@ export const SCENES: Scene[] = [
   {
     name: 'bicycle',
     description:
-      'Made-up test cases of bicycle infrastructure: every TILDA category and subcategory on its own way, paths on the left, road sides in the middle, riding directions (oneway=-1) right of them, cycle paths beside roads at the far right',
+      'Made-up test cases of bicycle infrastructure: every TILDA category and subcategory on its own way, paths on the left, road sides in the middle, riding directions (oneway=-1) right of them, cycle paths beside roads and street areas (area:highway) at the far right',
     bbox: [13.3, 52.6, 13.3115, 52.6045],
     center: [13.3045, 52.60225],
     zoom: 18,

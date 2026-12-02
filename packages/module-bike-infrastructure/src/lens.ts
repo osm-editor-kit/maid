@@ -3,7 +3,13 @@
  * and its chosen legend (`bikeLegend`). The lines themselves are drawn by the map content (BikeInfraOnMap), with or
  * without this lens: a lens restyles the features of the OSM data only.
  */
-import type { Lens, LensLegend, LensLegendEntry } from '@osm-editor-kit/maid-style'
+import {
+  STREET_AREA_VALUES,
+  type Lens,
+  type LensLegend,
+  type LensLegendEntry,
+  type LensRule,
+} from '@osm-editor-kit/maid-style'
 import { GROUPS, type GroupId } from './groups.ts'
 import { m } from './messages.ts'
 import { BIKE_LENS_ID } from './shown.ts'
@@ -49,12 +55,40 @@ export const bikeLegend: LensLegend = {
       { label: m.legend_sidepath(), color: '#174ed9', casing: true, kerbs: true },
       { label: m.legend_separate(), color: '#174ed9', width: 1.5, dash: [1, 2], road: true },
       { label: m.legend_sign(), color: '#174ed9', casing: true, sign: true },
+      { label: m.legend_street_areas(), color: STREET_AREA_GREY, width: 1.5 },
     ]
   },
   get note() {
     return m.legend_note()
   },
 }
+
+/** The outline of a street area (`area:highway`) in this style: a grey that stays under the coloured lines */
+const STREET_AREA_GREY = 'rgb(125, 125, 135)'
+
+/**
+ * Street space mapped as areas (`area:highway`), drawn like the buildings: a thin outline and a light fill, in greys
+ * with a hint of the kind (footways warmer, cycle lanes cooler), so they read as areas on aerial imagery and never
+ * compete with the colours of the bicycle lines, which the map content draws above every area (Tobias, 2026-12-02).
+ */
+const streetAreaRules: LensRule[] = [
+  {
+    match: { 'area:highway': STREET_AREA_VALUES.carriageway },
+    color: STREET_AREA_GREY,
+    fillOpacity: 0.25,
+  },
+  {
+    match: { 'area:highway': STREET_AREA_VALUES.cycleway },
+    color: 'rgb(130, 145, 170)',
+    fillOpacity: 0.25,
+  },
+  {
+    match: { 'area:highway': STREET_AREA_VALUES.footway },
+    color: 'rgb(170, 150, 135)',
+    fillOpacity: 0.25,
+  },
+  { match: { 'area:highway': true }, color: 'rgb(140, 160, 135)', fillOpacity: 0.25 },
+]
 
 export const bikeInfrastructureLens: Lens = {
   id: BIKE_LENS_ID,
@@ -68,10 +102,12 @@ export const bikeInfrastructureLens: Lens = {
   geometry: ['line', 'area'],
   rest: 'dim',
   // roads and paths keep their own look: the lens only dims everything else, the lines are the map content's.
-  // Buildings keep theirs too: dimmed to a quarter they vanish on aerial imagery (as in the parking lens).
+  // Buildings keep theirs too: dimmed to a quarter they vanish on aerial imagery (as in the parking lens). Street
+  // areas get a calm grey look of their own (streetAreaRules).
   rules: [
     { match: { building: true }, opacity: 1 },
     { match: { highway: true }, opacity: 1 },
+    ...streetAreaRules,
   ],
   halo: sideReach,
 }

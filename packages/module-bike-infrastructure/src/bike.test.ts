@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { createPresets, withChanges } from '@osm-editor-kit/maid-presets'
 import { defaultPresetData } from '@osm-editor-kit/maid-presets/default'
+import { lensStyle } from '@osm-editor-kit/maid-style'
 import { processBikelanes } from '@tilda-geo/bicycle-infrastructure'
 import { bikeCollection, type GraphEntity, type GraphLike } from './collect.ts'
 import { bikeWayFeatures, signParts, signPoint, signRotation, type BikeWay } from './features.ts'
@@ -318,16 +319,27 @@ describe('layers', () => {
 describe('lens', () => {
   test('the chosen legend: each group, then the shapes; the lens keeps the highways', () => {
     const entries = bikeInfrastructureLens.legend?.entries ?? []
-    expect(entries).toHaveLength(GROUPS.length + 4)
+    expect(entries).toHaveLength(GROUPS.length + 5)
     expect(entries.filter((entry) => entry.road).map((entry) => entry.color)).toEqual([
       '#0098f0',
       '#174ed9',
     ])
     expect(entries.some((entry) => entry.kerbs)).toBe(true)
-    expect(bikeInfrastructureLens.rules).toEqual([
+    expect(bikeInfrastructureLens.rules.slice(0, 2)).toEqual([
       { match: { building: true }, opacity: 1 },
       { match: { highway: true }, opacity: 1 },
     ])
+  })
+
+  test('street areas (area:highway) get a grey outline and a light fill, a hint of their kind', () => {
+    const look = (tags: Record<string, string>) => lensStyle(bikeInfrastructureLens, tags, 'area')
+    const junction = look({ 'area:highway': 'primary', junction: 'yes' })
+    expect(junction).toEqual({ color: 'rgb(125, 125, 135)', fillOpacity: 0.25 })
+    expect(look({ 'area:highway': 'footway' })?.color).toBe('rgb(170, 150, 135)')
+    expect(look({ 'area:highway': 'cycleway' })?.color).toBe('rgb(130, 145, 170)')
+    expect(look({ 'area:highway': 'traffic_island' })?.color).toBe('rgb(140, 160, 135)')
+    // not dimmed like the rest
+    expect(look({ landuse: 'grass' })).toEqual({ opacity: 0.25 })
   })
 
   test('drawn with its own lens only, hidden in Maid standard and under another', () => {

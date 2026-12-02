@@ -89,6 +89,13 @@ describe('default filters follow iD categories', () => {
     ],
     ['a boundary relation is a boundary', { type: 'boundary' }, 'relation', 'boundaries'],
     [
+      'a junction area (area:highway) is a street area, not a traffic road',
+      { 'area:highway': 'primary', junction: 'yes' },
+      'area',
+      'area_highway',
+    ],
+    ['a footway area is a street area', { 'area:highway': 'footway' }, 'area', 'area_highway'],
+    [
       'a relation with building tags is a building; the caller picks its geometry',
       { type: 'multipolygon', building: 'yes' },
       'relation',
@@ -114,6 +121,7 @@ describe('default filters follow iD categories', () => {
       'traffic_roads',
       'service_roads',
       'paths',
+      'area_highway',
       'rail',
       'buildings',
       'boundaries',

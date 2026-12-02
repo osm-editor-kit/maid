@@ -33,5 +33,6 @@
   "legend_on_road": "Saisi sur la route (ligne centrale) : ligne fine au bord de la route, sans bordure",
   "legend_sidepath": "Le long d’une route : deux lignes fines à côté",
   "legend_sign": "Le panneau de la voie, tourné avec elle",
+  "legend_street_areas": "Espace de rue cartographié en surfaces (area:highway), en gris sous les lignes",
   "legend_note": "Une sélection : ce que ce style ajoute à l’apparence d’iD. La couleur dit qui l’utilise, la forme comment c’est cartographié."
 }

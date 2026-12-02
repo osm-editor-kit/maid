@@ -19,3 +19,4 @@ One file per decision: what we decided, why, and what we measured. Number them i
 | [0016](0016-task-progress-only-in-the-browser.md) | Task progress only in the browser; the OSM preferences sync removed (last in 9da9360) |
 | [0017](0017-line-direction-glyphs.md) | One glyph per anchor: chevrons for the riding direction, a triangle for the drawing direction (replaces 0015's hook) |
 | [0018](0018-expected-vertices-in-the-type-picker.md) | The type picker of a vertex lists what its ways expect there (the schema's `expectedVertices`) |
+| [0019](0019-street-areas.md) | Street areas (`area:highway`): a building-like look in both styles and a filter category of their own |

@@ -26,6 +26,7 @@ export {
   power,
   rail,
   serviceRoads,
+  streetAreas,
   trafficRoads,
   water,
 } from './default'
