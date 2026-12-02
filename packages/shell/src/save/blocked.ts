@@ -27,15 +27,21 @@ export function errorSentence(error: Issue): string {
 /**
  * Why edits cannot be saved in this session, if so, as the sentence the save flyout shows. The
  * errors are those of the OSM API limits rule on what is changed: the upload is refused while
- * there are any.
+ * there are any. After an upload whose answer never came, saving waits until the mapper says they checked
+ * (Mapache's guard against sending the same edits twice).
  */
 export function saveBlocked(state: {
   source: DataSource
+  /** The mock's upload trial (`config.mockUpload`): the mock answers a save without storing it */
+  mockUpload?: boolean
   loggedIn: boolean
   errors: readonly Issue[]
+  /** The last upload's outcome is unknown (unsure-upload.ts): it may be on the server already */
+  unsure?: boolean
 }): string | undefined {
   // isAutomated() is already folded into config.source: automation always has the mock
-  if (state.source === 'mock') return m.shell_save_blocked_mock()
+  if (state.source === 'mock' && !state.mockUpload) return m.shell_save_blocked_mock()
+  if (state.unsure) return m.shell_save_blocked_unsure()
   const error = state.errors.find((issue) => issue.severity === 'error')
   if (error !== undefined) return errorSentence(error)
   if (!state.loggedIn) return m.shell_save_blocked_login()

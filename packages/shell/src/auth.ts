@@ -27,6 +27,11 @@ export type AuthOptions = {
   clientId?: string
   /** The origin the OAuth app's redirect URI is registered for; the popup can only answer a tab on it */
   loginOrigin?: string
+  /**
+   * The mock's upload trial (`config.mockUpload`): this made-up mapper is logged in, without a token, and the save goes
+   * to `apiUrl`, the mock. Nothing reaches a real server, so automation may use it too.
+   */
+  pretendUser?: string
 }
 
 /** Where osm-api keeps the token after a login. One key for every server, so the token moves to a key per server. */
@@ -45,11 +50,20 @@ export type AuthState = {
 }
 
 /** The login of one editor to one server: its state, and what happens on "Log in" and "Log out" */
-export function createAuth({ id, envFile, server, apiUrl, clientId, loginOrigin }: AuthOptions) {
+export function createAuth({
+  id,
+  envFile,
+  server,
+  apiUrl,
+  clientId,
+  loginOrigin,
+  pretendUser,
+}: AuthOptions) {
   const TOKEN_KEY = `${id}:osm-token:${server}`
   const USER_KEY = `${id}:osm-user:${server}`
 
   function unavailable() {
+    if (pretendUser) return undefined
     if (isAutomated()) return m.shell_login_automated()
     if (!clientId) {
       const variable = CLIENT_ID_VARIABLE[server]
@@ -79,6 +93,7 @@ export function createAuth({ id, envFile, server, apiUrl, clientId, loginOrigin 
   }
 
   function storedUser() {
+    if (pretendUser) return pretendUser
     if (isAutomated() || !read(TOKEN_KEY)) return undefined
     return read(USER_KEY)
   }
@@ -96,13 +111,14 @@ export function createAuth({ id, envFile, server, apiUrl, clientId, loginOrigin 
   /** The `osm-api` package, set up for this server and its token. For the code that saves. */
   async function api() {
     const OSM = await import('osm-api')
-    const token = read(TOKEN_KEY)
+    const token = pretendUser ? undefined : read(TOKEN_KEY)
     OSM.configure({ apiUrl, authHeader: token ? `Bearer ${token}` : undefined })
     return OSM
   }
 
   /** Opens the server's login in a popup. Only ever called from a click. */
   async function login() {
+    if (pretendUser) return
     if (holder.state.unavailable || holder.state.busy || !clientId) return
     set({ busy: true, error: undefined })
     try {

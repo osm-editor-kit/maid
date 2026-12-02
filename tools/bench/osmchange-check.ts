@@ -80,7 +80,7 @@ process.exit(
       0,
       await page.getByRole('tab', { name: 'Changes from file' }).count(),
     )
-    await fetch(`http://localhost:${PORTS.mockApi}/requests/reset`)
+    await fetch(`http://localhost:${process.env.MAID_MOCK_PORT ?? PORTS.mockApi}/requests/reset`)
     await page.getByRole('button', { name: 'Log in' }).first().click()
     report(
       'the account menu has "Load changes from a file…"',
@@ -96,7 +96,9 @@ process.exit(
       'true',
       await page.getByRole('tab', { name: 'Changes from file' }).getAttribute('aria-selected'),
     )
-    const log = (await (await fetch(`http://localhost:${PORTS.mockApi}/requests`)).json()) as {
+    const log = (await (
+      await fetch(`http://localhost:${process.env.MAID_MOCK_PORT ?? PORTS.mockApi}/requests`)
+    ).json()) as {
       path: string
     }[]
     const asked = log.map((entry) => entry.path)

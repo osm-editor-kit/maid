@@ -34,6 +34,18 @@ describe('saveBlocked', () => {
     expect(saveBlocked({ source: 'mock', loggedIn: true, errors: [] })).toContain('?api=dev')
   })
 
+  it("is open on the mock's upload trial", () => {
+    expect(
+      saveBlocked({ source: 'mock', mockUpload: true, loggedIn: true, errors: [] }),
+    ).toBeUndefined()
+  })
+
+  it('is blocked after an upload whose outcome is unknown, until the mapper has checked', () => {
+    expect(saveBlocked({ source: 'osm', loggedIn: true, errors: [], unsure: true })).toBe(
+      'The last upload may have reached the server: its answer never came. Check your changesets on the server before you upload again.',
+    )
+  })
+
   it('is open when logged in on OpenStreetMap with no errors', () => {
     expect(saveBlocked({ source: 'osm', loggedIn: true, errors: [] })).toBeUndefined()
   })

@@ -45,7 +45,7 @@ Read on 2026-12-02 at Mapache `6099a4565` (release 2026.12.2), pinned in `tools/
 | Before upload | Chips by created, modified, deleted; old shape on hover; Upload says why it is off | Save flyout with block reasons and warnings |
 | Changeset comment | Suggested from the changes ("Added 3 buildings…") | Suggested from earlier comments, as iD |
 | Upload a part | "Only the selection" | Everything |
-| Conflicts | Three-way merge per tag, position, nodes, members | Server message; three-way merge only for `.osc` files |
+| Conflicts | Three-way merge per tag, position, nodes, members | Three-way merge on save and for `.osc` files, one core (2026-12-02, [save-conflicts](save-conflicts.md)) |
 | History | Clickable list of steps with tag diffs | Undo and redo |
 | Notes | Create, comment, resolve | Read only |
 | Tasks | Tasking Manager boundary as a layer, warns about changes outside it | Tasking Manager, MapRoulette, private task lists |
@@ -59,7 +59,7 @@ Ranked by what they bring a mapper against their size in a web editor.
 1. **Command palette (Ctrl+K).** One box for commands, presets, ids, coordinates and places; commands that cannot run stay in the list, greyed with their reason. Maid's `Command` objects (`packages/shell/src/commands.ts`) already carry the reason, shortcut and preview a palette needs. *Medium.* Design: [command-palette.md](command-palette.md).
 2. **Review before upload, on the map.** Chips for created / modified / deleted filter the list; hovering a changed object draws its old shape over the new one. This is the last chance to catch a stray node drag. Maid has the flyout and the edit highlight (key G) to build on. *Medium.*
 3. **A changeset comment written from the changes.** "Added 3 buildings, 1 bench; edited 2 residential roads", in the mapper's language; typing replaces it, a button brings it back. *Small.*
-4. **Conflict merge on a normal save.** Today a conflict leaves the mapper with the server's message. Maid already has three-way merge code for `.osc` files (`packages/module-osmchange/src/merge.ts`). *Medium.*
+4. **Conflict merge on a normal save.** Today a conflict leaves the mapper with the server's message. Maid already has three-way merge code for `.osc` files (`packages/module-osmchange/src/merge.ts`). *Medium.* **Done 2026-12-02:** one merge core for both, [save-conflicts](save-conflicts.md), [ADR 0020](../adr/0020-one-merge-core-for-save-and-osmchange.md).
 5. **Opening hours as a week calendar**, with Mapache's rule that a value it cannot show is left untouched. `opening_hours` is one of the most error-prone tags. *Medium.*
 6. **History list.** The steps of the session with their tag changes; a click goes back to that point. It shows what an undo will take back. *Medium.*
 7. **Tag wiki card** on a key or field label: description, status, usage, implied tags. Maid has the wiki service for Wikidata fields already. *Small to medium; the wiki is OSM infrastructure, so tests use a fixture.*

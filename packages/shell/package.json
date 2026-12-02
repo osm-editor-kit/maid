@@ -14,6 +14,7 @@
     "@osm-editor-kit/maid-filters": "workspace:*",
     "@osm-editor-kit/maid-i18n": "workspace:*",
     "@osm-editor-kit/maid-journal": "workspace:*",
+    "@osm-editor-kit/maid-merge": "workspace:*",
     "@osm-editor-kit/maid-model": "workspace:*",
     "@osm-editor-kit/maid-module-lenses": "workspace:*",
     "@osm-editor-kit/maid-module-notes": "workspace:*",

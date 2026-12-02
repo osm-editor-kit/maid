@@ -20,3 +20,4 @@ One file per decision: what we decided, why, and what we measured. Number them i
 | [0017](0017-line-direction-glyphs.md) | One glyph per anchor: chevrons for the riding direction, a triangle for the drawing direction (replaces 0015's hook) |
 | [0018](0018-expected-vertices-in-the-type-picker.md) | The type picker of a vertex lists what its ways expect there (the schema's `expectedVertices`) |
 | [0019](0019-street-areas.md) | Street areas (`area:highway`): a building-like look in both styles and a filter category of their own |
+| [0020](0020-one-merge-core-for-save-and-osmchange.md) | One merge core (`packages/merge`) for the save's conflicts and osmChange files; existence as a part, "all mine" / "all theirs", the unsure-upload guard, the mock's upload trial |

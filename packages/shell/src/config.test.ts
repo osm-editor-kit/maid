@@ -42,6 +42,16 @@ describe('readConfig', () => {
     expect(config.apiUrl).toMatch(/^http:\/\/localhost:\d+\/s\/small$/)
   })
 
+  test('the upload trial: only with the mock, from the mock under /u', () => {
+    const trial = readConfig(at('?mockUpload=1'), local)
+    expect(trial.mockUpload).toBe(true)
+    expect(trial.apiUrl).toMatch(/^http:\/\/localhost:\d+\/u\/small$/)
+    const real = readConfig(at('?api=dev&mockUpload=1'), local)
+    expect(real.mockUpload).toBe(false)
+    expect(real.apiUrl).toBe(DEV_API)
+    expect(readConfig(at(''), local).mockUpload).toBe(false)
+  })
+
   test('a deployed build without a URL: OpenStreetMap, its login, and the server choice', () => {
     const config = readConfig(at(''), deployed)
     expect(config.source).toBe('osm')

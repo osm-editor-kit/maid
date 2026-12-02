@@ -895,3 +895,20 @@ Decision: [ADR 0017](../adr/0017-line-direction-glyphs.md), overview: [docs/desi
       **Test for Tobias:** `bun run dev`, <http://localhost:5173/?scene=small>, click a corner of a house and open the
       type: "Typisch an dieser Stelle" shows Eingang / Ausgang on top; type "e": it is first. On a power line (scene
       `dense` has a `power=minor_line`) the poles and the street lamp come first.
+
+### Save conflicts: a three-way merge instead of the server's message (2026-12-02)
+
+- [x] 2026-12-02: a save that meets a conflict (409 "Version mismatch") reads the current versions of everything it
+      changes, merges each with the loaded version as the base, asks only where both sides changed the same part
+      (a tag, a position, a way's nodes, a relation's members, deleted on one side), with "Mine" / "Server" per
+      question and "All mine" / "All from the server", and uploads again; the merge is one undo step. One merge core
+      for the save and osmChange files (`packages/merge`, [ADR 0020](../adr/0020-one-merge-core-for-save-and-osmchange.md),
+      [research](../research/save-conflicts.md), compared with Mapache). An upload without an answer blocks saving
+      until the mapper checked their changesets. The mock's upload trial (`?mockUpload=1`) answers uploads with a
+      conflict on purpose and stores nothing. `bun run check`; `check-save-conflict` 15 ok.
+      **Test for Tobias:** `bun run dev`, open <http://localhost:5173/?scene=small&mockUpload=1> (a made-up mapper is
+      logged in; nothing leaves your machine). Set `wheelchair=no` on the City Toilette (node 364123000), add
+      `material=wood` to the bench node 7599871980, set `lit=no` on footway 25397511. Save, write a comment, upload:
+      the flyout lists the toilets' `fee` and the footway's `surface` as merged by itself and asks about `wheelchair`
+      and the bench (deleted on the server). Answer, "Merge and upload": the edits are saved.
+

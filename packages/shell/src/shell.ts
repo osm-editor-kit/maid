@@ -171,7 +171,9 @@ export function createShell(app: AppConfig) {
     id,
     envFile: app.osm?.envFile ?? `apps/${id}/.env.local`,
     server: config.loginServer,
-    apiUrl: config.loginServer === 'osm' ? OSM_API : DEV_API,
+    // the mock's upload trial saves to the mock, as a made-up mapper (config.mockUpload)
+    apiUrl: config.mockUpload ? config.apiUrl : config.loginServer === 'osm' ? OSM_API : DEV_API,
+    ...(config.mockUpload ? { pretendUser: 'Mock mapper' } : {}),
     clientId:
       (config.loginServer === 'osm' ? app.osm?.clientId : app.osm?.devClientId) || undefined,
     // a deployed build logs in from the origin it is served from (its redirect is origin + base + land.html);

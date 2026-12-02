@@ -249,3 +249,76 @@ describe('mock Postpass', () => {
     expect((await ask('SELECT * FROM postpass_point')).status).toBe(400)
   })
 })
+
+describe('the upload trial (/u/<scene>) and multi fetches', () => {
+  const toilets = 364123000
+  const bench = 7599871980
+  const osmChange = (modify: string, del = '') =>
+    `<osmChange version="0.6"><create/><modify>${modify}</modify><delete if-unused="true">${del}</delete></osmChange>`
+
+  test('a multi fetch answers the fixture under /s and the newer versions under /u', async () => {
+    const plain = await (await get(`/s/small/api/0.6/nodes.json?nodes=${toilets},${bench}`)).json()
+    expect(plain.elements.map((e: { version: number }) => e.version)).toEqual([22, 2])
+    const trial = await (await get(`/u/small/api/0.6/nodes.json?nodes=${toilets},${bench}`)).json()
+    expect(trial.elements[0]).toMatchObject({ version: 23, tags: { fee: 'no', wheelchair: 'yes' } })
+    expect(trial.elements[1]).toEqual({ type: 'node', id: bench, version: 3, visible: false })
+    expect((await get('/s/small/api/0.6/nodes.json?nodes=1')).status).toBe(404)
+  })
+
+  test('the map stays the fixture under /u, and a deleted element is 410 Gone', async () => {
+    const res = await get('/u/small/api/0.6/map.json?bbox=13.398,52.386,13.399,52.387')
+    const found = (await res.json()).elements.find((e: { id: number }) => e.id === toilets)
+    expect(found.version).toBe(22)
+    expect((await get(`/u/small/api/0.6/node/${bench}.json`)).status).toBe(410)
+  })
+
+  test('an upload of an old version is a 409 as the API words it; nothing is stored', async () => {
+    await get('/uploads/reset')
+    expect(await (await get('/u/small/api/0.6/changeset/create', { method: 'PUT' })).text()).toBe(
+      '1',
+    )
+    const res = await get('/u/small/api/0.6/changeset/1/upload', {
+      method: 'POST',
+      body: osmChange(
+        `<node id="${toilets}" version="22" changeset="1" lat="52.4" lon="13.4"><tag k="wheelchair" v="no"/></node>`,
+      ),
+    })
+    expect(res.status).toBe(409)
+    expect(await res.text()).toBe(
+      `Version mismatch: Provided 22, server had: 23 of Node ${toilets}`,
+    )
+    const uploads = await (await get('/uploads')).json()
+    expect(uploads).toEqual([
+      {
+        create: [],
+        modify: [{ type: 'node', id: toilets, version: 22, tags: { wheelchair: 'no' } }],
+        delete: [],
+      },
+    ])
+  })
+
+  test('an upload at the server versions is answered with a diffResult, gzipped too', async () => {
+    const body = osmChange(
+      `<node id="${toilets}" version="23" changeset="1" lat="52.4" lon="13.4"><tag k="a&amp;b" v="x"/></node>`,
+    )
+    const res = await get('/u/small/api/0.6/changeset/1/upload', {
+      method: 'POST',
+      headers: { 'Content-Encoding': 'gzip' },
+      body: Bun.gzipSync(new TextEncoder().encode(body)),
+    })
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toStartWith('application/xml')
+    expect(await res.text()).toContain(
+      `<node old_id="${toilets}" new_id="${toilets}" new_version="24"/>`,
+    )
+    const uploads = await (await get('/uploads')).json()
+    expect(uploads.at(-1).modify[0].tags).toEqual({ 'a&b': 'x' })
+    expect((await get('/u/small/api/0.6/changeset/1/close', { method: 'PUT' })).status).toBe(200)
+  })
+
+  test('writes stay refused outside the trial', async () => {
+    expect(
+      (await get('/s/small/api/0.6/changeset/1/upload', { method: 'POST', body: '' })).status,
+    ).toBe(405)
+  })
+})

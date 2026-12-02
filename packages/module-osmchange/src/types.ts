@@ -3,24 +3,16 @@
  * current state and the base version are all compared in this shape (the OSM API's JSON).
  */
 
-export type ElementType = 'node' | 'way' | 'relation'
+import type { OsmElement } from '@osm-editor-kit/maid-merge'
 
-export type Tags = Readonly<Record<string, string>>
-
-export type Member = { readonly type: ElementType; readonly ref: number; readonly role: string }
-
-/** One element as the OSM API's JSON has it. A file's new element has a negative id. */
-export type OsmElement = {
-  readonly type: ElementType
-  readonly id: number
-  /** Absent for a new element, and in a file that does not give it */
-  readonly version?: number
-  readonly tags: Tags
-  readonly lat?: number
-  readonly lon?: number
-  readonly nodes?: readonly number[]
-  readonly members?: readonly Member[]
-}
+// the element shape is the merge core's, shared with the save
+export {
+  keyOf,
+  type ElementType,
+  type Member,
+  type OsmElement,
+  type Tags,
+} from '@osm-editor-kit/maid-merge'
 
 export type ChangeAction = 'create' | 'modify' | 'delete'
 
@@ -54,9 +46,4 @@ export type ServerState = {
 export type Message = {
   readonly id: string
   readonly values?: Readonly<Record<string, string | number>>
-}
-
-/** The editor's id of an element: `n123`, `w-1` */
-export function keyOf(type: ElementType, id: number) {
-  return `${type[0]}${id}`
 }

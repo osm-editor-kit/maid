@@ -37,7 +37,8 @@ const numberOf = (id: string) => Number.parseInt(OsmEntity.toOSM(id), 10)
 
 const RANK = { node: 0, way: 1, relation: 2 }
 
-function element(entity: OsmEntity): ChangeElement | undefined {
+/** One entity in the shape of an upload; undefined for a node without a place, which the model only has half loaded */
+export function elementOf(entity: OsmEntity): ChangeElement | undefined {
   const base = { id: numberOf(entity.id), version: entity.version ?? 0, tags: { ...entity.tags } }
   if (entity instanceof OsmNode) {
     // a node without a place cannot exist on the server; the model only has them half-loaded
@@ -61,7 +62,7 @@ function element(entity: OsmEntity): ChangeElement | undefined {
 
 function elements(entities: OsmEntity[], order: 1 | -1): ChangeElement[] {
   return entities
-    .map(element)
+    .map(elementOf)
     .filter((e) => e !== undefined)
     .sort((a, b) => order * (RANK[a.type] - RANK[b.type]) || a.id - b.id)
 }

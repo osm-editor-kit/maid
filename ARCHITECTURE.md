@@ -41,7 +41,7 @@ reports/             output of benchmarks and checks (mostly git-ignored)
 | Layer | Packages | What they hold |
 | --- | --- | --- |
 | Data | `model`, `journal` | Entities, graph, history and undo, spatial index (ported from Rapid, [chapter](docs/architecture/05-data-store.md)); unsaved edits in IndexedDB |
-| Headless rules | `presets`, `filters`, `validation`, `operations`, `routing` | Presets on the iD tagging schema, editable/read-only/hidden filters, validation rules and fixes, edit operations, the reroute router. No React, no map |
+| Headless rules | `presets`, `filters`, `validation`, `operations`, `routing`, `merge` | Presets on the iD tagging schema, editable/read-only/hidden filters, validation rules and fixes, edit operations, the reroute router, the three-way merge of the save and the osmChange module. No React, no map |
 | Core | `core` | `createEditor`, `defineModule`, registries for extension points, hooks, module URL parameters, fetching |
 | Map | `renderer`, `style` | Features to MapLibre layers, drawing and dragging (the engine), iD's look as data |
 | Interface | `ui`, `shell`, `i18n` | Components and inspector fields; the shell that mounts an app; Paraglide texts |

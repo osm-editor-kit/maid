@@ -10,7 +10,14 @@ import {
 import type { UploadResult } from 'osm-api'
 import type { DataSource } from '../config.ts'
 import type { UploadInfo } from '../hooks'
-import { pendingChange, uploadEdits } from './save.ts'
+import {
+  applyConflict,
+  conflictResolution,
+  pendingChange,
+  SaveConflict,
+  uploadEdits,
+} from './save.ts'
+import { unsureUpload } from './unsure-upload.ts'
 
 type Upload = { tags: Record<string, string>; diff: ReturnType<typeof pendingChange> }
 type Shelled = Parameters<typeof uploadEdits>[0]
@@ -26,6 +33,11 @@ function setUp(
     selectBench?: boolean
     brand?: string
     version?: string
+    mockUpload?: boolean
+    /** What each upload throws, in turn, before the uploads that go through */
+    errors?: unknown[]
+    /** The elements the server answers a multi fetch with */
+    server?: unknown[]
   } = {},
 ) {
   const context = new ModelContext()
@@ -40,9 +52,14 @@ function setUp(
   // the hooks the upload runs, by name (hooks.ts)
   const hookRuns: string[] = []
   const hookArgs: unknown[][] = []
+  const fetched: string[] = []
   const editor = {
     context,
     history,
+    fetch: async (url: string) => {
+      fetched.push(url)
+      return Response.json({ version: '0.6', elements: options.server ?? [] })
+    },
     registry: () => ({ list: () => [] }),
     hooks: {
       run: (name: string, ...args: unknown[]) => {
@@ -68,23 +85,31 @@ function setUp(
     uploadChangeset: async (tags: Record<string, string>, diff: Upload['diff']) => {
       uploads.push({ tags, diff })
       if (options.fail) throw new Error('The element was changed by someone else')
+      const error = options.errors?.shift()
+      if (error !== undefined) throw error
       return answer
     },
   }
   const engine = {
+    merge: () => undefined,
     selection: options.selectBench ? [bench.id] : [],
     reloadAfterUpload: (selection: readonly string[], delayMs: number) =>
       reloads.push({ selection: [...selection], delayMs }),
   }
   const shell = {
-    config: { source: options.source ?? 'dev', loginServer: 'dev' },
+    config: {
+      source: options.source ?? 'dev',
+      loginServer: 'dev',
+      apiUrl: 'https://api.example',
+      mockUpload: options.mockUpload ?? false,
+    },
     editor,
     engine,
     auth: { api: async () => OSM, getState: () => ({ user: 'Mapper' }) },
     brand: { name: options.brand ?? 'Maid Parking' },
     version: options.version ?? '0.1.0',
   } as unknown as Shelled
-  return { editor, history, context, shell, uploads, reloads, hookRuns, hookArgs }
+  return { editor, history, context, shell, uploads, reloads, hookRuns, hookArgs, fetched }
 }
 
 describe('uploadEdits', () => {
@@ -161,5 +186,74 @@ describe('uploadEdits', () => {
     expect(uploads).toEqual([])
     expect(history.hasChanges()).toBe(true)
     expect(reloads).toEqual([])
+  })
+
+  it("uploads on the mock's upload trial", async () => {
+    const { shell, uploads } = setUp({ source: 'mock', mockUpload: true })
+    await uploadEdits(shell, { comment: 'Trial' })
+    expect(uploads).toHaveLength(1)
+  })
+
+  it('marks the outcome unknown when no answer came, and clears it after an upload that went through', async () => {
+    const { shell } = setUp({ errors: [new TypeError('Failed to fetch')] })
+    expect(uploadEdits(shell, { comment: 'Lost' })).rejects.toThrow('Failed to fetch')
+    await Bun.sleep(0)
+    expect(unsureUpload.get()).toBe(true)
+    await uploadEdits(shell, { comment: 'Again' })
+    expect(unsureUpload.get()).toBe(false)
+  })
+})
+
+describe('a save that meets a conflict', () => {
+  const conflict = Object.assign(
+    new Error('OSM API: Version mismatch: Provided 3, server had: 4 of Node 1'),
+    { cause: 409 },
+  )
+  // someone tagged n1 since it was loaded; here it was moved
+  const server = [
+    { type: 'node', id: 1, version: 4, lat: 52, lon: 13, tags: { amenity: 'post_box' } },
+  ]
+
+  it('reads the current versions, merges, writes one undo step, and uploads with the server version', async () => {
+    const { editor, history, shell, uploads, fetched } = setUp({ errors: [conflict], server })
+    const failed = await uploadEdits(shell, { comment: 'Moved' }).catch((error: unknown) => error)
+    expect(failed).toBeInstanceOf(SaveConflict)
+    const { session } = failed as SaveConflict
+    // one multi fetch for the changed node; the new bench is not on the server
+    expect(fetched).toEqual(['https://api.example/api/0.6/nodes.json?nodes=1'])
+    expect(history.hasChanges()).toBe(true)
+
+    const resolution = conflictResolution(editor, session, {})
+    expect(resolution.questions).toEqual([])
+    expect(resolution.notes).toEqual([
+      { element: 'n1', code: 'server_tags', values: { keys: 'amenity' } },
+    ])
+    const steps = history.index
+    expect(applyConflict(editor, session, {})).toBe(true)
+    expect(history.index).toBe(steps + 1)
+    expect(history.getUndoAnnotation()).toBe("Merged with the server's changes")
+
+    await uploadEdits(shell, { comment: 'Moved' }, session.known)
+    expect(uploads[1]?.diff.modify).toEqual([
+      { type: 'node', id: 1, version: 4, lat: 52.05, lon: 13.1, tags: { amenity: 'post_box' } },
+    ])
+  })
+
+  it('writes nothing while a question has no answer', async () => {
+    const { editor, history, shell } = setUp({
+      errors: [conflict],
+      // moved far away on the server too: a question about the position
+      server: [{ type: 'node', id: 1, version: 4, lat: 51, lon: 12, tags: {} }],
+    })
+    const { session } = (await uploadEdits(shell, { comment: 'Moved' }).catch(
+      (error: unknown) => error,
+    )) as SaveConflict
+    expect(conflictResolution(editor, session, {}).questions.map((q) => q.id)).toEqual([
+      'n1:position',
+    ])
+    const steps = history.index
+    expect(applyConflict(editor, session, {})).toBe(false)
+    expect(history.index).toBe(steps)
+    expect(applyConflict(editor, session, { 'n1:position': 'theirs' })).toBe(true)
   })
 })

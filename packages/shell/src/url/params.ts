@@ -141,6 +141,12 @@ export const setupParams = {
   tolerance: parseAsFloat.withDefault(0),
   sourceMaxZoom: parseAsInteger.withDefault(17),
   fade: parseAsInteger.withDefault(150),
+  /**
+   * The mock's upload trial (only with the mock): the data comes from `/u/<scene>`, where a save is answered but never
+   * stored, and some elements have changed "since" the map was loaded, so the save meets a conflict
+   * (tools/mock-osm-api/upload-trial.ts). A made-up mapper is logged in. For the browser checks and for trying it.
+   */
+  mockUpload: parseAsFlag.withDefault(false),
   /** `blank`: the measure's magnifier is drawn without imagery (the browser check has none), see MapView */
   loupe: parseAsStringLiteral(['blank']),
 }

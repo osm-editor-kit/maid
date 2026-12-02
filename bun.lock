@@ -372,6 +372,14 @@
         "zod": "4.6.6",
       },
     },
+    "packages/merge": {
+      "name": "@osm-editor-kit/maid-merge",
+      "version": "0.0.0",
+      "dependencies": {
+        "fast-deep-equal": "^3.1.3",
+        "node-diff3": "^3.2.1",
+      },
+    },
     "packages/model": {
       "name": "@osm-editor-kit/maid-model",
       "version": "0.0.0",
@@ -626,6 +634,7 @@
         "@heroicons/react": "^2.2.0",
         "@osm-editor-kit/maid-core": "workspace:*",
         "@osm-editor-kit/maid-i18n": "workspace:*",
+        "@osm-editor-kit/maid-merge": "workspace:*",
         "@osm-editor-kit/maid-model": "workspace:*",
         "@osm-editor-kit/maid-renderer": "workspace:*",
         "@osm-editor-kit/maid-ui": "workspace:*",
@@ -974,6 +983,7 @@
         "@osm-editor-kit/maid-filters": "workspace:*",
         "@osm-editor-kit/maid-i18n": "workspace:*",
         "@osm-editor-kit/maid-journal": "workspace:*",
+        "@osm-editor-kit/maid-merge": "workspace:*",
         "@osm-editor-kit/maid-model": "workspace:*",
         "@osm-editor-kit/maid-module-lenses": "workspace:*",
         "@osm-editor-kit/maid-module-notes": "workspace:*",
@@ -1231,6 +1241,8 @@
     "@osm-editor-kit/maid-maproulette": ["@osm-editor-kit/maid-maproulette@workspace:packages/maproulette"],
 
     "@osm-editor-kit/maid-maproulette-app": ["@osm-editor-kit/maid-maproulette-app@workspace:apps/maid-maproulette"],
+
+    "@osm-editor-kit/maid-merge": ["@osm-editor-kit/maid-merge@workspace:packages/merge"],
 
     "@osm-editor-kit/maid-model": ["@osm-editor-kit/maid-model@workspace:packages/model"],
 

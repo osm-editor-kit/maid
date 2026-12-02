@@ -1,0 +1,35 @@
+{
+  "version": "0.6",
+  "note": "Newer versions of elements of fixtures/small, as if someone changed them after the map was loaded. Written by hand for check-save-conflict (not from OSM)",
+  "elements": [
+    {
+      "type": "node",
+      "id": 364123000,
+      "lat": 52.386553,
+      "lon": 13.3984484,
+      "version": 23,
+      "tags": {
+        "amenity": "toilets",
+        "centralkey": "eurokey",
+        "changing_table": "no",
+        "description": "hat 2 frei zugängliche Pissoirs",
+        "fee": "no",
+        "name": "City Toilette",
+        "opening_hours": "24/7",
+        "operator": "Wall",
+        "operator:wikidata": "Q1310189",
+        "toilets:wheelchair": "yes",
+        "unisex": "yes",
+        "wheelchair": "yes"
+      }
+    },
+    { "type": "node", "id": 7599871980, "version": 3, "visible": false },
+    {
+      "type": "way",
+      "id": 25397511,
+      "version": 16,
+      "nodes": [11919319553, 276797239, 3316737462, 6080185959, 13103487433],
+      "tags": { "highway": "footway", "lit": "yes", "surface": "paving_stones" }
+    }
+  ]
+}

@@ -164,11 +164,14 @@ export function readConfig(
     ? 'mock'
     : chooseSource({ url: setup.api, ...choice, servers })
   const loginServer: Server = source === 'osm' ? 'osm' : 'dev'
+  // the upload trial exists on the mock only, never on a real server
+  const mockUpload = source === 'mock' && setup.mockUpload
   const serverOptions: readonly DataSource[] = choice.deployed ? servers : ['mock', ...servers]
   return {
     scene: setup.scene,
     source,
     loginServer,
+    mockUpload,
     deployed: choice.deployed,
     serverOptions,
     serverChoice: !automated && serverOptions.length > 1,
@@ -177,7 +180,7 @@ export function readConfig(
         ? DEV_API
         : source === 'osm'
           ? OSM_API
-          : `http://localhost:${PORTS.mockApi}/s/${setup.scene}`,
+          : `http://localhost:${PORTS.mockApi}/${mockUpload ? 'u' : 's'}/${setup.scene}`,
     previewUrl:
       source === 'osm'
         ? POSTPASS_URL

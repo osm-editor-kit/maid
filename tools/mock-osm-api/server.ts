@@ -21,6 +21,9 @@
  * MapRoulette's API v2 under /maproulette/api/v2 (maproulette.ts): made-up challenges on the small scene, statuses in
  *   memory, /maproulette/reset forgets them.
  * HOT's Tasking Manager API v2 under /tasking-manager/api/v2 (tasking-manager.ts): a made-up project on the small scene.
+ * Multi fetches: /api/0.6/{nodes,ways,relations}(.json)?nodes=1,2 (the save reads current versions this way).
+ * The upload trial under /u/<scene> (upload-trial.ts, the app's `?mockUpload`): the same reads, with the newer versions
+ *   of conflicts/<scene>.json, and an upload that is answered (409 on an old version) but never stored.
  * Every other write is rejected with 405: the map data stays frozen. /requests returns a log of what was asked.
  */
 import { join } from 'node:path'
@@ -28,6 +31,14 @@ import { SCENES } from '../fixtures/scenes'
 import { PORTS } from '../ports'
 import { createMapRouletteMock } from './maproulette'
 import { answerTaskingManager } from './tasking-manager'
+import {
+  answerUpload,
+  loadConflicts,
+  parseOsmChange,
+  type TrialElement,
+  type UploadedChange,
+  uploadText,
+} from './upload-trial'
 
 type Node = { type: 'node'; id: number; lat: number; lon: number }
 type Way = { type: 'way'; id: number; nodes: number[] }
@@ -278,6 +289,9 @@ export async function loadScenes(names = SCENES.map((s) => s.name)) {
 export function createHandler(scenes: Map<string, SceneIndex>, options: { latency: number }) {
   const log: { t: number; method: string; path: string; status: number }[] = []
   const maproulette = createMapRouletteMock()
+  // the upload trial's newer versions, read on its first request
+  let conflicts: Promise<Map<string, Map<string, TrialElement>>> | undefined
+  const trialUploads: UploadedChange[] = []
   const respond = async (req: Request) => {
     const url = new URL(req.url)
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS })
@@ -286,6 +300,11 @@ export function createHandler(scenes: Map<string, SceneIndex>, options: { latenc
     const fromTaskingManager = answerTaskingManager(req, url)
     if (fromTaskingManager) return fromTaskingManager
     if (url.pathname === '/requests') return Response.json(log, { headers: CORS })
+    if (url.pathname === '/uploads') return Response.json(trialUploads, { headers: CORS })
+    if (url.pathname === '/uploads/reset') {
+      trialUploads.length = 0
+      return Response.json({ ok: true }, { headers: CORS })
+    }
     if (url.pathname === '/requests/reset') {
       log.length = 0
       return Response.json({ ok: true }, { headers: CORS })
@@ -315,14 +334,41 @@ export function createHandler(scenes: Map<string, SceneIndex>, options: { latenc
         { headers: CORS },
       )
     }
-    const match = url.pathname.match(/^\/s\/([^/]+)(\/.*)$/)
-    if (!match) return new Response('Not found', { status: 404, headers: CORS })
+    const sceneMatch = url.pathname.match(/^\/(s|u)\/([^/]+)(\/.*)$/)
+    if (!sceneMatch) return new Response('Not found', { status: 404, headers: CORS })
+    const trial = sceneMatch[1] === 'u'
+    const match = [sceneMatch[0], sceneMatch[2], sceneMatch[3]]
     const scene = scenes.get(match[1]!)
     const path = match[2]!.replace(/\.json$/, '')
     // notes of an unknown scene, or of a scene without notes, are an empty collection
     if (!scene && path !== '/api/0.6/notes')
       return new Response('Unknown scene', { status: 404, headers: CORS })
+    conflicts ??= loadConflicts([...scenes.keys()])
+    const newer = trial ? (await conflicts).get(match[1]!) : undefined
+    const current = (type: Element['type'], id: number): (Element | TrialElement) | undefined =>
+      newer?.get(`${type}/${id}`) ??
+      (type === 'node'
+        ? scene?.nodes.get(id)
+        : type === 'way'
+          ? scene?.ways.get(id)
+          : scene?.relations.get(id))
     if (req.method !== 'GET') {
+      if (trial && req.method === 'PUT' && path === '/api/0.6/changeset/create')
+        return new Response('1', { headers: { ...CORS, 'Content-Type': 'text/plain' } })
+      if (trial && req.method === 'PUT' && /^\/api\/0\.6\/changeset\/\d+\/close$/.test(path))
+        return new Response('', { headers: { ...CORS, 'Content-Type': 'text/plain' } })
+      if (trial && req.method === 'POST' && /^\/api\/0\.6\/changeset\/\d+\/upload$/.test(path)) {
+        const change = parseOsmChange(await uploadText(req))
+        trialUploads.push(change)
+        const answer = answerUpload(
+          change,
+          (type, id) => (current(type, id) as { version?: number } | undefined)?.version,
+        )
+        return new Response(answer.body, {
+          status: answer.status,
+          headers: { ...CORS, 'Content-Type': answer.contentType },
+        })
+      }
       return new Response('The mock OSM API is read-only', { status: 405, headers: CORS })
     }
     const wantsXml = !match[2]!.endsWith('.json') && !req.headers.get('accept')?.includes('json')
@@ -366,6 +412,16 @@ export function createHandler(scenes: Map<string, SceneIndex>, options: { latenc
         headers: JSON_HEADERS,
       })
     }
+    const multi = path.match(/^\/api\/0\.6\/(node|way|relation)s$/)
+    if (multi) {
+      const type = multi[1] as Element['type']
+      const ids = (url.searchParams.get(`${type}s`) ?? '').split(',').filter(Boolean).map(Number)
+      const elements = ids.map((id) => current(type, id))
+      // as the API: one unknown id and the whole answer is a 404
+      if (ids.length === 0 || elements.includes(undefined))
+        return new Response('Not found', { status: 404, headers: CORS })
+      return new Response(JSON.stringify({ version: '0.6', elements }), { headers: JSON_HEADERS })
+    }
     const parents = path.match(/^\/api\/0\.6\/(node|way|relation)\/(\d+)\/relations$/)
     if (parents) {
       const type = parents[1] as 'node' | 'way' | 'relation'
@@ -390,12 +446,10 @@ export function createHandler(scenes: Map<string, SceneIndex>, options: { latenc
       let body: string | undefined
       if (type !== 'node' && entity[3]) body = scene.full(type, id)
       else {
-        const found =
-          type === 'node'
-            ? scene.nodes.get(id)
-            : type === 'way'
-              ? scene.ways.get(id)
-              : scene.relations.get(id)
+        const found = current(type, id)
+        // the API answers a deleted element with 410 Gone
+        if (found && (found as TrialElement).visible === false)
+          return new Response('Gone', { status: 410, headers: CORS })
         if (found) body = JSON.stringify({ version: '0.6', elements: [found] })
       }
       if (!body) return new Response('Not found', { status: 404, headers: CORS })

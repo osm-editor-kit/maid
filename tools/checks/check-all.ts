@@ -63,6 +63,7 @@ const CHECKS = [
   'tasks',
   'maproulette',
   'tasking-manager',
+  'save-conflict',
 ] as const
 type CheckName = (typeof CHECKS)[number]
 
@@ -99,7 +100,10 @@ type Run = { name: string; check: CheckName; scene?: string; only?: AppName[] }
 const RUNS: Run[] = [
   ...CHECKS.filter(
     (check) =>
-      !MODULE_CHECKS.has(check) && !RELATIONS_SCENE_CHECKS.has(check) && check !== 'filters',
+      !MODULE_CHECKS.has(check) &&
+      !RELATIONS_SCENE_CHECKS.has(check) &&
+      check !== 'filters' &&
+      check !== 'save-conflict',
   ).map((check) => ({ name: check, check })),
   // the filters check starts from iD's states (buildings editable); the lanes, golf and buildings apps start with their own
   // focused states, which check-lanes tests (golf and buildings: not yet)
@@ -136,6 +140,8 @@ const RUNS: Run[] = [
   { name: 'maproulette', check: 'maproulette', only: ['maproulette'] },
   // module-tasking-manager, on in the buildings app: the mock's made-up project, nothing to the TM
   { name: 'tasking-manager', check: 'tasking-manager', only: ['buildings'] },
+  // the save's conflict merge against the mock's upload trial: the shell's, the same in every app, so once
+  { name: 'save-conflict', check: 'save-conflict', only: ['maid'] },
 ]
 
 /**
@@ -606,6 +612,17 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     golf: 0,
     climbing: 0,
     buildings: 11,
+    maproulette: 0,
+  },
+  'save-conflict': {
+    maid: 15,
+    bicycle: 0,
+    parking: 0,
+    indoor: 0,
+    lanes: 0,
+    golf: 0,
+    climbing: 0,
+    buildings: 0,
     maproulette: 0,
   },
   osmchange: {
