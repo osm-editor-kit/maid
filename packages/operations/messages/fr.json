@@ -8,8 +8,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "L'élément a été arrondi.",
-        "nPlural=*": "{n} éléments ont été arrondis."
+        "nPlural=one": "L'élément a été arrondi",
+        "nPlural=*": "{n} éléments ont été arrondis"
       }
     }
   ],
@@ -56,8 +56,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Un point extrait.",
-        "nPlural=*": "{n} points extraits."
+        "nPlural=one": "Un point extrait",
+        "nPlural=*": "{n} points extraits"
       }
     }
   ],
@@ -93,8 +93,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "L'élément a été retourné.",
-        "nPlural=*": "{n} éléments ont été retournés."
+        "nPlural=one": "L'élément a été retourné",
+        "nPlural=*": "{n} éléments ont été retournés"
       }
     }
   ],
@@ -107,8 +107,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Un élément inversé.",
-        "nPlural=*": "{n} éléments inversés."
+        "nPlural=one": "Un élément inversé",
+        "nPlural=*": "{n} éléments inversés"
       }
     }
   ],
@@ -117,8 +117,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Une ligne inversée.",
-        "nPlural=*": "{n} lignes inversées."
+        "nPlural=one": "Une ligne inversée",
+        "nPlural=*": "{n} lignes inversées"
       }
     }
   ],
@@ -127,8 +127,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Un point inversé.",
-        "nPlural=*": "{n} points inversés."
+        "nPlural=one": "Un point inversé",
+        "nPlural=*": "{n} points inversés"
       }
     }
   ],
@@ -139,8 +139,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Un bord de polygone coupé.",
-        "nPlural=*": "{n} polygones coupés."
+        "nPlural=one": "Un bord de polygone coupé",
+        "nPlural=*": "{n} polygones coupés"
       }
     }
   ],
@@ -149,8 +149,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Un élément coupé.",
-        "nPlural=*": "{n} éléments coupés."
+        "nPlural=one": "Un élément coupé",
+        "nPlural=*": "{n} éléments coupés"
       }
     }
   ],
@@ -159,8 +159,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Une ligne coupée.",
-        "nPlural=*": "{n} lignes coupées."
+        "nPlural=one": "Une ligne coupée",
+        "nPlural=*": "{n} lignes coupées"
       }
     }
   ],
@@ -171,8 +171,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Un coin rendu orthogonal.",
-        "nPlural=*": "{n} coins rendus orthogonaux."
+        "nPlural=one": "Un coin rendu orthogonal",
+        "nPlural=*": "{n} coins rendus orthogonaux"
       }
     }
   ],
@@ -181,8 +181,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Un élément rendu orthogonal.",
-        "nPlural=*": "{n} éléments rendus orthogonaux."
+        "nPlural=one": "Un élément rendu orthogonal",
+        "nPlural=*": "{n} éléments rendus orthogonaux"
       }
     }
   ],
@@ -201,8 +201,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Une ligne redressée.",
-        "nPlural=*": "{n} lignes redressées."
+        "nPlural=one": "Une ligne redressée",
+        "nPlural=*": "{n} lignes redressées"
       }
     }
   ],
@@ -211,8 +211,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Un point aligné.",
-        "nPlural=*": "{n} points alignés."
+        "nPlural=one": "Un point aligné",
+        "nPlural=*": "{n} points alignés"
       }
     }
   ],

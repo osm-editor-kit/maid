@@ -8,8 +8,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Hiciste circular un elemento.",
-        "nPlural=*": "Hiciste circulares {n} elementos."
+        "nPlural=one": "Hiciste circular un elemento",
+        "nPlural=*": "Hiciste circulares {n} elementos"
       }
     }
   ],
@@ -56,8 +56,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Extrajiste un punto.",
-        "nPlural=*": "Extrajiste {n} puntos."
+        "nPlural=one": "Extrajiste un punto",
+        "nPlural=*": "Extrajiste {n} puntos"
       }
     }
   ],
@@ -93,8 +93,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Volteaste un elemento.",
-        "nPlural=*": "Volteaste {n} elementos."
+        "nPlural=one": "Volteaste un elemento",
+        "nPlural=*": "Volteaste {n} elementos"
       }
     }
   ],
@@ -107,8 +107,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Invertiste un elemento.",
-        "nPlural=*": "Invertiste {n} elementos."
+        "nPlural=one": "Invertiste un elemento",
+        "nPlural=*": "Invertiste {n} elementos"
       }
     }
   ],
@@ -117,8 +117,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Invertiste una línea.",
-        "nPlural=*": "Invertiste {n} líneas."
+        "nPlural=one": "Invertiste una línea",
+        "nPlural=*": "Invertiste {n} líneas"
       }
     }
   ],
@@ -127,8 +127,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Invertiste un punto.",
-        "nPlural=*": "Invertiste {n} puntos."
+        "nPlural=one": "Invertiste un punto",
+        "nPlural=*": "Invertiste {n} puntos"
       }
     }
   ],
@@ -139,8 +139,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Dividiste el borde de un área.",
-        "nPlural=*": "Dividiste {n} áreas."
+        "nPlural=one": "Dividiste el borde de un área",
+        "nPlural=*": "Dividiste {n} áreas"
       }
     }
   ],
@@ -149,8 +149,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Dividiste un elemento.",
-        "nPlural=*": "Dividiste {n} elementos."
+        "nPlural=one": "Dividiste un elemento",
+        "nPlural=*": "Dividiste {n} elementos"
       }
     }
   ],
@@ -159,8 +159,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Dividiste una línea.",
-        "nPlural=*": "Dividiste {n} líneas."
+        "nPlural=one": "Dividiste una línea",
+        "nPlural=*": "Dividiste {n} líneas"
       }
     }
   ],
@@ -171,8 +171,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Escuadraste una esquina.",
-        "nPlural=*": "Escuadraste {n} esquinas."
+        "nPlural=one": "Escuadraste una esquina",
+        "nPlural=*": "Escuadraste {n} esquinas"
       }
     }
   ],
@@ -181,8 +181,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Escuadraste las esquinas de un elemento.",
-        "nPlural=*": "Escuadraste las esquinas de {n} elementos."
+        "nPlural=one": "Escuadraste las esquinas de un elemento",
+        "nPlural=*": "Escuadraste las esquinas de {n} elementos"
       }
     }
   ],
@@ -201,8 +201,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Enderezaste una línea.",
-        "nPlural=*": "Enderezaste {n} líneas."
+        "nPlural=one": "Enderezaste una línea",
+        "nPlural=*": "Enderezaste {n} líneas"
       }
     }
   ],
@@ -211,8 +211,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Enderezaste un punto.",
-        "nPlural=*": "Enderezaste {n} puntos."
+        "nPlural=one": "Enderezaste un punto",
+        "nPlural=*": "Enderezaste {n} puntos"
       }
     }
   ],

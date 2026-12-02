@@ -8,8 +8,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Objekt kreisförmig gemacht.",
-        "nPlural=*": "{n} Objekte kreisförmig gemacht."
+        "nPlural=one": "Objekt kreisförmig gemacht",
+        "nPlural=*": "{n} Objekte kreisförmig gemacht"
       }
     }
   ],
@@ -56,8 +56,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Punkt entnommen.",
-        "nPlural=*": "{n} Punkte entnommen."
+        "nPlural=one": "Punkt entnommen",
+        "nPlural=*": "{n} Punkte entnommen"
       }
     }
   ],
@@ -93,8 +93,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Objekt gespiegelt.",
-        "nPlural=*": "{n} Objekte gespiegelt."
+        "nPlural=one": "Objekt gespiegelt",
+        "nPlural=*": "{n} Objekte gespiegelt"
       }
     }
   ],
@@ -107,8 +107,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Objekt umgedreht.",
-        "nPlural=*": "{n} Objekte umgedreht."
+        "nPlural=one": "Objekt umgedreht",
+        "nPlural=*": "{n} Objekte umgedreht"
       }
     }
   ],
@@ -117,8 +117,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Linie umgedreht.",
-        "nPlural=*": "{n} Linien umgedreht."
+        "nPlural=one": "Linie umgedreht",
+        "nPlural=*": "{n} Linien umgedreht"
       }
     }
   ],
@@ -127,8 +127,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Punkt umgedreht.",
-        "nPlural=*": "{n} Punkte umgedreht."
+        "nPlural=one": "Punkt umgedreht",
+        "nPlural=*": "{n} Punkte umgedreht"
       }
     }
   ],
@@ -139,8 +139,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Rand einer Fläche geteilt.",
-        "nPlural=*": "{n} Flächen geteilt."
+        "nPlural=one": "Rand einer Fläche geteilt",
+        "nPlural=*": "{n} Flächen geteilt"
       }
     }
   ],
@@ -149,8 +149,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Objekt geteilt.",
-        "nPlural=*": "{n} Objekte geteilt."
+        "nPlural=one": "Objekt geteilt",
+        "nPlural=*": "{n} Objekte geteilt"
       }
     }
   ],
@@ -159,8 +159,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Linie geteilt.",
-        "nPlural=*": "{n} Linien geteilt."
+        "nPlural=one": "Linie geteilt",
+        "nPlural=*": "{n} Linien geteilt"
       }
     }
   ],
@@ -171,8 +171,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Ecke rechtwinklig gemacht.",
-        "nPlural=*": "{n} Ecken rechtwinklig gemacht."
+        "nPlural=one": "Ecke rechtwinklig gemacht",
+        "nPlural=*": "{n} Ecken rechtwinklig gemacht"
       }
     }
   ],
@@ -181,8 +181,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Ecken eines Objekts rechtwinklig gemacht.",
-        "nPlural=*": "Ecken von {n} Objekten rechtwinklig gemacht."
+        "nPlural=one": "Ecken eines Objekts rechtwinklig gemacht",
+        "nPlural=*": "Ecken von {n} Objekten rechtwinklig gemacht"
       }
     }
   ],
@@ -201,8 +201,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Linie begradigt.",
-        "nPlural=*": "{n} Linien begradigt."
+        "nPlural=one": "Linie begradigt",
+        "nPlural=*": "{n} Linien begradigt"
       }
     }
   ],
@@ -211,8 +211,8 @@
       "declarations": ["input n", "local nPlural = n: plural"],
       "selectors": ["nPlural"],
       "match": {
-        "nPlural=one": "Punkt begradigt.",
-        "nPlural=*": "{n} Punkte begradigt."
+        "nPlural=one": "Punkt begradigt",
+        "nPlural=*": "{n} Punkte begradigt"
       }
     }
   ],
