@@ -133,7 +133,10 @@ const noEngine = () => () => {}
  * array is new after every hover too, and the sign source would be built again each time.
  */
 function useSelected(engine: MapContentProps['engine']): string {
-  return useSyncExternalStore(engine?.subscribe ?? noEngine, () => engine?.selected().join(',') ?? '')
+  return useSyncExternalStore(
+    engine?.subscribe ?? noEngine,
+    () => engine?.selected().join(',') ?? '',
+  )
 }
 
 function isSign(feature: Feature): feature is Feature & { properties: SignProperties } {
