@@ -1,14 +1,15 @@
-# Upstream sync: iD, Rapid and the Radnetz fork of iD
+# Upstream sync: iD, Rapid, the Radnetz fork of iD and Mapache
 
-Maid rewrites iD and borrows from Rapid and from FixMyBerlin's iD fork for the Radnetz Berlin campaign. Here we record, commit by commit, what changed in each since the commits Maid was built against, and what we did about it. The `upstream-sync` skill runs the review; this file is its context.
+Maid rewrites iD and borrows from Rapid and from FixMyBerlin's iD fork for the Radnetz Berlin campaign, and watches Mapache, another new OSM editor, for ideas. Here we record, commit by commit, what changed in each since the commits Maid was built against, and what we did about it. The `upstream-sync` skill runs the review; this file is its context.
 
 | Log                      | Parent                                                  | Branch    | Started from                                                                                |
 | ------------------------ | ------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------- |
 | [id.json](id.json)       | [openstreetmap/iD](https://github.com/openstreetmap/iD) | `develop` | v2.42.2 (`pin`), a release branch: `base` is v2.42.0 on `develop`, where it left the branch |
 | [rapid.json](rapid.json) | [bhousel/Rapid](https://github.com/bhousel/Rapid)       | `main`    | `413c0519f`, the pin in `tools/refs/rapid/pin.json`                                         |
 | [id-radnetz.json](id-radnetz.json) | [FixMyBerlin/iD](https://github.com/FixMyBerlin/iD) | `radnetz-mapping` | `32c05ed6f`, where the fork left iD's `develop` (no pin: Maid has no reference build of the fork) |
+| [mapache.json](mapache.json) | [oxcar/mapache](https://github.com/oxcar/mapache) | `main` | `6099a4565` (Mapache 2026.12.2), the pin in `tools/refs/mapache/pin.json` |
 
-The pins are in `tools/refs/id/pin.json` and `tools/refs/rapid/pin.json`. Moving one is a step of its own after a sync: change the pin, `bun run refs-setup`, then `bun run compare` and `bun run bench-smoke` to see that the comparison still works.
+The pins are in `tools/refs/id/pin.json`, `tools/refs/rapid/pin.json` and `tools/refs/mapache/pin.json` (Mapache: source only, no build). Moving one is a step of its own after a sync: change the pin, `bun run refs-setup`, then `bun run compare` and `bun run bench-smoke` to see that the comparison still works.
 
 ## Where their code is ours
 
@@ -45,6 +46,16 @@ The fork is iD for one campaign: the Berlin cycle network (Radnetz), with TILDA,
 - **Not relevant**: performance work on iD's SVG renderer, the fork's `WORKDOC.md` (noise rule `workdoc`), its tooling and its own German texts.
 
 The fork pins the TILDA packages in its `package.json`; a sync moves Maid's packages (`packages/module-tilda`, `module-sidepaths`, `module-bike-infrastructure`) to the same versions and ports what the fork changed around them. To find the new commits: clone the branch, add iD as a remote, `git log --no-merges <cursor>..origin/radnetz-mapping`.
+
+## Mapache (oxcar/mapache, `main`)
+
+Mapache is not a parent: it is a desktop OSM editor in Rust, written from scratch, and Maid ports nothing from it line by line. We track it for ideas, mostly lanes, sidewalks, review before upload and data-quality checks. The comparison and the ideas ranked so far are in [docs/research/mapache-comparison.md](../../research/mapache-comparison.md).
+
+- **Started at the pin**, `6099a4565` (release 2026.12.2), with no intents: the code went public on 2026-11-29 as one import commit, so there is no history before it to review. The note's last section sums up the releases up to the pin.
+- **Decisions:** `adopted` when Maid builds the same idea (`ours` names the commit); `later` for an idea we want, with a step in `docs/build-out/steps.md`; `not-relevant` for its desktop, Rust, build and packaging work; `rejected` where Maid deliberately differs (for example lane tapers, if Tobias keeps Maid's).
+- **Where it maps to us:** `crates/mod-lanes`, `crates/app/src/lanes_mesh.rs`, `lanes_ui.rs` → `packages/module-lanes`, `osm-lanes`, `osm-lane-diagram`; `crates/validator` → `packages/validation`; `crates/mod-sidewalks` → `packages/module-sidepaths`; `crates/mod-turns` → `packages/module-turn-restrictions`; `crates/app/src/review.rs`, `crates/editor/src/conflict.rs` → `packages/shell/src/save`; `crates/presets` → `packages/presets`.
+- **Releases are big commits** ("Mapache 2026.12.2"): split one into intents by feature, from its diff and the user guide's changes.
+- The pin is source only (`bun run refs-setup-mapache`); moving it needs no build or benchmark.
 
 ## Rules for a run
 

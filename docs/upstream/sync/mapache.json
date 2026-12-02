@@ -1,0 +1,26 @@
+{
+  "name": "Mapache",
+  "repo": "https://github.com/oxcar/mapache.git",
+  "branch": "main",
+  "base": "6099a45659776508bdb33f9ec5ce28d5e96bc1e5",
+  "cursor": "6099a45659776508bdb33f9ec5ce28d5e96bc1e5",
+  "noise": [
+    {
+      "name": "translations",
+      "files": "(^|/)locales?/|\\.po$|^README\\.es\\.md$|^docs/guide/es/"
+    },
+    {
+      "name": "dependencies",
+      "files": "^Cargo\\.lock$"
+    },
+    {
+      "name": "ci",
+      "files": "^\\.github/"
+    },
+    {
+      "name": "changelog",
+      "files": "^CHANGELOG\\.md$"
+    }
+  ],
+  "intents": []
+}
