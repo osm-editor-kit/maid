@@ -15,9 +15,12 @@
 
 import { useUrlParam, useUrlSetting } from '@osm-editor-kit/maid-core/react'
 import type { MapContentProps } from '@osm-editor-kit/maid-renderer'
+import type { NormalizedPhoto } from '@osm-editor-kit/street-imagery'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { seedPhoto, useOpenPhotoQuery } from './photo-query.ts'
+import { useMap } from 'react-map-gl/maplibre'
+import { isFarFromView, type ViewBox } from './far-away.ts'
+import { photoKey, seedPhoto, useOpenPhotoQuery } from './photo-query.ts'
 import {
   activeProviders,
   DEFAULT_STORED,
@@ -27,6 +30,7 @@ import {
 } from './state.ts'
 import {
   AUTOMATED,
+  streetImageryActions,
   useMapillaryToken,
   useStoredDate,
   useStoredPhotoKind,
@@ -41,6 +45,7 @@ import {
   type PhotoDates,
   type PhotoRef,
 } from './url.ts'
+import { MAP_ID } from './view.ts'
 
 /** What is shown for the photo settings, and the choices of the person */
 export type ShownPhotos = {
@@ -154,11 +159,49 @@ function usePhotoWriter() {
 }
 
 /**
+ * Closes the URL's photo when a move of the map ends far from it (far-away.ts): a jump in a task list, a search result,
+ * a long pan. One rule on the map's view, whoever moved it. The photo's position is the one its query holds (loaded,
+ * seeded by a click, or updated as the viewer walks along the sequence); a photo not loaded yet stays. A selected
+ * traffic sign closes with it, as the viewer's close button does.
+ */
+function useCloseFarPhoto() {
+  const mapRef = useMap()[MAP_ID]
+  const queries = useQueryClient()
+  const [ref] = useUrlParam(PHOTO_HANDLES.photo)
+  useEffect(
+    function closeWhenFar() {
+      const map = mapRef?.getMap()
+      if (!map || ref === null) return
+      const check = () => {
+        const photo = queries.getQueryData<NormalizedPhoto>(photoKey(ref))
+        if (photo === undefined) return
+        const bounds = map.getBounds()
+        const view: ViewBox = [
+          bounds.getWest(),
+          bounds.getSouth(),
+          bounds.getEast(),
+          bounds.getNorth(),
+        ]
+        if (!isFarFromView(photo.lngLat, view)) return
+        streetImageryActions.selectSign(null)
+        streetImageryActions.closePhoto()
+      }
+      map.on('moveend', check)
+      return () => {
+        map.off('moveend', check)
+      }
+    },
+    [mapRef, queries, ref],
+  )
+}
+
+/**
  * The writer of the photo settings and of the URL's photo. Mounted once in the map's content (index.ts), from the
  * start. Renders nothing.
  */
 export function PhotoUrlSync(_props: MapContentProps) {
   useShownPhotos(true)
   usePhotoWriter()
+  useCloseFarPhoto()
   return null
 }
