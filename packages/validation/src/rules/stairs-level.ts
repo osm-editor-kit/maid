@@ -1,6 +1,7 @@
 import { levelsOf } from '@osm-editor-kit/maid-levels'
 import { OsmWay, actionChangeTags } from '@osm-editor-kit/maid-model'
 import type { Graph } from '@osm-editor-kit/maid-model'
+import { m } from '../messages.ts'
 import type { Rule } from '../types.ts'
 
 export const STAIRS_LEVEL_MISSING_RULE_ID = 'stairs_level_missing'
@@ -58,7 +59,9 @@ function endsOf(way: OsmWay): [string, string] | undefined {
  */
 export const stairsLevelMissing: Rule = {
   id: STAIRS_LEVEL_MISSING_RULE_ID,
-  label: 'Stairs level missing',
+  get label() {
+    return m.validation_rule_stairs_level_missing()
+  },
   validate(entity, context) {
     if (!(entity instanceof OsmWay) || !isConnector(entity.tags)) return []
     if (levelsOf(entity.tags).levels.length > 1) return []
@@ -75,20 +78,23 @@ export const stairsLevelMissing: Rule = {
     const high = Math.max(a, b)
     const level = `${low};${high}`
     const incline = a < b ? 'up' : 'down'
-    const name = entity.tags.name ?? 'Steps'
-    const current = entity.tags.level ?? 'none'
+    const name = entity.tags.name ?? m.validation_stairs_default_name()
+    const current = entity.tags.level
     return [
       {
         id: `${STAIRS_LEVEL_MISSING_RULE_ID}:${entity.id}`,
         rule: STAIRS_LEVEL_MISSING_RULE_ID,
         severity: 'warning',
-        message: `${name} connect level ${a} and ${b} but have level=${current}`,
+        message:
+          current === undefined
+            ? m.validation_stairs_level_missing_none({ name, a, b })
+            : m.validation_stairs_level_missing_message({ name, a, b, current }),
         entityIds: [entity.id],
         fixes: [
           {
             id: `set_stairs_level:${level}`,
-            label: `Set level=${level}`,
-            annotation: `Set level=${level} and incline=${incline}`,
+            label: m.validation_fix_set_level({ level }),
+            annotation: m.validation_annotation_set_stairs_level({ level, incline }),
             actions(graph: Graph) {
               const latest = graph.hasEntity(entity.id)
               if (!latest) return []
@@ -107,7 +113,9 @@ export const stairsLevelMissing: Rule = {
  */
 export const stairsLevelUnreached: Rule = {
   id: STAIRS_LEVEL_UNREACHED_RULE_ID,
-  label: 'Stairs level unreached',
+  get label() {
+    return m.validation_rule_stairs_level_unreached()
+  },
   validate(entity, context) {
     if (!(entity instanceof OsmWay) || !isConnector(entity.tags)) return []
     const levels = levelsOf(entity.tags).levels
@@ -120,14 +128,14 @@ export const stairsLevelUnreached: Rule = {
     ])
     // stairs whose ends touch no level at all are not mapped into their surroundings yet: nothing to compare
     if (reached.size === 0) return []
-    const name = entity.tags.name ?? 'Steps'
+    const name = entity.tags.name ?? m.validation_stairs_default_name()
     return levels
       .filter((level) => !reached.has(level))
       .map((level) => ({
         id: `${STAIRS_LEVEL_UNREACHED_RULE_ID}:${entity.id}:${level}`,
         rule: STAIRS_LEVEL_UNREACHED_RULE_ID,
         severity: 'warning' as const,
-        message: `${name} do not reach level ${level}`,
+        message: m.validation_stairs_level_unreached_message({ name, level }),
         entityIds: [entity.id],
         fixes: [],
       }))

@@ -1,5 +1,6 @@
 import { levelsOf } from '@osm-editor-kit/maid-levels'
 import { actionChangeTags, type Graph } from '@osm-editor-kit/maid-model'
+import { m } from '../messages.ts'
 import type { Rule } from '../types.ts'
 
 export const MISSING_LEVEL_RULE_ID = 'missing_level'
@@ -27,7 +28,9 @@ function wantsLevel(tags: Readonly<Record<string, string>>) {
  */
 export const missingLevel: Rule = {
   id: MISSING_LEVEL_RULE_ID,
-  label: 'Missing level',
+  get label() {
+    return m.validation_rule_missing_level()
+  },
   validate(entity) {
     const { tags } = entity
     const layer = tags.layer
@@ -40,13 +43,13 @@ export const missingLevel: Rule = {
         id: `${MISSING_LEVEL_RULE_ID}:${entity.id}`,
         rule: MISSING_LEVEL_RULE_ID,
         severity: 'warning',
-        message: `${name} has layer=${layer} but no level`,
+        message: m.validation_missing_level_message({ name, layer }),
         entityIds: [entity.id],
         fixes: [
           {
             id: `set_level:${layer}`,
-            label: `Set level=${layer}`,
-            annotation: `Set level=${layer}`,
+            label: m.validation_fix_set_level({ level: layer }),
+            annotation: m.validation_annotation_set_level({ level: layer }),
             actions(graph: Graph) {
               const current = graph.hasEntity(entity.id)
               if (!current) return []

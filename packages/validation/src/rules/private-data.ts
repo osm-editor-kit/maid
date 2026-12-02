@@ -1,6 +1,7 @@
 import { actionChangeTags } from '@osm-editor-kit/maid-model'
 import type { Graph } from '@osm-editor-kit/maid-model'
 import { locationOf } from '../geo.ts'
+import { m } from '../messages.ts'
 import type { Rule } from '../types.ts'
 
 /** Buildings that are probably someone's home, so their contact details are personal */
@@ -40,8 +41,8 @@ function removePersonalTagsFix(entityId: string, keys: readonly string[]) {
   const list = keys.join(', ')
   return {
     id: 'remove_personal_tags',
-    label: `Remove ${list}`,
-    annotation: `Removed ${list}`,
+    label: m.validation_fix_remove_tags({ tags: list }),
+    annotation: m.validation_annotation_removed_tags({ tags: list }),
     actions(graph: Graph) {
       const entity = graph.hasEntity(entityId)
       if (!entity) return []
@@ -59,7 +60,9 @@ function removePersonalTagsFix(entityId: string, keys: readonly string[]) {
  */
 export const privateData: Rule = {
   id: 'private_data',
-  label: 'Private data',
+  get label() {
+    return m.validation_rule_private_data()
+  },
   validate(entity, { graph }) {
     const tags = entity.tags
     const building = tags.building
@@ -75,7 +78,7 @@ export const privateData: Rule = {
         id: `private_data:${entity.id}`,
         rule: 'private_data',
         severity: 'warning',
-        message: `A private building (building=${building}) has personal contact data: ${keys.join(', ')}`,
+        message: m.validation_private_data_message({ building, keys: keys.join(', ') }),
         entityIds: [entity.id],
         ...(loc ? { loc } : {}),
         fixes: [removePersonalTagsFix(entity.id, keys)],

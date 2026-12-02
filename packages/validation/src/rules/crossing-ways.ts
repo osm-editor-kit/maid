@@ -4,6 +4,7 @@ import { connectionTagsFor } from '../connection-tags.ts'
 import type { ConnectionFeature } from '../connection-tags.ts'
 import { properIntersection } from '../geo.ts'
 import type { Point } from '../geo.ts'
+import { m } from '../messages.ts'
 import {
   hasTag,
   isRoutableHighway,
@@ -39,12 +40,13 @@ type WayRecord = {
 /** iD's `osmRoutableAerowayTags` */
 const routableAerowayValues: ReadonlySet<string | undefined> = new Set(['runway', 'taxiway'])
 
-const defaultLabel: Record<FeatureType, string> = {
-  aeroway: 'an aeroway',
-  highway: 'a road',
-  building: 'a building',
-  railway: 'a railway',
-  waterway: 'a waterway',
+/** What an unnamed way is called in the message; `position` is `first` for the one the message starts with */
+const defaultLabel: Record<FeatureType, (position: 'first' | 'second') => string> = {
+  aeroway: (position) => m.validation_crossing_default_aeroway({ position }),
+  highway: (position) => m.validation_crossing_default_highway({ position }),
+  building: (position) => m.validation_crossing_default_building({ position }),
+  railway: (position) => m.validation_crossing_default_railway({ position }),
+  waterway: (position) => m.validation_crossing_default_waterway({ position }),
 }
 
 /** What a way is for this rule, or `undefined` when it is none of the five */
@@ -157,16 +159,16 @@ function isLegitCrossing(a: Side, b: Side) {
   return (tagsA.layer || '0') !== (tagsB.layer || '0')
 }
 
-function labelOf(side: Side) {
-  return side.way.tags.name || defaultLabel[side.type]
+function labelOf(side: Side, position: 'first' | 'second') {
+  return side.way.tags.name || defaultLabel[side.type](position)
 }
 
 /** "Connect the features": a new node where the two edges cross, inserted into both ways */
 function connectFix(point: Point, first: Side, second: Side) {
   return {
     id: 'connect_features',
-    label: 'Connect the features',
-    annotation: 'Connected two crossing features',
+    label: m.validation_fix_connect_features(),
+    annotation: m.validation_annotation_connected_crossing(),
     actions: () => {
       const node = new OsmNode(first.way.context, { loc: point, tags: {} })
       return [
@@ -205,7 +207,10 @@ function issueFor(validated: Side, other: Side, point: Point) {
     id: `crossing_ways:${key(low ?? first)}:${key(high ?? second)}`,
     rule: 'crossing_ways',
     severity: 'warning',
-    message: `${labelOf(first)} crosses ${labelOf(second)} without a junction`,
+    message: m.validation_crossing_ways_message({
+      first: labelOf(first, 'first'),
+      second: labelOf(second, 'second'),
+    }),
     entityIds: [first.way.id, second.way.id],
     loc: point,
     fixes,
@@ -220,7 +225,9 @@ function issueFor(validated: Side, other: Side, point: Point) {
 /** Roads, aeroways, buildings, railways and waterways that cross without a junction */
 export const crossingWays: Rule = {
   id: 'crossing_ways',
-  label: 'Crossing ways',
+  get label() {
+    return m.validation_rule_crossing_ways()
+  },
   validate(entity, context) {
     if (!(entity instanceof OsmWay)) return []
     const graph = context.graph

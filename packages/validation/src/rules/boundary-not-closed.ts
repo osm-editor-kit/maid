@@ -1,5 +1,6 @@
 import { OsmRelation, OsmWay } from '@osm-editor-kit/maid-model'
 import { nodeLoc } from '../geo.ts'
+import { m } from '../messages.ts'
 import type { Issue, Rule } from '../types.ts'
 
 // Maid's own check, after iD issue 8286 (a boundary whose outer ways do not close into rings). No iD code is ported:
@@ -22,7 +23,9 @@ function isBoundary(relation: OsmRelation) {
  */
 export const boundaryNotClosed: Rule = {
   id: 'boundary_not_closed',
-  label: 'Boundary not closed',
+  get label() {
+    return m.validation_rule_boundary_not_closed()
+  },
   validate(entity, { graph }) {
     if (!(entity instanceof OsmRelation) || !isBoundary(entity)) return []
 
@@ -56,7 +59,11 @@ export const boundaryNotClosed: Rule = {
         id: `boundary_not_closed:${entity.id}:${node}`,
         rule: 'boundary_not_closed',
         severity: 'warning',
-        message: `The boundary ${entity.id} does not close at ${node}: the outer ways ${wayIds.join(', ')} end there unpaired`,
+        message: m.validation_boundary_not_closed_message({
+          id: entity.id,
+          node,
+          ways: wayIds.join(', '),
+        }),
         entityIds: [entity.id, ...(nodeIsLoaded ? [node] : []), ...wayIds],
         ...(loc ? { loc } : {}),
         fixes: [],

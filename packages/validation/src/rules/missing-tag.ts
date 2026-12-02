@@ -2,6 +2,7 @@ import { OsmNode, OsmRelation, OsmWay } from '@osm-editor-kit/maid-model'
 import type { Graph, OsmEntity } from '@osm-editor-kit/maid-model'
 import { deleteFeatureFix } from '../fixes.ts'
 import { locationOf } from '../geo.ts'
+import { m } from '../messages.ts'
 import { descriptiveKeys } from '../tags.ts'
 import type { Rule } from '../types.ts'
 
@@ -20,24 +21,27 @@ function problemOf(entity: OsmEntity, graph: Graph) {
   // A vertex is part of a way, and a member of a relation says what it is through the relation
   if (!isVertex && !entity.hasParentRelations(graph)) {
     const kind = kindOf(entity, graph)
-    if (Object.keys(tags).length === 0) return `This ${kind} has no tags`
+    if (Object.keys(tags).length === 0) return m.validation_missing_tag_none({ kind })
     // A multipolygon whose only descriptive tag is `type` is fine: its outer way may have the tags
     const descriptive = descriptiveKeys(tags)
     const bareMultipolygon = isRelation && descriptive.length === 1 && tags.type === 'multipolygon'
-    if (descriptive.length === 0 || bareMultipolygon) return `This ${kind} has no descriptive tags`
-    if (isRelation && !tags.type) return 'This relation has no type'
+    if (descriptive.length === 0 || bareMultipolygon) {
+      return m.validation_missing_tag_not_descriptive({ kind })
+    }
+    if (isRelation && !tags.type) return m.validation_missing_tag_relation_type()
   }
 
   // Flagged even as a member of a relation: `highway=road` says nothing about the road
-  if (entity instanceof OsmWay && tags.highway === 'road')
-    return 'This road has no specific highway type'
+  if (entity instanceof OsmWay && tags.highway === 'road') return m.validation_missing_tag_road()
   return undefined
 }
 
 /** Features that have no tag saying what they are */
 export const missingTag: Rule = {
   id: 'missing_tag',
-  label: 'Missing tags',
+  get label() {
+    return m.validation_rule_missing_tag()
+  },
   validate(entity, { graph }) {
     const message = problemOf(entity, graph)
     if (message === undefined) return []

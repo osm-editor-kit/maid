@@ -1,6 +1,7 @@
 import { OsmNode, OsmWay, actionMergeNodes } from '@osm-editor-kit/maid-model'
 import type { Graph, OsmEntity } from '@osm-editor-kit/maid-model'
 import { sphericalDistance } from '../geo.ts'
+import { m } from '../messages.ts'
 import type { Fix, Issue, Rule } from '../types.ts'
 
 // Ported from iD's close_nodes (ISC, © iD contributors), the part about the points of a way ("Very close points").
@@ -64,16 +65,16 @@ export function closeNodesThresholdMeters(way: OsmWay, graph: Graph) {
 
 function labelOf(way: OsmWay) {
   if (way.tags.name) return way.tags.name
-  if (isSet(way.tags.building)) return 'the building'
-  return 'this feature'
+  if (isSet(way.tags.building)) return m.validation_close_nodes_building()
+  return m.validation_close_nodes_feature()
 }
 
 /** "Merge these points", iD's fix: one undo step */
 function mergeFix(first: string, second: string): Fix {
   return {
     id: 'merge_points',
-    label: 'Merge these points',
-    annotation: 'Merged very close points',
+    label: m.validation_fix_merge_points(),
+    annotation: m.validation_annotation_merged_points(),
     actions: () => [actionMergeNodes([first, second])],
   }
 }
@@ -98,7 +99,7 @@ function issueFor(first: OsmNode, second: OsmNode, way: OsmWay, graph: Graph): I
     id: `close_nodes:${way.id}:${first.id}:${second.id}`,
     rule: 'close_nodes',
     severity: 'warning',
-    message: `Two points of ${labelOf(way)} are very close together (${centimetres} cm)`,
+    message: m.validation_close_nodes_message({ name: labelOf(way), centimetres }),
     entityIds: [way.id, first.id, second.id],
     loc: [first.loc[0], first.loc[1]],
     fixes: [mergeFix(first.id, second.id)],
@@ -143,7 +144,9 @@ function issuesForVertex(node: OsmNode, graph: Graph) {
  */
 export const closeNodes: Rule = {
   id: 'close_nodes',
-  label: 'Very close points',
+  get label() {
+    return m.validation_rule_close_nodes()
+  },
   validate(entity: OsmEntity, { graph }) {
     if (entity instanceof OsmWay) return issuesForWay(entity, graph)
     if (entity instanceof OsmNode) return issuesForVertex(entity, graph)

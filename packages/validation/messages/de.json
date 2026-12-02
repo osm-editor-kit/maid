@@ -1,3 +1,256 @@
 {
-  "$schema": "https://inlang.com/schema/inlang-message-format"
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "validation_rule_crossing_ways": "Kreuzende Wege",
+  "validation_rule_restriction_broken": "Fehlerhafte Abbiegebeschränkung",
+  "validation_rule_relation_self_member": "Relation enthält sich selbst",
+  "validation_rule_private_data": "Private Daten",
+  "validation_rule_osm_api_limits": "Grenzen der OSM-API",
+  "validation_rule_close_nodes": "Sehr nahe Punkte",
+  "validation_rule_relation_members": "Relationsmitglieder",
+  "validation_rule_impossible_oneway": "Unmögliche Einbahnen",
+  "validation_rule_stairs_level_missing": "Ebene der Treppe fehlt",
+  "validation_rule_stairs_level_unreached": "Ebene der Treppe nicht erreicht",
+  "validation_rule_almost_junction": "Fast-Kreuzungen",
+  "validation_rule_multipolygon_crossing": "Sich kreuzende Multipolygon-Ringe",
+  "validation_rule_incompatible_source": "Unzulässige Quelle",
+  "validation_rule_missing_tag": "Fehlende Tags",
+  "validation_rule_outdated_tags": "Veraltete Tags",
+  "validation_rule_mutually_exclusive_tags": "Widersprüchliche Tags",
+  "validation_rule_disconnected_way": "Nicht verbundene Wege",
+  "validation_rule_missing_role": "Fehlende Rolle",
+  "validation_rule_boundary_not_closed": "Grenze nicht geschlossen",
+  "validation_rule_invalid_format": "Ungültige Formatierung",
+  "validation_rule_missing_level": "Fehlende Ebene",
+  "validation_rule_route_gap": "Lücke in der Route",
+  "validation_fix_delete_feature": "Lösche dieses Objekt",
+  "validation_annotation_deleted_feature": "Objekt gelöscht",
+  "validation_fix_connect_features": "Objekte verbinden",
+  "validation_annotation_connected_crossing": "Zwei kreuzende Objekte verbunden",
+  "validation_fix_delete_restriction": "Lösche die Abbiegebeschränkung",
+  "validation_annotation_deleted_restriction": "Abbiegebeschränkung gelöscht",
+  "validation_fix_remove_from_relation": "Lösche aus der Relation",
+  "validation_annotation_removed_member": "Mitglied aus der Relation gelöscht",
+  "validation_annotation_removed_duplicates": "Doppelte Mitglieder aus der Relation gelöscht",
+  "validation_fix_remove_tags": "{tags} entfernen",
+  "validation_annotation_removed_tags": "{tags} entfernt",
+  "validation_fix_merge_points": "Vereinige diese Punkte",
+  "validation_annotation_merged_points": "Sehr nahe Punkte vereinigt",
+  "validation_fix_remove_role": [
+    {
+      "declarations": ["input role", "input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Entferne das Mitglied mit der Rolle „{role}“",
+        "countPlural=*": "Entferne die Mitglieder mit der Rolle „{role}“"
+      }
+    }
+  ],
+  "validation_fix_change_role": "Rolle in „{role}“ ändern",
+  "validation_annotation_changed_role": "Rolle eines Mitglieds geändert",
+  "validation_fix_set_role": "Als {role} festlegen",
+  "validation_annotation_set_role": "Rolle eines Mitglieds auf {role} gesetzt",
+  "validation_fix_reverse_feature": "Dieses Objekt umdrehen",
+  "validation_annotation_reversed_line": "Linie umgedreht.",
+  "validation_fix_set_level": "level={level} setzen",
+  "validation_annotation_set_level": "level={level} gesetzt",
+  "validation_annotation_set_stairs_level": "level={level} und incline={incline} gesetzt",
+  "validation_annotation_connected_close": "Sehr nahe Objekte verbunden.",
+  "validation_fix_tag_as_disconnected": "Erfasse als „getrennt“",
+  "validation_annotation_tagged_disconnected": "Sehr nahe Objekte als „getrennt“ erfasst.",
+  "validation_fix_upgrade_tags": "Tags aktualisieren",
+  "validation_annotation_upgraded_tags": "Tags aktualisiert",
+  "validation_fix_set_protocol": "{protocol} für die URL festlegen",
+  "validation_fix_move_image": "Wikimedia Commons als Bildquelle festlegen",
+  "validation_fix_accept_updates": "Vorgeschlagene Aktualisierung akzeptieren",
+  "validation_annotation_accepted_updates": "Vorgeschlagene Aktualisierung akzeptiert",
+  "validation_this_feature": "Dieses Objekt",
+  "validation_this_road": "Diese Straße",
+  "validation_another_road": "einer anderen Straße",
+  "validation_stairs_default_name": "Treppen",
+  "validation_no_role": "keine Rolle",
+  "validation_close_nodes_building": "dem Gebäude",
+  "validation_close_nodes_feature": "diesem Objekt",
+  "validation_crossing_default_aeroway": [
+    {
+      "declarations": ["input position"],
+      "selectors": ["position"],
+      "match": {
+        "position=first": "Eine Rollbahn",
+        "position=*": "eine Rollbahn"
+      }
+    }
+  ],
+  "validation_crossing_default_highway": [
+    {
+      "declarations": ["input position"],
+      "selectors": ["position"],
+      "match": {
+        "position=first": "Eine Straße",
+        "position=*": "eine Straße"
+      }
+    }
+  ],
+  "validation_crossing_default_building": [
+    {
+      "declarations": ["input position"],
+      "selectors": ["position"],
+      "match": {
+        "position=first": "Ein Gebäude",
+        "position=*": "ein Gebäude"
+      }
+    }
+  ],
+  "validation_crossing_default_railway": [
+    {
+      "declarations": ["input position"],
+      "selectors": ["position"],
+      "match": {
+        "position=first": "Eine Bahnstrecke",
+        "position=*": "eine Bahnstrecke"
+      }
+    }
+  ],
+  "validation_crossing_default_waterway": [
+    {
+      "declarations": ["input position"],
+      "selectors": ["position"],
+      "match": {
+        "position=first": "Ein Wasserweg",
+        "position=*": "ein Wasserweg"
+      }
+    }
+  ],
+  "validation_member_subject": [
+    {
+      "declarations": ["input kind", "input id"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=node": "Der Knoten {id}",
+        "kind=way": "Der Weg {id}",
+        "kind=relation": "Die Relation {id}",
+        "kind=*": "Das Mitglied {id}"
+      }
+    }
+  ],
+  "validation_multipolygon_ring_role": [
+    {
+      "declarations": ["input role", "input id", "input position"],
+      "selectors": ["position"],
+      "match": {
+        "position=first": "Der Weg {id} (Rolle {role})",
+        "position=*": "den Weg {id} (Rolle {role})"
+      }
+    }
+  ],
+  "validation_multipolygon_ring_plain": [
+    {
+      "declarations": ["input id", "input position"],
+      "selectors": ["position"],
+      "match": {
+        "position=first": "Der Weg {id}",
+        "position=*": "den Weg {id}"
+      }
+    }
+  ],
+  "validation_crossing_ways_message": "{first} kreuzt {second} ohne Verbindung",
+  "validation_restriction_broken_message": "Die Abbiegebeschränkung {id} ist fehlerhaft: {problems}",
+  "validation_restriction_problem_way_deleted": "der Weg {id} mit der Rolle {role} wurde gelöscht",
+  "validation_restriction_problem_member_deleted": "das Mitglied {id} mit der Rolle {role} wurde gelöscht",
+  "validation_restriction_problem_untagged_deleted": "das Mitglied {id} ohne Rolle wurde gelöscht",
+  "validation_restriction_problem_wrong_role": "das Mitglied {id} hat die Rolle „{role}“ statt from, via oder to",
+  "validation_restriction_problem_no_from": "es hat keinen from-Weg",
+  "validation_restriction_problem_no_to": "es hat keinen to-Weg",
+  "validation_restriction_problem_not_touching": "der Weg {id} berührt das via nicht",
+  "validation_relation_self_member_direct": "Die Relation {id} ist Mitglied ihrer selbst",
+  "validation_relation_self_member_chain": "Die Relation {id} enthält sich selbst über {through}",
+  "validation_private_data_message": "Ein privates Gebäude (building={building}) hat persönliche Kontaktdaten: {keys}",
+  "validation_api_limits_tag_value": "Der Wert von {key} ist {length} Zeichen lang, die Grenze liegt bei {max}",
+  "validation_api_limits_tag_key": "Der Schlüssel {key} ist {length} Zeichen lang, die Grenze liegt bei {max}",
+  "validation_api_limits_tag_more": "{description} (und {more} weitere zu lang)",
+  "validation_api_limits_way_nodes": "Dieser Weg hat {count} Knoten, mehr als die {max}, die die OSM-API in einem Weg annimmt",
+  "validation_api_limits_relation_members": "Diese Relation hat {count} Mitglieder, mehr als die {max}, die die OSM-API in einer Relation annimmt",
+  "validation_close_nodes_message": "Zwei Punkte in {name} sind sehr nahe ({centimetres} cm)",
+  "validation_relation_duplicate_member": "{subject} ist mehrfach in der Relation {relation} enthalten",
+  "validation_relation_too_few": "Die Relation {relation} hat nicht genug Mitglieder mit der Rolle „{role}“",
+  "validation_relation_too_many": "Die Relation {relation} hat zu viele Mitglieder mit der Rolle „{role}“",
+  "validation_relation_needs_other_tags": "{who} braucht andere Tags",
+  "validation_relation_wrong_role": "{who} hat die falsche Rolle in der Relation {relation}",
+  "validation_relation_invalid_geometry": "Die Geometrie von {who} passt nicht zur Relation {relation}",
+  "validation_relation_role_not_allowed": "Die Relation {relation} darf kein Mitglied mit der Rolle „{role}“ haben",
+  "validation_oneway_waterway_start": "{name} fließt von einem verbundenen Wasserweg weg",
+  "validation_oneway_waterway_end": "{name} fließt zu einem verbundenen Wasserweg hin",
+  "validation_oneway_highway_start": "{name} ist nicht erreichbar",
+  "validation_oneway_highway_end": "{name} hat keinen Ausgang",
+  "validation_stairs_level_missing_message": "{name} verbinden Ebene {a} und {b}, haben aber level={current}",
+  "validation_stairs_level_missing_none": "{name} verbinden Ebene {a} und {b}, haben aber kein level",
+  "validation_stairs_level_unreached_message": "{name} erreichen Ebene {level} nicht",
+  "validation_almost_junction_other": "{name} ist sehr nahe an {other}, aber nicht verbunden",
+  "validation_almost_junction_self": "{name} endet sehr nahe an sich selbst, ist aber nicht wieder verbunden",
+  "validation_multipolygon_crossing_message": "{first} kreuzt {second} im Multipolygon {relation}, daher ist die Fläche fehlerhaft",
+  "validation_incompatible_source_amap": "Amap-Produkte sind urheberrechtlich geschützt und dürfen nicht als Referenz verwendet werden.",
+  "validation_incompatible_source_baidu": "Baidu-Produkte sind urheberrechtlich geschützt und dürfen nicht als Referenz verwendet werden.",
+  "validation_incompatible_source_google": "Google-Produkte sind urheberrechtlich geschützt und dürfen nicht als Referenz verwendet werden.",
+  "validation_incompatible_source_message": "Gibt „{source}“ als Datenquelle an. {reference}",
+  "validation_missing_tag_none": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=point": "Dieser Punkt hat keine Tags",
+        "kind=area": "Diese Fläche hat keine Tags",
+        "kind=line": "Diese Linie hat keine Tags",
+        "kind=*": "Diese Relation hat keine Tags"
+      }
+    }
+  ],
+  "validation_missing_tag_not_descriptive": [
+    {
+      "declarations": ["input kind"],
+      "selectors": ["kind"],
+      "match": {
+        "kind=point": "Dieser Punkt hat keine beschreibenden Tags",
+        "kind=area": "Diese Fläche hat keine beschreibenden Tags",
+        "kind=line": "Diese Linie hat keine beschreibenden Tags",
+        "kind=*": "Diese Relation hat keine beschreibenden Tags"
+      }
+    }
+  ],
+  "validation_missing_tag_relation_type": "Diese Relation hat keinen Typ",
+  "validation_missing_tag_road": "Diese Straße hat keinen genauen highway-Typ",
+  "validation_outdated_tags_incomplete": "{name} hat unvollständige Tags",
+  "validation_outdated_tags_deprecated": "{name} hat veraltete Tags",
+  "validation_exclusive_tags_same_value": "{first} wiederholt den Wert von {second}, das Objekt sagt also, dass es nicht so heißt",
+  "validation_exclusive_tags_both": "Hat sowohl {first} als auch {second}, die sich gegenseitig ausschließen",
+  "validation_disconnected_way_message": "{name} ist nicht mit anderen Straßen verbunden",
+  "validation_missing_role_message": "{subject} hat keine Rolle in der Relation {relation}",
+  "validation_missing_role_multipolygon": "{subject} hat keine Rolle im Multipolygon {relation}, daher ist unklar, ob die Rolle outer oder inner ist",
+  "validation_boundary_not_closed_message": "Die Grenze {id} schließt sich bei {node} nicht: die äußeren Wege {ways} enden dort ohne Gegenstück",
+  "validation_invalid_url_message": [
+    {
+      "declarations": [
+        "input name",
+        "input key",
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{name} hat eine ungültige URL in {key}",
+        "countPlural=*": "{name} hat mehrere ungültige URLs in {key}"
+      }
+    }
+  ],
+  "validation_invalid_wikimedia_message": "{name} hat einen verdächtigen Wikimedia-Commons-Tag",
+  "validation_invalid_email_message": [
+    {
+      "declarations": ["input name", "input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{name} hat eine ungültige E-Mail-Adresse",
+        "countPlural=*": "{name} hat mehrere ungültige E-Mail-Adressen"
+      }
+    }
+  ],
+  "validation_missing_level_message": "{name} hat layer={layer}, aber keine Ebene",
+  "validation_route_gap_message": "Die Route {id} hat eine Lücke: {before} und {after} treffen sich nicht"
 }

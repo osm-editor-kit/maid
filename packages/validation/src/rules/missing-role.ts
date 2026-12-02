@@ -7,6 +7,7 @@ import {
 } from '@osm-editor-kit/maid-model'
 import type { Graph, OsmEntity } from '@osm-editor-kit/maid-model'
 import { locationOf } from '../geo.ts'
+import { m } from '../messages.ts'
 import type { Fix, Issue, PresetLookup, RelationRoles, Rule } from '../types.ts'
 
 // Ported from iD's missing_role (ISC, © iD contributors), at PR 12990: a node or a way is checked against the
@@ -94,8 +95,8 @@ function setRoleFix(
 ): Fix {
   return {
     id: `set_role:${role}`,
-    label: `Set as ${label}`,
-    annotation: `Set the role of a member to ${label}`,
+    label: m.validation_fix_set_role({ role: label }),
+    annotation: m.validation_annotation_set_role({ role: label }),
     actions: (graph) => {
       const found = memberAt(graph, relationId, memberId, index)
       if (!found) return []
@@ -108,8 +109,8 @@ function setRoleFix(
 function removeFix(relationId: string, memberId: string, index: number): Fix {
   return {
     id: 'remove_from_relation',
-    label: 'Remove from relation',
-    annotation: 'Removed a member from the relation',
+    label: m.validation_fix_remove_from_relation(),
+    annotation: m.validation_annotation_removed_member(),
     actions: (graph) => {
       if (!memberAt(graph, relationId, memberId, index)) return []
       return [actionDeleteMember(relationId, index)]
@@ -126,9 +127,10 @@ function makeIssue(
   graph: Graph,
 ) {
   const loc = locationOf(member, graph)
-  const where = relation.isMultipolygon()
-    ? `in the multipolygon ${relation.id}, so it is not known to be outer or inner`
-    : `in the relation ${relation.id}`
+  const subject = m.validation_member_subject({ kind: kindOf(member), id: member.id })
+  const message = relation.isMultipolygon()
+    ? m.validation_missing_role_multipolygon({ subject, relation: relation.id })
+    : m.validation_missing_role_message({ subject, relation: relation.id })
   const fixes: Fix[] = Object.entries(options).map(([role, definition]) =>
     setRoleFix(relation.id, member.id, index, role, definition.label || role),
   )
@@ -137,7 +139,7 @@ function makeIssue(
     id: `missing_role:${member.id}:${relation.id}:${index}`,
     rule: 'missing_role',
     severity: 'warning',
-    message: `The ${kindOf(member)} ${member.id} has no role ${where}`,
+    message,
     entityIds: [member.id, relation.id],
     ...(loc ? { loc } : {}),
     fixes,
@@ -151,7 +153,9 @@ function makeIssue(
  */
 export const missingRole: Rule = {
   id: 'missing_role',
-  label: 'Missing role',
+  get label() {
+    return m.validation_rule_missing_role()
+  },
   validate(entity, { graph, presets }) {
     const issues: Issue[] = []
 

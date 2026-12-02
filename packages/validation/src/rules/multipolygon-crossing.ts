@@ -2,6 +2,7 @@ import { OsmRelation, OsmWay } from '@osm-editor-kit/maid-model'
 import type { Graph } from '@osm-editor-kit/maid-model'
 import { properIntersection } from '../geo.ts'
 import type { Point } from '../geo.ts'
+import { m } from '../messages.ts'
 import type { Issue, Rule } from '../types.ts'
 import { createSegmentIndex, segmentsOf, sharesNode } from './crossing-segments.ts'
 import type { Segment, SegmentEntry } from './crossing-segments.ts'
@@ -72,9 +73,11 @@ function crossingsOf(rings: Ring[]): Crossing[] {
   return found
 }
 
-/** "the outer way w1", or "the way w1" for a member without a role */
-function describe(ring: Ring) {
-  return ring.role ? `the ${ring.role} way ${ring.way.id}` : `the way ${ring.way.id}`
+/** "the outer way w1", or "the way w1" for a member without a role; `first` is the one the message starts with */
+function describe(ring: Ring, position: 'first' | 'second') {
+  return ring.role
+    ? m.validation_multipolygon_ring_role({ role: ring.role, id: ring.way.id, position })
+    : m.validation_multipolygon_ring_plain({ id: ring.way.id, position })
 }
 
 /**
@@ -90,7 +93,11 @@ function issueFor(relation: OsmRelation, crossing: Crossing): Issue {
     id: `${rule}:${relation.id}:${key(low)}:${key(high)}`,
     rule,
     severity: 'warning',
-    message: `${capitalized(describe(low.ring))} crosses ${describe(high.ring)} in the multipolygon ${relation.id}, so the area is broken`,
+    message: m.validation_multipolygon_crossing_message({
+      first: describe(low.ring, 'first'),
+      second: describe(high.ring, 'second'),
+      relation: relation.id,
+    }),
     entityIds: [relation.id, low.ring.way.id, high.ring.way.id],
     loc: crossing.point,
     fixes: [],
@@ -101,10 +108,6 @@ function issueFor(relation: OsmRelation, crossing: Crossing): Issue {
   }
 }
 
-function capitalized(text: string) {
-  return `${text[0]?.toUpperCase() ?? ''}${text.slice(1)}`
-}
-
 /**
  * Crossing rings of a multipolygon: the outer and inner ways (and the ways without a role) whose segments cross
  * without a shared node, so the area has no defined inside. Checked on the relation: the validator checks the
@@ -113,7 +116,9 @@ function capitalized(text: string) {
  */
 export const multipolygonCrossing: Rule = {
   id: rule,
-  label: 'Crossing multipolygon rings',
+  get label() {
+    return m.validation_rule_multipolygon_crossing()
+  },
   validate(entity, { graph }) {
     if (!(entity instanceof OsmRelation) || !entity.isMultipolygon()) return []
     const rings = ringsOf(entity, graph)

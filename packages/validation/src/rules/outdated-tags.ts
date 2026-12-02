@@ -1,6 +1,7 @@
 import { OsmWay, actionChangeTags } from '@osm-editor-kit/maid-model'
 import type { OsmEntity } from '@osm-editor-kit/maid-model'
 import { locationOf } from '../geo.ts'
+import { m } from '../messages.ts'
 import type { Fix, Issue, LookupPreset, PresetLookup, Rule, RuleContext } from '../types.ts'
 
 // Ported from iD's validations/outdated_tags.js (ISC, © iD contributors), at commit 0194f3926: the deprecated
@@ -112,8 +113,8 @@ function hashOf(text: string) {
 function upgradeFix(entityId: string, diff: readonly TagDiff[]): Fix {
   return {
     id: 'upgrade_tags',
-    label: 'Upgrade the tags',
-    annotation: 'Upgraded the tags',
+    label: m.validation_fix_upgrade_tags(),
+    annotation: m.validation_annotation_upgraded_tags(),
     // as iD's doUpgrade: the diff is applied to the tags as they are now, so an undo step is one change of the tags
     actions: (graph) => {
       const entity = graph.hasEntity(entityId)
@@ -129,7 +130,7 @@ function upgradeFix(entityId: string, diff: readonly TagDiff[]): Fix {
 }
 
 function labelOf(entity: OsmEntity) {
-  return entity.tags.name || 'This feature'
+  return entity.tags.name || m.validation_this_feature()
 }
 
 /** The tags of one entity, as iD's oldTagIssues: a replaced preset, the deprecated tags, then the tags its preset adds */
@@ -187,7 +188,9 @@ function outdatedIn(entity: OsmEntity, context: RuleContext, presets: PresetLook
       id: `outdated_tags:${entity.id}:${subtype}:${hashOf(JSON.stringify(diff))}`,
       rule: 'outdated_tags',
       severity: 'warning',
-      message: incomplete ? `${label} is missing tags` : `${label} has outdated tags`,
+      message: incomplete
+        ? m.validation_outdated_tags_incomplete({ name: label })
+        : m.validation_outdated_tags_deprecated({ name: label }),
       entityIds: [entity.id],
       fixes: [upgradeFix(entity.id, diff)],
       data: { subtype, tagDiff: diff },
@@ -202,7 +205,9 @@ function outdatedIn(entity: OsmEntity, context: RuleContext, presets: PresetLook
  */
 export const outdatedTags: Rule = {
   id: 'outdated_tags',
-  label: 'Outdated tags',
+  get label() {
+    return m.validation_rule_outdated_tags()
+  },
   validate(entity, context) {
     const presets = context.presets
     if (!presets) return []

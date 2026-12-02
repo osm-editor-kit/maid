@@ -1,5 +1,6 @@
 import { actionChangeTags } from '@osm-editor-kit/maid-model'
 import type { Graph, OsmEntity } from '@osm-editor-kit/maid-model'
+import { m } from '../messages.ts'
 import type { Tags } from '../tags.ts'
 import type { Fix, Issue, Rule } from '../types.ts'
 
@@ -67,7 +68,7 @@ function wikimediaReferenceOf(value: string, tags: Tags) {
 
 /** Sets a protocol on the URL tag; `{protocol}` in the value is where it goes */
 function protocolFix(entityId: string, key: string, value: string, protocol: string) {
-  const label = `Set ${protocol.toUpperCase()} for the URL`
+  const label = m.validation_fix_set_protocol({ protocol: protocol.toUpperCase() })
   return {
     id: `add_protocol_${protocol}`,
     label,
@@ -85,8 +86,8 @@ function protocolFix(entityId: string, key: string, value: string, protocol: str
 function moveImageFix(entityId: string, reference: string) {
   return {
     id: 'move_value_to_wikimedia_commons',
-    label: 'Set image as from Wikimedia Commons',
-    annotation: 'Set image as from Wikimedia Commons',
+    label: m.validation_fix_move_image(),
+    annotation: m.validation_fix_move_image(),
     actions: (graph: Graph) => {
       const entity = graph.hasEntity(entityId)
       if (!entity) return []
@@ -104,8 +105,8 @@ function moveImageFix(entityId: string, reference: string) {
 function upgradeFix(entityId: string, value: string) {
   return {
     id: 'upgrade_tags',
-    label: 'Accept the suggested updates',
-    annotation: 'Accepted the suggested updates',
+    label: m.validation_fix_accept_updates(),
+    annotation: m.validation_annotation_accepted_updates(),
     actions: (graph: Graph) => {
       const entity = graph.hasEntity(entityId)
       if (!entity) return []
@@ -122,10 +123,12 @@ function upgradeFix(entityId: string, value: string) {
  */
 export const invalidFormat: Rule = {
   id: 'invalid_format',
-  label: 'Invalid formatting',
+  get label() {
+    return m.validation_rule_invalid_format()
+  },
   validate(entity: OsmEntity) {
     const tags = entity.tags
-    const name = tags.name || 'This feature'
+    const name = tags.name || m.validation_this_feature()
     const issues: Issue[] = []
 
     for (const [key, value] of Object.entries(tags)) {
@@ -154,7 +157,7 @@ export const invalidFormat: Rule = {
         id: `invalid_format:${entity.id}:${key}`,
         rule: 'invalid_format',
         severity: 'warning',
-        message: `${name} has ${count > 1 ? 'multiple invalid URLs' : 'an invalid URL'} in ${key}`,
+        message: m.validation_invalid_url_message({ name, key, count }),
         entityIds: [entity.id],
         fixes,
         data: { key, isFixable, fix: fixValue, count },
@@ -168,7 +171,7 @@ export const invalidFormat: Rule = {
         id: `invalid_format:${entity.id}:wikimedia_commons`,
         rule: 'invalid_format',
         severity: 'warning',
-        message: `${name} has a suspicious Wikimedia Commons tag`,
+        message: m.validation_invalid_wikimedia_message({ name }),
         entityIds: [entity.id],
         fixes: [moveImageFix(entity.id, imageReference)],
         data: { key: 'image', fix: imageReference },
@@ -186,7 +189,7 @@ export const invalidFormat: Rule = {
           id: `invalid_format:${entity.id}:wikimedia_commons_url`,
           rule: 'invalid_format',
           severity: 'warning',
-          message: `${name} has a suspicious Wikimedia Commons tag`,
+          message: m.validation_invalid_wikimedia_message({ name }),
           entityIds: [entity.id],
           fixes: [upgradeFix(entity.id, value)],
           data: { value },
@@ -205,7 +208,7 @@ export const invalidFormat: Rule = {
           id: `invalid_format:${entity.id}:email`,
           rule: 'invalid_format',
           severity: 'warning',
-          message: `${name} has ${invalid.length > 1 ? 'multiple invalid email addresses' : 'an invalid email address'}`,
+          message: m.validation_invalid_email_message({ name, count: invalid.length }),
           entityIds: [entity.id],
           fixes: [],
           data: { emails: invalid },

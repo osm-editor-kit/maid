@@ -1,5 +1,6 @@
 import { OsmRelation, OsmWay } from '@osm-editor-kit/maid-model'
 import type { OsmEntity } from '@osm-editor-kit/maid-model'
+import { m } from '../messages.ts'
 import type { Issue, Rule } from '../types.ts'
 
 /**
@@ -35,8 +36,10 @@ export function longTags(tags: Readonly<Record<string, string>>): LongTag[] {
 }
 
 function describeLongTag(tag: LongTag) {
-  const what = tag.part === 'value' ? `The value of ${tag.key}` : `The key ${tag.key}`
-  return `${what} is ${tag.length} characters long, the limit is ${MAX_TAG_LENGTH}`
+  const values = { key: tag.key, length: tag.length, max: MAX_TAG_LENGTH }
+  return tag.part === 'value'
+    ? m.validation_api_limits_tag_value(values)
+    : m.validation_api_limits_tag_key(values)
 }
 
 /**
@@ -50,7 +53,9 @@ export function createOsmApiLimits(
 ): Rule {
   return {
     id: 'osm_api_limits',
-    label: 'OSM API limits',
+    get label() {
+      return m.validation_rule_osm_api_limits()
+    },
     validate(entity: OsmEntity) {
       const issues: Issue[] = []
       if (entity instanceof OsmWay && entity.nodes.length > maxWayNodes) {
@@ -59,7 +64,7 @@ export function createOsmApiLimits(
           id: `osm_api_limits:${entity.id}`,
           rule: 'osm_api_limits',
           severity: 'error',
-          message: `This way has ${count} nodes, more than the ${maxWayNodes} the OSM API accepts in one way`,
+          message: m.validation_api_limits_way_nodes({ count, max: maxWayNodes }),
           entityIds: [entity.id],
           // Splitting the way is an operation, not a tag change: see the validations report
           fixes: [],
@@ -72,7 +77,7 @@ export function createOsmApiLimits(
           id: `osm_api_limits:${entity.id}:members`,
           rule: 'osm_api_limits',
           severity: 'error',
-          message: `This relation has ${count} members, more than the ${maxRelationMembers} the OSM API accepts in one relation`,
+          message: m.validation_api_limits_relation_members({ count, max: maxRelationMembers }),
           entityIds: [entity.id],
           // Removing members is a choice of the person: no fix here
           fixes: [],
@@ -90,7 +95,7 @@ export function createOsmApiLimits(
           message:
             more === 0
               ? describeLongTag(first)
-              : `${describeLongTag(first)} (and ${more} more too long)`,
+              : m.validation_api_limits_tag_more({ description: describeLongTag(first), more }),
           entityIds: [entity.id],
           // a tag change is fixed by the person, in the field or the raw tags
           fixes: [],

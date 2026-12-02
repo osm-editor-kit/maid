@@ -14,6 +14,7 @@ import {
   sphericalDistance,
 } from '../geo.ts'
 import type { Point } from '../geo.ts'
+import { m } from '../messages.ts'
 import { hasTag, isInterestingKey } from '../tags.ts'
 import type { Tags } from '../tags.ts'
 import type { Fix, Issue, Rule, RuleContext } from '../types.ts'
@@ -222,8 +223,8 @@ function connectActions(graph: Graph, connection: Connection, endId: string) {
 function connectFix(connection: Connection, endId: string) {
   return {
     id: 'connect_almost_junction',
-    label: 'Connect the features',
-    annotation: 'Connected very close features.',
+    label: m.validation_fix_connect_features(),
+    annotation: m.validation_annotation_connected_close(),
     actions: (graph) => connectActions(graph, connection, endId),
   } satisfies Fix
 }
@@ -232,8 +233,8 @@ function connectFix(connection: Connection, endId: string) {
 function tagAsDisconnectedFix(nodeId: string) {
   return {
     id: 'tag_as_disconnected',
-    label: 'Tag as disconnected',
-    annotation: 'Tagged very close features as disconnected.',
+    label: m.validation_fix_tag_as_disconnected(),
+    annotation: m.validation_annotation_tagged_disconnected(),
     actions: (graph) => {
       const node = graph.hasEntity(nodeId)
       if (!node) return []
@@ -248,7 +249,9 @@ function tagAsDisconnectedFix(nodeId: string) {
  */
 export const almostJunction: Rule = {
   id: 'almost_junction',
-  label: 'Almost junctions',
+  get label() {
+    return m.validation_rule_almost_junction()
+  },
   validate(entity: OsmEntity, context: RuleContext) {
     if (!(entity instanceof OsmWay) || !isHighway(entity)) return []
     if (entity.isDegenerate() || entity.isClosed()) return []
@@ -260,7 +263,7 @@ export const almostJunction: Rule = {
       const tip = connection.tip
       const fixes: Fix[] = [connectFix(connection, tip.id)]
       if (!Object.keys(tip.tags).some(isInterestingKey)) fixes.push(tagAsDisconnectedFix(tip.id))
-      const name = entity.tags.name || 'This road'
+      const name = entity.tags.name || m.validation_this_road()
       const other =
         connection.wayId === entity.id ? undefined : context.graph.hasEntity(connection.wayId)
       issues.push({
@@ -268,8 +271,11 @@ export const almostJunction: Rule = {
         rule: 'almost_junction',
         severity: 'warning',
         message: other
-          ? `${name} is very close but not connected to ${other.tags.name || 'another road'}`
-          : `${name} ends very close to itself but does not reconnect`,
+          ? m.validation_almost_junction_other({
+              name,
+              other: other.tags.name || m.validation_another_road(),
+            })
+          : m.validation_almost_junction_self({ name }),
         entityIds: [entity.id, tip.id, connection.wayId],
         loc: tip.loc ? ([tip.loc[0], tip.loc[1]] satisfies Point) : undefined,
         fixes,

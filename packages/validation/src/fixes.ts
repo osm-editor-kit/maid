@@ -6,13 +6,14 @@ import {
   actionDeleteWay,
 } from '@osm-editor-kit/maid-model'
 import type { OsmEntity } from '@osm-editor-kit/maid-model'
+import { m } from './messages.ts'
 
 /** "Delete this feature", the fix Rapid offers for features that have no tags or no connection */
 export function deleteFeatureFix(entity: OsmEntity) {
   return {
     id: 'delete_feature',
-    label: 'Delete this feature',
-    annotation: 'Deleted a feature',
+    label: m.validation_fix_delete_feature(),
+    annotation: m.validation_annotation_deleted_feature(),
     actions: () => [deleteAction(entity)],
   }
 }

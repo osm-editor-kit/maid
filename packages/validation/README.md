@@ -14,4 +14,4 @@ validator.issues() // [{ rule, severity, message, entityIds, loc?, fixes }]
 
 The editor uses it through a module (`packages/shell/src/modules/validation.tsx`): after every edit, undo and redo it validates the changed entities and shows the issues in the inspector and in the dock.
 
-Compared with Rapid: no localised texts, no check against tiles that are not loaded, and of `crossing_ways` only the cases above (no aeroways, indoor, conveying or connection tags, no "add a bridge or tunnel" fixes).
+The texts (rule labels, issue messages, fix labels and undo annotations) are in `messages/` in English, German, French and Spanish, ported from iD's `issues.*` where iD has them ([packages/i18n/README.md](../i18n/README.md)). A message is made when the issue is found, in the language of the page. Compared with Rapid: no check against tiles that are not loaded, and of `crossing_ways` only the cases above (no aeroways, indoor, conveying or connection tags, no "add a bridge or tunnel" fixes).

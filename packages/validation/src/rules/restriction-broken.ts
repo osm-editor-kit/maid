@@ -1,6 +1,7 @@
 import { OsmNode, OsmRelation, OsmWay, actionDeleteRelation } from '@osm-editor-kit/maid-model'
 import type { Graph } from '@osm-editor-kit/maid-model'
 import { locationOf, touchPoints } from '../geo.ts'
+import { m } from '../messages.ts'
 import type { Fix, Issue, Rule } from '../types.ts'
 
 // Maid's own check, after iD issue 9346 (a turn restriction whose members do not connect). iD has no such check here,
@@ -31,8 +32,8 @@ function touchesVia(way: OsmWay, via: readonly (OsmNode | OsmWay)[]) {
 function deleteRestrictionFix(relationId: string): Fix {
   return {
     id: 'delete_restriction',
-    label: 'Delete the turn restriction',
-    annotation: 'Deleted a turn restriction',
+    label: m.validation_fix_delete_restriction(),
+    annotation: m.validation_annotation_deleted_restriction(),
     // allowUntaggedMembers: the default would delete the untagged members of the restriction too
     actions: (graph) =>
       graph.hasEntity(relationId) instanceof OsmRelation
@@ -49,7 +50,9 @@ function deleteRestrictionFix(relationId: string): Fix {
  */
 export const restrictionBroken: Rule = {
   id: 'restriction_broken',
-  label: 'Broken turn restriction',
+  get label() {
+    return m.validation_rule_restriction_broken()
+  },
   validate(entity, { graph }) {
     if (!(entity instanceof OsmRelation)) return []
     if (!entity.isRestriction() || !entity.isValidRestriction()) return []
@@ -69,9 +72,18 @@ export const restrictionBroken: Rule = {
         if (!isDeleted(graph, member.id)) return [] // not loaded: not judged
         if (member.role === 'from' || member.role === 'to') {
           deletedFromOrTo.push(member.id)
-          problems.push(`the ${member.role} way ${member.id} was deleted`)
+          problems.push(
+            m.validation_restriction_problem_way_deleted({ role: member.role, id: member.id }),
+          )
         } else {
-          problems.push(`the ${member.role || 'untagged'} member ${member.id} was deleted`)
+          problems.push(
+            member.role
+              ? m.validation_restriction_problem_member_deleted({
+                  role: member.role,
+                  id: member.id,
+                })
+              : m.validation_restriction_problem_untagged_deleted({ id: member.id }),
+          )
         }
         if (member.role === 'from') froms++
         if (member.role === 'to') tos++
@@ -87,17 +99,21 @@ export const restrictionBroken: Rule = {
       } else if (member.role === 'via') {
         if (current instanceof OsmWay || current instanceof OsmNode) via.push(current)
       } else {
-        problems.push(`the member ${member.id} has the role "${member.role}", not from, via or to`)
+        problems.push(
+          m.validation_restriction_problem_wrong_role({ id: member.id, role: member.role }),
+        )
       }
     }
 
-    if (froms === 0) problems.push('it has no from way')
-    if (tos === 0) problems.push('it has no to way')
+    if (froms === 0) problems.push(m.validation_restriction_problem_no_from())
+    if (tos === 0) problems.push(m.validation_restriction_problem_no_to())
 
     // every from and to way must meet the via; checked only when some via is loaded
     if (via.length > 0) {
       for (const way of [...from, ...to]) {
-        if (!touchesVia(way, via)) problems.push(`the way ${way.id} does not touch the via`)
+        if (!touchesVia(way, via)) {
+          problems.push(m.validation_restriction_problem_not_touching({ id: way.id }))
+        }
       }
     }
 
@@ -112,7 +128,10 @@ export const restrictionBroken: Rule = {
         id: `restriction_broken:${entity.id}`,
         rule: 'restriction_broken',
         severity: 'warning',
-        message: `The turn restriction ${entity.id} is broken: ${problems.join('; ')}`,
+        message: m.validation_restriction_broken_message({
+          id: entity.id,
+          problems: problems.join('; '),
+        }),
         entityIds,
         ...(firstPlace ? { loc: firstPlace } : {}),
         fixes: deletedFromOrTo.length > 0 ? [deleteRestrictionFix(entity.id)] : [],

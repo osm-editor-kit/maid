@@ -1,5 +1,6 @@
 import { OsmRelation, actionDeleteMember } from '@osm-editor-kit/maid-model'
 import type { Graph } from '@osm-editor-kit/maid-model'
+import { m } from '../messages.ts'
 import type { Fix, Issue, Rule } from '../types.ts'
 
 // A relation that is its own member, directly or through sub relations: iD issue 7983, a relation that contains itself
@@ -26,8 +27,8 @@ function isMemberAt(graph: Graph, relationId: string, memberId: string, index: n
 function removeFix(relationId: string, memberId: string, index: number): Fix {
   return {
     id: 'remove_from_relation',
-    label: 'Remove from relation',
-    annotation: 'Removed a member from the relation',
+    label: m.validation_fix_remove_from_relation(),
+    annotation: m.validation_annotation_removed_member(),
     actions: (graph) =>
       isMemberAt(graph, relationId, memberId, index)
         ? // as iD's remove_from_relation: a relation left with no members is deleted
@@ -66,7 +67,9 @@ function chainTo(
  */
 export const relationSelfMember: Rule = {
   id: rule,
-  label: 'Relation contains itself',
+  get label() {
+    return m.validation_rule_relation_self_member()
+  },
   validate(entity, { graph }) {
     if (!(entity instanceof OsmRelation)) return []
     const issues: Issue[] = []
@@ -78,7 +81,7 @@ export const relationSelfMember: Rule = {
           id,
           rule,
           severity: 'warning',
-          message: `The relation ${entity.id} is a member of itself`,
+          message: m.validation_relation_self_member_direct({ id: entity.id }),
           entityIds: [entity.id],
           fixes: [removeFix(entity.id, member.id, index)],
           data: { index },
@@ -94,7 +97,10 @@ export const relationSelfMember: Rule = {
         id,
         rule,
         severity: 'warning',
-        message: `The relation ${entity.id} contains itself through ${through.join(', ')}`,
+        message: m.validation_relation_self_member_chain({
+          id: entity.id,
+          through: through.join(', '),
+        }),
         entityIds: [entity.id, sub.id],
         fixes: [],
         data: { index, chain: through },

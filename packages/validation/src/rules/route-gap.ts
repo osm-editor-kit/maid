@@ -1,6 +1,7 @@
 import { OsmRelation, OsmWay } from '@osm-editor-kit/maid-model'
 import type { Graph } from '@osm-editor-kit/maid-model'
 import { nodeLoc, sphericalDistance, touchPoints } from '../geo.ts'
+import { m } from '../messages.ts'
 import type { Issue, Rule } from '../types.ts'
 
 // Maid's own check, after iD issue 11374 (a route whose ways do not join). `routeJoins` is the one place that decides
@@ -86,7 +87,9 @@ export function gapMetres(graph: Graph, a: OsmWay, b: OsmWay) {
  */
 export const routeGap: Rule = {
   id: 'route_gap',
-  label: 'Route gap',
+  get label() {
+    return m.validation_rule_route_gap()
+  },
   validate(entity, { graph }) {
     if (!(entity instanceof OsmRelation)) return []
     const issues: Issue[] = []
@@ -97,7 +100,11 @@ export const routeGap: Rule = {
         id: `route_gap:${entity.id}:${before.id}:${after.id}`,
         rule: 'route_gap',
         severity: 'warning',
-        message: `The route ${entity.id} has a gap: ${before.id} and ${after.id} do not meet`,
+        message: m.validation_route_gap_message({
+          id: entity.id,
+          before: before.id,
+          after: after.id,
+        }),
         entityIds: [entity.id, before.id, after.id],
         ...(loc ? { loc } : {}),
         fixes: [],

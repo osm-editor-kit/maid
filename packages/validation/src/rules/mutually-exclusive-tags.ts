@@ -1,6 +1,7 @@
 import { actionChangeTags } from '@osm-editor-kit/maid-model'
 import type { Graph } from '@osm-editor-kit/maid-model'
 import { locationOf } from '../geo.ts'
+import { m } from '../messages.ts'
 import type { Rule } from '../types.ts'
 
 /**
@@ -54,8 +55,8 @@ function conflictsOf(tags: Readonly<Record<string, string>>) {
 function removeTagFix(entityId: string, key: string) {
   return {
     id: `remove_tag:${key}`,
-    label: `Remove ${key}`,
-    annotation: `Removed ${key}`,
+    label: m.validation_fix_remove_tags({ tags: key }),
+    annotation: m.validation_annotation_removed_tags({ tags: key }),
     actions(graph: Graph) {
       const entity = graph.hasEntity(entityId)
       if (!entity) return []
@@ -69,7 +70,9 @@ function removeTagFix(entityId: string, key: string) {
 /** Features whose tags contradict each other, e.g. `name` and `noname` */
 export const mutuallyExclusiveTags: Rule = {
   id: 'mutually_exclusive_tags',
-  label: 'Mutually exclusive tags',
+  get label() {
+    return m.validation_rule_mutually_exclusive_tags()
+  },
   validate(entity, { graph }) {
     const conflicts = conflictsOf(entity.tags)
     // most features have no conflict: their location is looked up only when one is reported
@@ -78,8 +81,8 @@ export const mutuallyExclusiveTags: Rule = {
     return conflicts.map((conflict) => {
       const { first, second, sameValue } = conflict
       const message = sameValue
-        ? `${first} repeats the value of ${second}, so the feature says it is not called that`
-        : `Has both ${first} and ${second}, which exclude each other`
+        ? m.validation_exclusive_tags_same_value({ first, second })
+        : m.validation_exclusive_tags_both({ first, second })
       return {
         id: `mutually_exclusive_tags:${entity.id}:${first}:${second}`,
         rule: 'mutually_exclusive_tags',

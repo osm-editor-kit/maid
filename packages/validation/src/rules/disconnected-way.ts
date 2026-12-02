@@ -1,6 +1,7 @@
 import { OsmNode, OsmRelation, OsmWay } from '@osm-editor-kit/maid-model'
 import type { Graph, OsmEntity } from '@osm-editor-kit/maid-model'
 import { deleteFeatureFix } from '../fixes.ts'
+import { m } from '../messages.ts'
 import { isRoutableHighway } from '../tags.ts'
 import type { Rule, RuleContext } from '../types.ts'
 
@@ -156,7 +157,9 @@ function islandOfWay(entity: OsmEntity, context: RuleContext) {
  */
 export const disconnectedWay: Rule = {
   id: 'disconnected_way',
-  label: 'Disconnected roads',
+  get label() {
+    return m.validation_rule_disconnected_way()
+  },
   validate(entity, context) {
     const island = islandOfWay(entity, context)
     if (!island) return []
@@ -172,7 +175,7 @@ export const disconnectedWay: Rule = {
         id: `disconnected_way:${entityIds.join(',')}`,
         rule: 'disconnected_way',
         severity: 'warning',
-        message: `${name || 'This road'} is not connected to other roads`,
+        message: m.validation_disconnected_way_message({ name: name || m.validation_this_road() }),
         entityIds,
         fixes: members.length === 1 ? [deleteFeatureFix(lowest)] : [],
       },

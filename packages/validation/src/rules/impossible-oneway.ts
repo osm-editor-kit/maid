@@ -1,5 +1,6 @@
 import { OsmNode, OsmWay, actionReverse } from '@osm-editor-kit/maid-model'
 import type { Graph, OsmEntity } from '@osm-editor-kit/maid-model'
+import { m } from '../messages.ts'
 import type { Tags } from '../tags.ts'
 import type { Fix, Issue, Rule, RuleContext } from '../types.ts'
 
@@ -189,8 +190,8 @@ function isRoutable(value: string | undefined) {
 function reverseFix(wayId: string) {
   return {
     id: 'reverse_feature',
-    label: 'Reverse this feature',
-    annotation: 'Reversed a line.',
+    label: m.validation_fix_reverse_feature(),
+    annotation: m.validation_annotation_reversed_line(),
     actions: () => [actionReverse(wayId)],
   } satisfies Fix
 }
@@ -228,12 +229,16 @@ function issueAt(way: OsmWay, nodeId: string, type: WayType, context: RuleContex
   })
   if (connected) return undefined
 
-  const name = way.tags.name || 'This feature'
+  const name = way.tags.name || m.validation_this_feature()
   const placement = isFirst ? 'start' : 'end'
   const message =
     type === 'waterway'
-      ? `${name} ${isFirst ? 'flows away from' : 'flows against'} a connected waterway`
-      : `${name} ${isFirst ? 'is unreachable' : 'has no outlet'}`
+      ? isFirst
+        ? m.validation_oneway_waterway_start({ name })
+        : m.validation_oneway_waterway_end({ name })
+      : isFirst
+        ? m.validation_oneway_highway_start({ name })
+        : m.validation_oneway_highway_end({ name })
   return {
     id: `impossible_oneway:${way.id}:${node.id}`,
     rule: 'impossible_oneway',
@@ -254,7 +259,9 @@ function issueAt(way: OsmWay, nodeId: string, type: WayType, context: RuleContex
  */
 export const impossibleOneway: Rule = {
   id: 'impossible_oneway',
-  label: 'Impossible one-ways',
+  get label() {
+    return m.validation_rule_impossible_oneway()
+  },
   validate(entity: OsmEntity, context: RuleContext) {
     if (!(entity instanceof OsmWay)) return []
     const graph = context.graph

@@ -8,6 +8,7 @@ import {
 } from '@osm-editor-kit/maid-model'
 import type { Action, Graph, OsmEntity } from '@osm-editor-kit/maid-model'
 import { locationOf } from '../geo.ts'
+import { m } from '../messages.ts'
 import type { Fix, Issue, PresetLookup, RelationMemberRule, RelationRoles, Rule } from '../types.ts'
 
 // Ported from iD's relation_members (ISC, © iD contributors), at PR 12994: the duplicate_member subtype. iD's
@@ -33,11 +34,6 @@ function kindOf(entity: OsmEntity) {
   if (entity instanceof OsmNode) return 'node'
   if (entity instanceof OsmWay) return 'way'
   return 'relation'
-}
-
-/** iD's formatRole: the role's label in curly quotes */
-function quoted(label: string) {
-  return `“${label}”`
 }
 
 /** The indexes of the members of the relation that match, in order */
@@ -69,8 +65,8 @@ function isMemberAt(graph: Graph, relationId: string, memberId: string, index: n
 function keepFirstFix(relationId: string, memberId: string): Fix {
   return {
     id: 'remove_from_relation',
-    label: 'Remove from relation',
-    annotation: 'Removed the duplicate members from the relation',
+    label: m.validation_fix_remove_from_relation(),
+    annotation: m.validation_annotation_removed_duplicates(),
     actions: (graph) => {
       const indexes = indexesOf(graph, relationId, (member) => member.id === memberId).slice(1)
       return indexes.length > 0 ? [actionDeleteMembers(relationId, indexes)] : []
@@ -88,8 +84,8 @@ function removeRoleFix(
 ): Fix {
   return {
     id: `remove_role:${role}`,
-    label: `Remove the "${label}" ${count === 1 ? 'member' : 'members'}`,
-    annotation: 'Removed the duplicate members from the relation',
+    label: m.validation_fix_remove_role({ role: label, count }),
+    annotation: m.validation_annotation_removed_duplicates(),
     actions: (graph) => {
       const indexes = indexesOf(
         graph,
@@ -105,8 +101,8 @@ function removeRoleFix(
 function removeMemberFix(relationId: string, memberId: string, index: number): Fix {
   return {
     id: 'remove_from_relation',
-    label: 'Remove from relation',
-    annotation: 'Removed a member from the relation',
+    label: m.validation_fix_remove_from_relation(),
+    annotation: m.validation_annotation_removed_member(),
     actions: (graph) =>
       isMemberAt(graph, relationId, memberId, index) ? [actionDeleteMember(relationId, index)] : [],
   }
@@ -116,8 +112,8 @@ function removeMemberFix(relationId: string, memberId: string, index: number): F
 function changeRoleFix(relationId: string, memberId: string, role: string, label: string): Fix {
   return {
     id: `change_role:${role}`,
-    label: `Change role to ${quoted(label)}`,
-    annotation: 'Changed the role of a member',
+    label: m.validation_fix_change_role({ role: label }),
+    annotation: m.validation_annotation_changed_role(),
     actions: (graph) => {
       const relation = graph.hasEntity(relationId)
       if (!(relation instanceof OsmRelation)) return []
@@ -149,13 +145,16 @@ function duplicateIssues(relation: OsmRelation, roles: RelationRoles, graph: Gra
     if (members.length < 2) continue
     const entity = graph.hasEntity(memberId)
     const loc = entity ? locationOf(entity, graph) : undefined
-    const subject = `The ${entity ? kindOf(entity) : 'member'} ${memberId}`
+    const subject = m.validation_member_subject({
+      kind: entity ? kindOf(entity) : 'member',
+      id: memberId,
+    })
     const roleIds = [...new Set(members.map((member) => member.role))]
     const fixes =
       roleIds.length === 1
         ? [keepFirstFix(relation.id, memberId)]
         : roleIds.map((role) => {
-            const label = roles[role]?.label || role || 'no role'
+            const label = roles[role]?.label || role || m.validation_no_role()
             const count = members.filter((member) => member.role === role).length
             return removeRoleFix(relation.id, memberId, role, label, count)
           })
@@ -164,7 +163,7 @@ function duplicateIssues(relation: OsmRelation, roles: RelationRoles, graph: Gra
       id: `relation_members:duplicate_member:${memberId}:${relation.id}`,
       rule,
       severity: 'warning',
-      message: `${subject} is included multiple times in the relation ${relation.id}`,
+      message: m.validation_relation_duplicate_member({ subject, relation: relation.id }),
       entityIds: [memberId, relation.id],
       ...(loc ? { loc } : {}),
       fixes,
@@ -196,7 +195,6 @@ function schemaIssues(
 ): Issue[] {
   const categories = categoriesOf(roles)
   const categoryOf = (role: string) => categories.find((category) => category.role === role)
-  const relationRef = `the relation ${relation.id}`
   const issues: Issue[] = []
 
   // The roles a member fits, by its tags and by its geometry, each worked out once per member
@@ -231,12 +229,14 @@ function schemaIssues(
         )
       }).length
       const { min, max } = category.rule
-      const role = quoted(category.label)
 
       if (min && count < min) {
         issues.push(
           relationIssue(relation, graph, 'too_few', category.role, {
-            message: `${capitalized(relationRef)} does not have enough members with the role ${role}`,
+            message: m.validation_relation_too_few({
+              relation: relation.id,
+              role: category.label,
+            }),
             min,
             count,
           }),
@@ -245,7 +245,10 @@ function schemaIssues(
       if (max && count > max) {
         issues.push(
           relationIssue(relation, graph, 'too_many', category.role, {
-            message: `${capitalized(relationRef)} has too many members with the role ${role}`,
+            message: m.validation_relation_too_many({
+              relation: relation.id,
+              role: category.label,
+            }),
             max,
             count,
           }),
@@ -262,7 +265,7 @@ function schemaIssues(
     // a member without a role is missing_role's (with its "Set as …" fixes): one issue, not two, unlike iD
     if (!matching && member.role.trim() === '') return
     const fit = fitOf(entity)
-    const who = `The ${kindOf(entity)} ${entity.id}`
+    const who = m.validation_member_subject({ kind: kindOf(entity), id: entity.id })
     const loc = locationOf(entity, graph)
     const base = {
       relationId: relation.id,
@@ -285,8 +288,8 @@ function schemaIssues(
           memberIssue(base, subtype, {
             message:
               subtype === 'invalid_tags'
-                ? `${who} needs different tags`
-                : `${who} has the wrong role within ${relationRef}`,
+                ? m.validation_relation_needs_other_tags({ who })
+                : m.validation_relation_wrong_role({ who, relation: relation.id }),
             fixes: [
               ...expectedRoles.map((role) =>
                 changeRoleFix(relation.id, member.id, role, labelOf(categories, role)),
@@ -300,7 +303,7 @@ function schemaIssues(
       if (!fit.geometry.has(matching.role)) {
         issues.push(
           memberIssue(base, 'invalid_geometry', {
-            message: `${who} can’t have this geometry, since it belongs to ${relationRef}`,
+            message: m.validation_relation_invalid_geometry({ who, relation: relation.id }),
             fixes: [removeMemberFix(relation.id, member.id, index)],
             data: { role: member.role, expectedGeometry: matching.rule.geometry ?? [] },
           }),
@@ -317,7 +320,7 @@ function schemaIssues(
           .filter((role) => !notAllowed.has(role))
         issues.push(
           memberIssue(base, 'wrong_role', {
-            message: `${who} has the wrong role within ${relationRef}`,
+            message: m.validation_relation_wrong_role({ who, relation: relation.id }),
             fixes: [
               ...expectedRoles.map((role) =>
                 changeRoleFix(relation.id, member.id, role, labelOf(categories, role)),
@@ -330,7 +333,10 @@ function schemaIssues(
       } else {
         issues.push(
           memberIssue(base, 'role_not_allowed', {
-            message: `${capitalized(relationRef)} cannot have a member with the role “${member.role}”`,
+            message: m.validation_relation_role_not_allowed({
+              relation: relation.id,
+              role: member.role,
+            }),
             fixes: [removeMemberFix(relation.id, member.id, index)],
             data: { role: member.role },
           }),
@@ -340,10 +346,6 @@ function schemaIssues(
   })
 
   return issues
-}
-
-function capitalized(text: string) {
-  return `${text[0]?.toUpperCase() ?? ''}${text.slice(1)}`
 }
 
 /** The label of a role of the categories, the role itself when it has none */
@@ -406,7 +408,9 @@ function memberIssue(
  */
 export const relationMembers: Rule = {
   id: rule,
-  label: 'Relation members',
+  get label() {
+    return m.validation_rule_relation_members()
+  },
   validate(entity, { graph, presets }) {
     if (!presets || !(entity instanceof OsmRelation)) return []
     const roles = presets.relationRoles(entity.tags)

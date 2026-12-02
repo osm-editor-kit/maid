@@ -1,4 +1,5 @@
 import { locationOf } from '../geo.ts'
+import { m } from '../messages.ts'
 import type { Rule } from '../types.ts'
 
 /**
@@ -10,25 +11,31 @@ const incompatibleRules: readonly {
   id: string
   regex: RegExp
   exceptRegex?: RegExp
-  reference: string
+  readonly reference: string
 }[] = [
   {
     id: 'amap',
     regex: /(^amap$|^amap\.com|autonavi|mapabc|高德)/i,
     exceptRegex: /高德([路山桥街巷]|大道)/i,
-    reference: 'Amap products are proprietary and must not be used as references.',
+    get reference() {
+      return m.validation_incompatible_source_amap()
+    },
   },
   {
     id: 'baidu',
     regex: /(baidu|mapbar|百度)/i,
-    reference: 'Baidu products are proprietary and must not be used as references.',
+    get reference() {
+      return m.validation_incompatible_source_baidu()
+    },
   },
   {
     id: 'google',
     regex: /(google|\bgoo\.gl\b)/i,
     exceptRegex:
       /((books|drive|sites)\.(google|goo\.gl)|google\s?(books|drive|plus))|(esri\/Google_(Africa|Open)_Buildings)/i,
-    reference: 'Google products are proprietary and must not be used as references.',
+    get reference() {
+      return m.validation_incompatible_source_google()
+    },
   },
 ]
 
@@ -63,7 +70,9 @@ export function incompatibleSourceMentions(text: string | undefined): Incompatib
  */
 export const incompatibleSource: Rule = {
   id: 'incompatible_source',
-  label: 'Incompatible source',
+  get label() {
+    return m.validation_rule_incompatible_source()
+  },
   validate(entity, { graph }) {
     const sourceTag = entity.tags.source
     if (!sourceTag) return []
@@ -73,7 +82,7 @@ export const incompatibleSource: Rule = {
         id: `incompatible_source:${entity.id}:${source}:${matched.id}`,
         rule: 'incompatible_source',
         severity: 'warning',
-        message: `Lists "${source}" as a data source. ${matched.reference}`,
+        message: m.validation_incompatible_source_message({ source, reference: matched.reference }),
         entityIds: [entity.id],
         ...(loc ? { loc } : {}),
         fixes: [],
