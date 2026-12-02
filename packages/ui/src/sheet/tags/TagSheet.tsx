@@ -24,6 +24,7 @@ import {
 } from './tag-model.ts'
 import { planTagsPaste, serializeTagCells } from './tag-paste.ts'
 import {
+  focusedSideOf,
   groupHeadings,
   groupSheetRows,
   serializeSides,
@@ -73,6 +74,11 @@ type TagSheetCommon = {
   label: string
   /** Key and value suggestions (taginfo, or any source of that shape). Without it the sheet asks nothing. */
   suggest?: TagSuggestSource
+  /**
+   * The sides view: told which side a focused cell of a group row is on (its left or right column), and `null` when the
+   * focus leaves the sides, so the map can show that side of the way, as a sided field does
+   */
+  onSideFocus?: (side: 'left' | 'right' | null) => void
   /** The "Copy all" button under the sheet. Default true; false when the place around it shows `CopyTagsButton`. */
   copyButton?: boolean
   /**
@@ -451,8 +457,20 @@ export function TagSheet(props: TagSheetProps) {
   const onLeave = (event: ReactFocusEvent<HTMLDivElement>) => {
     const next = event.relatedTarget
     if (next instanceof Node && event.currentTarget.contains(next)) return
+    showSide(undefined)
     setModel((prev) => settleTagModel(prev))
     if (draftRows.length > 0) setDrafts({ key: modelKey, rows: [] })
+  }
+
+  // the side being edited: its piece in the group's heading, and the side on the map (onSideFocus)
+  const [focusedSide, setFocusedSide] = useState<{ group: string; side: 'left' | 'right' }>()
+  const showSide = (next: { group: string; side: 'left' | 'right' } | undefined) => {
+    if (next?.group === focusedSide?.group && next?.side === focusedSide?.side) return
+    setFocusedSide(next)
+    props.onSideFocus?.(next?.side ?? null)
+  }
+  const onEnter = (event: ReactFocusEvent<HTMLDivElement>) => {
+    if (groups !== undefined) showSide(focusedSideOf(event.target, groups, rows))
   }
 
   // a row inserted under a group row is a new row of that group: the group's prefix before the key, left and right apart
@@ -477,7 +495,7 @@ export function TagSheet(props: TagSheetProps) {
   }
 
   return (
-    <div ref={root} className="flex flex-col" onBlur={onLeave}>
+    <div ref={root} className="flex flex-col" onBlur={onLeave} onFocus={onEnter}>
       <Sheet
         // another feature is another sheet: the active cell, an open pending row and the message start over
         key={featureKey}
@@ -493,7 +511,7 @@ export function TagSheet(props: TagSheetProps) {
         onUndo={onUndo}
         onRedo={onRedo}
         note={note}
-        headingBefore={groups === undefined ? undefined : groupHeadings(groups)}
+        headingBefore={groups === undefined ? undefined : groupHeadings(groups, focusedSide)}
         trailingBefore={sideRows[0]?.id}
         newRowMerged={groups === undefined ? undefined : VALUE_SPANS}
         insertedLook={groups === undefined ? undefined : insertedLook}

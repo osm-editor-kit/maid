@@ -11,6 +11,7 @@ import type {
 } from 'maplibre-gl'
 import { LOCKED_DASH, READ_ONLY_OPACITY } from './build'
 import {
+  FIELD_SIDE_ARROW,
   GLYPH_BOX_HEIGHT,
   GLYPH_BOX_WIDTH,
   GLYPH_IMAGE_PREFIX,
@@ -1293,25 +1294,30 @@ function buildMainLayers(options: LayerOptions) {
   // pixels off the way: MapLibre's line-offset is in pixels, positive to the right of the direction.
   // A band is a polygon in metres, so its width on the ground is right at every zoom; its label sits in its middle.
   const FIELD_BLUE = '#2563eb'
-  const FIELD_SIDE_OFFSET = 5
+  /** From the way's middle to the arrow's middle, in px: clear of a wide road and of the lens's side lines */
+  const FIELD_SIDE_OFFSET = 16
   const isField = (state: string): ExpressionSpecification => ['==', ['get', 'state'], state]
   layers.push(
-    {
-      id: 'field-side-left',
-      type: 'line',
+    // the side as arrows beside the way, pointing away from it: lens and module lines run along the sides already,
+    // and one more line there was lost among them (Tobias, 2026-12-02). The arrow image points to the right of the
+    // line's left, as the top of an icon on a line is (direction-images.ts fieldSideArrow); the right one is turned
+    // round, and its offset with it.
+    ...(['left', 'right'] as const).map((side): LayerSpecification => ({
+      id: `field-side-${side}`,
+      type: 'symbol',
       source: SOURCES.highlight,
-      filter: ['all', isField('field-side'), ['==', ['get', 'side'], 'left']],
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': FIELD_BLUE, 'line-width': 3, 'line-offset': -FIELD_SIDE_OFFSET },
-    },
-    {
-      id: 'field-side-right',
-      type: 'line',
-      source: SOURCES.highlight,
-      filter: ['all', isField('field-side'), ['==', ['get', 'side'], 'right']],
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': FIELD_BLUE, 'line-width': 3, 'line-offset': FIELD_SIDE_OFFSET },
-    },
+      filter: ['all', isField('field-side'), ['==', ['get', 'side'], side]],
+      layout: {
+        'symbol-placement': 'line',
+        'symbol-spacing': 70,
+        'icon-image': FIELD_SIDE_ARROW,
+        'icon-rotation-alignment': 'map',
+        'icon-rotate': side === 'right' ? 180 : 0,
+        'icon-offset': [0, -FIELD_SIDE_OFFSET],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+      },
+    })),
     {
       id: 'field-band',
       type: 'fill',

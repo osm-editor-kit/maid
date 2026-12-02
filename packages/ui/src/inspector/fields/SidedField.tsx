@@ -248,7 +248,7 @@ function compassName(point: CompassPoint): string {
  * the map. Its description names the compass point the side faces. Without a heading (several features, the way out
  * of view) it points up, as the drawing direction, and has no compass point.
  */
-function SidePiece(props: { side: DirectionalSide }) {
+export function SidePiece(props: { side: DirectionalSide }) {
   const { side } = props
   const heading = useWayHeading()
   const bearing = useBearing()

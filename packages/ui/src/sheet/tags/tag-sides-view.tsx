@@ -5,10 +5,12 @@
  */
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
 import type { Combined } from '../../inspector/fields/shared.ts'
+import { SidePiece } from '../../inspector/fields/SidedField.tsx'
 import type { ColId, SheetColumn, SheetRow } from '../types.ts'
 import { serializeTagCells } from './tag-paste.ts'
 import {
   copySideRow,
+  groupOfPattern,
   idOfSideRow,
   isSideRow,
   SIDE_TOKEN,
@@ -83,6 +85,8 @@ export function groupSheetRows(
 /** The headline above the first row of each group: its name over the keys, the two sides over their columns */
 export function groupHeadings(
   groups: readonly SideGroupRows<unknown>[],
+  /** The side being edited and its group: the side piece beside that side's name (SidedField's SidePiece) */
+  active?: { group: string; side: 'left' | 'right' },
 ): (row: SheetRow) => Partial<Record<ColId, ReactNode>> | undefined {
   const firsts = new Map<string, string>()
   for (const group of groups) {
@@ -94,8 +98,8 @@ export function groupHeadings(
     if (group === undefined) return undefined
     return {
       key: <span className="font-mono tracking-wide uppercase">{group}</span>,
-      value: <span className="font-mono">left</span>,
-      right: <span className="font-mono">right</span>,
+      value: sideHeading('left', active?.group === group && active.side === 'left'),
+      right: sideHeading('right', active?.group === group && active.side === 'right'),
     }
   }
 }
@@ -160,4 +164,38 @@ export function useShortGroups(
     if (longest > fits) short.add(group.group)
   }
   return short
+}
+
+/** A side's name over its column, with the side piece while a cell of that side has the focus */
+function sideHeading(side: 'left' | 'right', active: boolean): ReactNode {
+  return (
+    <span className="flex items-center justify-between gap-1">
+      <span className="font-mono">{side}</span>
+      {active ? <SidePiece side={side} /> : null}
+    </span>
+  )
+}
+
+/**
+ * The side of a focused cell of the sides view, and its group: a group row's left (`value`) or right column. Undefined
+ * for a key cell, a row with no side, or focus outside a cell.
+ */
+export function focusedSideOf(
+  target: EventTarget | null,
+  groups: readonly SideGroupRows<unknown>[],
+  rows: readonly SheetRow[],
+): { group: string; side: 'left' | 'right' } | undefined {
+  if (!(target instanceof Element)) return undefined
+  const cell = target.closest<HTMLElement>('[data-col]')
+  const col = cell?.dataset.col
+  const rowId = cell?.dataset.row
+  if (rowId === undefined || (col !== 'value' && col !== 'right')) return undefined
+  for (const group of groups)
+    if (group.rows.some((row) => idOfSideRow(row) === rowId))
+      return { group: group.group, side: col === 'right' ? 'right' : 'left' }
+  // a row the person added in a group: its key is the group's pattern
+  const row = rows.find((each) => each.id === rowId)
+  const key = row?.cells.key?.value
+  const group = key?.kind === 'value' ? groupOfPattern(key.text) : undefined
+  return group === undefined ? undefined : { group, side: col === 'right' ? 'right' : 'left' }
 }

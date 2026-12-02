@@ -22,7 +22,7 @@ The Radnetz Berlin editor is an iD fork (branch `radnetz-berlin` of `tordans/iD`
 | 31 | No bottom bar | `maid-ui` | done | yes, done |
 | 34 | What is in the URL | each module declares its parameters | partly (`map`, `id`, `filters`) | yes, per module |
 | 3 | Favourite presets with number shortcuts | preset picker | done 2026-10-13: hearts in the type picker, favourites first, keys 4 to 9 and 0 (1 to 3 are the draw modes): change the selected feature's type, or add a feature of that type | **yes** (Tobias, 2026-10-13) |
-| 7 | Side indicator: arrows on the left or right of the way while a side field has the focus | field-driven map overlay | done: the side markers on the map while a side field has the focus (1f5cb67, 2026-10-13) | yes |
+| 7 | Side indicator: arrows on the left or right of the way while a side field has the focus | field-driven map overlay | done: the side markers on the map while a side field has the focus (1f5cb67, 2026-10-13); blue arrows pointing away from the way instead of a line, also from a side cell of the Tags sheet (2026-12-02) | yes |
 | 10 | Width band on the map while a width field has the focus; width fields per side | field-driven map overlay, preset changes | partly: the width band on the map while a width field has the focus (1f5cb67, 4ea65cd, c637528); width fields per side not checked (2026-10-13) | yes |
 | 21 | Measuring tape for width fields | field button plus a map tool | nothing | **yes, build now** (Tobias, 2026-10-13: in a way that fits Maid) |
 | 6 | Way-as-table: compare the tags of connected ways | a dock view | nothing | later |

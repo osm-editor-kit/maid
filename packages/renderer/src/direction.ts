@@ -346,3 +346,6 @@ export const LINE_GLYPH_KINDS: readonly LineGlyphKind[] = ['with', 'against', 'b
 export function lineGlyphImageId(kind: LineGlyphKind) {
   return `${LINE_GLYPH_PREFIX}${kind}`
 }
+
+/** The image of the arrow that shows the side a field is about (layers.ts field-side, direction-images.ts) */
+export const FIELD_SIDE_ARROW = 'maid-field-side-arrow'

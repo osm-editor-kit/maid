@@ -9,6 +9,7 @@
  */
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import {
+  FIELD_SIDE_ARROW,
   GLYPH_BOX_HEIGHT,
   GLYPH_BOX_WIDTH,
   GLYPH_MIN_SCALE,
@@ -132,6 +133,36 @@ function keepoutImage() {
   return { data: ctx.getImageData(0, 0, el.width, el.height), options: { pixelRatio: RATIO } }
 }
 
+const FIELD_ARROW_SIZE = 14
+
+/**
+ * The field's side arrow, pointing to the top of its image: an icon laid on a line with `icon-offset` up stands left of
+ * the line's direction, so it points away from the way on the left; the right layer turns it round (layers.ts).
+ */
+function fieldSideArrow() {
+  const size = FIELD_ARROW_SIZE
+  const el = canvas(size, size)
+  const ctx = el.getContext('2d')!
+  ctx.scale(RATIO, RATIO)
+  ctx.beginPath()
+  // a broad head at the top and a short stem, so it reads as "this way" and not as a riding direction
+  ctx.moveTo(size / 2, 1.5)
+  ctx.lineTo(size - 2, 7.5)
+  ctx.lineTo(size / 2 + 2, 7.5)
+  ctx.lineTo(size / 2 + 2, size - 1.5)
+  ctx.lineTo(size / 2 - 2, size - 1.5)
+  ctx.lineTo(size / 2 - 2, 7.5)
+  ctx.lineTo(2, 7.5)
+  ctx.closePath()
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = 2
+  ctx.strokeStyle = '#ffffff'
+  ctx.stroke()
+  ctx.fillStyle = '#2563eb'
+  ctx.fill()
+  return { data: ctx.getImageData(0, 0, el.width, el.height), options: { pixelRatio: RATIO } }
+}
+
 /**
  * A side marker in colour, one marker in its icon. Units run along the way (x) and to its right (y),
  * with the line at the middle of the image.
@@ -205,6 +236,8 @@ function imageFor(id: string) {
   } else if (id.startsWith(SIDE_IMAGE_PREFIX)) {
     const spec = SIDE_KINDS[id.slice(SIDE_IMAGE_PREFIX.length)]
     if (spec) image = sideImage(spec)
+  } else if (id === FIELD_SIDE_ARROW) {
+    image = fieldSideArrow()
   } else if (id === CONE_IMAGE) {
     image = coneImage(CONE_GAP)
   } else if (id === CONE_IMAGE_WIDE) {
@@ -219,7 +252,7 @@ function preloadIds() {
   const ids: string[] = [SELECTED_ARROW_PATTERN, KEEPOUT_IMAGE, ...glyphImageIds()]
   for (const kind of LINE_GLYPH_KINDS) ids.push(lineGlyphImageId(kind))
   for (const kind of Object.keys(SIDE_KINDS)) ids.push(`${SIDE_IMAGE_PREFIX}${kind}`)
-  ids.push(CONE_IMAGE, CONE_IMAGE_WIDE)
+  ids.push(CONE_IMAGE, CONE_IMAGE_WIDE, FIELD_SIDE_ARROW)
   return ids
 }
 

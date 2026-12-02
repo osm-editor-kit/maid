@@ -412,6 +412,10 @@ export function Inspector() {
                   onChangeTags={(tags, label) => engine.setTags(id, tags, label)}
                   suggest={suggestSources[entity.geometry]}
                   view={tagView}
+                  // a side cell of the sides view shows its side on the map, as a sided field does
+                  onSideFocus={(side) =>
+                    engine.setFieldOverlay(side ? { kind: 'side', side } : null)
+                  }
                   onUndo={() => engine.undo()}
                   onRedo={() => engine.redo()}
                 />
