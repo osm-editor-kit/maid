@@ -101,10 +101,16 @@ export function sideOffset(sign: 1 | -1, extra = 0): Expression {
   return ['step', ['zoom'], at('roadLow', 0), 16, at('road', 0.5)]
 }
 
+/** How much further out than a lane the dotted line of a separately mapped side runs: clear of the road's casing */
+export const SEPARATE_EXTRA = 1.5
+
+/** How much further out a sidewalk runs than the cycleway of the same side */
+export const SIDEWALK_EXTRA = 3.5
+
 /** The offset of a feature: none on the centre line, else by its side and prefix */
 function offsetOf(side: 'self' | 'left' | 'right', prefix: 'cycleway' | 'sidewalk') {
   if (side === 'self') return 0
-  return sideOffset(side === 'right' ? 1 : -1, prefix === 'sidewalk' ? 3.5 : 0)
+  return sideOffset(side === 'right' ? 1 : -1, prefix === 'sidewalk' ? SIDEWALK_EXTRA : 0)
 }
 
 /** Construction and other lifecycles are drawn lighter */
@@ -160,7 +166,8 @@ export const BIKE_LAYERS: readonly BikeLayer[] = [
       'line-color': '#174ed9',
       'line-width': 1.5,
       'line-dasharray': [1, 2],
-      'line-offset': sideOffset(side === 'right' ? 1 : -1),
+      // just outside the road's casing: on it, the thin dots were half hidden in the dark edge (Tobias, 2026-12-02)
+      'line-offset': sideOffset(side === 'right' ? 1 : -1, SEPARATE_EXTRA),
     },
   })),
   // the sidepath kerbs, under the casing of the line
@@ -263,6 +270,33 @@ export const BIKE_LAYERS: readonly BikeLayer[] = [
   }),
 ]
 
+/** The size of a sign's image; the signs of a selected way are drawn at their full size */
+export const SIGN_SIZE = 0.75
+export const SIGN_SIZE_SELECTED = 1
+/** The room between a road side's line and its sign, in px */
+export const SIGN_GAP = 1.5
+
+/**
+ * How a sign is drawn (the sign source's `anchor`, `offset` and `size`): a road side's sign beside its side line, the
+ * edge of the image `SIGN_GAP` px past the line's outer edge (sideOffset at OSM zoom 17 and up: the signs start at 18),
+ * on the side of the road; a sign of the way itself on the line. Bigger while its way is selected. `icon-offset` is in
+ * pixels of the image at its size, so it is divided by the size here.
+ */
+export function signLook(
+  props: { above?: boolean; road?: number; prefix?: string },
+  selected: boolean,
+): { anchor: 'center' | 'top' | 'bottom'; offset: [number, number]; size: number } {
+  const size = selected ? SIGN_SIZE_SELECTED : SIGN_SIZE
+  if (props.above === undefined) return { anchor: 'center', offset: [0, 0], size }
+  const extra = props.prefix === 'sidewalk' ? SIDEWALK_EXTRA : 0
+  // the side line's centre (sideOffset), half its width (SIDE_WIDTH: 3 px from OSM zoom 17), the gap
+  const distance = (props.road ?? 10) / 2 + 0.5 + extra + 1.5 + SIGN_GAP
+  const y = Math.round((distance / size) * 100) / 100
+  return props.above
+    ? { anchor: 'bottom', offset: [0, -y], size }
+    : { anchor: 'top', offset: [0, y], size }
+}
+
 /** The traffic signs: one image per sign value (the main sign above its additional signs), turned with the line */
 export const SIGN_LAYER: BikeLayer = {
   id: 'bike-signs',
@@ -274,7 +308,11 @@ export const SIGN_LAYER: BikeLayer = {
     'icon-image': ['get', 'image'],
     'icon-rotate': ['get', 'rotate'],
     'icon-rotation-alignment': 'map',
-    // the image's own size at every zoom: a scaled raster image gets blurred
+    // signLook: beside the side line, in screen pixels as the line's offset is
+    'icon-anchor': ['get', 'anchor'],
+    'icon-offset': ['array', 'number', 2, ['get', 'offset']],
+    'icon-size': ['get', 'size'],
+    // the same size at every zoom (no zoom curve): a raster image scaled with the zoom gets blurred
     'icon-allow-overlap': false,
     'icon-padding': 1,
   },

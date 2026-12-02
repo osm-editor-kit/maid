@@ -5,7 +5,15 @@ import { processBikelanes } from '@tilda-geo/bicycle-infrastructure'
 import { bikeCollection, type GraphEntity, type GraphLike } from './collect.ts'
 import { bikeWayFeatures, signParts, signPoint, signRotation, type BikeWay } from './features.ts'
 import { ALL_CATEGORIES, GROUPS, groupOf, NO_INFRASTRUCTURE } from './groups.ts'
-import { BIKE_LAYERS, sideOffset } from './layers.ts'
+import {
+  BIKE_LAYERS,
+  SIDEWALK_EXTRA,
+  SIGN_GAP,
+  SIGN_SIZE,
+  SIGN_SIZE_SELECTED,
+  sideOffset,
+  signLook,
+} from './layers.ts'
 import { bikeInfrastructureLens, sideReach } from './lens.ts'
 import { BIKE_PRESET_LIST, bikePresetChanges, presetId, SIDEPATH_FIELD } from './presets.ts'
 import { bikeInfraShown, connectBikeInfra, showsBikeInfra } from './shown.ts'
@@ -108,12 +116,31 @@ describe('features', () => {
     expect(signParts('none')).toEqual([])
   })
 
-  test('the sign of a side stands beside the way: left of an eastbound way is north', () => {
+  test('a sign stands on the way, and a side sign knows which way is its side of the road', () => {
     const [lon, lat] = signPoint(LINE, 'self')!.at
     expect(lon).toBeCloseTo(13.4005, 6)
     expect(lat).toBeCloseTo(52.5, 6)
-    expect(signPoint(LINE, 'left')!.at[1]).toBeGreaterThan(52.5)
-    expect(signPoint(LINE, 'right')!.at[1]).toBeLessThan(52.5)
+    expect(signPoint(LINE, 'self')!.above).toBeUndefined()
+    // eastbound: the image is not turned, its top is north, the left of the way
+    expect(signPoint(LINE, 'left')!.above).toBe(true)
+    expect(signPoint(LINE, 'right')!.above).toBe(false)
+    // westbound: the image is turned round to stay upright, its top is north, now the right of the way
+    const west = [...LINE].reverse()
+    expect(signPoint(west, 'left')!.above).toBe(false)
+    expect(signPoint(west, 'right')!.above).toBe(true)
+  })
+
+  test('a side sign goes beside its side line, smaller unless its way is selected', () => {
+    const look = signLook({ above: true, road: 10 }, false)
+    expect(look.anchor).toBe('bottom')
+    expect(look.size).toBe(SIGN_SIZE)
+    // half the road, the line's centre past its edge, half the line, the gap; in pixels of the image at its size
+    expect(look.offset[1] * look.size).toBeCloseTo(-(5 + 0.5 + 1.5 + SIGN_GAP), 1)
+    const below = signLook({ above: false, road: 10, prefix: 'sidewalk' }, true)
+    expect(below.anchor).toBe('top')
+    expect(below.size).toBe(SIGN_SIZE_SELECTED)
+    expect(below.offset[1]).toBeCloseTo(5 + 0.5 + SIDEWALK_EXTRA + 1.5 + SIGN_GAP, 1)
+    expect(signLook({}, false)).toEqual({ anchor: 'center', offset: [0, 0], size: SIGN_SIZE })
   })
 
   test('a sign turns with its line and is never upside down', () => {

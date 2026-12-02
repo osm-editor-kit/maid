@@ -101,6 +101,13 @@ export type SignProperties = {
   sign: string
   /** Degrees clockwise: the sign turned with the line, kept upright (between -90 and 90) */
   rotate: number
+  /**
+   * For a road side: whether its side of the way is the image's top (the image then stands on the point and grows away
+   * from the road), else it hangs from it. With `road` and `prefix` the layer moves it beside the side line (signLook).
+   */
+  above?: boolean
+  road?: number
+  prefix?: 'cycleway' | 'sidewalk'
 }
 
 /** The parts of a `traffic_sign` value that have an image: `DE:239,1022-10` → `DE:239`, `DE:1022-10` */
@@ -124,10 +131,6 @@ export function signParts(value: string): string[] {
   return parts
 }
 
-const METERS_PER_DEGREE = 111_320
-/** How far a sign of a road side stands from the centre line, in metres: beside the side line from zoom 18 */
-export const SIGN_SIDE_METERS = 4
-
 /** The rotation of a sign on a segment going `east`, `north`: its base along the line, never upside down */
 export function signRotation(east: number, north: number) {
   const bearing = (Math.atan2(east, north) * 180) / Math.PI
@@ -138,13 +141,15 @@ export function signRotation(east: number, north: number) {
 }
 
 /**
- * Where the sign of a part stands: halfway along the way, moved `SIGN_SIDE_METERS` to its side for a road side (left of
- * the way's direction for `left`), and its rotation along the line there. Undefined for a line without length.
+ * Where the sign of a part stands: halfway along the way, on the line, and its rotation along the line there. For a road
+ * side also whether that side (left of the way's direction for `left`) is the top of the turned image: the layer moves
+ * the image in screen pixels to that side, so it stays beside the side line, which is offset in pixels too (Tobias,
+ * 2026-12-02: a fixed distance on the ground left it far from the line at zoom 20). Undefined for a line without length.
  */
 export function signPoint(
   coordinates: readonly [number, number][],
   side: Side,
-): { at: [number, number]; rotate: number } | undefined {
+): { at: [number, number]; rotate: number; above?: boolean } | undefined {
   const lengths: number[] = []
   let total = 0
   for (let i = 1; i < coordinates.length; i++) {
@@ -172,13 +177,13 @@ export function signPoint(
     const east = (b[0] - a[0]) * scale
     const north = b[1] - a[1]
     const rotate = signRotation(east, north)
-    if (side === 'self' || length === 0) return { at: [lon, lat], rotate }
-    // the unit normal to the left of the segment, in metres east and north
-    const norm = Math.hypot(east, north)
-    const sign = side === 'left' ? 1 : -1
-    const dEast = ((-north / norm) * sign * SIGN_SIDE_METERS) / METERS_PER_DEGREE
-    const dNorth = ((east / norm) * sign * SIGN_SIDE_METERS) / METERS_PER_DEGREE
-    return { at: [lon + dEast / scale, lat + dNorth], rotate }
+    if (side === 'self') return { at: [lon, lat], rotate }
+    // the image's x axis runs along the way unless the rotation turned it round to keep it upright; its top is then the
+    // left of the way
+    const bearing = (Math.atan2(east, north) * 180) / Math.PI
+    const apart = (((bearing - 90 - rotate) % 360) + 360) % 360
+    const turned = apart > 90 && apart < 270
+    return { at: [lon, lat], rotate, above: (side === 'left') !== turned }
   }
   return undefined
 }
@@ -244,7 +249,16 @@ export function bikeWayFeatures(way: BikeWay): BikeFeature[] {
     if (point !== undefined && props.sign !== undefined) {
       out.push({
         type: 'Feature',
-        properties: { kind: 'sign', wayId: way.id, side, sign: props.sign, rotate: point.rotate },
+        properties: {
+          kind: 'sign',
+          wayId: way.id,
+          side,
+          sign: props.sign,
+          rotate: point.rotate,
+          ...(point.above === undefined ? {} : { above: point.above }),
+          ...(props.road === undefined ? {} : { road: props.road }),
+          ...(props.prefix === undefined ? {} : { prefix: props.prefix }),
+        },
         geometry: { type: 'Point', coordinates: point.at },
       })
     }

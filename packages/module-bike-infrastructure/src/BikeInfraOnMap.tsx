@@ -8,7 +8,14 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { Layer, Source, useMap, type LayerProps } from 'react-map-gl/maplibre'
 import { bikeCollection } from './collect.ts'
 import type { SignProperties } from './features.ts'
-import { BIKE_LAYERS, BIKE_SIGN_SOURCE, BIKE_SOURCE, SIGN_LAYER, type BikeLayer } from './layers.ts'
+import {
+  BIKE_LAYERS,
+  BIKE_SIGN_SOURCE,
+  BIKE_SOURCE,
+  SIGN_LAYER,
+  signLook,
+  type BikeLayer,
+} from './layers.ts'
 import { useBikeInfraShown } from './shown.ts'
 import { SIGN_PIXEL_RATIO, signImage, signImageId } from './sign-images.ts'
 
@@ -119,12 +126,20 @@ function useSignImages(values: readonly string[]) {
   return added
 }
 
+const noEngine = () => () => {}
+const NONE: readonly string[] = []
+
+/** The ids the map shows as selected; none without an engine */
+function useSelected(engine: MapContentProps['engine']): readonly string[] {
+  return useSyncExternalStore(engine?.subscribe ?? noEngine, () => engine?.selected() ?? NONE)
+}
+
 function isSign(feature: Feature): feature is Feature & { properties: SignProperties } {
   return feature.properties?.kind === 'sign'
 }
 
 /** The bicycle infrastructure of the loaded data. Renders nothing while it is not shown. */
-export function BikeInfraOnMap({ editor }: MapContentProps) {
+export function BikeInfraOnMap({ editor, engine }: MapContentProps) {
   const shown = useBikeInfraShown()
   const { graph, count } = useStagingGraph(editor.history)
   const beforeId = useBeforeId()
@@ -140,6 +155,8 @@ export function BikeInfraOnMap({ editor }: MapContentProps) {
   }, [data])
   const imageCount = useSignImages(values)
   const { current: map } = useMap()
+  // the signs of a selected way are drawn bigger: only the small sign source is made again on a selection
+  const selected = useSelected(engine)
   const signs = useMemo((): FeatureCollection | null => {
     if (!data) return null
     const features: Feature[] = []
@@ -148,13 +165,17 @@ export function BikeInfraOnMap({ editor }: MapContentProps) {
       if (!isSign(feature) || !map?.hasImage(signImageId(feature.properties.sign))) continue
       features.push({
         ...feature,
-        properties: { ...feature.properties, image: signImageId(feature.properties.sign) },
+        properties: {
+          ...feature.properties,
+          image: signImageId(feature.properties.sign),
+          ...signLook(feature.properties, selected.includes(feature.properties.wayId)),
+        },
       })
     }
     return { type: 'FeatureCollection', features }
     // imageCount: a new image makes more signs drawable
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, map, imageCount])
+  }, [data, map, imageCount, selected])
   if (data === null || signs === null) return null
   return (
     <>
