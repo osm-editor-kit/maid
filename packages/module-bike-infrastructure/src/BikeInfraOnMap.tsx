@@ -127,11 +127,13 @@ function useSignImages(values: readonly string[]) {
 }
 
 const noEngine = () => () => {}
-const NONE: readonly string[] = []
 
-/** The ids the map shows as selected; none without an engine */
-function useSelected(engine: MapContentProps['engine']): readonly string[] {
-  return useSyncExternalStore(engine?.subscribe ?? noEngine, () => engine?.selected() ?? NONE)
+/**
+ * The ids the map shows as selected, joined by commas; empty without an engine. A string, not the engine's array: that
+ * array is new after every hover too, and the sign source would be built again each time.
+ */
+function useSelected(engine: MapContentProps['engine']): string {
+  return useSyncExternalStore(engine?.subscribe ?? noEngine, () => engine?.selected().join(',') ?? '')
 }
 
 function isSign(feature: Feature): feature is Feature & { properties: SignProperties } {
@@ -156,9 +158,10 @@ export function BikeInfraOnMap({ editor, engine }: MapContentProps) {
   const imageCount = useSignImages(values)
   const { current: map } = useMap()
   // the signs of a selected way are drawn bigger: only the small sign source is made again on a selection
-  const selected = useSelected(engine)
+  const selection = useSelected(engine)
   const signs = useMemo((): FeatureCollection | null => {
     if (!data) return null
+    const selected = new Set(selection.split(','))
     const features: Feature[] = []
     for (const feature of data.features) {
       // only the signs whose image is on the map: MapLibre does not use an image added after the symbol was placed
@@ -168,14 +171,14 @@ export function BikeInfraOnMap({ editor, engine }: MapContentProps) {
         properties: {
           ...feature.properties,
           image: signImageId(feature.properties.sign),
-          ...signLook(feature.properties, selected.includes(feature.properties.wayId)),
+          ...signLook(feature.properties, selected.has(feature.properties.wayId)),
         },
       })
     }
     return { type: 'FeatureCollection', features }
     // imageCount: a new image makes more signs drawable
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, map, imageCount, selected])
+  }, [data, map, imageCount, selection])
   if (data === null || signs === null) return null
   return (
     <>
