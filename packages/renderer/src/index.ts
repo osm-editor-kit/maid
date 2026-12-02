@@ -9,6 +9,8 @@ export {
   type Mode,
 } from './engine'
 export type { ChangeTagsResult, TagChangeRequest } from './change-tags'
+// the map the engine draws on, for code outside the workspace packages that cannot resolve maplibre-gl itself
+export type { Map as MapLibreMap } from 'maplibre-gl'
 export { type FieldOverlay, type SideChoice } from './field-overlay'
 export { distanceMetres, formatMetres } from './measure'
 // A module's own map mode: the pointer on the map goes to the module while it is on (module-mode.ts)

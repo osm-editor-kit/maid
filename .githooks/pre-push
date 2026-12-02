@@ -1,0 +1,3 @@
+#!/bin/sh
+# The pre-push check (tools/checks/pre-push.ts): check-ci on each pushed commit in a fresh worktree, as CI runs it.
+exec bun tools/checks/pre-push.ts --hook

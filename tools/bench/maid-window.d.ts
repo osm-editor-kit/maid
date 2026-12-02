@@ -1,4 +1,3 @@
-import type { Map as MapLibreMap } from 'maplibre-gl'
 /**
  * The debug handle that Maid sets on `window` in dev builds and in builds with `VITE_BENCH=1` (packages/shell/src/bench.ts).
  * The browser checks and agents read it inside `page.evaluate`, so its shape is declared once
@@ -9,9 +8,10 @@ import type { Map as MapLibreMap } from 'maplibre-gl'
  */
 // Relative imports: the root tsconfig cannot resolve the workspace packages by name (only apps/maid
 // links them), and an unresolved import in a .d.ts becomes `any` without an error (skipLibCheck).
+// maplibre-gl too: the isolated linker puts it under the packages that use it, not at the root.
 import type { Editor } from '../../packages/core/src/index'
 import type * as model from '../../packages/model/src/index'
-import type { MaidEngine } from '../../packages/renderer/src/index'
+import type { MaidEngine, MapLibreMap } from '../../packages/renderer/src/index'
 
 export type MaidHandle = {
   /** The app's id (`AppConfig.id`, bench.ts sets it): 'maid' for apps/maid, 'maid-bicycle' for apps/maid-bicycle */
