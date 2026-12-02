@@ -9,7 +9,7 @@ import type {
   LayerSpecification,
   SymbolLayerSpecification,
 } from 'maplibre-gl'
-import { READ_ONLY_OPACITY } from './build'
+import { LOCKED_DASH, READ_ONLY_OPACITY } from './build'
 import {
   GLYPH_BOX_HEIGHT,
   GLYPH_BOX_WIDTH,
@@ -405,9 +405,11 @@ export function buildLayers(options: LayerOptions) {
     const dimmed = source === ACTIVE_SOURCE ? [] : (OPACITY[layer.type] ?? [])
     const leveled: Record<string, unknown> = { ...layer.paint }
     // a feature a filter makes read-only is faint as well (build.ts markReadOnly)
+    // (only points, vertices and labels: a read-only line or area is drawn dashed instead, build.ts lockLine)
+    const readOnlyDim = layer.type === 'line' || layer.type === 'fill' ? 1 : READ_ONLY_DIM
     for (const prop of dimmed)
       leveled[prop] = dimmedByLevel(leveled[prop], [
-        '*', prop === 'text-opacity' ? LEVEL_TEXT : LEVEL_DIM, READ_ONLY_DIM,
+        '*', prop === 'text-opacity' ? LEVEL_TEXT : LEVEL_DIM, readOnlyDim,
       ]) // prettier-ignore
     const floored = {
       ...layer,
@@ -612,8 +614,9 @@ function buildMainLayers(options: LayerOptions) {
   // the uniform stays undefined and every frame throws (layers.test.ts pins the shape).
   const dashMatch = (prop: string, solid = false): ExpressionSpecification => {
     const cases: (string | ExpressionSpecification)[] = []
+    // the dash of a read-only feature stays in the wireframe: it is what says "locked" there (build.ts lockLine)
     for (const [key, pattern] of options.dashes)
-      cases.push(key, ['literal', solid ? [1, 0] : pattern])
+      cases.push(key, ['literal', solid && key !== LOCKED_DASH ? [1, 0] : pattern])
     if (cases.length === 0) return ['literal', [1, 0]]
     // KEEP: the library types match as one fixed tuple with a label and an output at least once; a spread of
     // pairs (possibly empty before the early return) does not fit it, so the cast stays here
@@ -633,7 +636,10 @@ function buildMainLayers(options: LayerOptions) {
   // is added later on top of the others, so a layer that came and went would be drawn in the wrong place.
   const wire = options.display === 'wireframe'
   const edits = options.display === 'edits'
-  const strokeOpacity = wire ? 0.5 : 1
+  // Thicker and stronger than iD's 1px at half opacity: a MapLibre hairline reads thinner than iD's SVG one (Tobias
+  // 2026-12-01). A read-only line keeps 1px, dashed, so editable and locked differ in the wireframe too.
+  const strokeOpacity = wire ? 0.75 : 1
+  const WIRE_WIDTH: ExpressionSpecification = ['case', ['has', 'ro'], 1, 1.5]
   const shownIn = (on: boolean) => (on ? 'visible' : 'none') as 'visible' | 'none'
   // --- Areas -------------------------------------------------------------
   // Band along the inside edge: a line offset to the inside by half its width. Its width is
@@ -673,7 +679,7 @@ function buildMainLayers(options: LayerOptions) {
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': ['get', 'sc'],
-        'line-width': wire ? 1 : ['get', 'sw'],
+        'line-width': wire ? WIRE_WIDTH : ['get', 'sw'],
         'line-opacity': strokeOpacity,
       },
     },
@@ -684,7 +690,7 @@ function buildMainLayers(options: LayerOptions) {
       filter: ['all', ['has', 'sc'], ['has', 'sd']],
       paint: {
         'line-color': ['get', 'sc'],
-        'line-width': wire ? 1 : ['get', 'sw'],
+        'line-width': wire ? WIRE_WIDTH : ['get', 'sw'],
         'line-opacity': strokeOpacity,
         // the wireframe draws a dashed outline solid, as iD does (dashMatch)
         'line-dasharray': dashMatch('sd', wire),
@@ -816,7 +822,7 @@ function buildMainLayers(options: LayerOptions) {
           },
           paint: {
             'line-color': ['get', p.color],
-            'line-width': wire ? 1 : byZoom(p.widthLow, p.width),
+            'line-width': wire ? WIRE_WIDTH : byZoom(p.widthLow, p.width),
             'line-opacity': strokeOpacity,
           },
         },
@@ -828,7 +834,7 @@ function buildMainLayers(options: LayerOptions) {
           layout: { 'line-join': 'round', 'line-sort-key': ['get', 'z'], visibility: hidden },
           paint: {
             'line-color': ['get', p.color],
-            'line-width': wire ? 1 : byZoom(p.widthLow, p.width),
+            'line-width': wire ? WIRE_WIDTH : byZoom(p.widthLow, p.width),
             'line-opacity': strokeOpacity,
             // the wireframe draws a dashed line solid, as iD does (dashMatch)
             'line-dasharray': dashMatch(p.dash, wire),

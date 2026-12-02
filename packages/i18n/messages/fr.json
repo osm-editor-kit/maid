@@ -1125,5 +1125,13 @@
   "shell_multi_title": "{count} éléments",
   "shell_multi_read_only_notice": "{readOnly} des {count} éléments sélectionnés sont en lecture seule : une modification est refusée pour tous. Modifiez les filtres sous « Filtres » dans la barre du haut.",
   "ui_field_general": "général",
-  "shell_changes_toast_title": "{label} : tags modifiés"
+  "shell_changes_toast_title": "{label} : tags modifiés",
+  "shell_locked_reason": "En lecture seule par le filtre « {filter} »",
+  "shell_locked_edit_once": "Modifier une fois",
+  "shell_locked_edit_once_about": "Jusqu’à ce qu’il ne soit plus sélectionné : attributs, déplacement et ses nœuds",
+  "shell_locked_make_editable": "Rendre « {filter} » modifiable",
+  "shell_locked_hide": "Masquer « {filter} »",
+  "shell_locked_more_tags": "{count} attributs de plus",
+  "shell_locked_close": "Fermer",
+  "shell_locked_label": "Élément en lecture seule"
 }

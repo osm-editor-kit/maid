@@ -637,14 +637,15 @@ describe('display: the wireframe and the changes in colour (iD)', () => {
     expect(ids(wire)).toContain('area-fill-partial')
   })
 
-  test('the wireframe strokes are 1px at half opacity, and it hides the direction markers', () => {
+  test('the wireframe strokes are 1.5px (1px read-only) at three quarters opacity, and it hides the direction markers', () => {
     const wire = buildLayers({ ...options, display: 'wireframe' })
     const stroke = byId(wire, 'line-stroke-0')
-    expect(stroke?.paint?.['line-width']).toBe(1)
+    const width = ['case', ['has', 'ro'], 1, 1.5]
+    expect(stroke?.paint?.['line-width']).toEqual(width)
     // the opacity is wrapped by the edit copy's rule (0 while the feature is being edited), so read it as text
-    expect(JSON.stringify(stroke?.paint?.['line-opacity'])).toContain('0.5')
-    expect(byId(wire, 'area-stroke')?.paint?.['line-width']).toBe(1)
-    expect(JSON.stringify(byId(wire, 'area-stroke')?.paint?.['line-opacity'])).toContain('0.5')
+    expect(JSON.stringify(stroke?.paint?.['line-opacity'])).toContain('0.75')
+    expect(byId(wire, 'area-stroke')?.paint?.['line-width']).toEqual(width)
+    expect(JSON.stringify(byId(wire, 'area-stroke')?.paint?.['line-opacity'])).toContain('0.75')
     expect(visible(wire, 'line-oneway')).toBe(false)
     expect(visible(wire, 'area-sided')).toBe(false)
     expect(visible(buildLayers(options), 'line-oneway')).toBe(true)

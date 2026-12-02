@@ -40,6 +40,7 @@ import { addPointWithFavourite, giveFavouriteTagsToNode } from '../favourites'
 import { backgroundSourceOnMap } from '../imagery-used'
 import { installMarkerImages } from '../images'
 import { loadPresetsAfterReady, preloadAfterFirstSettle } from '../lazy-chunks'
+import { closeLockedBubble, openLockedBubble } from '../locked-bubble'
 import { LongPress } from '../long-press'
 import { markNewFeature } from '../new-feature'
 import { useSelection, useSelectionMirror } from '../selection'
@@ -51,6 +52,7 @@ import { useCameraParam } from '../url/state'
 import { moveSource, shouldStoreMove, startCamera } from '../url/view'
 import { FavouriteHint } from './FavouriteHint'
 import { FollowLocation } from './FollowLocation'
+import { LockedBubble } from './LockedBubble'
 import { MapContextMenu, type MenuPlace } from './MapContextMenu'
 import { MeasureLoupe } from './MeasureLoupe'
 import { MoveHandle } from './MoveHandle'
@@ -425,9 +427,10 @@ export function MapView() {
     // a module mode has the cursor (see `moduleMode` above)
     if (engine.moduleMode) return
     if (dragging || engine.turning || mode !== 'browse' || engine.measuring) return
-    const id = engine.pick(event.point, interactive)
-    engine.setHover(id)
-    setCursor(id ? 'pointer' : 'grab')
+    // a read-only feature answers the pointer too: its hover halo and the help cursor, as a click opens its bubble
+    const { id, locked } = engine.pickWithLocked(event.point, interactive)
+    engine.setHover(id ?? locked)
+    setCursor(id ? 'pointer' : locked ? 'help' : 'grab')
   }
   /**
    * A right click, or a long press on a touch screen, opens the edit menu, as in iD: on a
@@ -648,6 +651,9 @@ export function MapView() {
     zoomGuardTimer = setTimeout(() => setZoomGuard(false), 500)
   }
   const handleClick = (event: MapLayerMouseEvent) => {
+    // any click on the map closes a read-only feature's bubble, also one that adds a point or draws (a click on a
+    // read-only feature opens it again below)
+    closeLockedBubble()
     // the click that MapLibre sends after a turn that moved is not a click: the selection stays
     if (performance.now() - engine.turnedAt < 300) return
     // the click that the touch of a long press sent is not the map's: it placed or selected nothing (afterHold)
@@ -730,6 +736,17 @@ export function MapView() {
     // all the features at the place: the first is what a click selects, as `pick` gives it
     const ids = engine.pickAll(event.point, interactive)
     const id = ids[0] ?? null
+    // a read-only feature first in the priority (engine.pickWithLocked): its bubble opens, and the selection is
+    // cleared as on open ground (LockedBubble.tsx). Shift keeps the selection and opens nothing.
+    const locked = event.originalEvent.shiftKey
+      ? null
+      : engine.pickWithLocked(event.point, interactive).locked
+    if (locked) {
+      select(null)
+      setStack(null)
+      openLockedBubble({ id: locked, lon: event.lngLat.lng, lat: event.lngLat.lat })
+      return
+    }
     // Shift adds a feature to the selection or takes it out, as in iD. Shift on open ground keeps the
     // selection (iD's behaviour/select.js: targeting nothing changes nothing with Shift); a plain click clears it.
     if (event.originalEvent.shiftKey) {
@@ -801,7 +818,10 @@ export function MapView() {
       doubleClickZoom={mode === 'browse' && !measuring && !zoomGuard}
       onLoad={handleLoad}
       // the pill's place is the place of the click: a pan or a zoom ends the stack
-      onMoveStart={dropStack}
+      onMoveStart={() => {
+        dropStack()
+        closeLockedBubble()
+      }}
       onMove={handleMove}
       onMoveEnd={handleMoveEnd}
       onRotate={handleRotate}
@@ -825,6 +845,7 @@ export function MapView() {
       <ModuleLayers editor={editor} engine={engine} />
       {/* with a menu open its marker is the count: the pill is not shown twice */}
       {!menu && <StackPicker />}
+      <LockedBubble />
       <FavouriteHint />
       <FollowLocation />
       <MoveHandle onMenu={openHandleMenu} />

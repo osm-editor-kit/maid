@@ -1,5 +1,5 @@
 import { FunnelIcon } from '@heroicons/react/20/solid'
-import { createFilterSet } from '@osm-editor-kit/maid-filters'
+import { createFilterSet, type FilterState } from '@osm-editor-kit/maid-filters'
 import { m } from '@osm-editor-kit/maid-i18n'
 import {
   FilterPanel,
@@ -22,12 +22,28 @@ const LINK_BUTTON =
  * differ from the stored choice, they come from a link: one quiet row at the top says so, and
  * "Use mine" goes back to the stored choice.
  */
+/**
+ * Changes the state of one filter as the panel's switch does: the engine, the URL and the person's stored choice. The
+ * locked bubble (LockedBubble.tsx) uses it for "make editable" and "hide".
+ */
+export function useFilterChange() {
+  const { editor, engine } = useShell()
+  const [, setParam] = useFiltersParam()
+  return (id: string, state: FilterState) => {
+    const change = writesFor(engine.filters.with(id, state).toParam())
+    engine.setFilters(createFilterSet(editor.filters, change.stored))
+    void setParam(change.url)
+    settingsActions.setShown('filters', change.stored)
+  }
+}
+
 function Filters() {
   const { editor, engine, normalizeFilters } = useShell()
   const [, setParam] = useFiltersParam()
   const filters = useEngine((e) => e.filters)
   const hidden = useEngine((e) => ({ ...e.hiddenCounts() }))
   const stored = useStoredShown('filters')
+  const change = useFilterChange()
   if (editor.filters.length === 0)
     return <p className="p-3 text-xs text-zinc-500 dark:text-zinc-400">{m.shell_filters_none()}</p>
   const fromLink = differsFromStored(filters.toParam(), stored, '', normalizeFilters)
@@ -50,12 +66,7 @@ function Filters() {
         filters={editor.filters}
         states={filters.states()}
         counts={hidden}
-        onChange={(id, state) => {
-          const change = writesFor(engine.filters.with(id, state).toParam())
-          engine.setFilters(createFilterSet(editor.filters, change.stored))
-          void setParam(change.url)
-          settingsActions.setShown('filters', change.stored)
-        }}
+        onChange={change}
       />
     </>
   )

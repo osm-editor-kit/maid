@@ -82,7 +82,7 @@ import {
 } from './nearby'
 import { operationContextOf } from './operation-context'
 import { operationPreview } from './operation-preview'
-import { pickAllFeatures, pickFeature } from './pick'
+import { pickAllFeatures, pickFeature, pickLockedFeature } from './pick'
 import { PresetsHold } from './presets-hold'
 import { movedOf, redrawEntities } from './redraw'
 import { relatedIds } from './related'
@@ -163,6 +163,14 @@ export type EntityInfo = {
  * in `move` and `rotate` the selection follows the pointer until a click.
  */
 export type Mode = 'browse' | 'add-point' | 'draw-line' | 'draw-area' | 'move' | 'rotate'
+
+/** iD's picking priority by geometry, lowest first: vertex, point, line, area (pick.ts PRIORITY by source) */
+function rankOf(geometry: string | undefined) {
+  if (geometry === 'vertex') return 0
+  if (geometry === 'point') return 1
+  if (geometry === 'line') return 2
+  return 3
+}
 
 export class MaidEngine {
   /** The OSM data: entities and edit history (from the editor), plus the indexes of the builder */
@@ -964,6 +972,68 @@ export class MaidEngine {
     // what is selected may be hidden or read-only now
     this.setSelected(this.selectedIds.filter((id) => this.featureSource.has(id)))
     this.changed()
+  }
+
+  /**
+   * True for a feature a filter makes read-only on the level being edited: it is drawn dashed (build.ts lockLine), and
+   * a click on it opens its bubble instead of selecting it (pickLocked).
+   */
+  isLockedFeature(id: string) {
+    return this.builder.isLocked(id) && !this.isOffLevel(id)
+  }
+
+  /** The read-only feature at this pixel, for a click or hover that hit nothing editable */
+  pickLocked(point: { x: number; y: number }, layerIds: string[], tolerance = 6) {
+    return pickLockedFeature(this, point, layerIds, tolerance)
+  }
+
+  /**
+   * What a pointer at this pixel lands on, the read-only features included: the editable feature `pick` gives, or a
+   * read-only one when it comes first in iD's priority (vertex, point, line, area). A read-only road over an editable
+   * landuse area is the road, so its bubble opens and the area is not selected under it.
+   */
+  pickWithLocked(point: { x: number; y: number }, layerIds: string[], tolerance = 6) {
+    const id = this.pick(point, layerIds, tolerance)
+    const locked = this.pickLocked(point, layerIds, tolerance)
+    if (!locked) return { id, locked: null }
+    if (!id || rankOf(this.entity(locked)?.geometry) < rankOf(this.entity(id)?.geometry))
+      return { id: null, locked }
+    return { id, locked: null }
+  }
+
+  /** The read-only features opened for editing once (unlockOnce) */
+  get unlocked(): ReadonlySet<string> {
+    return this.builder.unlocked
+  }
+
+  /**
+   * Opens one read-only feature for editing, once: it is drawn and edited as any other (tags, moving, its nodes) until
+   * it leaves the selection, and then it is read-only again (relockUnselected). Tobias 2026-12-01: "nur einmal edit
+   * aktivieren, und wenn ich weg klicke ist wieder readonly".
+   */
+  unlockOnce(id: string) {
+    if (!this.builder.isReadOnly(id) || this.builder.unlocked.has(id)) return
+    this.builder.unlocked.add(id)
+    this.rebuildAll()
+    this.changed()
+  }
+
+  /**
+   * Locks again what unlockOnce opened and the selection no longer holds: neither the feature itself nor one of its
+   * nodes (a vertex of an opened way is selected to drag it).
+   */
+  private relockUnselected() {
+    const { unlocked } = this.builder
+    if (unlocked.size === 0) return
+    let changed = false
+    for (const id of unlocked) {
+      const nodes = id[0] === 'w' ? (this.data.way(id)?.nodes ?? []) : []
+      const kept = this.selectedSet.has(id) || nodes.some((n) => this.selectedSet.has(n))
+      if (kept) continue
+      unlocked.delete(id)
+      changed = true
+    }
+    if (changed) this.rebuildAll()
   }
 
   private lensState: Lens | null = null
@@ -1775,6 +1845,7 @@ export class MaidEngine {
     this.previousSelectedIds = previous
     this.selectedIds = ids
     this.selectedSet = new Set(ids)
+    this.relockUnselected()
     this.syncSelectTier(previous, ids)
     this.syncActive()
     this.tiles.keepRelations(ids)

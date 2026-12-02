@@ -11,7 +11,7 @@ import { EDIT_SOURCES, SELECT_SOURCES, SOURCES } from './layers'
 import { extentOf, orderPicks, PICK_LIMIT, type PickCandidate } from './pick-order'
 
 /** The map, the data and the level mode a pick reads: public members of the engine */
-type PickHost = Pick<MaidEngine, 'map' | 'data' | 'isUnpickable'>
+type PickHost = Pick<MaidEngine, 'map' | 'data' | 'isUnpickable' | 'isLockedFeature'>
 
 const PRIORITY: Record<string, number> = {
   // the shape points of the selection are vertices like the others
@@ -54,6 +54,45 @@ export function pickFeature(
       return id === undefined || (!skip?.has(id) && !engine.isUnpickable(id))
     }),
   )
+}
+
+/**
+ * The read-only feature at a screen point (engine.isLockedFeature), by the same priority as pickFeature: what a click
+ * that hit nothing editable lands on. A read-only feature is not picked, but it answers a click with its bubble.
+ */
+export function pickLockedFeature(
+  engine: PickHost,
+  point: { x: number; y: number },
+  layerIds: string[],
+  tolerance: number,
+) {
+  const { map } = engine
+  if (!map) return null
+  const features = map.queryRenderedFeatures(
+    [
+      [point.x - tolerance, point.y - tolerance],
+      [point.x + tolerance, point.y + tolerance],
+    ],
+    { layers: layerIds },
+  )
+  const id = pickBest(
+    features.filter((f) => {
+      const id = featureId(f)
+      return id !== undefined && engine.isLockedFeature(id)
+    }),
+  )
+  return id ? lockedOwner(engine, id) : id
+}
+
+/**
+ * A locked vertex (a junction, an end, a tagged node of a read-only road) stands for its road: the bubble names the road
+ * and its filter, and "edit once" opens the road with its nodes. A vertex alone is never opened (build.ts
+ * isVertexFiltered goes by its ways), so "edit once" on the vertex did nothing.
+ */
+function lockedOwner(engine: PickHost, id: string): string {
+  if (id[0] !== 'n') return id
+  const ways = engine.data.nodeWays.get(id) ?? []
+  return ways.find((way) => engine.isLockedFeature(way)) ?? id
 }
 
 export function pickAllFeatures(
