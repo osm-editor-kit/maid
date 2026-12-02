@@ -254,39 +254,44 @@ function legendLabel(id: string) {
   return m.legend_unknown()
 }
 
-/** The colour of the photos on the map (age or type) and its legend, with the number of photos in view per entry */
-function ColorChoice({ providers }: { providers: readonly ImageryProviderId[] }) {
+/** The colour of the photos on the map: by age or by type */
+function ColorChoice() {
   const colorBy = useColorBy()
   const { setColorBy } = useStreetImageryActions()
+  return (
+    <SegmentedControl
+      label={m.panel_color_choice()}
+      options={COLOR_MODES.map((mode: ColorMode) => ({
+        value: mode,
+        label: mode === 'age' ? m.color_age() : m.color_type(),
+      }))}
+      value={colorBy}
+      onSelect={setColorBy}
+      textSize="xs"
+      className="mt-1"
+    />
+  )
+}
+
+/** The legend of the photo colour, with the number of photos in view per entry */
+function ColorLegend({ providers }: { providers: readonly ImageryProviderId[] }) {
+  const colorBy = useColorBy()
   const photos = usePhotosInView(providers)
   const entries = legendEntries(colorBy, photos)
   return (
-    <>
-      <SegmentedControl
-        label={m.panel_color_choice()}
-        options={COLOR_MODES.map((mode: ColorMode) => ({
-          value: mode,
-          label: mode === 'age' ? m.color_age() : m.color_type(),
-        }))}
-        value={colorBy}
-        onSelect={setColorBy}
-        textSize="xs"
-        className="mt-1"
-      />
-      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-600 dark:text-zinc-300">
-        {entries.map((entry) => (
-          <li key={entry.id} className="flex items-center gap-1.5">
-            <span
-              aria-hidden
-              className="size-2.5 rounded-full"
-              style={{ backgroundColor: entry.color }}
-            />
-            {legendLabel(entry.id)}
-            {photos.length > 0 && <span className="text-zinc-500 tabular-nums">{entry.count}</span>}
-          </li>
-        ))}
-      </ul>
-    </>
+    <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-600 dark:text-zinc-300">
+      {entries.map((entry) => (
+        <li key={entry.id} className="flex items-center gap-1.5">
+          <span
+            aria-hidden
+            className="size-2.5 rounded-full"
+            style={{ backgroundColor: entry.color }}
+          />
+          {legendLabel(entry.id)}
+          {photos.length > 0 && <span className="text-zinc-500 tabular-nums">{entry.count}</span>}
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -383,18 +388,24 @@ export function PhotosPanel() {
           ))}
         </ul>
       </section>
-      <section>
-        <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-          {m.panel_kinds_heading()}
-        </h3>
-        <KindChoice kind={shown.kind} onSelect={shown.chooseKind} />
-      </section>
-      <section>
-        <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-          {m.panel_color_heading()}
-        </h3>
-        <ColorChoice providers={photoProviders} />
-      </section>
+      {/* Which photos and their colour side by side: the panel needs less height (Tobias, 2026-12-02) */}
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <section>
+            <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              {m.panel_kinds_heading()}
+            </h3>
+            <KindChoice kind={shown.kind} onSelect={shown.chooseKind} />
+          </section>
+          <section>
+            <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              {m.panel_color_heading()}
+            </h3>
+            <ColorChoice />
+          </section>
+        </div>
+        <ColorLegend providers={photoProviders} />
+      </div>
       <section>
         <DateChoice providers={photoProviders} date={shown.date} onChange={shown.chooseDate} />
       </section>
