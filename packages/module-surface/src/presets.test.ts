@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'bun:test'
+import { afterEach, describe, expect, it } from 'bun:test'
+import { setLocale } from '@osm-editor-kit/maid-i18n'
 import {
   createPresets,
   withChanges,
@@ -99,5 +100,18 @@ describe('surfacePresetChanges', () => {
     const before = idsOf({ highway: 'primary' }, 'line', baseline).filter((id) => id !== 'surface')
     const after = idsOf({ highway: 'primary' }).filter((id) => id !== SURFACE_SMOOTHNESS_FIELD_ID)
     expect(after).toEqual(before)
+  })
+})
+
+describe('the field label follows the language', () => {
+  afterEach(() => setLocale('en'))
+
+  it('is read when withChanges runs', () => {
+    setLocale('de')
+    const german = createPresets(withChanges(defaultPresetData, surfacePresetChanges))
+    const field = fieldsOf({ highway: 'residential' }, 'line', german).find(
+      (item) => item.id === SURFACE_SMOOTHNESS_FIELD_ID,
+    )
+    expect(field?.label).toBe('Oberfläche und Befahrbarkeit')
   })
 })

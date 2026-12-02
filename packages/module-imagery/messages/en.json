@@ -83,5 +83,6 @@
   "imagery_offset_invalid": "Enter two numbers in meters, east and north, separated by a comma. An empty field resets the offset.",
   "imagery_offset_cannot_shift": "This imagery cannot be shifted",
   "imagery_overlays_on": "{on} of {count} on",
-  "imagery_overlays_intro": "Layers of the imagery index, drawn over the background: borders, parcels, routes, checks."
+  "imagery_overlays_intro": "Layers of the imagery index, drawn over the background: borders, parcels, routes, checks.",
+  "imagery_background_changed": "Background changed to {layer}: {from} does not cover this area"
 }

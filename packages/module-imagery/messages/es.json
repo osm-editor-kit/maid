@@ -83,5 +83,6 @@
   "imagery_offset_invalid": "Introduce dos números en metros, este y norte, separados por una coma. Un campo vacío restablece el desplazamiento.",
   "imagery_offset_cannot_shift": "Estas imágenes no se pueden desplazar",
   "imagery_overlays_on": "{on} de {count} activas",
-  "imagery_overlays_intro": "Capas del índice de imágenes, dibujadas sobre el fondo: límites, parcelas, rutas, controles."
+  "imagery_overlays_intro": "Capas del índice de imágenes, dibujadas sobre el fondo: límites, parcelas, rutas, controles.",
+  "imagery_background_changed": "Fondo cambiado a {layer}: {from} no cubre esta zona"
 }

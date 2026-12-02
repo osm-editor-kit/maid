@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'bun:test'
+import { afterEach, describe, expect, it } from 'bun:test'
+import { setLocale } from '@osm-editor-kit/maid-i18n'
 import { createPresets, withChanges } from '@osm-editor-kit/maid-presets'
 import { defaultPresetData } from '@osm-editor-kit/maid-presets/default'
 import { TRAFFIC_SIGN_FIELD_TYPE, trafficSignPresetChanges } from './presets.ts'
@@ -60,5 +61,24 @@ describe('trafficSignPresetChanges', () => {
   it('leaves the sign presets alone: they keep the base traffic_sign field', () => {
     const ids = fieldIds({ highway: 'traffic_sign', traffic_sign: 'DE:274' }, 'point')
     expect(ids).not.toContain('traffic_sign_way')
+  })
+})
+
+describe('the field labels follow the language', () => {
+  afterEach(() => setLocale('en'))
+
+  it('are read when withChanges runs, not when the module loads', () => {
+    const labelOf = () => {
+      const made = createPresets(withChanges(defaultPresetData, trafficSignPresetChanges))
+      const preset = made.match({ highway: 'residential' }, 'line')
+      const fields = made.fieldsFor(preset!, { highway: 'residential' }, 'line')
+      return fields.find((field) => field.id === 'traffic_sign_way')?.label
+    }
+    setLocale('de')
+    expect(labelOf()).toBe('Verkehrsschild')
+    setLocale('fr')
+    expect(labelOf()).toBe('Panneau de signalisation')
+    setLocale('en')
+    expect(labelOf()).toBe('Traffic Sign')
   })
 })

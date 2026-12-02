@@ -16,6 +16,7 @@ import {
   useImagerySelector,
   type Shown,
 } from './imagery-store.ts'
+import { m } from './messages.ts'
 import {
   pendingBackground,
   pendingOverlays,
@@ -213,7 +214,7 @@ export function useSwitchOnMove(view: View | null) {
         if (target === null || handled.current !== view || current.current !== chosen) return
         const from = layerName(chosen)
         switchBackground(target)
-        notify.info(`Background changed to ${layerName(target)}: ${from} does not cover this area`)
+        notify.info(m.imagery_background_changed({ layer: layerName(target), from }))
       },
       () => {
         // no coverage or no list: the background stays

@@ -28,15 +28,20 @@ import { m } from './messages.ts'
 /** The field of `is_sidepath`, which decides `_adjoining` or `_isolated`. iD has none. */
 export const SIDEPATH_FIELD = 'bike_is_sidepath'
 
+/** The texts are getters, read when `withChanges` runs (the page's language is set by then) */
 export const BIKE_FIELDS: Record<string, FieldDefinition> = {
   [SIDEPATH_FIELD]: {
     type: 'radio',
-    label: 'Runs along a road',
+    get label() {
+      return m.field_sidepath()
+    },
     key: 'is_sidepath',
-    options: [
-      { value: 'yes', label: 'Yes, along a road' },
-      { value: 'no', label: 'No, on its own' },
-    ],
+    get options() {
+      return [
+        { value: 'yes', label: m.field_sidepath_yes() },
+        { value: 'no', label: m.field_sidepath_no() },
+      ]
+    },
     geometry: ['line'],
   },
 }

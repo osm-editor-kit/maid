@@ -97,5 +97,6 @@
   "viewer_sign_loading": "Cargando las fotos de la señal…",
   "viewer_sign_failed": "No se pudieron cargar las fotos de esta señal.",
   "viewer_pano": "360°",
-  "viewer_flat": "plana"
+  "viewer_flat": "plana",
+  "field_title": "Imágenes a nivel de calle"
 }

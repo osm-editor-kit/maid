@@ -34,5 +34,8 @@
   "legend_sidepath": "Junto a una calle: dos líneas finas al lado",
   "legend_sign": "La señal de la vía, girada con ella",
   "legend_street_areas": "Espacio de calle cartografiado como áreas (area:highway), en gris bajo las líneas",
-  "legend_note": "Una selección: lo que este estilo añade al aspecto de iD. El color dice quién la usa, la forma cómo está cartografiada."
+  "legend_note": "Una selección: lo que este estilo añade al aspecto de iD. El color dice quién la usa, la forma cómo está cartografiada.",
+  "field_sidepath": "Va junto a una calle",
+  "field_sidepath_yes": "Sí, junto a una calle",
+  "field_sidepath_no": "No, independiente"
 }

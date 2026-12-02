@@ -94,5 +94,6 @@
   "way_table_cell_created": "Ajouté : {value}",
   "way_table_cell_deleted": "Supprimé : {value}",
   "way_table_row_removed": "Supprimé dans cette session",
-  "way_table_no_changes": "Ces voies n’ont aucune modification dans cette session."
+  "way_table_no_changes": "Ces voies n’ont aucune modification dans cette session.",
+  "way_table_legend_label": "Légende"
 }

@@ -111,5 +111,6 @@
   ],
   "reroute_done_title": "Changed:",
   "reroute_undo": "Undo",
-  "reroute_finish": "Done"
+  "reroute_finish": "Done",
+  "reroute_annotation": "Rerouted a stretch of a route"
 }

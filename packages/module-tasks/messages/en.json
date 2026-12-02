@@ -88,5 +88,6 @@
   "tasks_overview_none": "No task list yet. Load a task file (GeoJSON), or add tasks=<address of the file> to the link.",
   "tasks_key_apply": "{keys} applies this action",
   "tasks_key_apply_again": "{count}× {keys} applies this action",
-  "tasks_key_next": "Next open task: {keys}"
+  "tasks_key_next": "Next open task: {keys}",
+  "tasks_not_for_feature": "{operation}: not for this feature"
 }

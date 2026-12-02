@@ -51,5 +51,6 @@
   "status_todo_values": "Añadir un valor por carril en la tabla, un giro o una anchura por ejemplo. Así la calle se vuelve verde.",
   "undo_add": "Carril añadido",
   "undo_remove": "Carril quitado",
-  "undo_value": "Valor de carril cambiado"
+  "undo_value": "Valor de carril cambiado",
+  "filter_street_points": "Señales, paradas y puntos de la calzada"
 }

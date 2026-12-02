@@ -111,5 +111,6 @@
   ],
   "reroute_done_title": "Modifié :",
   "reroute_undo": "Annuler",
-  "reroute_finish": "Terminé"
+  "reroute_finish": "Terminé",
+  "reroute_annotation": "Tronçon d'itinéraire dévié"
 }

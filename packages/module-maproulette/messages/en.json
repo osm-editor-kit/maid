@@ -71,5 +71,6 @@
   "mr_error_login": "MapRoulette did not accept the login.",
   "mr_error_network": "MapRoulette could not be reached.",
   "mr_error_timeout": "MapRoulette did not answer in time.",
-  "mr_error_http": "MapRoulette answered with error {status}."
+  "mr_error_http": "MapRoulette answered with error {status}.",
+  "mr_error_aborted": "The request was stopped before MapRoulette answered."
 }

@@ -14,5 +14,6 @@
   "surface_not_offered": "Not offered for this surface",
   "surface_not_in_catalogue": "Not in the catalogue",
   "surface_hint_choose_first": "Choose a surface first for its photos. These are the levels.",
-  "surface_hint_no_photos": "No photos for this surface: the levels."
+  "surface_hint_no_photos": "No photos for this surface: the levels.",
+  "surface_field_label": "Surface and Smoothness"
 }

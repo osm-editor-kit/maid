@@ -1,4 +1,5 @@
-import { describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, test } from 'bun:test'
+import { setLocale } from '@osm-editor-kit/maid-i18n'
 import { createPresets, withChanges } from '@osm-editor-kit/maid-presets'
 import { defaultPresetData } from '@osm-editor-kit/maid-presets/default'
 import { lensStyle } from '@osm-editor-kit/maid-style'
@@ -403,5 +404,31 @@ describe('presets', () => {
       traffic_sign: 'DE:239,1022-10',
     }
     expect(presets.match(tags, 'line').id).toBe('bicycle-infrastructure/footway/sidewalk')
+  })
+})
+
+describe('the sidepath field follows the language', () => {
+  afterEach(() => setLocale('en'))
+
+  test('its label and options are read when withChanges runs', () => {
+    const labelAndOptions = () => {
+      const made = createPresets(
+        withChanges(defaultPresetData, bikePresetChanges(defaultPresetData)),
+      )
+      const tags = { highway: 'cycleway', is_sidepath: 'yes' }
+      const field = made
+        .fieldsFor(made.match(tags, 'line'), tags, 'line')
+        .find((item) => item.id === SIDEPATH_FIELD)
+      return [field?.label, field?.options.map((option) => option.label)]
+    }
+    expect(labelAndOptions()).toEqual([
+      'Runs along a road',
+      ['Yes, along a road', 'No, on its own'],
+    ])
+    setLocale('de')
+    expect(labelAndOptions()).toEqual([
+      'Verläuft entlang einer Straße',
+      ['Ja, entlang einer Straße', 'Nein, eigenständig'],
+    ])
   })
 })

@@ -5,6 +5,7 @@
  * it decides before the `points` category does (packages/filters README, "Kinds").
  */
 import type { Filter } from '@osm-editor-kit/maid-filters'
+import { m } from './messages.ts'
 
 type Tags = Readonly<Record<string, string | undefined>>
 
@@ -35,7 +36,9 @@ export function isStreetPoint(tags: Tags): boolean {
 
 export const streetPoints: Filter = {
   id: 'street_points',
-  label: 'Signs, Stops and Road Points',
+  get label() {
+    return m.filter_street_points()
+  },
   match: isStreetPoint,
   geometry: ['point'],
   state: 'readonly',

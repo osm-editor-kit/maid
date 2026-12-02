@@ -51,5 +51,6 @@
   "status_todo_values": "Ajouter une valeur par voie dans le tableau, une direction ou une largeur par exemple. La route devient alors verte.",
   "undo_add": "Voie ajoutée",
   "undo_remove": "Voie supprimée",
-  "undo_value": "Valeur de voie modifiée"
+  "undo_value": "Valeur de voie modifiée",
+  "filter_street_points": "Panneaux, arrêts et points de la route"
 }

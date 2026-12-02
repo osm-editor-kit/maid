@@ -280,5 +280,6 @@
   "valid_staggered_label": "Versetztes Parken ohne Wert für beide Seiten",
   "valid_staggered_message": "{feature}: versetztes Parken ({tags}) braucht zusätzlich die Angabe parking:both.",
   "valid_weekday_label": "Komma zwischen Wochentagsgruppen",
-  "valid_weekday_message": "{feature}: {tags}. Wochentagsgruppen werden mit Semikolon getrennt, nicht mit Komma."
+  "valid_weekday_message": "{feature}: {tags}. Wochentagsgruppen werden mit Semikolon getrennt, nicht mit Komma.",
+  "valid_feature_fallback": "Objekt"
 }

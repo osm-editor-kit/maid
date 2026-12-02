@@ -280,5 +280,6 @@
   "valid_staggered_label": "Stationnement en quinconce sans valeur pour les deux côtés",
   "valid_staggered_message": "{feature} a {tags} sans parking:both : le stationnement en quinconce s’ajoute à parking:both",
   "valid_weekday_label": "Virgule entre les groupes de jours",
-  "valid_weekday_message": "{feature} a {tags} : les groupes de jours sont séparés par une virgule ; utilisez ; entre eux"
+  "valid_weekday_message": "{feature} a {tags} : les groupes de jours sont séparés par une virgule ; utilisez ; entre eux",
+  "valid_feature_fallback": "objet"
 }

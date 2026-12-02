@@ -1,7 +1,8 @@
 /**
  * The golf presets: the tagging schema's golf presets with a companion tag, presets and fields the schema does not have,
- * and the presets offered first in the type picker (iD's defaults per geometry). The name of the replaced schema preset
- * stays English in the change; its translations come from the schema as before.
+ * and the presets offered first in the type picker (iD's defaults per geometry). The replaced schema preset (the bunker)
+ * gets its name from the module's texts, as a change drops the schema's translation of what it replaces. The texts are
+ * getters, read when `withChanges` runs (after the app's language is set).
  *
  * Checked against the OSM wiki (Key:golf, Tag:golf=*, Tag:leisure=golf_course, Key:golf:course; PDFs of 2026-11-12):
  * - golf/bunker adds `surface=sand` (the wiki's useful combination). The water hazards add `natural=water` in the
@@ -21,12 +22,14 @@ export const golfPresetChanges: PresetChanges = {
       get label() {
         return m.field_course_holes()
       },
-      options: {
-        '9_hole': '9 holes',
-        '18_hole': '18 holes',
-        '27_hole': '27 holes',
-        pitch_and_putt: 'Pitch and putt',
-        driving_range: 'Driving range only',
+      get options() {
+        return {
+          '9_hole': m.field_course_holes_9(),
+          '18_hole': m.field_course_holes_18(),
+          '27_hole': m.field_course_holes_27(),
+          pitch_and_putt: m.field_course_holes_pitch_and_putt(),
+          driving_range: m.field_course_holes_driving_range(),
+        }
       },
     },
     golf_par: {
@@ -48,7 +51,9 @@ export const golfPresetChanges: PresetChanges = {
   presets: {
     // the wiki's "useful combination" for a bunker is surface=sand; natural=sand is disputed (a bunker is not natural)
     'golf/bunker': {
-      name: 'Sand Trap',
+      get name() {
+        return m.preset_bunker()
+      },
       tags: { golf: 'bunker' },
       addTags: { golf: 'bunker', surface: 'sand' },
       geometry: ['area'],

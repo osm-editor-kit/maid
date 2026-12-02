@@ -97,5 +97,6 @@
   "viewer_sign_loading": "Chargement des photos du panneau…",
   "viewer_sign_failed": "Les photos de ce panneau n’ont pas pu être chargées.",
   "viewer_pano": "360°",
-  "viewer_flat": "plate"
+  "viewer_flat": "plate",
+  "field_title": "Photos de rue"
 }

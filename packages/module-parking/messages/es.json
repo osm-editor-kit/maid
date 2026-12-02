@@ -280,5 +280,6 @@
   "valid_staggered_label": "Aparcamiento alternado sin valor para ambos lados",
   "valid_staggered_message": "{feature} tiene {tags} sin parking:both: el aparcamiento alternado se añade a parking:both",
   "valid_weekday_label": "Coma entre grupos de días",
-  "valid_weekday_message": "{feature} tiene {tags}: los grupos de días se separan con coma; use ; entre ellos"
+  "valid_weekday_message": "{feature} tiene {tags}: los grupos de días se separan con coma; use ; entre ellos",
+  "valid_feature_fallback": "elemento"
 }

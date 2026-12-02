@@ -280,5 +280,6 @@
   "valid_staggered_label": "Staggered parking without a both value",
   "valid_staggered_message": "{feature} has {tags} without parking:both: staggered parking is given in addition to parking:both",
   "valid_weekday_label": "Comma between weekday groups",
-  "valid_weekday_message": "{feature} has {tags}: weekday groups are separated by a comma; use ; between them"
+  "valid_weekday_message": "{feature} has {tags}: weekday groups are separated by a comma; use ; between them",
+  "valid_feature_fallback": "feature"
 }

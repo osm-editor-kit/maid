@@ -34,5 +34,8 @@
   "legend_sidepath": "Le long d’une route : deux lignes fines à côté",
   "legend_sign": "Le panneau de la voie, tourné avec elle",
   "legend_street_areas": "Espace de rue cartographié en surfaces (area:highway), en gris sous les lignes",
-  "legend_note": "Une sélection : ce que ce style ajoute à l’apparence d’iD. La couleur dit qui l’utilise, la forme comment c’est cartographié."
+  "legend_note": "Une sélection : ce que ce style ajoute à l’apparence d’iD. La couleur dit qui l’utilise, la forme comment c’est cartographié.",
+  "field_sidepath": "Longe une route",
+  "field_sidepath_yes": "Oui, le long d'une route",
+  "field_sidepath_no": "Non, indépendante"
 }

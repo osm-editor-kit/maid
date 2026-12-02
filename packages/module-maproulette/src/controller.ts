@@ -54,6 +54,7 @@ export function errorText(error: unknown): string {
     if (error.kind === 'unauthorized') return m.mr_error_login()
     if (error.kind === 'network') return m.mr_error_network()
     if (error.kind === 'timeout') return m.mr_error_timeout()
+    if (error.kind === 'aborted') return m.mr_error_aborted()
     if (error.kind === 'http') return m.mr_error_http({ status: String(error.status ?? '') })
   }
   return error instanceof Error ? error.message : String(error)
@@ -248,7 +249,7 @@ export function createController(options: {
           ...(challenge?.state === 'ready' && challenge.value.name
             ? { parentName: challenge.value.name }
             : {}),
-          title: task?.title ?? task?.name ?? `Task ${id}`,
+          title: task?.title ?? task?.name ?? m.mr_task_number({ id }),
           elems: featuresOf(id),
           loc: locationOf(id) ?? null,
           status,

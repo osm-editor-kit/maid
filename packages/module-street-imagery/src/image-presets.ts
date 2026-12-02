@@ -4,6 +4,7 @@
  * README.md).
  */
 import { IMAGE_KEYS, STREET_IMAGES_FIELD_TYPE } from './image-keys.ts'
+import { m } from './messages.ts'
 
 /**
  * The field's id is `mapillary`, the id of the schema's identifier field for one Mapillary image: a field with
@@ -24,7 +25,10 @@ export const streetImageryPresetChanges: StreetImagesPresetChanges = {
   fields: {
     [STREET_IMAGES_FIELD_ID]: {
       type: STREET_IMAGES_FIELD_TYPE,
-      label: 'Street-level images',
+      // read when `withChanges` runs, after the page's language is set
+      get label() {
+        return m.field_title()
+      },
       keys: IMAGE_KEYS,
     },
   },

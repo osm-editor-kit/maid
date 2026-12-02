@@ -83,5 +83,6 @@
   "imagery_offset_invalid": "Gib zwei Zahlen in Metern an, Ost und Nord, durch ein Komma getrennt. Ein leeres Feld setzt den Versatz zurück.",
   "imagery_offset_cannot_shift": "Diese Bilder lassen sich nicht verschieben",
   "imagery_overlays_on": "{on} von {count} an",
-  "imagery_overlays_intro": "Ebenen aus dem Bildindex, über dem Hintergrund gezeichnet: Grenzen, Flurstücke, Routen, Prüfungen."
+  "imagery_overlays_intro": "Ebenen aus dem Bildindex, über dem Hintergrund gezeichnet: Grenzen, Flurstücke, Routen, Prüfungen.",
+  "imagery_background_changed": "Hintergrund gewechselt zu {layer}: {from} deckt dieses Gebiet nicht ab"
 }

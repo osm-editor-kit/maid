@@ -24,6 +24,7 @@ import {
   type TaskOperation,
   type TaskOption,
 } from '@osm-editor-kit/maid-tasks'
+import { m } from './messages.ts'
 
 export type ApplyOutcome =
   | { ok: true }
@@ -53,7 +54,7 @@ export function operationsRefusal(
   ids: readonly string[],
   operations: TaskOption['operations'],
   notApplicable: (operation: string) => string = (operation) =>
-    `${operation}: not for this feature`,
+    m.tasks_not_for_feature({ operation }),
 ): string | undefined {
   if (!operations || operations.length === 0) return undefined
   if (ids.some((id) => !graph.hasEntity(id))) return undefined

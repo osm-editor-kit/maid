@@ -6,6 +6,7 @@
  */
 import type { Editor } from '@osm-editor-kit/maid-core'
 import type { RouteResult } from '@osm-editor-kit/maid-routing'
+import { m } from './messages.ts'
 import { changedRouteWay, planReroute, type PlanRefusal, type RouteWay } from './plan.ts'
 
 /** The accepted route: where it goes in the relation, the route the router found, and the answers to the role questions */
@@ -60,7 +61,7 @@ export const planApply: RerouteApply = {
     if (!plan.ok) return { ok: false, reason: plan.reason }
     editor.history.perform(...plan.actions)
     editor.history.commit({
-      annotation: 'Rerouted a stretch of a route',
+      annotation: m.reroute_annotation(),
       selectedIDs: [request.relationId],
     })
     return { ok: true }

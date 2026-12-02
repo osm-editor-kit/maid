@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'bun:test'
+import { afterEach, describe, expect, it } from 'bun:test'
+import { setLocale } from '@osm-editor-kit/maid-i18n'
 import {
   Graph,
   ModelContext,
@@ -172,5 +173,26 @@ describe('the presets of PR 2793', () => {
     expect(data.presets['climbing/route_bottom']?.fields).toContain('climbing/multipitch')
     expect(data.presets['climbing/route_bottom']?.moreFields).toContain('climbing/grade/wi')
     expect(data.presets['type/site/climbing/crag']?.fields).toContain('climbing/boulder')
+  })
+})
+
+describe('the texts follow the language', () => {
+  afterEach(() => setLocale('en'))
+
+  it('give the fields of the changes and the grade systems in the language set when they are read', () => {
+    const data = () =>
+      withChanges(defaultPresetData, climbingPresetChanges) as unknown as {
+        translations: { en: { presets: { fields: Record<string, { label: string }> } } }
+      }
+    setLocale('de')
+    expect(data().translations.en.presets.fields['climbing/boulder']?.label).toBe('Bouldern')
+    expect(data().translations.en.presets.fields['climbing/grade/aid']?.label).toBe(
+      'Schwierigkeitsgrad (Technisches Klettern)',
+    )
+    expect(gradeOf({ 'climbing:grade:french': '6b' })?.system).toBe('Französisch')
+    expect(gradeOf({ 'climbing:grade:uiaa': '7' })?.system).toBe('UIAA')
+    setLocale('en')
+    expect(data().translations.en.presets.fields['climbing/boulder']?.label).toBe('Bouldering')
+    expect(gradeOf({ 'climbing:grade:french': '6b' })?.system).toBe('French')
   })
 })

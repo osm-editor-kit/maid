@@ -5,19 +5,49 @@
  * order (OpenClimbing takes the first tag in the order the tags happen to have, which changes with an edit). No grade is
  * converted here: the conversion tables differ between sources (docs/research/climbing.md, "Grades").
  */
+import { m } from './messages.ts'
+
 export type GradeSystem = { key: string; label: string }
 
-/** The systems of the tagging schema (main and PR 2793), the common European ones first */
+/**
+ * The systems of the tagging schema (main and PR 2793), the common European ones first. The names of the systems
+ * (UIAA, YDS, Hueco, WI) are proper names; the others are texts read when used.
+ */
 export const GRADE_SYSTEMS: readonly GradeSystem[] = [
   { key: 'climbing:grade:uiaa', label: 'UIAA' },
-  { key: 'climbing:grade:french', label: 'French' },
-  { key: 'climbing:grade:saxon', label: 'Saxon' },
+  {
+    key: 'climbing:grade:french',
+    get label() {
+      return m.climbing_system_french()
+    },
+  },
+  {
+    key: 'climbing:grade:saxon',
+    get label() {
+      return m.climbing_system_saxon()
+    },
+  },
   { key: 'climbing:grade:yds_class', label: 'YDS' },
   { key: 'climbing:grade:hueco', label: 'Hueco' },
   { key: 'climbing:grade:ice', label: 'WI' },
-  { key: 'climbing:grade:mixed', label: 'Mixed' },
-  { key: 'climbing:grade:dry', label: 'Dry' },
-  { key: 'climbing:grade:aid', label: 'Aid' },
+  {
+    key: 'climbing:grade:mixed',
+    get label() {
+      return m.climbing_system_mixed()
+    },
+  },
+  {
+    key: 'climbing:grade:dry',
+    get label() {
+      return m.climbing_system_dry()
+    },
+  },
+  {
+    key: 'climbing:grade:aid',
+    get label() {
+      return m.climbing_system_aid()
+    },
+  },
 ]
 
 export type Grade = { value: string; system: string }

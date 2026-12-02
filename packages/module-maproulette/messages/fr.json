@@ -71,5 +71,6 @@
   "mr_error_login": "MapRoulette n'a pas accepté la connexion.",
   "mr_error_network": "MapRoulette est injoignable.",
   "mr_error_timeout": "MapRoulette n'a pas répondu à temps.",
-  "mr_error_http": "MapRoulette a répondu avec l'erreur {status}."
+  "mr_error_http": "MapRoulette a répondu avec l'erreur {status}.",
+  "mr_error_aborted": "La requête a été interrompue avant la réponse de MapRoulette."
 }

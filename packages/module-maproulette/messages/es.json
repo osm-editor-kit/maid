@@ -71,5 +71,6 @@
   "mr_error_login": "MapRoulette no aceptó el inicio de sesión.",
   "mr_error_network": "No se pudo contactar con MapRoulette.",
   "mr_error_timeout": "MapRoulette no respondió a tiempo.",
-  "mr_error_http": "MapRoulette respondió con el error {status}."
+  "mr_error_http": "MapRoulette respondió con el error {status}.",
+  "mr_error_aborted": "La petición se interrumpió antes de que MapRoulette respondiera."
 }

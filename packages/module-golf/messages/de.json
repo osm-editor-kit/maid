@@ -69,5 +69,11 @@
   "rule_water_done": "natural=water an einem Wasserhindernis ergänzt",
   "rule_water_fix": "natural=water ergänzen",
   "rule_water_label": "Wasserhindernis ohne natural=water",
-  "rule_water_message": "{feature} ist ein Wasserhindernis ohne natural=water, die meisten Karten zeichnen es daher nicht als Wasser."
+  "rule_water_message": "{feature} ist ein Wasserhindernis ohne natural=water, die meisten Karten zeichnen es daher nicht als Wasser.",
+  "field_course_holes_9": "9 Bahnen",
+  "field_course_holes_18": "18 Bahnen",
+  "field_course_holes_27": "27 Bahnen",
+  "field_course_holes_pitch_and_putt": "Pitch and Putt",
+  "field_course_holes_driving_range": "Nur Driving Range",
+  "preset_bunker": "Bunker"
 }

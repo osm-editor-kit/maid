@@ -88,5 +88,6 @@
   "tasks_overview_none": "Pas encore de liste de tâches. Chargez un fichier de tâches (GeoJSON) ou ajoutez tasks=<adresse du fichier> au lien.",
   "tasks_key_apply": "{keys} applique cette action",
   "tasks_key_apply_again": "{count}× {keys} applique cette action",
-  "tasks_key_next": "Tâche ouverte suivante : {keys}"
+  "tasks_key_next": "Tâche ouverte suivante : {keys}",
+  "tasks_not_for_feature": "{operation} : pas pour cet objet"
 }

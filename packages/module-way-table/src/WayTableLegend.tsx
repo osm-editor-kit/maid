@@ -40,7 +40,10 @@ export function WayTableLegend({
 }) {
   if (showChanges) {
     return (
-      <ul className="flex flex-wrap items-center gap-1 text-xs" aria-label="Legend">
+      <ul
+        className="flex flex-wrap items-center gap-1 text-xs"
+        aria-label={m.way_table_legend_label()}
+      >
         {CHANGE_KINDS.map((kind) => {
           const tone = changeToneOf(kind)
           return (
@@ -59,7 +62,10 @@ export function WayTableLegend({
     )
   }
   return (
-    <ul className="flex flex-wrap items-center gap-1 text-xs" aria-label="Legend">
+    <ul
+      className="flex flex-wrap items-center gap-1 text-xs"
+      aria-label={m.way_table_legend_label()}
+    >
       {LEGEND_STATES.map((state) => {
         const tone = toneOf(state)
         return (

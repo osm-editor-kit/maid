@@ -111,5 +111,6 @@
   ],
   "reroute_done_title": "Geändert:",
   "reroute_undo": "Rückgängig",
-  "reroute_finish": "Fertig"
+  "reroute_finish": "Fertig",
+  "reroute_annotation": "Routenabschnitt umgeleitet"
 }

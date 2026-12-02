@@ -69,5 +69,11 @@
   "rule_water_done": "Added natural=water to a water hazard",
   "rule_water_fix": "Add natural=water",
   "rule_water_label": "Water hazard without natural=water",
-  "rule_water_message": "{feature} is a water hazard without natural=water, so most maps do not draw it as water."
+  "rule_water_message": "{feature} is a water hazard without natural=water, so most maps do not draw it as water.",
+  "field_course_holes_9": "9 holes",
+  "field_course_holes_18": "18 holes",
+  "field_course_holes_27": "27 holes",
+  "field_course_holes_pitch_and_putt": "Pitch and putt",
+  "field_course_holes_driving_range": "Driving range only",
+  "preset_bunker": "Sand Trap"
 }

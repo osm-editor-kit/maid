@@ -97,5 +97,6 @@
   "viewer_sign_loading": "Fotos des Zeichens werden geladen…",
   "viewer_sign_failed": "Die Fotos dieses Zeichens konnten nicht geladen werden.",
   "viewer_pano": "360°",
-  "viewer_flat": "flach"
+  "viewer_flat": "flach",
+  "field_title": "Straßenfotos"
 }

@@ -1,6 +1,7 @@
 // Helpers for the parking validation rules. Pure: tags in, issues and fixes out. Texts are read when a rule runs.
 import { actionChangeTags } from '@osm-editor-kit/maid-model'
 import type { Fix, Issue, Rule } from '@osm-editor-kit/maid-validation'
+import { m } from '../messages.ts'
 import { sideKey } from '../sides.ts'
 import type { Side } from '../sides.ts'
 
@@ -14,7 +15,7 @@ export function featureName(tags: Tags): string {
     ? `highway=${tags.highway}`
     : tags.amenity
       ? `amenity=${tags.amenity}`
-      : 'feature'
+      : m.valid_feature_fallback()
   return tags.name ? `${tags.name} (${kind})` : kind
 }
 

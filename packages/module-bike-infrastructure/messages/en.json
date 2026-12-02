@@ -34,5 +34,8 @@
   "legend_sidepath": "Runs along a road (sidepath): two thin lines beside it",
   "legend_sign": "The traffic sign of the way, turned with it",
   "legend_street_areas": "Street space mapped as areas (area:highway), grey under the lines",
-  "legend_note": "A selection: what this style adds to iD's look. The colour says who uses it, the shape how it is mapped."
+  "legend_note": "A selection: what this style adds to iD's look. The colour says who uses it, the shape how it is mapped.",
+  "field_sidepath": "Runs along a road",
+  "field_sidepath_yes": "Yes, along a road",
+  "field_sidepath_no": "No, on its own"
 }

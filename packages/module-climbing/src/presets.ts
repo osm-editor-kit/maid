@@ -8,8 +8,12 @@
  * - The hueco options use an ASCII minus (`VB-`, `V0-`), as taginfo and the data have them; the PR uses U+2212.
  *
  * Remove this file's entries once the schema version Maid uses has them.
+ *
+ * The texts are messages, read when `withChanges` runs (in the app's `makePresets`, after the language is set):
+ * `fields` is a getter that builds the fields then. Do not spread `climbingPresetChanges` at module level.
  */
 import type { PresetChanges } from '@osm-editor-kit/maid-presets'
+import { m } from './messages.ts'
 
 type Field = NonNullable<PresetChanges['fields']>[string]
 
@@ -29,27 +33,27 @@ const grade = (
   options: options.map((value) => ({ value, label: value })),
 })
 
-export const climbingPresetChanges: PresetChanges = {
-  fields: {
-    'climbing/sport': style('climbing:sport', 'Sport climbing (bolted climbing)'),
-    'climbing/trad': style('climbing:trad', 'Traditional climbing'),
-    'climbing/boulder': style('climbing:boulder', 'Bouldering'),
-    'climbing/multipitch': style('climbing:multipitch', 'Multi-pitch Climbing'),
-    'climbing/ice': style('climbing:ice', 'Ice Climbing'),
-    'climbing/mixed': style('climbing:mixed', 'Mixed Climbing'),
-    'climbing/dry': style('climbing:dry', 'Dry-tooling'),
-    'climbing/aid': style('climbing:aid', 'Aid Climbing'),
+function climbingFields(): NonNullable<PresetChanges['fields']> {
+  return {
+    'climbing/sport': style('climbing:sport', m.climbing_field_sport()),
+    'climbing/trad': style('climbing:trad', m.climbing_field_trad()),
+    'climbing/boulder': style('climbing:boulder', m.climbing_field_boulder()),
+    'climbing/multipitch': style('climbing:multipitch', m.climbing_field_multipitch()),
+    'climbing/ice': style('climbing:ice', m.climbing_field_ice()),
+    'climbing/mixed': style('climbing:mixed', m.climbing_field_mixed()),
+    'climbing/dry': style('climbing:dry', m.climbing_field_dry()),
+    'climbing/aid': style('climbing:aid', m.climbing_field_aid()),
     'climbing/pitches': {
       type: 'number',
       key: 'climbing:pitches',
-      label: 'Pitches',
+      label: m.climbing_field_pitches(),
       minValue: 1,
       prerequisiteTag: { key: 'climbing:multipitch', value: 'yes' },
     },
     'climbing/grade/hueco': {
       ...grade(
         'climbing:grade:hueco',
-        'Grade (Hueco / V-grade)',
+        m.climbing_field_grade_hueco(),
         [
           'VB-',
           'VB',
@@ -81,7 +85,7 @@ export const climbingPresetChanges: PresetChanges = {
     },
     'climbing/grade/wi': grade(
       'climbing:grade:ice',
-      'Grade (Water Ice)',
+      m.climbing_field_grade_ice(),
       [
         'WI1-',
         'WI1',
@@ -109,7 +113,7 @@ export const climbingPresetChanges: PresetChanges = {
     ),
     'climbing/grade/mixed': grade(
       'climbing:grade:mixed',
-      'Grade (Mixed)',
+      m.climbing_field_grade_mixed(),
       [
         'M1-',
         'M1',
@@ -164,7 +168,7 @@ export const climbingPresetChanges: PresetChanges = {
     ),
     'climbing/grade/dry': grade(
       'climbing:grade:dry',
-      'Grade (Dry-tooling)',
+      m.climbing_field_grade_dry(),
       [
         'D1-',
         'D1',
@@ -218,9 +222,20 @@ export const climbingPresetChanges: PresetChanges = {
       'D8+',
     ),
     'climbing/grade/aid': {
-      ...grade('climbing:grade:aid', 'Grade (Aid)', ['A0', 'A1', 'A2', 'A3', 'A4', 'A5'], 'A3'),
+      ...grade(
+        'climbing:grade:aid',
+        m.climbing_field_grade_aid(),
+        ['A0', 'A1', 'A2', 'A3', 'A4', 'A5'],
+        'A3',
+      ),
       customValues: false,
     },
+  }
+}
+
+export const climbingPresetChanges: PresetChanges = {
+  get fields() {
+    return climbingFields()
   },
   presetEdits: {
     // a crag: its styles, the rest below

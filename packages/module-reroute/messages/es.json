@@ -111,5 +111,6 @@
   ],
   "reroute_done_title": "Cambiado:",
   "reroute_undo": "Deshacer",
-  "reroute_finish": "Listo"
+  "reroute_finish": "Listo",
+  "reroute_annotation": "Tramo de ruta desviado"
 }

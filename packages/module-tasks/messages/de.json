@@ -88,5 +88,6 @@
   "tasks_overview_none": "Noch keine Aufgabenliste. Lade eine Aufgabendatei (GeoJSON) oder hänge tasks=<Adresse der Datei> an den Link.",
   "tasks_key_apply": "{keys} wendet diese Aktion an",
   "tasks_key_apply_again": "{count}× {keys} wendet diese Aktion an",
-  "tasks_key_next": "Nächste offene Aufgabe: {keys}"
+  "tasks_key_next": "Nächste offene Aufgabe: {keys}",
+  "tasks_not_for_feature": "{operation}: nicht für dieses Objekt"
 }

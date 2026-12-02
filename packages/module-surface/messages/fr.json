@@ -14,5 +14,6 @@
   "surface_not_offered": "Non proposé pour ce revêtement",
   "surface_not_in_catalogue": "Absent du catalogue",
   "surface_hint_choose_first": "Choisissez d’abord un revêtement pour ses photos. Voici les niveaux.",
-  "surface_hint_no_photos": "Pas de photos pour ce revêtement : les niveaux."
+  "surface_hint_no_photos": "Pas de photos pour ce revêtement : les niveaux.",
+  "surface_field_label": "Revêtement et régularité"
 }

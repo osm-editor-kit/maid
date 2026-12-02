@@ -14,5 +14,6 @@
   "surface_not_offered": "No se ofrece para esta superficie",
   "surface_not_in_catalogue": "No está en el catálogo",
   "surface_hint_choose_first": "Elige primero una superficie para ver sus fotos. Estos son los niveles.",
-  "surface_hint_no_photos": "No hay fotos para esta superficie: los niveles."
+  "surface_hint_no_photos": "No hay fotos para esta superficie: los niveles.",
+  "surface_field_label": "Superficie y rugosidad"
 }

@@ -22,5 +22,14 @@
   "traffic_sign_remove_sign": "Supprimer {sign}",
   "traffic_sign_loading": "Chargement des panneaux…",
   "traffic_sign_mixed": "Valeurs multiples",
-  "traffic_sign_placeholder_example": "p. ex. {example}"
+  "traffic_sign_placeholder_example": "p. ex. {example}",
+  "traffic_sign_field_way": "Panneau de signalisation",
+  "traffic_sign_field_forward": "Panneau de signalisation (vers l'avant)",
+  "traffic_sign_field_backward": "Panneau de signalisation (vers l'arrière)",
+  "traffic_sign_field_cycleway_left": "Panneau de signalisation (piste cyclable à gauche)",
+  "traffic_sign_field_cycleway_right": "Panneau de signalisation (piste cyclable à droite)",
+  "traffic_sign_field_cycleway_both": "Panneau de signalisation (piste cyclable des deux côtés)",
+  "traffic_sign_field_sidewalk_left": "Panneau de signalisation (trottoir à gauche)",
+  "traffic_sign_field_sidewalk_right": "Panneau de signalisation (trottoir à droite)",
+  "traffic_sign_field_sidewalk_both": "Panneau de signalisation (trottoir des deux côtés)"
 }

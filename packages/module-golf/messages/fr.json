@@ -69,5 +69,11 @@
   "rule_water_done": "natural=water ajouté à un obstacle d’eau",
   "rule_water_fix": "Ajouter natural=water",
   "rule_water_label": "Obstacle d’eau sans natural=water",
-  "rule_water_message": "{feature} est un obstacle d’eau sans natural=water ; la plupart des cartes ne le dessinent donc pas comme de l’eau."
+  "rule_water_message": "{feature} est un obstacle d’eau sans natural=water ; la plupart des cartes ne le dessinent donc pas comme de l’eau.",
+  "field_course_holes_9": "9 trous",
+  "field_course_holes_18": "18 trous",
+  "field_course_holes_27": "27 trous",
+  "field_course_holes_pitch_and_putt": "Pitch and putt",
+  "field_course_holes_driving_range": "Practice uniquement",
+  "preset_bunker": "Bunker"
 }

@@ -25,5 +25,6 @@
   "tm_status_INVALIDATED": "More mapping needed",
   "tm_status_BADIMAGERY": "Unavailable",
   "tm_status_SPLIT": "Split",
-  "tm_no_task": "The link names no task: the map shows the whole project."
+  "tm_no_task": "The link names no task: the map shows the whole project.",
+  "tm_error_format": "The Tasking Manager sent an answer Maid cannot read."
 }

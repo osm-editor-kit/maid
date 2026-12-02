@@ -51,5 +51,6 @@
   "status_todo_values": "Einen Wert pro Fahrstreifen in der Tabelle ergänzen, zum Beispiel Abbiegen oder Breite. Dann wird die Straße grün.",
   "undo_add": "Fahrstreifen hinzugefügt",
   "undo_remove": "Fahrstreifen entfernt",
-  "undo_value": "Fahrstreifen-Wert geändert"
+  "undo_value": "Fahrstreifen-Wert geändert",
+  "filter_street_points": "Schilder, Haltestellen und Straßenpunkte"
 }

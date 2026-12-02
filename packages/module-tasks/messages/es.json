@@ -88,5 +88,6 @@
   "tasks_overview_none": "Todavía no hay lista de tareas. Carga un archivo de tareas (GeoJSON) o añade tasks=<dirección del archivo> al enlace.",
   "tasks_key_apply": "{keys} aplica esta acción",
   "tasks_key_apply_again": "{count}× {keys} aplica esta acción",
-  "tasks_key_next": "Siguiente tarea abierta: {keys}"
+  "tasks_key_next": "Siguiente tarea abierta: {keys}",
+  "tasks_not_for_feature": "{operation}: no es para este elemento"
 }

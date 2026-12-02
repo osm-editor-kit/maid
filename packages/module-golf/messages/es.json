@@ -69,5 +69,11 @@
   "rule_water_done": "natural=water añadido a un obstáculo de agua",
   "rule_water_fix": "Añadir natural=water",
   "rule_water_label": "Obstáculo de agua sin natural=water",
-  "rule_water_message": "{feature} es un obstáculo de agua sin natural=water, así que la mayoría de los mapas no lo dibujan como agua."
+  "rule_water_message": "{feature} es un obstáculo de agua sin natural=water, así que la mayoría de los mapas no lo dibujan como agua.",
+  "field_course_holes_9": "9 hoyos",
+  "field_course_holes_18": "18 hoyos",
+  "field_course_holes_27": "27 hoyos",
+  "field_course_holes_pitch_and_putt": "Pitch and putt",
+  "field_course_holes_driving_range": "Solo campo de prácticas",
+  "preset_bunker": "Búnker de arena"
 }

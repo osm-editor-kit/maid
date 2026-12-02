@@ -51,5 +51,6 @@
   "status_todo_values": "Add a value per lane in the table, a turn or a width for example. That makes the road green.",
   "undo_add": "Added a lane",
   "undo_remove": "Removed a lane",
-  "undo_value": "Changed a lane value"
+  "undo_value": "Changed a lane value",
+  "filter_street_points": "Signs, Stops and Road Points"
 }

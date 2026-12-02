@@ -22,5 +22,14 @@
   "traffic_sign_remove_sign": "Quitar {sign}",
   "traffic_sign_loading": "Cargando señales…",
   "traffic_sign_mixed": "Varios valores",
-  "traffic_sign_placeholder_example": "p. ej. {example}"
+  "traffic_sign_placeholder_example": "p. ej. {example}",
+  "traffic_sign_field_way": "Señal de tránsito",
+  "traffic_sign_field_forward": "Señal de tránsito (adelante)",
+  "traffic_sign_field_backward": "Señal de tránsito (hacia atrás)",
+  "traffic_sign_field_cycleway_left": "Señal de tránsito (ciclovía izquierda)",
+  "traffic_sign_field_cycleway_right": "Señal de tránsito (ciclovía derecha)",
+  "traffic_sign_field_cycleway_both": "Señal de tránsito (ciclovía en ambos lados)",
+  "traffic_sign_field_sidewalk_left": "Señal de tránsito (acera izquierda)",
+  "traffic_sign_field_sidewalk_right": "Señal de tránsito (acera derecha)",
+  "traffic_sign_field_sidewalk_both": "Señal de tránsito (acera en ambos lados)"
 }

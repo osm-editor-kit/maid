@@ -97,5 +97,6 @@
   "viewer_sign_loading": "Loading the sign's photos…",
   "viewer_sign_failed": "The photos of this sign could not be loaded.",
   "viewer_pano": "360°",
-  "viewer_flat": "flat"
+  "viewer_flat": "flat",
+  "field_title": "Street-level images"
 }

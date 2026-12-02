@@ -23,6 +23,7 @@ function errorText(error: unknown, projectId: number) {
     if (error.kind === 'not-found') return m.tm_error_not_found({ id })
     if (error.kind === 'private') return m.tm_error_private({ id })
     if (error.kind === 'network') return m.tm_error_network()
+    if (error.kind === 'format') return m.tm_error_format()
     return m.tm_error_other({
       reason: error.status === undefined ? error.kind : String(error.status),
     })

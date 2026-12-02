@@ -7,6 +7,7 @@
  * show once they have a value, or when they are added under "Add field" (`fieldsFor` in maid-presets).
  */
 import type { PresetChanges } from '@osm-editor-kit/maid-presets'
+import { m } from './messages.ts'
 
 /** The field type the module registers. Not an id-tagging-schema type: this module brings the field. */
 export const TRAFFIC_SIGN_FIELD_TYPE = 'trafficSign'
@@ -14,10 +15,13 @@ export const TRAFFIC_SIGN_FIELD_TYPE = 'trafficSign'
 type SignField = NonNullable<PresetChanges['fields']>[string]
 type SignPresetEdit = NonNullable<PresetChanges['presetEdits']>[string]
 
-function signField(key: string, label: string) {
+/** The label is a function: it is read when `withChanges` runs, after the page's language is set (a getter) */
+function signField(key: string, label: () => string) {
   return {
     type: TRAFFIC_SIGN_FIELD_TYPE,
-    label,
+    get label() {
+      return label()
+    },
     key,
     geometry: ['line'],
     snakeCase: false,
@@ -27,32 +31,32 @@ function signField(key: string, label: string) {
 
 /** Field id → definition. The ids are ours, the keys are OSM's. */
 export const TRAFFIC_SIGN_FIELDS = {
-  traffic_sign_way: signField('traffic_sign', 'Traffic Sign'),
-  traffic_sign_forward: signField('traffic_sign:forward', 'Traffic Sign (Forward)'),
-  traffic_sign_backward: signField('traffic_sign:backward', 'Traffic Sign (Backward)'),
+  traffic_sign_way: signField('traffic_sign', m.traffic_sign_field_way),
+  traffic_sign_forward: signField('traffic_sign:forward', m.traffic_sign_field_forward),
+  traffic_sign_backward: signField('traffic_sign:backward', m.traffic_sign_field_backward),
   cycleway_left_traffic_sign: signField(
     'cycleway:left:traffic_sign',
-    'Traffic Sign (Left Bike Lane)',
+    m.traffic_sign_field_cycleway_left,
   ),
   cycleway_right_traffic_sign: signField(
     'cycleway:right:traffic_sign',
-    'Traffic Sign (Right Bike Lane)',
+    m.traffic_sign_field_cycleway_right,
   ),
   cycleway_both_traffic_sign: signField(
     'cycleway:both:traffic_sign',
-    'Traffic Sign (Both Sides Bike Lane)',
+    m.traffic_sign_field_cycleway_both,
   ),
   sidewalk_left_traffic_sign: signField(
     'sidewalk:left:traffic_sign',
-    'Traffic Sign (Left Sidewalk)',
+    m.traffic_sign_field_sidewalk_left,
   ),
   sidewalk_right_traffic_sign: signField(
     'sidewalk:right:traffic_sign',
-    'Traffic Sign (Right Sidewalk)',
+    m.traffic_sign_field_sidewalk_right,
   ),
   sidewalk_both_traffic_sign: signField(
     'sidewalk:both:traffic_sign',
-    'Traffic Sign (Both Sides Sidewalk)',
+    m.traffic_sign_field_sidewalk_both,
   ),
 } satisfies Record<string, SignField>
 

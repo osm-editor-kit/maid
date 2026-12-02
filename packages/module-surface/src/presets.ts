@@ -7,6 +7,7 @@
  * road is named here (the same list as in maid-module-traffic-signs).
  */
 import type { PresetChanges } from '@osm-editor-kit/maid-presets'
+import { m } from './messages.ts'
 
 /** The field type the module registers. Not an id-tagging-schema type: this module brings the field. */
 export const SURFACE_SMOOTHNESS_FIELD_TYPE = 'surfaceSmoothness'
@@ -20,7 +21,10 @@ type SurfacePresetEdit = NonNullable<PresetChanges['presetEdits']>[string]
 /** The field both tags are written by. `keys` lists them; there is no single `key`. */
 export const SURFACE_SMOOTHNESS_FIELD: SurfaceField = {
   type: SURFACE_SMOOTHNESS_FIELD_TYPE,
-  label: 'Surface and Smoothness',
+  /** Read when `withChanges` runs, after the page's language is set */
+  get label() {
+    return m.surface_field_label()
+  },
   keys: ['surface', 'smoothness'],
   geometry: ['line'],
 }
