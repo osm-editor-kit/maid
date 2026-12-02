@@ -18,10 +18,11 @@ export function favouriteTexts(): FavouriteTexts {
   }
 }
 
-/** The texts of the type picker in the editor's language: its categories, the recent and the favourites */
+/** The texts of the type picker in the editor's language: its categories, the recent, the expected and the favourites */
 export function pickerTexts(): PresetPickerTexts {
   return {
     recent: m.picker_recent(),
+    expected: m.picker_expected(),
     expand: m.picker_category_expand(),
     collapse: m.picker_category_collapse(),
     favourites: m.picker_favourites(),

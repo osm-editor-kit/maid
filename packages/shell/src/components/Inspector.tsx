@@ -10,7 +10,13 @@ import {
 } from '@osm-editor-kit/maid-core'
 import { useExtensionPoint } from '@osm-editor-kit/maid-core/react'
 import { device, m } from '@osm-editor-kit/maid-i18n'
-import { browseOf, type Geometry, type Preset } from '@osm-editor-kit/maid-presets'
+import {
+  boostExpected,
+  browseOf,
+  expectedOf,
+  type Geometry,
+  type Preset,
+} from '@osm-editor-kit/maid-presets'
 import type { EntityInfo, MaidEngine } from '@osm-editor-kit/maid-renderer'
 import {
   type FieldFocus,
@@ -48,6 +54,11 @@ import { Operations } from './Operations'
 import { PresetIcon } from './PresetIcon'
 import { createReferenceLoader } from './reference'
 import { useTagView } from './tag-view'
+
+/** iD's MAXRESULTS: how many presets the type picker's search lists */
+const SEARCH_LIMIT = 50
+/** How many presets a search on a vertex asks for before the expected ones are lifted to the top */
+const SEARCH_FOR_BOOST = 400
 
 /**
  * The taginfo suggestions of the tags sheet, one source per geometry, as iD's taginfo.js: one client on the
@@ -220,6 +231,9 @@ export function Inspector() {
   const { presets } = editor
   // the place of the feature (the centre of its extent): fields with a location set are looked up there
   const loc = entity ? engine.centreOf(id) : undefined
+  // on a vertex: the presets the ways it is on expect there, for the type picker's search
+  const expectedHere =
+    entity?.parentPresets && presets ? expectedOf(presets, entity.parentPresets, loc) : []
   const fields =
     entity?.preset && presets
       ? presets.fieldsFor(entity.preset, entity.tags, entity.geometry, loc)
@@ -315,8 +329,18 @@ export function Inspector() {
                       ? entity.preset.id
                       : undefined
                   }
-                  search={(query) => presets.search(query, entity.geometry, undefined, loc)}
-                  browse={browseOf(presets, [entity.geometry], loc)}
+                  // on a vertex, a search lists first what the ways it is on expect there (the schema's
+                  // expectedVertices); it searches past iD's 50 so that such a preset is not cut off
+                  search={(query) =>
+                    expectedHere.length > 0
+                      ? boostExpected(
+                          presets.search(query, entity.geometry, SEARCH_FOR_BOOST, loc),
+                          expectedHere,
+                          SEARCH_LIMIT,
+                        )
+                      : presets.search(query, entity.geometry, undefined, loc)
+                  }
+                  browse={browseOf(presets, [entity.geometry], loc, entity.parentPresets)}
                   texts={pickerTexts()}
                   renderIcon={(preset) => (
                     <PresetIcon icon={preset.icon} className="fill-zinc-700 dark:fill-zinc-200" />

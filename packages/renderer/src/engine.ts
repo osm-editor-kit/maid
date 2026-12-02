@@ -155,6 +155,8 @@ export type EntityInfo = {
   size?: number
   /** True if a filter lets this entity be looked at but not changed */
   readOnly: boolean
+  /** A vertex: the presets of the ways it is on, each way once. The type picker lists what they expect there. */
+  parentPresets?: Preset[]
 }
 
 /**

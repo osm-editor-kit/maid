@@ -44,6 +44,14 @@ export type Preset = {
    * that refers to another preset (`{area.role_labels.inner}`) is not resolved here, see `Presets.relationRoles`.
    */
   relation?: RelationSchema
+  /**
+   * The schema's `related.expectedVertices` (id-tagging-schema 7.x, "experimental"): the ids of the vertex presets
+   * expected on the nodes of this line or area, most used first, with `{preset}` references resolved and unknown ids
+   * left out. Absent when the preset has none. The bundled 7.3.0 data has it on power lines and houses only; later
+   * releases add waterways, railways, barriers, aeroways, aerialways and more. Not exhaustive: a vertex that is not
+   * listed is not wrong (SCHEMA.md), so Maid only uses it to order the type picker (browse.ts `expectedOf`).
+   */
+  expectedVertices?: string[]
 }
 
 /** One member rule of a relation preset (id-tagging-schema `relation.members[]`). `geometry` and `matchTags` filter the members it allows. */

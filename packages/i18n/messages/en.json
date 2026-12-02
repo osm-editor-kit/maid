@@ -65,6 +65,7 @@
   "topbar_server_dev": "Development server (for testing)",
   "topbar_server_edits_hint": "Save or undo your edits first. The server cannot change while there are unsaved edits.",
   "picker_recent": "Recently used",
+  "picker_expected": "Expected here",
   "picker_category_expand": "Show the feature types in this category",
   "picker_category_collapse": "Hide the feature types in this category",
   "picker_favourites": "Favourites",

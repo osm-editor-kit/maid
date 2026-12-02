@@ -627,6 +627,29 @@ export function createPresets(data: PresetData): Presets {
     return unique
   }
 
+  // The schema's `related.expectedVertices` (id-tagging-schema, SCHEMA.md): the vertex presets that a line or area
+  // preset expects on its nodes, most used first. `{other}` takes that preset's list in its place (the dist keeps the
+  // references). Ids that are no preset are dropped, each id is kept once at its first place; a cycle gives nothing.
+  const vertexMemo = new Map<string, string[]>()
+  const vertexStack = new Set<string>()
+  function resolveVertices(presetId: string): string[] {
+    const cached = vertexMemo.get(presetId)
+    if (cached) return cached
+    if (vertexStack.has(presetId)) return []
+    vertexStack.add(presetId)
+    const listed = asStrings(asRecord(rawPresets.get(presetId)?.related)?.expectedVertices) ?? []
+    const resolved: string[] = []
+    for (const entry of listed) {
+      const ref = referenceOf(entry)
+      if (ref !== undefined) resolved.push(...resolveVertices(ref))
+      else if (rawPresets.has(entry)) resolved.push(entry)
+    }
+    vertexStack.delete(presetId)
+    const unique = [...new Set(resolved)]
+    vertexMemo.set(presetId, unique)
+    return unique
+  }
+
   const entries = new Map<string, Entry>()
   for (const [id, raw] of rawPresets) {
     const tags = asTags(raw.tags)
@@ -657,6 +680,8 @@ export function createPresets(data: PresetData): Presets {
     if (replacement !== undefined) preset.replacement = replacement
     const relation = relationSchemaOf(raw)
     if (relation !== undefined) preset.relation = relation
+    const expectedVertices = resolveVertices(id)
+    if (expectedVertices.length > 0) preset.expectedVertices = expectedVertices
     entries.set(id, {
       preset,
       fallback: isFallbackTags(tags),

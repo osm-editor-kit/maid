@@ -65,6 +65,7 @@
   "topbar_server_dev": "Servidor de desarrollo (para pruebas)",
   "topbar_server_edits_hint": "Guarda o deshaz primero tus cambios. El servidor no puede cambiar mientras haya cambios sin guardar.",
   "picker_recent": "Usados recientemente",
+  "picker_expected": "Habituales aquí",
   "picker_category_expand": "Mostrar los tipos de elemento de esta categoría",
   "picker_category_collapse": "Ocultar los tipos de elemento de esta categoría",
   "picker_favourites": "Favoritos",

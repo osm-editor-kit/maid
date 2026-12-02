@@ -882,3 +882,16 @@ Decision: [ADR 0017](../adr/0017-line-direction-glyphs.md), overview: [docs/desi
       **Test for Tobias:** https://osm-editor-kit.github.io/maid/maid/?map=19/52.47753/13.43857&id=w47508565
       (Karl-Marx-Straße): click an end vertex, press 2, draw on: the line looks like the street at once, the toast
       names its tags. Do not save.
+
+### Expected vertices in the type picker (2026-12-02)
+
+- [x] 2026-12-02: the schema's `related.expectedVertices` (id-tagging-schema 7.x; Mapache issue 14): the type picker of
+      a vertex lists "Expected here" (DE "Typisch an dieser Stelle") with what its ways expect, grouped by how many ways
+      list it; a search lifts those presets to the top. 7.3.0 has it on power lines and houses only; the next schema
+      release brings waterways, railways, barriers and more without code changes. No validation rule (the lists are not
+      exhaustive). [ADR 0018](../adr/0018-expected-vertices-in-the-type-picker.md),
+      [research](../research/expected-vertices.md). `bun run check`; `check-expected-vertices --app bicycle` 8 ok,
+      `check-favourites --app bicycle` 13 ok (5173 was taken by another project, so the bicycle app on 5176).
+      **Test for Tobias:** `bun run dev`, <http://localhost:5173/?scene=small>, click a corner of a house and open the
+      type: "Typisch an dieser Stelle" shows Eingang / Ausgang on top; type "e": it is first. On a power line (scene
+      `dense` has a `power=minor_line`) the poles and the street lamp come first.

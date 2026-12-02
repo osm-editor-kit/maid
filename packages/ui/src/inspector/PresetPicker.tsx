@@ -36,6 +36,8 @@ export type PickerFavourite = FavouriteEntry
  */
 export type PresetPickerTexts = {
   recent: string
+  /** The heading over the presets the parent ways of a vertex expect there */
+  expected: string
   expand: string
   collapse: string
   /** The Favourites row, and its hint when it is open or closed */
@@ -98,6 +100,7 @@ function leadingCount(rows: readonly ListRow[], start: number, test: (row: ListR
 const isFavouriteRow = (row: ListRow) =>
   row.kind === 'favourites' || (row.kind === 'preset' && row.section === 'favourite')
 const isRecentRow = (row: ListRow) => row.kind === 'preset' && row.section === 'recent'
+const isExpectedRow = (row: ListRow) => row.kind === 'preset' && row.section === 'expected'
 
 export function PresetPicker(props: {
   /** Returns the presets for a query, best first. Called on every change of the query. */
@@ -120,7 +123,8 @@ export function PresetPicker(props: {
   /**
    * Given, an empty search lists the recently used presets that fit the feature (under "Recently used", after the
    * Favourites row), then the defaults for its geometry: presets, and categories that expand in place to their
-   * members (presets browseOf). Without it, an empty search lists what `search` gives for an empty query.
+   * members (presets browseOf). On a vertex, the presets its parent ways expect there come after the recent ones
+   * (under "Expected here"). Without it, an empty search lists what `search` gives for an empty query.
    */
   browse?: Browse
   /** The texts the picker shows that the editor translates */
@@ -168,6 +172,7 @@ export function PresetPicker(props: {
   const baseId = useId()
   const listId = `${baseId}-list`
   const recentHeadingId = `${baseId}-recent`
+  const expectedHeadingId = `${baseId}-expected`
   const optionId = (index: number) => `${baseId}-option-${index}`
 
   // the favourites and the defaults are listed only while nothing is searched
@@ -178,6 +183,7 @@ export function PresetPicker(props: {
     found: searching ? search(query) : [],
     defaults,
     recent: browse && !searching ? browse.recent(recentIds) : [],
+    expected: browse && !searching ? browse.expected : [],
     favourites,
     favouritesOpen,
     expanded: new Set(openCategories),
@@ -192,10 +198,14 @@ export function PresetPicker(props: {
   // the Favourites row and its members come first, then the recent presets: each part's rows are contiguous
   const favouriteCount = leadingCount(rows, 0, isFavouriteRow)
   const recentCount = leadingCount(rows, favouriteCount, isRecentRow)
+  const expectedCount = leadingCount(rows, favouriteCount + recentCount, isExpectedRow)
   const active =
     rows.length === 0
       ? -1
-      : Math.min(activeIndex ?? startRow(currentRow, favouriteCount, recentCount), rows.length - 1)
+      : Math.min(
+          activeIndex ?? startRow(currentRow, favouriteCount, recentCount + expectedCount),
+          rows.length - 1,
+        )
 
   // the current type's row in view when the picker opens (once: later moves reveal their own rows)
   const firstActive = useRef(active > 0 ? optionId(active) : undefined)
@@ -439,7 +449,9 @@ export function PresetPicker(props: {
 
   const before = rows.slice(0, favouriteCount)
   const recent = rows.slice(favouriteCount, favouriteCount + recentCount)
-  const rest = rows.slice(favouriteCount + recentCount)
+  const expectedStart = favouriteCount + recentCount
+  const expected = rows.slice(expectedStart, expectedStart + expectedCount)
+  const rest = rows.slice(expectedStart + expectedCount)
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -499,7 +511,23 @@ export function PresetPicker(props: {
               {recent.map((row, offset) => renderRow(row, favouriteCount + offset))}
             </div>
           ) : null}
-          {rest.map((row, offset) => renderRow(row, favouriteCount + recentCount + offset))}
+          {expectedCount > 0 ? (
+            <div
+              role="group"
+              aria-labelledby={expectedHeadingId}
+              data-picker-section="expected"
+              className="mb-2 border-b border-zinc-950/10 pb-2 dark:border-white/10"
+            >
+              <p
+                id={expectedHeadingId}
+                className="px-2 pt-1 pb-1 text-xs font-medium text-zinc-500 dark:text-zinc-400"
+              >
+                {texts.expected}
+              </p>
+              {expected.map((row, offset) => renderRow(row, expectedStart + offset))}
+            </div>
+          ) : null}
+          {rest.map((row, offset) => renderRow(row, expectedStart + expectedCount + offset))}
         </div>
       )}
     </div>

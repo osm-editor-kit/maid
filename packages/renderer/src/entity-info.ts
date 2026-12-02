@@ -1,10 +1,21 @@
-import type { Geometry } from '@osm-editor-kit/maid-presets'
+import type { Geometry, Preset } from '@osm-editor-kit/maid-presets'
 // What the inspector knows about one entity: its tags, geometry, preset and size (the engine's entity()).
 // Reads the data, the presets and the filters through the engine's public members only.
 import { isArea } from '@osm-editor-kit/maid-style'
 import type { EntityInfo, MaidEngine } from './engine'
 
 type EntityHost = Pick<MaidEngine, 'data' | 'options' | 'centreOf' | 'isReadOnly'>
+
+// The presets of the ways a vertex is on, each way once (nodeWays lists a way once per pass), in way order.
+// The type picker lists what they expect on the vertex (presets browse.ts expectedOf).
+function parentPresetsOf(engine: EntityHost, id: string): Preset[] {
+  const found: Preset[] = []
+  for (const wayId of new Set(engine.data.nodeWays.get(id) ?? [])) {
+    const preset = entityInfo(engine, wayId)?.preset
+    if (preset) found.push(preset)
+  }
+  return found
+}
 
 export function entityInfo(engine: EntityHost, id: string | null): EntityInfo | undefined {
   if (!id) return undefined
@@ -13,7 +24,7 @@ export function entityInfo(engine: EntityHost, id: string | null): EntityInfo | 
     if (!node) return undefined
     const geometry: Geometry = engine.data.nodeWays.has(id) ? 'vertex' : 'point'
     const tags = node.tags
-    return {
+    const info: EntityInfo = {
       id,
       type: 'node',
       geometry,
@@ -21,6 +32,8 @@ export function entityInfo(engine: EntityHost, id: string | null): EntityInfo | 
       preset: engine.options.editor.presets?.match(tags, geometry, engine.centreOf(id)),
       readOnly: engine.isReadOnly(id),
     }
+    if (geometry === 'vertex') info.parentPresets = parentPresetsOf(engine, id)
+    return info
   }
   if (id[0] === 'w') {
     const way = engine.data.way(id)

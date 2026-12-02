@@ -4,9 +4,10 @@ import { pickerRows } from './picker-logic.ts'
 
 /**
  * Which part of the list a row is in: the search results, the favourites (under the Favourites row), the recently
- * used presets (under "Recently used"), or the defaults for the geometry.
+ * used presets (under "Recently used"), the presets the parent ways expect on a vertex (under "Expected here"), or
+ * the defaults for the geometry.
  */
-export type Section = 'search' | 'favourite' | 'recent' | 'default'
+export type Section = 'search' | 'favourite' | 'recent' | 'expected' | 'default'
 
 /**
  * A row as the picker draws it. A preset under an expanded category or the Favourites row is a `member` (drawn
@@ -38,6 +39,8 @@ export type ListInput = {
   defaults: readonly PresetRow[]
   /** The recently used presets that fit the feature, most recent first (browseOf.recent) */
   recent: readonly Preset[]
+  /** On a vertex: the presets its parent ways expect there, best first (browseOf.expected) */
+  expected: readonly Preset[]
   /** All favourites, whatever their geometry, in their order: the Favourites row lists them when it is open */
   favourites: readonly FavouriteEntry[]
   /** The Favourites row is open: its favourites are listed under it */
@@ -80,12 +83,13 @@ function favouriteRow(entry: FavouriteEntry): ListRow {
 /**
  * The rows the picker lists, in order. With a search: the found presets (pickerRows: no favourite is listed twice).
  * With an empty search: the Favourites row, and under it, when it is open, every favourite; then the recent presets,
- * each once; then the defaults for the geometry. A favourite is listed under the Favourites row and, as before, where it
+ * each once; then the presets the parent ways expect, without the recent ones; then the defaults for the geometry. A favourite is listed under the Favourites row and, as before, where it
  * belongs among the recent presets and the defaults. A category row is followed by its members when it is open, and
  * not otherwise. Nothing is listed twice in the recent presets or the defaults.
  */
 export function listRows(input: ListInput): ListRow[] {
-  const { searching, found, defaults, recent, favourites, favouritesOpen, expanded } = input
+  const { searching, found, defaults, recent, expected, favourites, favouritesOpen, expanded } =
+    input
   if (searching) {
     return pickerRows(
       found,
@@ -108,6 +112,11 @@ export function listRows(input: ListInput): ListRow[] {
   for (const preset of shownRecent) rows.push(presetRow('recent', preset))
 
   const taken = new Set(shownRecent.map((preset) => preset.id))
+  for (const preset of expected) {
+    if (taken.has(preset.id)) continue
+    taken.add(preset.id)
+    rows.push(presetRow('expected', preset))
+  }
   for (const row of defaults) {
     if (isCategory(row)) {
       const isOpen = expanded.has(row.id)

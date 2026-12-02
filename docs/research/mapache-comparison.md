@@ -65,7 +65,7 @@ Ranked by what they bring a mapper against their size in a web editor.
 7. **Tag wiki card** on a key or field label: description, status, usage, implied tags. Maid has the wiki service for Wikidata fields already. *Small to medium; the wiki is OSM infrastructure, so tests use a fixture.*
 8. **Shortcut help**, built from `Command.shortcut`; rebinding later. *Small.*
 9. **"Often with" and "already implied" hints** under the tags. *Medium; needs a data source.*
-10. **Presets that fit the vertex first**: on a node of a road, "usual on these ways" comes first, and presets for another geometry are greyed with the reason. *Small; check what Maid's picker does today.*
+10. **Presets that fit the vertex first**: on a node of a road, "usual on these ways" comes first, and presets for another geometry are greyed with the reason. *Small.* **First part done 2026-12-02** (Mapache issue 14, the schema's `expectedVertices`: [ADR 0018](../adr/0018-expected-vertices-in-the-type-picker.md)); greying presets of another geometry is open.
 11. **Turn single checks on and off.** Topic editors can quiet rules that do not concern them. *Small.*
 12. **Warning for changes outside the Tasking Manager task**, with a button to select them. *Small.*
 13. **Find and replace in tags**, with a live list of what would change and one undo step. Useful for clean-ups in the topic editors. *Medium.*

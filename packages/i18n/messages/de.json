@@ -65,6 +65,7 @@
   "topbar_server_dev": "Entwicklungsserver (zum Testen)",
   "topbar_server_edits_hint": "Speichere oder mache deine Änderungen zuerst rückgängig. Der Server lässt sich nicht wechseln, solange es ungespeicherte Änderungen gibt.",
   "picker_recent": "Zuletzt verwendet",
+  "picker_expected": "Typisch an dieser Stelle",
   "picker_category_expand": "Objekttypen dieser Kategorie anzeigen",
   "picker_category_collapse": "Objekttypen dieser Kategorie ausblenden",
   "picker_favourites": "Favoriten",

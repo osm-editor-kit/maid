@@ -34,9 +34,11 @@ export function pickerRows(
 
 /**
  * The row that is active when the picker opens: the feature's type, or without one (a new feature with a generic
- * type) the most recently used type, so that Enter or one click takes it; else the first row.
+ * type) the first row after the favourites when there are suggestions there (the most recently used type, or on a
+ * vertex the type its ways expect most), so that Enter or one click takes it; else the first row.
+ * `suggestedCount`: the recent and the expected rows that follow the favourites.
  */
-export function startRow(currentRow: number, favouriteCount: number, recentCount: number) {
+export function startRow(currentRow: number, favouriteCount: number, suggestedCount: number) {
   if (currentRow >= 0) return currentRow
-  return recentCount > 0 ? favouriteCount : 0
+  return suggestedCount > 0 ? favouriteCount : 0
 }

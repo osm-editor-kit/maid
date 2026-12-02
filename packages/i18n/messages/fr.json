@@ -65,6 +65,7 @@
   "topbar_server_dev": "Serveur de développement (pour tester)",
   "topbar_server_edits_hint": "Enregistrez ou annulez d'abord vos modifications. Le serveur ne peut pas changer tant qu'il reste des modifications non enregistrées.",
   "picker_recent": "Utilisés récemment",
+  "picker_expected": "Courants ici",
   "picker_category_expand": "Afficher les types d'élément de cette catégorie",
   "picker_category_collapse": "Masquer les types d'élément de cette catégorie",
   "picker_favourites": "Favoris",

@@ -49,6 +49,7 @@ describe('listRows with a search', () => {
       found: [preset('a'), preset('b')],
       defaults: [preset('d'), category('cat', [preset('m1'), preset('m2')])],
       recent: [preset('r')],
+      expected: [],
       favourites: [fav('b')],
       favouritesOpen: true,
       expanded: new Set(['cat']),
@@ -62,6 +63,7 @@ describe('listRows with a search', () => {
       found: [preset('a')],
       defaults: [category('cat', [preset('m1'), preset('m2')])],
       recent: [],
+      expected: [],
       favourites: [],
       favouritesOpen: false,
       expanded: new Set(['cat']),
@@ -77,6 +79,7 @@ describe('listRows with an empty search: the Favourites row', () => {
       found: [],
       defaults: [preset('d1'), preset('d2')],
       recent: [preset('r1')],
+      expected: [],
       favourites: [fav('f1')],
       favouritesOpen: false,
       expanded: NONE,
@@ -90,6 +93,7 @@ describe('listRows with an empty search: the Favourites row', () => {
       found: [],
       defaults: [preset('d1')],
       recent: [],
+      expected: [],
       favourites: [fav('f1'), fav('f2', 'area'), fav('f1', 'line')],
       favouritesOpen: true,
       expanded: NONE,
@@ -116,6 +120,7 @@ describe('listRows with an empty search: the Favourites row', () => {
       found: [],
       defaults: [],
       recent: [],
+      expected: [],
       favourites: [fav('f1'), fav('f1', 'line')],
       favouritesOpen: true,
       expanded: NONE,
@@ -130,6 +135,7 @@ describe('listRows with an empty search: the Favourites row', () => {
       found: [],
       defaults: [preset('d1')],
       recent: [],
+      expected: [],
       favourites: [],
       favouritesOpen: true,
       expanded: NONE,
@@ -143,6 +149,7 @@ describe('listRows with an empty search: the Favourites row', () => {
       found: [],
       defaults: [preset('f1'), preset('r1'), preset('d1')],
       recent: [preset('r1'), preset('f1')],
+      expected: [],
       favourites: [fav('f1')],
       favouritesOpen: false,
       expanded: NONE,
@@ -156,6 +163,7 @@ describe('listRows with an empty search: the Favourites row', () => {
       found: [],
       defaults: [],
       recent: [preset('r1'), preset('r1')],
+      expected: [],
       favourites: [],
       favouritesOpen: false,
       expanded: NONE,
@@ -169,6 +177,7 @@ describe('listRows with an empty search: the Favourites row', () => {
       found: [],
       defaults: [preset('a'), preset('b'), preset('c')],
       recent: [],
+      expected: [],
       favourites: [fav('c')],
       favouritesOpen: false,
       expanded: NONE,
@@ -183,6 +192,7 @@ describe('listRows with an empty search: the Favourites row', () => {
         found: [],
         defaults: [],
         recent: [],
+        expected: [],
         favourites: [],
         favouritesOpen: false,
         expanded: NONE,
@@ -201,6 +211,7 @@ describe('categories in the defaults', () => {
       found: [],
       defaults,
       recent: [],
+      expected: [],
       favourites: [],
       favouritesOpen: false,
       expanded: NONE,
@@ -214,6 +225,7 @@ describe('categories in the defaults', () => {
       found: [],
       defaults,
       recent: [],
+      expected: [],
       favourites: [],
       favouritesOpen: false,
       expanded: new Set(['cat']),
@@ -233,6 +245,7 @@ describe('categories in the defaults', () => {
       found: [],
       defaults: [category('cat', [preset('m1'), preset('m2')]), preset('m1')],
       recent: [],
+      expected: [],
       favourites: [],
       favouritesOpen: false,
       expanded: new Set(['cat']),
@@ -248,6 +261,7 @@ describe('categories in the defaults', () => {
       found: [],
       defaults,
       recent: [],
+      expected: [],
       favourites: [fav('m1')],
       favouritesOpen: false,
       expanded: new Set(['cat']),
@@ -268,10 +282,48 @@ describe('categories in the defaults', () => {
       found: [],
       defaults: [preset('d1')],
       recent: [],
+      expected: [],
       favourites: [],
       favouritesOpen: false,
       expanded: new Set(['cat']),
     })
     expect(labels(rows)).toEqual(['default:d1'])
+  })
+})
+
+describe('listRows with an empty search: the expected presets of a vertex', () => {
+  it('lists them after the recent presets, without the recent ones, and the defaults without them', () => {
+    const rows = listRows({
+      searching: false,
+      found: [],
+      defaults: [preset('tower'), preset('d1')],
+      recent: [preset('r1'), preset('pole')],
+      expected: [preset('tower'), preset('pole'), preset('lamp')],
+      favourites: [fav('f1')],
+      favouritesOpen: false,
+      expanded: NONE,
+    })
+    expect(labels(rows)).toEqual([
+      'favourites',
+      'recent:r1',
+      'recent:pole',
+      'expected:tower',
+      'expected:lamp',
+      'default:d1',
+    ])
+  })
+
+  it('lists none while searching', () => {
+    const rows = listRows({
+      searching: true,
+      found: [preset('a')],
+      defaults: [],
+      recent: [],
+      expected: [preset('tower')],
+      favourites: [],
+      favouritesOpen: false,
+      expanded: NONE,
+    })
+    expect(labels(rows)).toEqual(['search:a'])
   })
 })
