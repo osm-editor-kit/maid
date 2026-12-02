@@ -54,9 +54,12 @@ describe('idLinks', () => {
 
   test('country links only where the place is in that country', () => {
     const none = idLinks('w704805875', { website: PROD, loc: BERLIN, countryCodes: [] })
-    expect(none.some((link) => link.id === 'tilda')).toBe(false)
+    expect(none.some((link) => link.id.startsWith('tilda'))).toBe(false)
     const de = idLinks('w704805875', { website: PROD, loc: BERLIN, countryCodes: ['de'] })
-    expect(de.some((link) => link.id === 'tilda')).toBe(true)
+    expect(de.some((link) => link.id === 'tilda')).toBe(false)
+    expect(de.find((link) => link.id === 'tilda-radinfra')?.url).toBe(
+      `https://tilda-geo.de/regionen/radinfra?map=17%2F${BERLIN.lat}%2F${BERLIN.lng}&config=u2l1yy.twll.0&v=4`,
+    )
   })
 
   test('a new entity has no links', () => {

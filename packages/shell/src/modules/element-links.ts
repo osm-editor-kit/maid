@@ -55,8 +55,25 @@ export function idLinks(
 ): OsmLink[] {
   const ref = osmRef(entityId)
   if (!ref) return []
-  const links = elementLinks({ ...ref, loc: options.loc, server: options.website })
+  const links = elementLinks({ ...ref, loc: options.loc, server: options.website }).flatMap(
+    // TILDA's bicycle infrastructure map instead of the TILDA Viewer (Tobias, 2026-12-02)
+    (link) => (link.id === 'tilda' ? tildaRadinfra(options.loc) : [link]),
+  )
   return linksIn(links, options.countryCodes ?? [])
+}
+
+/** TILDA's map of bicycle infrastructure in Germany (region `radinfra`) at the place, zoom 17 as the other map links */
+function tildaRadinfra(loc: { lat: number; lng: number } | undefined): OsmLink[] {
+  if (!loc) return []
+  const map = `17/${loc.lat}/${loc.lng}`
+  return [
+    {
+      id: 'tilda-radinfra',
+      label: 'TILDA Radinfra',
+      url: `https://tilda-geo.de/regionen/radinfra?map=${encodeURIComponent(map)}&config=u2l1yy.twll.0&v=4`,
+      countries: ['de'],
+    },
+  ]
 }
 
 /** The links of the Changeset row: none for an entity that is not on the server, or without a changeset */
