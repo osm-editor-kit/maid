@@ -7,6 +7,7 @@
 import { actionAddMidpoint, actionConnect } from '@osm-editor-kit/maid-model'
 import { dragNeighbours, type Neighbour } from './constraint'
 import type { MaidEngine } from './engine'
+import { m } from './messages'
 import type { Loc, Point, SnapTarget } from './snap'
 import { aimAtNode, snapTargetAt } from './snap-aim'
 
@@ -141,12 +142,12 @@ export class DragTool {
   private connectAnnotation(id: string, target: string) {
     const { data } = this.engine
     const ways = data.nodeWays.get(id) ?? []
-    if (!ways.length) return 'Connected a point to a node'
+    if (!ways.length) return m.undo_connected_point_to_node()
     const shared = ways.find((w) => data.nodeWays.get(target)?.includes(w))
-    if (shared === undefined) return 'Connected a way to a node'
+    if (shared === undefined) return m.undo_connected_way_to_node()
     return data.way(shared)?.isAdjacent(id, target)
-      ? 'Merged two neighbouring nodes of a way'
-      : 'Connected a way to itself'
+      ? m.undo_merged_neighbour_nodes()
+      : m.undo_connected_way_to_itself()
   }
 
   /** Forgets a move that was not made yet and ends the drag without an undo step */
@@ -199,12 +200,14 @@ export class DragTool {
           // the dragged node keeps its id and its tags: it is inserted into the way at the snapped place
           history.perform(actionAddMidpoint({ loc: target.loc, edge: target.edge }, node))
           history.commit({
-            annotation: standalone ? 'Connected a point to a way' : 'Connected a way to a way',
+            annotation: standalone
+              ? m.undo_connected_point_to_way()
+              : m.undo_connected_way_to_way(),
             selectedIDs: [id],
           })
         })
       } else {
-        history.commit({ annotation: 'Moved a node', selectedIDs: [id] })
+        history.commit({ annotation: m.undo_moved_node(), selectedIDs: [id] })
       }
     }
     if (id) this.engine.setHover(result.selected ?? id)

@@ -5,6 +5,7 @@ import { actionConnect } from '@osm-editor-kit/maid-model'
 import { projectedNodes } from './draw'
 import type { MaidEngine } from './engine'
 import { featureId } from './feature-id'
+import { m } from './messages'
 import {
   chooseTarget,
   nearestOnPolyline,
@@ -85,8 +86,8 @@ export function snapTargetAt(
 export function connectRefusalOf(engine: MaidEngine, dragged: string, target: string) {
   const { data } = engine
   const reason = actionConnect([dragged, target]).disabled?.(data.history.staging.graph)
-  if (reason === 'restriction') return 'It would break a turn restriction'
-  if (reason) return 'The two nodes have different roles in a relation'
+  if (reason === 'restriction') return m.refusal_breaks_turn_restriction()
+  if (reason) return m.refusal_relation_roles()
   const own = data.nodeWays.get(dragged) ?? []
   for (const id of own) {
     const way = data.way(id)
@@ -94,7 +95,7 @@ export function connectRefusalOf(engine: MaidEngine, dragged: string, target: st
     if (refused) return refused
   }
   const ways = [...own, ...(data.nodeWays.get(target) ?? [])]
-  if (ways.some((w) => engine.isReadOnly(w))) return 'A way it would change is read-only'
+  if (ways.some((w) => engine.isReadOnly(w))) return m.refusal_read_only()
   return undefined
 }
 

@@ -66,6 +66,7 @@ import {
   withCentres,
 } from './layers'
 import { MeasureSession } from './measure-session'
+import { m } from './messages'
 import { type Modifiers, NO_MODIFIERS, sameModifiers } from './modifiers'
 import { moduleKeyOf, type ModuleMode, ModuleModeSession, type ScreenPoint } from './module-mode'
 import {
@@ -876,7 +877,7 @@ export class MaidEngine {
    */
   async moveNode(id: string, lon: number, lat: number) {
     const ms = await this.moveNodeStep(id, lon, lat)
-    this.data.history.commit({ annotation: 'Moved a node', selectedIDs: [id] })
+    this.data.history.commit({ annotation: m.undo_moved_node(), selectedIDs: [id] })
     return ms
   }
 
@@ -926,14 +927,20 @@ export class MaidEngine {
   changeTags(
     ids: readonly string[],
     change: TagChangeRequest,
-    annotation = 'Changed tags',
+    annotation: string = m.undo_changed_tags(),
   ): ChangeTagsResult {
     return this.tagEdits.changeTags(ids, change, annotation)
   }
-  changeTagsEach(changes: readonly TagChangeEach[], annotation = 'Changed tags'): ChangeTagsResult {
+  changeTagsEach(
+    changes: readonly TagChangeEach[],
+    annotation: string = m.undo_changed_tags(),
+  ): ChangeTagsResult {
     return this.tagEdits.changeTagsEach(changes, annotation)
   }
-  setTagsEach(changes: readonly TagsOfFeature[], annotation = 'Changed tags'): ChangeTagsResult {
+  setTagsEach(
+    changes: readonly TagsOfFeature[],
+    annotation: string = m.undo_changed_tags(),
+  ): ChangeTagsResult {
     return this.tagEdits.setTagsEach(changes, annotation)
   }
   combinedTagsOf(ids: readonly string[]): CombinedTags {
@@ -941,7 +948,7 @@ export class MaidEngine {
   }
 
   /** Replaces all tags of an entity, for example when a preset is chosen. One undo step. */
-  setTags(id: string, tags: Tags, annotation = 'Changed tags') {
+  setTags(id: string, tags: Tags, annotation: string = m.undo_changed_tags()) {
     if (!this.data.history.staging.graph.hasEntity(id) || this.isReadOnly(id)) return
     this.edit(actionChangeTags(id, tags), annotation, [id])
   }
@@ -1482,7 +1489,7 @@ export class MaidEngine {
       const node = new OsmNode(this.data.context, { loc: on.loc })
       this.data.history.perform(actionAddEntity(node), actionAddMidpoint(on, node))
       id = node.id
-      this.data.history.commit({ annotation: 'Added a node to a way', selectedIDs: [id] })
+      this.data.history.commit({ annotation: m.undo_added_node_to_way(), selectedIDs: [id] })
     })
     return id
   }
@@ -1493,7 +1500,7 @@ export class MaidEngine {
       loc: [lon, lat],
       tags: { ...this.levelTags(), ...tags },
     })
-    this.edit(actionAddEntity(node), 'Added a point', [node.id])
+    this.edit(actionAddEntity(node), m.undo_added_point(), [node.id])
     return node.id
   }
 

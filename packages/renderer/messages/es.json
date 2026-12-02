@@ -1,3 +1,57 @@
 {
-  "$schema": "https://inlang.com/schema/inlang-message-format"
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "undo_continued_line": "Continuaste una línea",
+  "undo_added_area": "Añadiste un área",
+  "undo_added_line": "Añadiste una línea",
+  "undo_added_point": "Añadiste un punto",
+  "undo_added_node_to_way": "Añadiste un nodo a una vía",
+  "undo_changed_tags": "Cambiaste etiquetas",
+  "undo_moved_node": "Moviste un nodo",
+  "undo_moved_point": "Moviste un punto",
+  "undo_moved_vertex": "Moviste un nodo en una vía",
+  "undo_rotated_point": "Rotaste un punto",
+  "undo_rotated_vertex": "Rotaste un nodo en una vía",
+  "undo_connected_point_to_node": "Conectaste un punto a un nodo",
+  "undo_connected_way_to_node": "Conectaste una vía a un nodo",
+  "undo_merged_neighbour_nodes": "Combinaste dos nodos vecinos de una vía",
+  "undo_connected_way_to_itself": "Conectaste una vía a sí misma",
+  "undo_connected_point_to_way": "Conectaste un punto a una vía",
+  "undo_connected_way_to_way": "Conectaste una vía con otra",
+  "refusal_way_too_few_nodes": "La vía se quedaría con muy pocos nodos",
+  "refusal_area_touches_itself": "El área se tocaría a sí misma en un nodo",
+  "refusal_breaks_turn_restriction": "Rompería una restricción de giro",
+  "refusal_relation_roles": "Los dos nodos tienen roles distintos en una relación",
+  "refusal_read_only": "Una vía que cambiaría es de solo lectura",
+  "load_api_answered": "La API de OSM respondió {status}",
+  "load_api_no_answer": "sin respuesta de la API de OSM ({reason})",
+  "undo_pasted_features": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Pegaste un elemento",
+        "countPlural=*": "Pegaste {count} elementos"
+      }
+    }
+  ],
+  "undo_moved_features": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Moviste un elemento",
+        "countPlural=*": "Moviste {count} elementos"
+      }
+    }
+  ],
+  "undo_rotated_features": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Rotaste un elemento",
+        "countPlural=*": "Rotaste {count} elementos"
+      }
+    }
+  ]
 }

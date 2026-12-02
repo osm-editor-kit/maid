@@ -14,6 +14,7 @@ import {
   type TagChangeRequest,
 } from './change-tags'
 import type { MaidEngine } from './engine'
+import { m } from './messages'
 import { planSetTagsEach, type TagsOfFeature } from './set-tags-each'
 
 export class TagEdits {
@@ -39,7 +40,7 @@ export class TagEdits {
   changeTags(
     ids: readonly string[],
     change: TagChangeRequest,
-    annotation = 'Changed tags',
+    annotation: string = m.undo_changed_tags(),
   ): ChangeTagsResult {
     const plan = planChangeTags(this.engine.data.history.staging.graph, ids, change, (id) =>
       this.engine.isReadOnly(id),
@@ -60,7 +61,10 @@ export class TagEdits {
    * sheet of several features renames a key on each feature and keeps that feature's value). One undo step,
    * with the same refusals as `changeTags`: nothing is written when a feature is missing or read-only.
    */
-  changeTagsEach(changes: readonly TagChangeEach[], annotation = 'Changed tags'): ChangeTagsResult {
+  changeTagsEach(
+    changes: readonly TagChangeEach[],
+    annotation: string = m.undo_changed_tags(),
+  ): ChangeTagsResult {
     const plan = planChangeTagsEach(this.engine.data.history.staging.graph, changes, (id) =>
       this.engine.isReadOnly(id),
     )
@@ -82,7 +86,10 @@ export class TagEdits {
    * own. Same refusals and result as `changeTags` (see `planSetTagsEach`); a feature whose tags are
    * already those is not touched. Redraws every changed feature.
    */
-  setTagsEach(changes: readonly TagsOfFeature[], annotation = 'Changed tags'): ChangeTagsResult {
+  setTagsEach(
+    changes: readonly TagsOfFeature[],
+    annotation: string = m.undo_changed_tags(),
+  ): ChangeTagsResult {
     const plan = planSetTagsEach(this.engine.data.history.staging.graph, changes, (id) =>
       this.engine.isReadOnly(id),
     )

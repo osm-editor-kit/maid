@@ -1,3 +1,57 @@
 {
-  "$schema": "https://inlang.com/schema/inlang-message-format"
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "undo_continued_line": "Continued a line",
+  "undo_added_area": "Added an area",
+  "undo_added_line": "Added a line",
+  "undo_added_point": "Added a point",
+  "undo_added_node_to_way": "Added a node to a way",
+  "undo_changed_tags": "Changed tags",
+  "undo_moved_node": "Moved a node",
+  "undo_moved_point": "Moved a point",
+  "undo_moved_vertex": "Moved a node in a way",
+  "undo_rotated_point": "Rotated a point",
+  "undo_rotated_vertex": "Rotated a node in a way",
+  "undo_connected_point_to_node": "Connected a point to a node",
+  "undo_connected_way_to_node": "Connected a way to a node",
+  "undo_merged_neighbour_nodes": "Merged two neighbouring nodes of a way",
+  "undo_connected_way_to_itself": "Connected a way to itself",
+  "undo_connected_point_to_way": "Connected a point to a way",
+  "undo_connected_way_to_way": "Connected a way to a way",
+  "refusal_way_too_few_nodes": "The way would be left with too few nodes",
+  "refusal_area_touches_itself": "The area would touch itself at one node",
+  "refusal_breaks_turn_restriction": "It would break a turn restriction",
+  "refusal_relation_roles": "The two nodes have different roles in a relation",
+  "refusal_read_only": "A way it would change is read-only",
+  "load_api_answered": "OSM API answered {status}",
+  "load_api_no_answer": "no answer from the OSM API ({reason})",
+  "undo_pasted_features": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Pasted a feature",
+        "countPlural=*": "Pasted {count} features"
+      }
+    }
+  ],
+  "undo_moved_features": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Moved a feature",
+        "countPlural=*": "Moved {count} features"
+      }
+    }
+  ],
+  "undo_rotated_features": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Rotated a feature",
+        "countPlural=*": "Rotated {count} features"
+      }
+    }
+  ]
 }

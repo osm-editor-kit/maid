@@ -15,6 +15,7 @@ import {
 } from '@osm-editor-kit/maid-model'
 import { drawNeighbours } from './constraint'
 import type { MaidEngine } from './engine'
+import { m } from './messages'
 import { nearestOnPolyline, SNAP_PX, type Loc, type Point, type Projected } from './snap'
 
 export type DrawKind = 'line' | 'area'
@@ -170,10 +171,10 @@ export class DrawTool {
       kept = wayId
       if (copying?.wayId === wayId) this.copied = copying
       const annotation = this.continued
-        ? 'Continued a line'
+        ? m.undo_continued_line()
         : this.kind === 'area'
-          ? 'Added an area'
-          : 'Added a line'
+          ? m.undo_added_area()
+          : m.undo_added_line()
       history.commit({ annotation, selectedIDs: [wayId] })
     })
     return kept

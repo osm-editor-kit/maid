@@ -1,3 +1,57 @@
 {
-  "$schema": "https://inlang.com/schema/inlang-message-format"
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "undo_continued_line": "Linie fortgesetzt",
+  "undo_added_area": "Fläche hinzugefügt",
+  "undo_added_line": "Linie hinzugefügt",
+  "undo_added_point": "Punkt hinzugefügt",
+  "undo_added_node_to_way": "Knoten zu einem Weg hinzugefügt",
+  "undo_changed_tags": "Tags geändert",
+  "undo_moved_node": "Knoten verschoben",
+  "undo_moved_point": "Punkt verschoben",
+  "undo_moved_vertex": "Knoten in einem Weg verschoben",
+  "undo_rotated_point": "Punkt gedreht",
+  "undo_rotated_vertex": "Knoten in einem Weg gedreht",
+  "undo_connected_point_to_node": "Punkt mit Knoten verbunden",
+  "undo_connected_way_to_node": "Weg mit Knoten verbunden",
+  "undo_merged_neighbour_nodes": "Zwei benachbarte Knoten eines Wegs vereinigt",
+  "undo_connected_way_to_itself": "Weg mit sich selbst verbunden",
+  "undo_connected_point_to_way": "Punkt mit Weg verbunden",
+  "undo_connected_way_to_way": "Weg mit Weg verbunden",
+  "refusal_way_too_few_nodes": "Der Weg hätte zu wenige Knoten",
+  "refusal_area_touches_itself": "Die Fläche würde sich an einem Knoten selbst berühren",
+  "refusal_breaks_turn_restriction": "Das würde eine Abbiegebeschränkung verletzen",
+  "refusal_relation_roles": "Die beiden Knoten haben unterschiedliche Rollen in einer Relation",
+  "refusal_read_only": "Ein Weg, den das ändern würde, ist schreibgeschützt",
+  "load_api_answered": "Die OSM-API hat mit {status} geantwortet",
+  "load_api_no_answer": "keine Antwort der OSM-API ({reason})",
+  "undo_pasted_features": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Objekt eingefügt",
+        "countPlural=*": "{count} Objekte eingefügt"
+      }
+    }
+  ],
+  "undo_moved_features": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Objekt verschoben",
+        "countPlural=*": "{count} Objekte verschoben"
+      }
+    }
+  ],
+  "undo_rotated_features": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Objekt gedreht",
+        "countPlural=*": "{count} Objekte gedreht"
+      }
+    }
+  ]
 }

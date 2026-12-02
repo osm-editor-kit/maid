@@ -1,3 +1,57 @@
 {
-  "$schema": "https://inlang.com/schema/inlang-message-format"
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "undo_continued_line": "Poursuite d’une ligne",
+  "undo_added_area": "Surface ajoutée",
+  "undo_added_line": "Ligne ajoutée",
+  "undo_added_point": "Point ajouté",
+  "undo_added_node_to_way": "Nœud ajouté à une ligne",
+  "undo_changed_tags": "Attributs modifiés",
+  "undo_moved_node": "Déplacement d’un nœud",
+  "undo_moved_point": "Déplacement d’un point",
+  "undo_moved_vertex": "Déplacement d’un nœud d’une ligne",
+  "undo_rotated_point": "Rotation d’un point",
+  "undo_rotated_vertex": "Rotation d’un nœud d’une ligne",
+  "undo_connected_point_to_node": "Point connecté à un nœud",
+  "undo_connected_way_to_node": "Chemin connecté à un nœud",
+  "undo_merged_neighbour_nodes": "Deux nœuds voisins d’un chemin fusionnés",
+  "undo_connected_way_to_itself": "Chemin connecté à lui-même",
+  "undo_connected_point_to_way": "Point connecté à un chemin",
+  "undo_connected_way_to_way": "Chemin connecté à un autre chemin",
+  "refusal_way_too_few_nodes": "Le chemin aurait trop peu de nœuds",
+  "refusal_area_touches_itself": "La surface se toucherait elle-même en un nœud",
+  "refusal_breaks_turn_restriction": "Cela enfreindrait une restriction de tourner",
+  "refusal_relation_roles": "Les deux nœuds ont des rôles différents dans une relation",
+  "refusal_read_only": "Un chemin qu’elle modifierait est en lecture seule",
+  "load_api_answered": "L’API OSM a répondu {status}",
+  "load_api_no_answer": "pas de réponse de l’API OSM ({reason})",
+  "undo_pasted_features": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Élément collé",
+        "countPlural=*": "{count} éléments collés"
+      }
+    }
+  ],
+  "undo_moved_features": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Élément déplacé",
+        "countPlural=*": "{count} éléments déplacés"
+      }
+    }
+  ],
+  "undo_rotated_features": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Élément pivoté",
+        "countPlural=*": "{count} éléments pivotés"
+      }
+    }
+  ]
 }

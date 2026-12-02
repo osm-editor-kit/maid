@@ -9,6 +9,7 @@ import { HttpError, RateLimitedError, type RemoteFetch, toOsmZoom } from '@osm-e
 import type { OsmJsonElement } from '@osm-editor-kit/maid-model'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import type { EngineMetrics } from './engine'
+import { m } from './messages'
 import {
   nextParentRelationsSupport,
   type ParentRelationsAnswer,
@@ -288,18 +289,18 @@ export class TileLoader {
     const url = `${host.apiUrl}/api/0.6/${path}`
     const t0 = performance.now()
     const res = await this.remote(url, { signal }).catch((error: unknown) => {
-      if (error instanceof HttpError) throw new Error(`OSM API answered ${error.status}`)
+      if (error instanceof HttpError) throw new Error(m.load_api_answered({ status: error.status }))
       if (error instanceof RateLimitedError) {
         // the service is paused: the map's tiles wait for the same pause
         notePause(this.loads, error.until)
         this.loadVisibleTiles()
-        throw new Error(`OSM API answered ${error.status}`)
+        throw new Error(m.load_api_answered({ status: error.status }))
       }
       throw new Error(
-        `no answer from the OSM API (${error instanceof Error ? error.message : String(error)})`,
+        m.load_api_no_answer({ reason: error instanceof Error ? error.message : String(error) }),
       )
     })
-    if (!res.ok) throw new Error(`OSM API answered ${res.status}`)
+    if (!res.ok) throw new Error(m.load_api_answered({ status: res.status }))
     const text = await res.text()
     const t1 = performance.now()
     const json = JSON.parse(text) as { elements: OsmJsonElement[] }

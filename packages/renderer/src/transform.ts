@@ -26,6 +26,7 @@ import {
 } from '@osm-editor-kit/maid-operations'
 import type { Geometry } from '@osm-editor-kit/maid-presets'
 import type { MaidEngine } from './engine'
+import { m } from './messages'
 
 export type TransformKind = 'move' | 'rotate'
 type Loc = [lon: number, lat: number]
@@ -349,17 +350,21 @@ export class TransformTool {
     const { history } = engine.data
     if (!history.hasWorkInProgress) return false
     // as iD's annotations: a point's direction is "a point", a node of a way "a node in a way"
-    const what = direction
+    const move = kind === 'move'
+    const annotation = direction
       ? engine.data.nodeWays.get(direction.id)?.length
-        ? 'a node in a way'
-        : 'a point'
-      : ids.length === 1
-        ? 'a feature'
-        : `${ids.length} features`
-    const verb = kind === 'move' ? 'Moved' : 'Rotated'
+        ? move
+          ? m.undo_moved_vertex()
+          : m.undo_rotated_vertex()
+        : move
+          ? m.undo_moved_point()
+          : m.undo_rotated_point()
+      : move
+        ? m.undo_moved_features({ count: ids.length })
+        : m.undo_rotated_features({ count: ids.length })
     engine.change(() =>
       history.commit({
-        annotation: `${verb} ${what}`,
+        annotation,
         selectedIDs: [...ids],
       }),
     )

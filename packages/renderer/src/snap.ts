@@ -4,6 +4,7 @@
  * uses the same distance rule, so a drag and a drawn click snap alike.
  */
 import type { OsmWay } from '@osm-editor-kit/maid-model'
+import { m } from './messages'
 
 /** Pixels around the pointer in which a node or a way is snapped to (drawing and dragging) */
 export const SNAP_PX = 8
@@ -66,11 +67,9 @@ export function chooseTarget(candidates: readonly SnapTarget[]) {
  * too few nodes would be deleted by the connect. Two neighbours merge and a line may close or loop on itself, as in
  * iD; an area that would touch itself at one node is refused, as iD refuses a self-intersection.
  */
-export function ownWayRefusal(way: OsmWay, dragged: string, target: string) {
+export function ownWayRefusal(way: OsmWay, dragged: string, target: string): string | undefined {
   if (!way.contains(dragged) || !way.contains(target)) return undefined
-  if (way.replaceNode(dragged, target).isDegenerate())
-    return 'The way would be left with too few nodes'
-  if (way.isClosed() && !way.isAdjacent(dragged, target))
-    return 'The area would touch itself at one node'
+  if (way.replaceNode(dragged, target).isDegenerate()) return m.refusal_way_too_few_nodes()
+  if (way.isClosed() && !way.isAdjacent(dragged, target)) return m.refusal_area_touches_itself()
   return undefined
 }

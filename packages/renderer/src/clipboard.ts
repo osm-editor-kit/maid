@@ -4,6 +4,7 @@
  */
 import { actionCopyEntities, type Graph } from '@osm-editor-kit/maid-model'
 import type { MaidEngine } from './engine'
+import { m } from './messages'
 import { actionMoveNodes, fromMercator, nodesOf, toMercator } from './transform'
 
 export class Clipboard {
@@ -70,8 +71,10 @@ export class Clipboard {
           ),
         )
       }
-      const what = pasted.length === 1 ? 'a feature' : `${pasted.length} features`
-      history.commit({ annotation: `Pasted ${what}`, selectedIDs: pasted })
+      history.commit({
+        annotation: m.undo_pasted_features({ count: pasted.length }),
+        selectedIDs: pasted,
+      })
     })
     this.engine.setSelected(pasted)
     return pasted
