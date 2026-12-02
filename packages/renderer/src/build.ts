@@ -266,6 +266,45 @@ function restyleArea(
   return feature
 }
 
+/**
+ * The look of a feature a filter makes read-only (`ro`): a thin dashed line in one neutral grey on a dark halo, the
+ * same for every lens and every kind of feature, so "locked" never reads as a category. Areas lose their fill and keep
+ * the dashed outline. The colours and the dash are the same everywhere (Tobias 2026-12-01: one colour for all lenses).
+ * Written after the lens, so a lens cannot colour a locked feature.
+ */
+export const LOCKED_STROKE = '#d3d7de'
+export const LOCKED_HALO = 'rgba(32, 36, 44, 0.6)'
+const LOCKED_WIDTH = 1.5
+const LOCKED_HALO_WIDTH = 4
+export const LOCKED_DASH = dashKey([4, 3], LOCKED_WIDTH)
+
+function lockLine(feature: Feature<LineString, LineProps>) {
+  const p = feature.properties
+  if (!p.ro) return feature
+  p.sc = LOCKED_STROKE
+  p.sw = LOCKED_WIDTH
+  p.swl = LOCKED_WIDTH
+  if (LOCKED_DASH) p.sd = LOCKED_DASH
+  p.cc = LOCKED_HALO
+  p.cw = LOCKED_HALO_WIDTH
+  p.cwl = LOCKED_HALO_WIDTH
+  delete p.cd
+  // the riding-direction glyphs stay, faint (layers.ts line-oneway reads `ao`)
+  p.ao = 0.5
+  return feature
+}
+
+function lockArea(feature: Feature<Polygon | MultiPolygon, AreaProps>) {
+  const p = feature.properties
+  if (!p.ro) return feature
+  p.sc = LOCKED_STROKE
+  p.sw = LOCKED_WIDTH
+  if (LOCKED_DASH) p.sd = LOCKED_DASH
+  delete p.fc
+  delete p.fo
+  return feature
+}
+
 function lineFeature(
   id: string,
   coords: Position[],
@@ -580,6 +619,11 @@ export class FeatureBuilder {
   filters?: FilterSet
   /** What the filters said about an entity that is not plainly editable */
   private states = new Map<string, FilterState>()
+  /**
+   * Read-only entities opened for editing once (engine.unlockOnce): built as editable until the engine locks them
+   * again. Kept over a reset, which builds everything again with them open.
+   */
+  readonly unlocked = new Set<string>()
 
   /**
    * The lens the features are styled with (engine.setLens). Without one the builder does exactly
@@ -651,7 +695,8 @@ export class FeatureBuilder {
     if (!filters) return false
     const filter = filters.filterOf(tags, geometry)
     // the filter of a set carries its current state
-    const state = filter?.state ?? 'editable'
+    let state = filter?.state ?? 'editable'
+    if (state === 'readonly' && this.unlocked.has(id)) state = 'editable'
     if (state === 'editable') this.states.delete(id)
     else this.states.set(id, state)
     if (state !== 'hidden') return false
@@ -673,6 +718,11 @@ export class FeatureBuilder {
       if (state !== 'hidden') visible = true
       if (state === 'readonly') readOnly = true
       if (state === undefined) editable = true
+      // a node of a way opened once (unlocked) is open with it, also where it joins a read-only road: it can be moved
+      if (this.unlocked.has(wayId)) {
+        readOnly = false
+        break
+      }
     }
     if (visible && readOnly) this.states.set(id, 'readonly')
     else this.states.delete(id)
@@ -706,7 +756,7 @@ export class FeatureBuilder {
       const feature = areaFeature(id, [[coords]], tags, tagClasses(tags))
       markEdit(feature, this.editOf(id))
       markReadOnly(feature, this.isLocked(id))
-      return { source: 'areas', feature: restyleArea(feature, lens) }
+      return { source: 'areas', feature: lockArea(restyleArea(feature, lens)) }
     }
     // an untagged member of a multipolygon is drawn by the relation's area; while the relation is
     // incomplete, the loaded members are drawn as its outline instead (partialOutline)
@@ -717,7 +767,7 @@ export class FeatureBuilder {
     const feature = lineFeature(id, coords, tags, tagClasses(tags))
     markEdit(feature, this.editOf(id))
     markReadOnly(feature, this.isLocked(id))
-    return { source: 'lines', feature: restyleLine(feature, lens) }
+    return { source: 'lines', feature: lockLine(restyleLine(feature, lens)) }
   }
 
   /**
@@ -836,7 +886,7 @@ export class FeatureBuilder {
     }
     const feature = partialFeature(id, coords, tags)
     markReadOnly(feature, this.isLocked(id))
-    return { source: 'lines' as const, feature: restyleLine(feature, lens) }
+    return { source: 'lines' as const, feature: lockLine(restyleLine(feature, lens)) }
   }
 
   /** Builds a way into the batch, once per build (`seen`): its outline, or its own feature */
@@ -946,7 +996,7 @@ export class FeatureBuilder {
       const feature = areaFeature(id, polygons, tags, tagClasses(tags))
       markEdit(feature, this.editOf(id))
       markReadOnly(feature, this.isLocked(id))
-      out.areas.push(restyleArea(feature, lens))
+      out.areas.push(lockArea(restyleArea(feature, lens)))
     }
 
     for (const way of added.ways) {

@@ -1125,5 +1125,13 @@
   "shell_multi_title": "{count} elementos",
   "shell_multi_read_only_notice": "{readOnly} de los {count} elementos seleccionados son de solo lectura: se rechaza un cambio para todos. Cambia los filtros en «Filtros» en la barra superior.",
   "ui_field_general": "general",
-  "shell_changes_toast_title": "{label}: etiquetas cambiadas"
+  "shell_changes_toast_title": "{label}: etiquetas cambiadas",
+  "shell_locked_reason": "Solo lectura por el filtro «{filter}»",
+  "shell_locked_edit_once": "Editar una vez",
+  "shell_locked_edit_once_about": "Hasta que deje de estar seleccionado: etiquetas, mover y sus nodos",
+  "shell_locked_make_editable": "Hacer editable «{filter}»",
+  "shell_locked_hide": "Ocultar «{filter}»",
+  "shell_locked_more_tags": "{count} etiquetas más",
+  "shell_locked_close": "Cerrar",
+  "shell_locked_label": "Elemento de solo lectura"
 }
