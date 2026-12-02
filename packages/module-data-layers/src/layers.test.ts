@@ -1,7 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 import type { DataLayer, DataLayerConfig, FileLayer } from './config.ts'
 import type { GeoJsonData } from './geojson.ts'
-import { allowedWhenAutomated, layerDraw, layersOf, visibleLayers } from './layers.ts'
+import {
+  allowedWhenAutomated,
+  anyLayerShown,
+  layerDraw,
+  layersOf,
+  visibleLayers,
+} from './layers.ts'
 
 const FEATURES: GeoJsonData = { type: 'FeatureCollection', features: [] }
 
@@ -181,5 +187,22 @@ describe('visibility and the automated-run rule', () => {
     expect(allowedWhenAutomated(remote)).toBe(false)
     expect(allowedWhenAutomated(local)).toBe(true)
     expect(allowedWhenAutomated(file)).toBe(true)
+  })
+})
+
+describe('anyLayerShown', () => {
+  const none = { config: [], added: [], files: [] }
+  test('no layer: nothing shown', () => {
+    expect(anyLayerShown(none, null, [])).toBe(false)
+  })
+  test('a layer that is not hidden is shown; hiding every one leaves none', () => {
+    const ids = { ...none, config: [{ id: 'a' }], files: [{ id: 'f' }] }
+    expect(anyLayerShown(ids, null, [])).toBe(true)
+    expect(anyLayerShown(ids, null, ['a'])).toBe(true)
+    expect(anyLayerShown(ids, null, ['a', 'f'])).toBe(false)
+  })
+  test("a link's layer counts until it is hidden", () => {
+    expect(anyLayerShown(none, 'link-1', [])).toBe(true)
+    expect(anyLayerShown(none, 'link-1', ['link-1'])).toBe(false)
   })
 })

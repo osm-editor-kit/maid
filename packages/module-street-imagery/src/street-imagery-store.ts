@@ -64,6 +64,8 @@ type Actions = {
    * writes too: these actions never change what is shown by themselves. A link never calls them.
    */
   setProviders: (ids: OverlayId[]) => void
+  /** The layers the button's double-click switches back on (`lastProviders`) */
+  setLastProviders: (ids: OverlayId[]) => void
   setPhotoKind: (kind: PhotoKind) => void
   /** What colours the photos on the map. Stored only: no URL parameter, as iD has none. */
   setColorBy: (colorBy: ColorMode) => void
@@ -114,7 +116,10 @@ const useStreetImageryStore = create<StreetImageryStore>()(
       activeImage: null,
       selectedSign: null,
       actions: {
-        setProviders: (providers) => set({ providers }),
+        // a choice with layers on is also the way back of the button's double-click
+        setProviders: (providers) =>
+          set(providers.length > 0 ? { providers, lastProviders: providers } : { providers }),
+        setLastProviders: (lastProviders) => set({ lastProviders }),
         setPhotoKind: (photoKind) => set({ photoKind }),
         setColorBy: (colorBy) => set({ colorBy }),
         setSignGroups: (signGroups) => set({ signGroups }),
@@ -133,8 +138,9 @@ const useStreetImageryStore = create<StreetImageryStore>()(
       name: 'maid:street-imagery',
       version: 1,
       storage: createJSONStorage(() => moduleStorage()),
-      partialize: ({ providers, photoKind, colorBy, signGroups, date }) => ({
+      partialize: ({ providers, lastProviders, photoKind, colorBy, signGroups, date }) => ({
         providers,
+        lastProviders,
         photoKind,
         colorBy,
         signGroups,
@@ -152,6 +158,11 @@ const useStreetImageryStore = create<StreetImageryStore>()(
  */
 export function useStoredProviders() {
   return useStreetImageryStore((state) => state.providers)
+}
+
+/** The layers the button's double-click switches back on; empty when there are none yet */
+export function useLastProviders() {
+  return useStreetImageryStore((state) => state.lastProviders)
 }
 
 export function useStoredPhotoKind() {
@@ -209,6 +220,11 @@ export function useIsActiveImage(rowId: string, imageKey: string): boolean {
 /** The actions. They never change, so a component that takes them re-renders only for its own state. */
 export function useStreetImageryActions(): StreetImageryActions {
   return useStreetImageryStore((state) => state.actions)
+}
+
+/** The layers the button's double-click switches back on, for code outside React (a snapshot) */
+export function getLastProviders() {
+  return useStreetImageryStore.getState().lastProviders
 }
 
 /** The actions for code outside React (photo loading, the field's cleanup, the module's start) */

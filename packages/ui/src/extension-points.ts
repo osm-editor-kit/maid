@@ -120,6 +120,26 @@ export type TopBarPanel = {
    * an icon-only button.
    */
   badge?: ComponentType<{ editor: Editor }>
+  /** The key that opens the panel, in shortcut-label.ts's form (`Mod+F`), shown in the button's tooltip */
+  shortcut?: string
+  /**
+   * The panel's feature as one switch (photos on, notes shown): a component of the module that reads its state and
+   * passes it to `children`. The button then shows the feature as on (icon in the accent colour and a dot), and a
+   * double-click switches it off, or back on to what the person had last (panel-switch.ts). Absent: a plain button.
+   */
+  switch?: ComponentType<{ editor: Editor; children: (state: PanelSwitchState) => ReactNode }>
+}
+
+/** What a panel's switch says (`TopBarPanel.switch`) */
+export type PanelSwitchState = {
+  /** The feature is on: something of the panel shows on the map */
+  active: boolean
+  /**
+   * Switches the feature off while it is on, and back on to the person's last configuration while it is off.
+   * Absent while there is nothing to switch (off, and nothing remembered) or the panel has no quick switch: the button
+   * then only shows `active`.
+   */
+  toggle?: () => void
 }
 
 /**

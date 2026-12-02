@@ -67,9 +67,18 @@ const storedSchema = z
     date: z
       .object({ from: DAY.optional().catch(undefined), to: DAY.optional().catch(undefined) })
       .catch({}),
+    /**
+     * The layers that were on when the person last switched the photos off with a double-click on the button, or last
+     * chose in the panel: what the double-click switches back on (panel-switch.ts in maid-ui). Empty: nothing yet.
+     */
+    lastProviders: z
+      .array(z.enum(OVERLAY_IDS).nullable().catch(null))
+      .transform((ids) => [...new Set(ids.filter((id): id is OverlayId => id !== null))])
+      .catch([]),
   })
   .catch({
     providers: [],
+    lastProviders: [],
     photoKind: 'all',
     colorBy: 'age',
     signGroups: [...DEFAULT_SIGN_GROUPS],

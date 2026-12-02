@@ -1067,6 +1067,27 @@
   "shell_filters_none": "Cet éditeur n'a pas de filtres.",
   "shell_filters_from_link": "Ces filtres viennent du lien.",
   "shell_filters_use_mine": "Utiliser les miens",
+  "shell_panel_on": "{label} : activé",
+  "shell_panel_switch_off": [
+    {
+      "declarations": ["input input"],
+      "selectors": ["input"],
+      "match": {
+        "input=touch": "Double tap : désactiver",
+        "input=*": "Double-clic : désactiver"
+      }
+    }
+  ],
+  "shell_panel_switch_on": [
+    {
+      "declarations": ["input input"],
+      "selectors": ["input"],
+      "match": {
+        "input=touch": "Double tap : réactiver, comme la dernière fois",
+        "input=*": "Double-clic : réactiver, comme la dernière fois"
+      }
+    }
+  ],
   "shell_filters": "Filtres",
   "shell_filters_intro": "Choisissez ce que vous pouvez modifier, ce qui est seulement affiché et ce qui est masqué.",
   "shell_filters_about": "Filtres : ce qui est modifiable, en lecture seule ou masqué",

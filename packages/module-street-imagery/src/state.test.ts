@@ -31,6 +31,7 @@ describe('parseStored', () => {
       colorBy: 'age',
       signGroups: ['parking', 'bike', 'speed', 'access'],
       date: { from: '2024-04-01' },
+      lastProviders: [],
     })
   })
 
@@ -45,7 +46,16 @@ describe('parseStored', () => {
       colorBy: 'age',
       signGroups: ['parking', 'bike', 'speed', 'access'],
       date: {},
+      lastProviders: [],
     })
+  })
+
+  it('reads the layers the button switches back on, without repeats or unknown ids', () => {
+    expect(
+      parseStored({ lastProviders: ['mapillary', 'kartaview', 'mapillary', 'mapillary-signs'] })
+        .lastProviders,
+    ).toEqual(['mapillary', 'mapillary-signs'])
+    expect(parseStored({ lastProviders: 'panoramax' }).lastProviders).toEqual([])
   })
 
   it('colours by age unless the type was chosen', () => {

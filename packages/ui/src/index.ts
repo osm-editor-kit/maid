@@ -39,6 +39,7 @@ export type {
   InspectorSection,
   InspectorSectionProps,
   TopBarPanel,
+  PanelSwitchState,
   AccountMenuItem,
   ChangesetContribution,
   InspectorFieldType,
@@ -213,3 +214,4 @@ export {
   type MarkdownContext,
   type OnOsmRef,
 } from './Markdown.tsx'
+export { isSecondClick, switchStep, type SwitchStep } from './panel-switch.ts'

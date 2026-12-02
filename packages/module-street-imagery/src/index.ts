@@ -16,6 +16,7 @@ import { StreetImageryLayers } from './map.tsx'
 import { m } from './messages.ts'
 import { PhotoUrlSync } from './shown.ts'
 import { AUTOMATED, streetImageryActions } from './street-imagery-store.ts'
+import { PhotosSwitch } from './switch.tsx'
 import { PHOTO_PARAM_DECLARATIONS } from './url.ts'
 
 export { MAP_ID, streetImageryClick } from './map.tsx'
@@ -131,6 +132,7 @@ export function streetImagery(options: StreetImageryOptions = {}) {
         icon: PHOTOS_ICON,
         component: PhotosPanel,
         width: 'w-[26rem]',
+        switch: PhotosSwitch,
       }
       api.register('topbar.panel', topBar)
       // the field edits tags only: nothing of it is network or automation-sensitive

@@ -6,9 +6,11 @@
 import { MapIcon } from '@heroicons/react/24/outline'
 import { defineModule } from '@osm-editor-kit/maid-core'
 import type { MapContentProps } from '@osm-editor-kit/maid-renderer'
+import type { PanelSwitchState } from '@osm-editor-kit/maid-ui'
+import type { ReactNode } from 'react'
 import { m } from './messages.ts'
 import { MAX_PITCH, parseAsTerrain } from './terrain.ts'
-import { TerrainLayers } from './TerrainLayers.tsx'
+import { TerrainLayers, useTerrainMode } from './TerrainLayers.tsx'
 import { TerrainPanel } from './TerrainPanel.tsx'
 
 export { MAPTERHORN, parseAsTerrain, type TerrainMode } from './terrain.ts'
@@ -28,6 +30,10 @@ export function terrain() {
         return <TerrainLayers {...props} handle={handle} />
       }
       api.register('map.content', { id: 'terrain', component: Layers })
+      function TerrainSwitch(props: { children: (state: PanelSwitchState) => ReactNode }) {
+        const [mode] = useTerrainMode(handle)
+        return props.children({ active: mode !== 'off' })
+      }
       function Panel() {
         return <TerrainPanel handle={handle} />
       }
@@ -39,6 +45,8 @@ export function terrain() {
         icon: <MapIcon aria-hidden="true" className="size-5" />,
         component: Panel,
         width: 'w-80',
+        // the button shows the relief or the 3D view as on; no double-click switch (two kinds of on, chosen in the panel)
+        switch: TerrainSwitch,
       })
     },
   })

@@ -80,6 +80,26 @@ export function visibleLayers(
   return layers.filter((layer) => !off.has(layer.id) && (!automated || allowedWhenAutomated(layer)))
 }
 
+/**
+ * Whether any layer is shown (the config's, the added ones, the files, or the one a link names, `linkedId`), for the
+ * button's mark that something is on. Unlike `visibleLayers` it ignores the automated-run rule: the button says what
+ * the person switched on, whether or not this browser may load it.
+ */
+export function anyLayerShown(
+  ids: {
+    config: readonly { id: string }[]
+    added: readonly { id: string }[]
+    files: readonly { id: string }[]
+  },
+  linkedId: string | null,
+  hidden: readonly string[],
+) {
+  const off = new Set(hidden)
+  const all = [...ids.config, ...ids.added, ...ids.files].map((layer) => layer.id)
+  if (linkedId !== null) all.push(linkedId)
+  return all.some((id) => !off.has(id))
+}
+
 const SOURCE_PREFIX = 'data-layer:'
 
 /**

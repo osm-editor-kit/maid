@@ -1067,6 +1067,27 @@
   "shell_filters_none": "Dieser Editor hat keine Filter.",
   "shell_filters_from_link": "Diese Filter stammen aus dem Link.",
   "shell_filters_use_mine": "Meine verwenden",
+  "shell_panel_on": "{label}: an",
+  "shell_panel_switch_off": [
+    {
+      "declarations": ["input input"],
+      "selectors": ["input"],
+      "match": {
+        "input=touch": "Doppeltippen: ausschalten",
+        "input=*": "Doppelklick: ausschalten"
+      }
+    }
+  ],
+  "shell_panel_switch_on": [
+    {
+      "declarations": ["input input"],
+      "selectors": ["input"],
+      "match": {
+        "input=touch": "Doppeltippen: wieder einschalten, wie zuletzt eingestellt",
+        "input=*": "Doppelklick: wieder einschalten, wie zuletzt eingestellt"
+      }
+    }
+  ],
   "shell_filters": "Filter",
   "shell_filters_intro": "Wähle, was du bearbeiten kannst, was nur angezeigt wird und was ausgeblendet ist.",
   "shell_filters_about": "Filter: was bearbeitbar, schreibgeschützt oder ausgeblendet ist",

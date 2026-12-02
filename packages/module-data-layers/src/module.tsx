@@ -1,11 +1,15 @@
 import { Square3Stack3DIcon } from '@heroicons/react/20/solid'
 import { defineModule } from '@osm-editor-kit/maid-core'
-import { lazyComponent, PANEL_FALLBACK } from '@osm-editor-kit/maid-ui'
+import { useUrlParam } from '@osm-editor-kit/maid-core/react'
+import { lazyComponent, PANEL_FALLBACK, type PanelSwitchState } from '@osm-editor-kit/maid-ui'
+import type { ReactNode } from 'react'
 import { checkConfigLayers, type DataLayerConfig } from './config.ts'
+import { useAddedLayers, useFileLayers, useHiddenIds } from './data-layers-store.ts'
+import { anyLayerShown } from './layers.ts'
 import { createMapContent } from './MapLayers.tsx'
 import { m } from './messages.ts'
 import { registerPmtilesProtocol } from './pmtiles.ts'
-import { parseAsDataLink } from './url.ts'
+import { linkedLayerId, parseAsDataLink } from './url.ts'
 
 export type DataLayersOptions = {
   /**
@@ -47,6 +51,16 @@ export function dataLayers(options: DataLayersOptions = {}) {
           })),
         PANEL_FALLBACK,
       )
+      function DataLayersSwitch(props: { children: (state: PanelSwitchState) => ReactNode }) {
+        const added = useAddedLayers()
+        const files = useFileLayers()
+        const hidden = useHiddenIds()
+        const [url] = useUrlParam(link)
+        const linkedId = url ? linkedLayerId(url) : null
+        return props.children({
+          active: anyLayerShown({ config: layers, added, files }, linkedId, hidden),
+        })
+      }
       api.register('map.content', { id: 'data-layers', component: MapContent })
       api.register('topbar.panel', {
         id: 'data-layers',
@@ -54,6 +68,8 @@ export function dataLayers(options: DataLayersOptions = {}) {
         icon: <Square3Stack3DIcon aria-hidden="true" />,
         component: Panel,
         width: 'w-[28rem]',
+        // the button shows when a layer is on; no double-click switch (each layer has its own in the panel)
+        switch: DataLayersSwitch,
       })
     },
   })

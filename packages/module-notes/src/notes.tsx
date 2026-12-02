@@ -2,10 +2,17 @@ import { ChatBubbleLeftEllipsisIcon } from '@heroicons/react/20/solid'
 import { defineModule, toOsmZoom, type Editor } from '@osm-editor-kit/maid-core'
 import { useUrlParam } from '@osm-editor-kit/maid-core/react'
 import type { MapContentProps } from '@osm-editor-kit/maid-renderer'
-import { lazyComponent, notify, PANEL_FALLBACK, PLAIN_INPUT } from '@osm-editor-kit/maid-ui'
+import {
+  lazyComponent,
+  notify,
+  PANEL_FALLBACK,
+  PLAIN_INPUT,
+  switchStep,
+  type PanelSwitchState,
+} from '@osm-editor-kit/maid-ui'
 import { Time } from '@osm-editor-kit/maid-ui'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Layer, Source, useMap, type MapLayerMouseEvent } from 'react-map-gl/maplibre'
 import { m } from './messages.ts'
 import {
@@ -310,6 +317,22 @@ export function notes(options: { apiUrl: string }) {
         )
       }
 
+      /**
+       * The button's switch (`TopBarPanel.switch`): on while the notes are shown. A double-click switches them off and
+       * on again; the closed notes' setting stays as the person left it. Reads and chooses only, as the panel does.
+       */
+      function NotesSwitch(props: {
+        editor: Editor
+        children: (state: PanelSwitchState) => ReactNode
+      }) {
+        const { enabled, setEnabled } = useNotesSwitch(notesUrl, { ready: false })
+        const step = switchStep(enabled, true, (on) => on, false)
+        return props.children({
+          active: enabled,
+          toggle: step ? () => setEnabled(step.next) : undefined,
+        })
+      }
+
       // the shell selects and clears the chosen note through this item (selection.ts in the shell)
       api.register('note.selection', noteSelectionFor({ editor: api.editor, apiUrl }))
       api.register('map.content', { id: 'notes', component: NotesOnMap })
@@ -319,6 +342,7 @@ export function notes(options: { apiUrl: string }) {
         icon: <ChatBubbleLeftEllipsisIcon />,
         component: NotesPanel,
         width: 'w-80',
+        switch: NotesSwitch,
       })
       api.register('dock.view', {
         id: 'notes',

@@ -1067,6 +1067,27 @@
   "shell_filters_none": "This editor has no filters.",
   "shell_filters_from_link": "These filters come from the link.",
   "shell_filters_use_mine": "Use mine",
+  "shell_panel_on": "{label}: on",
+  "shell_panel_switch_off": [
+    {
+      "declarations": ["input input"],
+      "selectors": ["input"],
+      "match": {
+        "input=touch": "Double-tap: switch off",
+        "input=*": "Double-click: switch off"
+      }
+    }
+  ],
+  "shell_panel_switch_on": [
+    {
+      "declarations": ["input input"],
+      "selectors": ["input"],
+      "match": {
+        "input=touch": "Double-tap: switch back on, as last set",
+        "input=*": "Double-click: switch back on, as last set"
+      }
+    }
+  ],
   "shell_filters": "Filters",
   "shell_filters_intro": "Choose what you can edit, what is only shown, and what is hidden.",
   "shell_filters_about": "Filters: what is editable, read-only or hidden",
