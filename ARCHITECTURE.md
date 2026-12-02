@@ -164,13 +164,18 @@ German, French and Spanish. The decisions are in [ADR 0009](docs/adr/0009-decisi
 - **Missing texts:** `bun run i18n-check` lists the keys a language lacks, and placeholders that differ, in
   `reports/i18n-missing.json`. It fails `check`, so a new key needs all four languages. French and Spanish are
   agent drafts until a person reads them.
-- **Headless packages** (operations, validation, presets) return a message id with values, not sentences. The text is
-  made where it is shown. Read a text when it is shown, never at module level, as the language is set at mount.
+- **Headless packages** with sentences of their own (`operations`, `validation`, `renderer`) have an inlang project like a
+  module (`compile.ts` finds every `packages/*/project.inlang`). A label on a module-level object is a getter, and an
+  undo annotation is made in the language of the moment it is committed (the journal stores that text, so undo
+  entries restored after a language change keep the old language). This replaces ADR 0009's message ids, item 5.
+  Read a text when it is shown or made, never at module level, as the language is set at mount.
+- **Words:** [packages/i18n/GLOSSARY.md](packages/i18n/GLOSSARY.md) says which word Maid uses for what in English and
+  German (iD's German where it exists).
 - **Preset names and fields** come from the tagging schema, not from Paraglide: the English file is in the presets'
   data (`packages/presets/src/default.ts`), and the file of the app's language (de, fr, es) is a chunk of its own,
   loaded in parallel with the presets by `presetTranslations()` of the shell in each app's `maid.config.ts` and passed
-  to `makePresets(localized)`. English fills what a language lacks. Texts that modules add with `withChanges` stay
-  English.
+  to `makePresets(localized)`. English fills what a language lacks. Texts that modules add with `withChanges` are
+  getters over the module's messages, read when `makePresets` runs, after the language is set.
 - **The language** is chosen once at mount (`packages/shell/src/mount.tsx`): `?lang=`, then the stored choice, then the
   browser, then the app's `defaultLocale`, then English. Automated runs are always English. Changing it reloads the page.
 

@@ -11,7 +11,7 @@ words of this table. Where Maid deliberately differs from iD, the table says so.
 
 - German speaks to the mapper with **"Du"** (informal, as iD's German), capitalised only at a sentence start: "du", "dein".
 - Buttons and menu items are short verbs or nouns as in iD: "Löschen", "Teilen", "Rechtwinklig machen".
-- Undo texts (the annotation of an edit) are past participles without a subject: "Linie geteilt.", "Punkt gelöscht."
+- Undo texts (the annotation of an edit) are past participles without a subject and without a full stop, as the English: "Linie geteilt", "Punkt gelöscht".
   English keeps its form: "Split a line".
 - Keep OSM keys, values and ids as they are, in code font where the UI has it: `highway=service`, `w123`.
 - Product and service names are not translated: OpenStreetMap, OSM, iD, Rapid, MapRoulette, Mapillary, Panoramax,

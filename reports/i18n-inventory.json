@@ -1,0 +1,3911 @@
+{
+ "date": "2026-12-02",
+ "summary": {
+  "before": "i18n-check was green (769 app keys + module keys), but about 300 user-visible English sentences did not go through Paraglide: operations (~110), validation (~120), renderer undo texts and refusals (~25), the 19 map filter names, address placeholders, preset texts added by modules with withChanges (climbing, golf, traffic signs, surface, bike infrastructure, street imagery), brand details of the 9 apps, lens legend words, a few shell/module texts; module-tasking-manager had no fr/es.",
+  "after": "Every one of these goes through Paraglide in en, de, fr, es; i18n-check reports 0 problems in all projects. The remaining scanner hits each have a reason below.",
+  "keysAdded": 375
+ },
+ "projects": {
+  "packages/i18n": {
+   "keys": 835,
+   "problems": 0
+  },
+  "packages/module-bike-infrastructure": {
+   "keys": 38,
+   "problems": 0
+  },
+  "packages/module-buildings": {
+   "keys": 21,
+   "problems": 0
+  },
+  "packages/module-climbing": {
+   "keys": 37,
+   "problems": 0
+  },
+  "packages/module-data-layers": {
+   "keys": 75,
+   "problems": 0
+  },
+  "packages/module-golf": {
+   "keys": 76,
+   "problems": 0
+  },
+  "packages/module-imagery": {
+   "keys": 85,
+   "problems": 0
+  },
+  "packages/module-lanes": {
+   "keys": 53,
+   "problems": 0
+  },
+  "packages/module-lenses": {
+   "keys": 66,
+   "problems": 0
+  },
+  "packages/module-levels": {
+   "keys": 41,
+   "problems": 0
+  },
+  "packages/module-maproulette": {
+   "keys": 73,
+   "problems": 0
+  },
+  "packages/module-notes": {
+   "keys": 30,
+   "problems": 0
+  },
+  "packages/module-osmchange": {
+   "keys": 87,
+   "problems": 0
+  },
+  "packages/module-parking": {
+   "keys": 255,
+   "problems": 0
+  },
+  "packages/module-reroute": {
+   "keys": 59,
+   "problems": 0
+  },
+  "packages/module-shapes": {
+   "keys": 92,
+   "problems": 0
+  },
+  "packages/module-sidepaths": {
+   "keys": 47,
+   "problems": 0
+  },
+  "packages/module-street-imagery": {
+   "keys": 90,
+   "problems": 0
+  },
+  "packages/module-surface": {
+   "keys": 16,
+   "problems": 0
+  },
+  "packages/module-tasking-manager": {
+   "keys": 27,
+   "problems": 0
+  },
+  "packages/module-tasks": {
+   "keys": 90,
+   "problems": 0
+  },
+  "packages/module-terrain": {
+   "keys": 12,
+   "problems": 0
+  },
+  "packages/module-tilda": {
+   "keys": 86,
+   "problems": 0
+  },
+  "packages/module-traffic-signs": {
+   "keys": 23,
+   "problems": 0
+  },
+  "packages/module-turn-restrictions": {
+   "keys": 29,
+   "problems": 0
+  },
+  "packages/module-way-table": {
+   "keys": 87,
+   "problems": 0
+  },
+  "packages/operations": {
+   "keys": 106,
+   "problems": 0
+  },
+  "packages/renderer": {
+   "keys": 27,
+   "problems": 0
+  },
+  "packages/validation": {
+   "keys": 125,
+   "problems": 0
+  }
+ },
+ "scanner": {
+  "tool": "TypeScript AST scan of apps/*/src and packages/*/src (non-test): JSX text, text props, label-like fields, sentence-like strings",
+  "remaining": 448,
+  "byReason": {
+   "brand fallback; the shell shows brand_detail_<app> / the name is a product name": 18,
+   "example file for developers": 3,
+   "joins data values (names, ids, tags) without words": 34,
+   "product or proper name": 10,
+   "SVG path data": 9,
+   "CSS classes": 34,
+   "number with a unit": 10,
+   "font name": 14,
+   "titles written into generated SVG assets by tools/renderer/direction-svgs.ts, not the app": 9,
+   "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)": 40,
+   "test fixture or dev harness, not shown in the app": 205,
+   "HTTP header": 3,
+   "origin documentation, only read by tests": 4,
+   "technical value or example data": 4,
+   "English defaults of a host-agnostic package; Maid passes its own texts": 12,
+   "generic preset seeds replaced by the translated schema presets": 4,
+   "not shown (module-maproulette translates by status code) / comment sent to MapRoulette": 3,
+   "test fixture": 3,
+   "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)": 19,
+   "wiki file name parameter": 1,
+   "default brand: product name; the detail is shown as brand_detail_<app>": 2,
+   "message key names": 2,
+   "preset search terms (deliberately German)": 3,
+   "data label and link of a task file": 1,
+   "internal id": 1
+  },
+  "unclassified": 0
+ },
+ "leftByAgents": [
+  {
+   "file": "packages/renderer/src/direction-svg.ts:66-75",
+   "text": "KIND_MEANING texts such as 'One way, along the way’s drawing direction', 'Both directions', 'Riding direction not tagged'",
+   "reason": "`directionMeaning` and `directionSvg` are used only by tools/renderer/direction-svgs.ts, which writes the `<title>` of the asset SVG files, and by tests. No UI component calls them, so the titles never reach the screen. The files in packages/renderer/assets/direction must stay one fixed English text and are checked by a test."
+  },
+  {
+   "file": "packages/renderer/src/tile-loader.ts:168,177,186",
+   "text": "abort reasons ('the data was reloaded', '… is no longer selected', 'the engine was destroyed')",
+   "reason": "They are the reason of a DOMException AbortError, which nothing displays. Developer text."
+  },
+  {
+   "file": "packages/renderer/src/tile-loader.ts:227,237",
+   "text": "'Not an OSM element: …' and 'Not a relation: …'",
+   "reason": "Errors for an invalid id passed by code, not by a person. Developer text."
+  },
+  {
+   "file": "packages/renderer/src/tile-loading.ts:125,219",
+   "text": "'tile … left the view' and 'tile … was reset'",
+   "reason": "Abort reasons, not shown."
+  },
+  {
+   "file": "packages/renderer/src/sender.ts:258",
+   "text": "'Engine is not attached to a map'",
+   "reason": "A developer Error that is never shown to a person."
+  },
+  {
+   "file": "packages/renderer/src/measure.ts:58 and field-overlay.ts:229",
+   "text": "`${n} m` distance labels",
+   "reason": "A number with the SI unit 'm', identical in all four languages. German decimals are not localized elsewhere in the map either."
+  },
+  {
+   "file": "packages/renderer/src/layers.ts and glyph.ts and direction-images.ts",
+   "text": "'Open Sans Semibold', SVG path strings",
+   "reason": "A font name and SVG data, not texts."
+  },
+  {
+   "file": "packages/renderer/src/label.ts",
+   "text": "label joins such as `${network} ${head}`",
+   "reason": "The map labels are OSM tag values (name, ref, network, housenumber) joined by a space, not Maid texts."
+  },
+  {
+   "file": "packages/operations/src/operations.ts, merge.ts, continue.ts, point-to-area.ts, delete-segment.ts, line-to-area.ts",
+   "text": "Error messages such as \"The reverse operation does not apply to this selection\" and \"The segment could not be cut out of the line\"",
+   "reason": "Thrown Errors for developers, not shown to people. The cannot-cut case is caught by a dry run in delete-segment.ts, which shows a message instead."
+  },
+  {
+   "file": "packages/operations/src/operations.ts",
+   "text": "Operation ids and shortcuts: 'reverse', 'split', 'delete-segment', 'reflect-long' and so on",
+   "reason": "Ids and keys, not texts."
+  },
+  {
+   "file": "packages/maproulette/src/status.ts",
+   "text": "TASK_STATUS_NAMES: 'Created', 'Fixed', 'False positive', 'Skipped', 'Deleted', 'Already fixed', 'Too hard', 'Disabled'",
+   "reason": "Not shown by any UI: only statusName() in status.test.ts uses it. module-maproulette shows translated mr_status_* by status code."
+  },
+  {
+   "file": "packages/maproulette/src/earmarks.ts",
+   "text": "buildResolveComment: 'Resolved by <user> in changeset <url>' and 'unknown'",
+   "reason": "Text posted to MapRoulette as the resolution comment (data sent to a third party), not a text in Maid's UI."
+  },
+  {
+   "file": "packages/tasks/src/schema.ts, parse.ts, json-schema.ts, scripts/check.ts",
+   "text": "All schema and parse error messages (e.g. 'a \"delete\" option deletes nodes and ways, not relations', 'Not valid JSON: ...', 'Cannot read the file: ...'), and schema title/description",
+   "reason": "Task-file author errors and the tasks-check CLI, per the brief. Shown to a mapper only as detail lines under module-tasks' translated tasks_error_title; the lead sentences are translated."
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "text": "Fixture task titles and labels (e.g. 'The surface is asphalt', 'Check the street ...')",
+   "reason": "Generated mock data for fixtures/tasks (bun run tasks-fixture), not app texts. Regenerating it is a reviewed change."
+  },
+  {
+   "file": "packages/module-tasks/src/ListOverview.tsx",
+   "text": "errors: error.message (browser or File API error text)",
+   "reason": "Technical browser error text shown as a detail line under the translated file-error title; not Maid's text."
+  },
+  {
+   "file": "packages/module-tasks/src/links.ts",
+   "text": "'OSM Wiki'",
+   "reason": "Product name."
+  },
+  {
+   "file": "packages/module-maproulette/src/Panel.tsx",
+   "text": "'MapRoulette' heading",
+   "reason": "Product name."
+  },
+  {
+   "file": "packages/module-maproulette/src/controller.ts",
+   "text": "`Task ${id}` fallback title",
+   "reason": "Allowed by the brief (\"Task {id}\"); it is also a task title that may be data, so it was not translated."
+  },
+  {
+   "file": "packages/module-data-layers/src/Panel.tsx",
+   "text": "placeholder=\"buildings, roads\"",
+   "reason": "Example names of tile-source layers (data names), allowed by the brief."
+  },
+  {
+   "file": "packages/module-imagery/src/custom.ts",
+   "text": "`Custom (<template> )`",
+   "reason": "The name iD writes into a changeset or source tag: OSM data, not UI text."
+  },
+  {
+   "file": "packages/module-imagery/src/oam-rows.ts; packages/module-maproulette/src/Panel.tsx; packages/module-shapes/src/messages.ts",
+   "text": "units: 'cm/px', 'm/px', 'm²', 'km²', 'm', 'km', '{number} m'",
+   "reason": "Units are the same in German, French and Spanish."
+  },
+  {
+   "file": "packages/module-osmchange/src/load.ts",
+   "text": "`HTTP ${status}`",
+   "reason": "HTTP status code inside the translated reason sentence; the same in every language."
+  },
+  {
+   "file": "packages/module-terrain/src/terrain.ts",
+   "text": "'© Mapterhorn' attribution",
+   "reason": "Provider name in a map attribution."
+  },
+  {
+   "file": "packages/module-turn-restrictions/src/fixtures.ts",
+   "text": "'North', 'East', 'S 1' street names",
+   "reason": "Test fixture OSM names (used by junction.test.ts), not UI text."
+  },
+  {
+   "file": "packages/module-buildings/src/FlatsOnMap.tsx; packages/module-shapes/src/*OnMap.tsx",
+   "text": "'Open Sans Semibold'",
+   "reason": "Font name for map labels."
+  },
+  {
+   "file": "packages/module-shapes/src/merge/operation.ts, merge.ts; packages/module-sidepaths/src/operations.ts, merge.ts; packages/module-data-layers/src/config.ts; packages/module-tasks/src/test-support.ts",
+   "text": "throw new Error(...) messages such as 'The merge-areas operation does not apply to this selection', 'Data layers: ...', 'The id \"...\" is used twice.', 'Cannot move the ... tags', and the test-support harness texts",
+   "reason": "Developer errors for maid.config authors and programming faults, not shown in the UI (or test harness)."
+  },
+  {
+   "file": "packages/module-tasking-manager/src/api.ts",
+   "text": "TmError message 'Tasking Manager: <kind> <status>'",
+   "reason": "Developer-facing error message. errorText() in module.tsx maps every kind to a translated text, so it is not shown."
+  },
+  {
+   "file": "packages/validation/src/rules/missing-role.ts",
+   "text": "label: '' in the multipolygonRoles fallback (outer/inner)",
+   "reason": "Empty string, not a text. The role itself ('outer'/'inner', an OSM value) is shown instead."
+  },
+  {
+   "file": "packages/validation/src/rules/incompatible-source.ts",
+   "text": "The `source` value and the matched words in the message",
+   "reason": "Data from the tags, not translatable. Product names Amap, Baidu and Google stay as they are."
+  },
+  {
+   "file": "packages/validation/src/rules/*.ts (relation-members, missing-role, restriction-broken, multipolygon-crossing)",
+   "text": "OSM role names (outer, inner, from, via, to), tag keys and ids inside messages",
+   "reason": "OSM values per the glossary, not translated. The German and French messages put them in as placeholders or literals."
+  },
+  {
+   "file": "packages/validation/src/*.test.ts, src/id-test-helpers.ts, bench/validation.bench.ts",
+   "text": "English strings in tests and the bench",
+   "reason": "Not user-visible: test files and harness, as the brief says."
+  },
+  {
+   "file": "packages/module-lenses/src/LensPanel.tsx:169",
+   "text": "describeMatch(rule.match) still gives \"… is set / … is missing / every feature\" in English",
+   "reason": "Another agent's folder. The keys are ready in packages/i18n (style_match_is_set, style_match_is_missing, style_match_every). Fix: describeMatch(rule.match, { isSet: (key) => m.style_match_is_set({ key }), isMissing: (key) => m.style_match_is_missing({ key }), every: () => m.style_match_every() })."
+  },
+  {
+   "file": "packages/module-lanes/src/filters.ts:38",
+   "text": "Filter label 'Signs, Stops and Road Points'",
+   "reason": "Another agent's folder. filterLabel falls back to the filter's own label, so that module should make `label` a getter over its own `m`."
+  },
+  {
+   "file": "packages/presets/src/presets.ts:55-58",
+   "text": "GENERIC_PRESETS names Point, Line, Area, Relation",
+   "reason": "Seeds that iD's preset data replaces, with the schema's translations (Punkt, Linie …). Never shown as written; nothing to do."
+  },
+  {
+   "file": "packages/presets/src/changes.ts:250,379",
+   "text": "'withChanges: N problems …', '… cannot be combined with …'",
+   "reason": "Thrown developer errors, not shown to a mapper."
+  },
+  {
+   "file": "packages/core/src/fetching/remote-fetch.ts, query-client.ts",
+   "text": "AutomationBlockedError, RateLimitedError, HttpError, RemoteTimeoutError, MaxlagError messages",
+   "reason": "Error messages for developers. FetchPauses (the toast) builds its own text. SaveButton shows an upload error's `error.message` as the server or HttpError gives it, which is an API error text; not translated."
+  },
+  {
+   "file": "packages/shell/src/url/id-url.ts:61-203",
+   "text": "`why` of dropped iD URL parameters",
+   "reason": "Only returned in a list (console/diagnostics), not shown in the app."
+  },
+  {
+   "file": "packages/shell/src/images.ts:331",
+   "text": "'Marker image … is not drawn: …'",
+   "reason": "Console warning."
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx, sheet-harness.tsx",
+   "text": "Harness sample data and labels",
+   "reason": "Dev-only harness pages."
+  },
+  {
+   "file": "packages/shell/src/components/SaveButton.tsx:44, packages/shell/src/modules/element-links.ts:72",
+   "text": "OSMCha, OSMCha2, TILDA Radinfra",
+   "reason": "Product and service names (glossary)."
+  },
+  {
+   "file": "packages/ui/src/shortcut-label.ts",
+   "text": "Key names Ctrl, Alt, Shift (and Enter, Esc where chips show them)",
+   "reason": "Names of the keys as the platform shows them; German keyboards say Strg and Umschalt, but changing them needs a design decision and touches tests."
+  },
+  {
+   "file": "packages/shell/src/components/reference.ts:40",
+   "text": "Wiki pages are read from the English wiki (LANGUAGE = 'en')",
+   "reason": "A fetch parameter, not a text; changing it would fetch other pages."
+  },
+  {
+   "file": "packages/model/src/schema/Ruleset.ts:218",
+   "text": "toString '… include / … exclude'",
+   "reason": "Debug output."
+  },
+  {
+   "file": "apps/*/overview.json",
+   "text": "Overview page texts",
+   "reason": "Feeds the static overview page (tools/deploy/showcase), not the app; I found no place where the app shows it."
+  },
+  {
+   "file": "apps/*/src/maid.config.ts",
+   "text": "brand.detail strings (Golf courses, …) remain English in the config",
+   "reason": "They act as the fallback. The shell shows the translation by app id (brand.ts). The apps do not depend on maid-i18n and package.json is out of bounds."
+  },
+  {
+   "file": "packages/tasks, packages/maproulette, packages/traffic-sign-field",
+   "text": "Scanner hits in these folders",
+   "reason": "Not in my folders. traffic-sign-field/src/texts.ts holds real UI texts and needs its own batch."
+  },
+  {
+   "file": "packages/traffic-sign-field/src/texts.ts",
+   "text": "DEFAULT_TEXTS (Add sign…, Search traffic signs, No sign matches…, and so on)",
+   "reason": "English defaults of a host-agnostic package, for tests and hosts that do not translate. Maid always passes its own texts from module-traffic-signs messages (de, fr, es)."
+  },
+  {
+   "file": "packages/traffic-sign-field/src/SignRow.tsx",
+   "text": "sign names and descriptions (title={sign?.description})",
+   "reason": "Come from the traffic-sign catalogue in its own language (German); data from another project."
+  },
+  {
+   "file": "packages/module-street-imagery/src/state.ts",
+   "text": "PROVIDER_LABELS (Mapillary, Panoramax)",
+   "reason": "Product names, not translated (glossary)."
+  },
+  {
+   "file": "packages/module-street-imagery/src/viewer.tsx",
+   "text": "PHOTO_DETAILS_LABELS and the viewer's own texts",
+   "reason": "From the external street-imagery-react package, which has en and de only; fr and es see English."
+  },
+  {
+   "file": "packages/module-climbing/src/grades.ts",
+   "text": "UIAA, YDS, Hueco, WI",
+   "reason": "Names of grade systems, proper names."
+  },
+  {
+   "file": "packages/module-climbing/src/presets.ts",
+   "text": "grade options such as VB-, V0, WI3+, M8, D8+, A3, and their placeholders",
+   "reason": "Grade values of the systems, not translatable."
+  },
+  {
+   "file": "packages/module-golf/src/presets.ts, packages/module-parking/src/presets/presets.ts, packages/module-bike-infrastructure/src/presets.ts",
+   "text": "terms arrays (bunker, Behindertenparkplatz, Hindernis im Parkbereich, bicycle, tilda …)",
+   "reason": "Search terms of presets, not shown; they deliberately mix languages so the search finds a preset in any language."
+  },
+  {
+   "file": "packages/module-parking/src/buttons/quick-tags.ts",
+   "text": "origin texts (\"Maid's addition from qa-markings-obstacles-process.md …\")",
+   "reason": "Documentation of where a button comes from. Only tests read it; no component shows it."
+  },
+  {
+   "file": "packages/module-golf/src/lens.ts",
+   "text": "label: 'golf=pin', 'golf=out_of_bounds', 'leisure=golf_course'",
+   "reason": "OSM tags shown as the legend text, not translatable."
+  },
+  {
+   "file": "packages/module-golf/src/HoleNumbersOnMap.tsx",
+   "text": "'Open Sans Semibold'",
+   "reason": "Font name, not a text."
+  },
+  {
+   "file": "packages/module-golf/src/rules.ts, packages/module-parking/src/validation/shared.ts, packages/module-lanes/src/rules/*.ts",
+   "text": "featureName: `${tags.name} (${kind})` with kind like highway=residential",
+   "reason": "OSM key and value in the issue text, kept as they are (glossary); only the fallback word 'feature' is now a message."
+  }
+ ],
+ "remaining": [
+  {
+   "file": "apps/maid-climbing/src/maid.config.ts",
+   "line": 125,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Maid Climbing",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid-climbing/src/maid.config.ts",
+   "line": 125,
+   "kind": "keyed",
+   "key": "detail",
+   "text": "Climbing and bouldering",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid-lanes/src/maid.config.ts",
+   "line": 146,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Maid Lanes",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid-lanes/src/maid.config.ts",
+   "line": 146,
+   "kind": "keyed",
+   "key": "detail",
+   "text": "Lanes of roads",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid-indoor/src/maid.config.ts",
+   "line": 140,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Maid Indoor",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid-indoor/src/maid.config.ts",
+   "line": 140,
+   "kind": "keyed",
+   "key": "detail",
+   "text": "Indoor and building levels",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid-bicycle/src/maid.config.ts",
+   "line": 142,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Maid Bicycle",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid-bicycle/src/maid.config.ts",
+   "line": 142,
+   "kind": "keyed",
+   "key": "detail",
+   "text": "Cycling infrastructure",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid-parking/src/maid.config.ts",
+   "line": 124,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Maid Parking",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid-parking/src/maid.config.ts",
+   "line": 124,
+   "kind": "keyed",
+   "key": "detail",
+   "text": "Street-side parking",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid/src/maid.config.ts",
+   "line": 105,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Maid",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid/src/maid.config.ts",
+   "line": 105,
+   "kind": "keyed",
+   "key": "detail",
+   "text": "MapLibre iD Editor",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid/src/preset-changes.example.ts",
+   "line": 12,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Surface Colour",
+   "reason": "example file for developers"
+  },
+  {
+   "file": "apps/maid/src/preset-changes.example.ts",
+   "line": 15,
+   "kind": "sentence",
+   "key": "no",
+   "text": "Not coloured",
+   "reason": "example file for developers"
+  },
+  {
+   "file": "apps/maid/src/preset-changes.example.ts",
+   "line": 20,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Along a Road (Sidepath)",
+   "reason": "example file for developers"
+  },
+  {
+   "file": "apps/maid-maproulette/src/maid.config.ts",
+   "line": 118,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Maid MapRoulette",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid-maproulette/src/maid.config.ts",
+   "line": 118,
+   "kind": "keyed",
+   "key": "detail",
+   "text": "MapRoulette challenges",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid-buildings/src/maid.config.ts",
+   "line": 170,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Maid Buildings",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid-buildings/src/maid.config.ts",
+   "line": 170,
+   "kind": "keyed",
+   "key": "detail",
+   "text": "Building mapping campaigns",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid-golf/src/maid.config.ts",
+   "line": 146,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Maid Golf",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "apps/maid-golf/src/maid.config.ts",
+   "line": 146,
+   "kind": "keyed",
+   "key": "detail",
+   "text": "Golf courses",
+   "reason": "brand fallback; the shell shows brand_detail_<app> / the name is a product name"
+  },
+  {
+   "file": "packages/module-climbing/src/ClimbingSection.tsx",
+   "line": 55,
+   "kind": "sentence",
+   "text": "${grade.value} (${grade.system})",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-climbing/src/grades.ts",
+   "line": 17,
+   "kind": "keyed",
+   "key": "label",
+   "text": "UIAA",
+   "reason": "product or proper name"
+  },
+  {
+   "file": "packages/module-climbing/src/grades.ts",
+   "line": 30,
+   "kind": "keyed",
+   "key": "label",
+   "text": "YDS",
+   "reason": "product or proper name"
+  },
+  {
+   "file": "packages/module-climbing/src/grades.ts",
+   "line": 31,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Hueco",
+   "reason": "product or proper name"
+  },
+  {
+   "file": "packages/module-climbing/src/grades.ts",
+   "line": 32,
+   "kind": "keyed",
+   "key": "label",
+   "text": "WI",
+   "reason": "product or proper name"
+  },
+  {
+   "file": "packages/module-turn-restrictions/src/junction.ts",
+   "line": 372,
+   "kind": "sentence",
+   "key": "path",
+   "text": "M ${start[0]} ${start[1]} Q ${control[0]} ${control[1]} ${at[0]} ${at[1]}",
+   "reason": "SVG path data"
+  },
+  {
+   "file": "packages/module-turn-restrictions/src/JunctionDiagram.tsx",
+   "line": 105,
+   "kind": "sentence",
+   "key": "aspectRatio",
+   "text": "${width} / ${height}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/ui/src/tasks-tone.ts",
+   "line": 33,
+   "kind": "sentence",
+   "text": "${TASKS_SURFACE} text-olive-900 hover:bg-olive-300 hover:text-olive-950 dark:text-olive-100 dark:hover:bg-olive-700 dark:hover:text-white",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/ui/src/tasks-tone.ts",
+   "line": 39,
+   "kind": "sentence",
+   "text": "${TASKS_SURFACE} hover:bg-olive-200 dark:hover:bg-olive-800",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/ui/src/inspector/listbox.ts",
+   "line": 14,
+   "kind": "sentence",
+   "text": "${FRAME} px-3 placeholder:text-zinc-400 dark:placeholder:text-zinc-500",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/ui/src/inspector/listbox.ts",
+   "line": 43,
+   "kind": "sentence",
+   "text": "${ROW_BASE} ${ROW_CURRENT} ${state.active ? RING : ''}",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/ui/src/inspector/listbox.ts",
+   "line": 44,
+   "kind": "sentence",
+   "text": "${ROW_BASE} ${ROW_HOVER} ${state.active ? ROW_ACTIVE : ''}",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/ui/src/inspector/fields/number-logic.ts",
+   "line": 161,
+   "kind": "sentence",
+   "text": "${text} mph",
+   "reason": "number with a unit"
+  },
+  {
+   "file": "packages/ui/src/inspector/fields/address-logic.ts",
+   "line": 219,
+   "kind": "sentence",
+   "text": "${placeholderFor('street', country)} / ${placeholderFor('place', country)}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/ui/src/inspector/fields/shared.ts",
+   "line": 124,
+   "kind": "sentence",
+   "text": "${SURFACE} flex min-h-8 touch:min-h-11 flex-wrap items-center gap-1 p-1 focus-within:outline-2 focus-within:outline-blue-500",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/ui/src/inspector/fields/shared.ts",
+   "line": 128,
+   "kind": "sentence",
+   "text": "${FRAME} px-2 placeholder:text-zinc-400 read-only:cursor-default dark:placeholder:text-zinc-500",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/ui/src/inspector/fields/shared.ts",
+   "line": 129,
+   "kind": "sentence",
+   "text": "${SURFACE} px-2 py-1.5 leading-5 placeholder:text-zinc-400 read-only:cursor-default dark:placeholder:text-zinc-500",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/ui/src/inspector/fields/Related.tsx",
+   "line": 51,
+   "kind": "sentence",
+   "text": "${BUTTON} opacity-0 transition-opacity duration-200 group-focus-within/field:opacity-100 group-hover/field:opacity-100 aria-expanded:opacity-100 touch:opacity-100",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/ui/src/inspector/fields/Row.tsx",
+   "line": 40,
+   "kind": "sentence",
+   "text": "${ROW_BUTTON} ${REVEAL} aria-pressed:bg-zinc-950/5 aria-pressed:text-blue-600 dark:aria-pressed:bg-white/10 dark:aria-pressed:text-blue-400",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/ui/src/inspector/fields/Row.tsx",
+   "line": 43,
+   "kind": "sentence",
+   "text": "${ROW_BUTTON} ${REVEAL}",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/ui/src/inspector/related-logic.ts",
+   "line": 168,
+   "kind": "sentence",
+   "text": "${base} (${relatedSide(slot.baseKey) ?? slot.baseKey})",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/ui/src/Toolbar.tsx",
+   "line": 211,
+   "kind": "sentence",
+   "text": "${label} (${shortcut})",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/ui/src/maproulette-tone.ts",
+   "line": 31,
+   "kind": "sentence",
+   "text": "${MAPROULETTE_SURFACE} text-teal-900 hover:bg-teal-200 hover:text-teal-950 dark:text-teal-100 dark:hover:bg-teal-800 dark:hover:text-white",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/ui/src/maproulette-tone.ts",
+   "line": 37,
+   "kind": "sentence",
+   "text": "${MAPROULETTE_SURFACE} text-teal-900 dark:text-teal-100",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/ui/src/Sidebar.tsx",
+   "line": 88,
+   "kind": "sentence",
+   "text": "${titleId} ${subtitleId}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/ui/src/sheet/cell-look.ts",
+   "line": 54,
+   "kind": "sentence",
+   "text": "${base} bg-blue-500/10 dark:bg-blue-400/10",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/ui/src/sheet/cell-look.ts",
+   "line": 55,
+   "kind": "sentence",
+   "text": "${base} bg-amber-50 dark:bg-amber-950/40",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/renderer/src/layers.ts",
+   "line": 1072,
+   "kind": "sentence",
+   "text": "Open Sans Semibold",
+   "reason": "font name"
+  },
+  {
+   "file": "packages/renderer/src/layers.ts",
+   "line": 1335,
+   "kind": "sentence",
+   "text": "Open Sans Semibold",
+   "reason": "font name"
+  },
+  {
+   "file": "packages/renderer/src/layers.ts",
+   "line": 1369,
+   "kind": "sentence",
+   "text": "Open Sans Semibold",
+   "reason": "font name"
+  },
+  {
+   "file": "packages/renderer/src/layers.ts",
+   "line": 1393,
+   "kind": "sentence",
+   "text": "Open Sans Semibold",
+   "reason": "font name"
+  },
+  {
+   "file": "packages/renderer/src/layers.ts",
+   "line": 1587,
+   "kind": "sentence",
+   "text": "Open Sans Semibold",
+   "reason": "font name"
+  },
+  {
+   "file": "packages/renderer/src/layers.ts",
+   "line": 1631,
+   "kind": "sentence",
+   "text": "Open Sans Semibold",
+   "reason": "font name"
+  },
+  {
+   "file": "packages/renderer/src/direction-images.ts",
+   "line": 52,
+   "kind": "sentence",
+   "text": "M 6,14 C 8,13.4 8,13.4 10,14 L 16,3 C 12,0 4,0 0,3 z",
+   "reason": "SVG path data"
+  },
+  {
+   "file": "packages/renderer/src/label.ts",
+   "line": 73,
+   "kind": "sentence",
+   "text": "${network} ${head}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/renderer/src/label.ts",
+   "line": 86,
+   "kind": "sentence",
+   "text": "${head} ${tail}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/renderer/src/label.ts",
+   "line": 103,
+   "kind": "sentence",
+   "text": "${housenumber} ${streetOrPlace}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/renderer/src/direction-svg.ts",
+   "line": 61,
+   "kind": "sentence",
+   "text": "${command}${round(Number(x) + by)} ${round(Number(y) + by)}",
+   "reason": "SVG path data"
+  },
+  {
+   "file": "packages/renderer/src/direction-svg.ts",
+   "line": 66,
+   "kind": "sentence",
+   "key": "with",
+   "text": "One way, along the way’s drawing direction",
+   "reason": "titles written into generated SVG assets by tools/renderer/direction-svgs.ts, not the app"
+  },
+  {
+   "file": "packages/renderer/src/direction-svg.ts",
+   "line": 68,
+   "kind": "sentence",
+   "key": "both",
+   "text": "Both directions",
+   "reason": "titles written into generated SVG assets by tools/renderer/direction-svgs.ts, not the app"
+  },
+  {
+   "file": "packages/renderer/src/direction-svg.ts",
+   "line": 69,
+   "kind": "sentence",
+   "key": "reversible",
+   "text": "Both directions, one at a time (reversible, alternating)",
+   "reason": "titles written into generated SVG assets by tools/renderer/direction-svgs.ts, not the app"
+  },
+  {
+   "file": "packages/renderer/src/direction-svg.ts",
+   "line": 70,
+   "kind": "sentence",
+   "key": "contraflow",
+   "text": "One way along the drawing direction, bicycles both ways",
+   "reason": "titles written into generated SVG assets by tools/renderer/direction-svgs.ts, not the app"
+  },
+  {
+   "file": "packages/renderer/src/direction-svg.ts",
+   "line": 71,
+   "kind": "sentence",
+   "key": "contraflow-against",
+   "text": "One way against the drawing direction, bicycles both ways",
+   "reason": "titles written into generated SVG assets by tools/renderer/direction-svgs.ts, not the app"
+  },
+  {
+   "file": "packages/renderer/src/direction-svg.ts",
+   "line": 72,
+   "kind": "sentence",
+   "key": "bike-with",
+   "text": "One way for bicycles, along the drawing direction",
+   "reason": "titles written into generated SVG assets by tools/renderer/direction-svgs.ts, not the app"
+  },
+  {
+   "file": "packages/renderer/src/direction-svg.ts",
+   "line": 73,
+   "kind": "sentence",
+   "key": "bike-against",
+   "text": "One way for bicycles, against the drawing direction",
+   "reason": "titles written into generated SVG assets by tools/renderer/direction-svgs.ts, not the app"
+  },
+  {
+   "file": "packages/renderer/src/direction-svg.ts",
+   "line": 74,
+   "kind": "sentence",
+   "key": "missing",
+   "text": "Riding direction not tagged",
+   "reason": "titles written into generated SVG assets by tools/renderer/direction-svgs.ts, not the app"
+  },
+  {
+   "file": "packages/renderer/src/direction-svg.ts",
+   "line": 75,
+   "kind": "sentence",
+   "key": "drawn",
+   "text": "The way’s drawing direction",
+   "reason": "titles written into generated SVG assets by tools/renderer/direction-svgs.ts, not the app"
+  },
+  {
+   "file": "packages/renderer/src/tile-loader.ts",
+   "line": 178,
+   "kind": "sentence",
+   "text": "${id} is no longer selected",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/renderer/src/glyph.ts",
+   "line": 105,
+   "kind": "sentence",
+   "text": "M${n(left)} ${-HALF}L${n(left + TICK.width)} 0L${n(left)} ${HALF}Z",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/renderer/src/glyph.ts",
+   "line": 109,
+   "kind": "sentence",
+   "text": "M${n(left)} 0a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z",
+   "reason": "SVG path data"
+  },
+  {
+   "file": "packages/renderer/src/glyph.ts",
+   "line": 117,
+   "kind": "sentence",
+   "text": "${n(left + x!)} ${n(y!)}",
+   "reason": "SVG path data"
+  },
+  {
+   "file": "packages/renderer/src/field-overlay.ts",
+   "line": 229,
+   "kind": "sentence",
+   "text": "${Number(metres.toFixed(2))} m",
+   "reason": "number with a unit"
+  },
+  {
+   "file": "packages/renderer/src/measure.ts",
+   "line": 58,
+   "kind": "sentence",
+   "key": "label",
+   "text": "${formatMetres(distanceMetres(start, end))} m",
+   "reason": "number with a unit"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 30,
+   "kind": "sentence",
+   "text": "${what} must not be empty",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 31,
+   "kind": "sentence",
+   "text": "${what} must be at most ${max} characters",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 34,
+   "kind": "sentence",
+   "text": "${what} must be at most ${MAX_DESCRIPTION} characters",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 195,
+   "kind": "keyed",
+   "key": "message",
+   "text": "a \"delete\" option deletes nodes and ways, not relations",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 205,
+   "kind": "keyed",
+   "key": "message",
+   "text": "an option needs at least one tag in set or remove, or operations",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 213,
+   "kind": "keyed",
+   "key": "message",
+   "text": "the key \"${key}\" is in both set and remove",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 240,
+   "kind": "keyed",
+   "key": "message",
+   "text": "duplicate ${what} \"${key}\"",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 289,
+   "kind": "sentence",
+   "text": "OSM reference",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 318,
+   "kind": "keyed",
+   "key": "message",
+   "text": "a \"create\" option without a geometry uses the task's, which must be a Point, a LineString or a Polygon of one ring",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 329,
+   "kind": "keyed",
+   "key": "message",
+   "text": "\"${ref}\" is not in the task's osm references",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 339,
+   "kind": "keyed",
+   "key": "message",
+   "text": "a \"delete\" option needs osm references, on the option or on the task",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 350,
+   "kind": "keyed",
+   "key": "message",
+   "text": "a \"delete\" option without osm deletes all the task's features, and relations cannot be deleted: name the nodes and ways in its osm",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 360,
+   "kind": "keyed",
+   "key": "message",
+   "text": "\"${ref}\" is not in the task's osm references",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 417,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Maid task file",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/schema.ts",
+   "line": 418,
+   "kind": "keyed",
+   "key": "description",
+   "text": "A GeoJSON FeatureCollection of map tasks for the Maid editor.",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/parse.ts",
+   "line": 67,
+   "kind": "keyed",
+   "key": "message",
+   "text": "Not valid JSON: ${reason}",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/tasks/src/test-helpers.ts",
+   "line": 12,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Check",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/test-helpers.ts",
+   "line": 18,
+   "kind": "keyed",
+   "key": "title",
+   "text": "List",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/test-helpers.ts",
+   "line": 28,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Cycleway",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 22,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Fixture: check the streets of small",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 24,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Tasks cut from the `small` fixture by `bun run tasks-fixture`. Generated, not edited by hand.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 68,
+   "kind": "keyed",
+   "key": "label",
+   "text": "It has a marked cycle lane",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 69,
+   "kind": "keyed",
+   "key": "label",
+   "text": "The surface is asphalt",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 70,
+   "kind": "keyed",
+   "key": "label",
+   "text": "It is lit at night",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 71,
+   "kind": "keyed",
+   "key": "label",
+   "text": "It has a sidewalk on both sides",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 72,
+   "kind": "keyed",
+   "key": "label",
+   "text": "The speed limit tag is not needed",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 76,
+   "kind": "keyed",
+   "key": "label",
+   "text": "It has tactile paving",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 77,
+   "kind": "keyed",
+   "key": "label",
+   "text": "It has zebra markings",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 78,
+   "kind": "keyed",
+   "key": "label",
+   "text": "The crossing tag is not needed",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 100,
+   "kind": "sentence",
+   "text": "No ${template.key} tag",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 105,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Compare with the imagery before you pick it.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 130,
+   "kind": "sentence",
+   "text": "Check ${name}",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 130,
+   "kind": "sentence",
+   "text": "Check the ${highway} at node ${element.id}",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 221,
+   "kind": "keyed",
+   "key": "label",
+   "text": "The surface is asphalt",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 222,
+   "kind": "keyed",
+   "key": "label",
+   "text": "The surface is paved",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 223,
+   "kind": "keyed",
+   "key": "label",
+   "text": "The lit tag is not needed",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 260,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Synthetic task ${index + 1}",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 261,
+   "kind": "keyed",
+   "key": "description",
+   "text": "A generated task for size tests. See [the notes](https://example.org/synthetic).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 271,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Synthetic tasks",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/tasks/src/fixture.ts",
+   "line": 272,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Generated for size and speed tests. Not a real list.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/core/src/fetching/query-client.ts",
+   "line": 41,
+   "kind": "sentence",
+   "text": "The server is lagging (maxlag)",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/core/src/fetching/remote-fetch.ts",
+   "line": 12,
+   "kind": "sentence",
+   "text": "Automated run: a request to ${new URL(url).host} is refused, only local hosts are allowed",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/core/src/fetching/remote-fetch.ts",
+   "line": 27,
+   "kind": "sentence",
+   "text": "The ${service} service answered ${status} (too many requests); paused until ${new Date(until).toISOString()}",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/core/src/fetching/remote-fetch.ts",
+   "line": 41,
+   "kind": "sentence",
+   "text": "HTTP ${status} from ${new URL(url).host}",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/core/src/fetching/remote-fetch.ts",
+   "line": 53,
+   "kind": "sentence",
+   "text": "No answer from ${new URL(url).host} within ${timeoutMs} ms",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/module-golf/src/rules.ts",
+   "line": 34,
+   "kind": "sentence",
+   "text": "${tags.name} (${kind})",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-golf/src/rules.ts",
+   "line": 35,
+   "kind": "sentence",
+   "text": "${kind} ${tags.ref}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-golf/src/HoleNumbersOnMap.tsx",
+   "line": 22,
+   "kind": "sentence",
+   "text": "Open Sans Semibold",
+   "reason": "font name"
+  },
+  {
+   "file": "packages/shell/src/images.ts",
+   "line": 85,
+   "kind": "sentence",
+   "text": "M 17,8 C 17,13 11,21 8.5,23.5 C 6,21 0,13 0,8 C 0,4 4,-0.5 8.5,-0.5 C 13,-0.5 17,4 17,8 z",
+   "reason": "SVG path data"
+  },
+  {
+   "file": "packages/shell/src/images.ts",
+   "line": 331,
+   "kind": "sentence",
+   "text": "Marker image ${id} is not drawn: ${reason}",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 15,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Main Street",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 27,
+   "kind": "keyed",
+   "key": "name",
+   "text": "High Street",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 39,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Mill Lane",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 50,
+   "kind": "sentence",
+   "text": "Main Street",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 50,
+   "kind": "sentence",
+   "text": "High Street",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 50,
+   "kind": "sentence",
+   "text": "Mill Lane",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 66,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Asphalt",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 67,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Paved",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 68,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Gravel",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 72,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Lane",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 73,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Shoulder",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 74,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Track",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 75,
+   "kind": "keyed",
+   "key": "label",
+   "text": "None",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 79,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Name",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 84,
+   "kind": "keyed",
+   "key": "label",
+   "text": "One way",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 92,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Surface",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 93,
+   "kind": "keyed",
+   "key": "placeholder",
+   "text": "Unknown",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 102,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Lanes",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 111,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Maximum speed",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 119,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Access",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 127,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Cycleway",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/fields-harness.tsx",
+   "line": 136,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Wikidata",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/url/id-url.ts",
+   "line": 61,
+   "kind": "sentence",
+   "key": "why",
+   "text": "Maid has no suggestion level, only warnings and errors",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/shell/src/url/id-url.ts",
+   "line": 70,
+   "kind": "sentence",
+   "key": "why",
+   "text": "Maid has no walkthrough",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/shell/src/url/id-url.ts",
+   "line": 198,
+   "kind": "sentence",
+   "key": "why",
+   "text": "${rule.id} is given too",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/shell/src/components/RestorePrompt.tsx",
+   "line": 15,
+   "kind": "sentence",
+   "text": "${BUTTON} text-zinc-700 ring-1 ring-zinc-950/10 hover:bg-zinc-50 dark:text-zinc-200 dark:ring-white/15 dark:hover:bg-zinc-800",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/shell/src/components/RestorePrompt.tsx",
+   "line": 16,
+   "kind": "sentence",
+   "text": "${BUTTON} bg-blue-600 text-white hover:bg-blue-500",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/shell/src/components/SaveButton.tsx",
+   "line": 44,
+   "kind": "keyed",
+   "key": "label",
+   "text": "OSMCha",
+   "reason": "product or proper name"
+  },
+  {
+   "file": "packages/shell/src/components/SaveButton.tsx",
+   "line": 45,
+   "kind": "keyed",
+   "key": "label",
+   "text": "OSMCha2",
+   "reason": "product or proper name"
+  },
+  {
+   "file": "packages/shell/src/components/SaveButton.tsx",
+   "line": 235,
+   "kind": "sentence",
+   "text": "${label} ${id}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/shell/src/modules/relations-column.tsx",
+   "line": 389,
+   "kind": "sentence",
+   "key": "headingClassName",
+   "text": "${RELATION_HEADING} pl-1 pr-2",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/shell/src/modules/element-links.ts",
+   "line": 72,
+   "kind": "keyed",
+   "key": "label",
+   "text": "TILDA Radinfra",
+   "reason": "product or proper name"
+  },
+  {
+   "file": "packages/shell/src/modules/relations-map.tsx",
+   "line": 124,
+   "kind": "sentence",
+   "text": "Open Sans Semibold",
+   "reason": "font name"
+  },
+  {
+   "file": "packages/shell/src/modules/relations-logic.ts",
+   "line": 135,
+   "kind": "sentence",
+   "text": "${label} (${relation.id})",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/shell/src/modules/route-overview/route-overview.tsx",
+   "line": 1488,
+   "kind": "sentence",
+   "text": "M ${x0} ${a} C ${x0} ${a + bend}, ${x} ${a + bend}, ${x} ${a + 2 * bend} L ${x} ${b - 2 * bend} C ${x} ${b - bend}, ${x0} ${b - bend}, ${x0} ${b}",
+   "reason": "SVG path data"
+  },
+  {
+   "file": "packages/shell/src/modules/route-overview/route-overview.tsx",
+   "line": 1489,
+   "kind": "sentence",
+   "text": "M ${x0} ${a} C ${x0} ${a + bend}, ${x} ${a + bend}, ${x} ${a + 2 * bend} L ${x} ${b}",
+   "reason": "SVG path data"
+  },
+  {
+   "file": "packages/shell/src/modules/route-overview/route-overview.tsx",
+   "line": 1693,
+   "kind": "sentence",
+   "text": "${names.slice(0, 2).join(' · ')} +${names.length - 2}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/shell/src/modules/route-overview/route-overview.tsx",
+   "line": 1720,
+   "kind": "sentence",
+   "key": "title",
+   "text": "${names.join(', ') || m.route_overview_stretch_nameless()} (${count})",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/shell/src/modules/validation-map.tsx",
+   "line": 92,
+   "kind": "sentence",
+   "text": "Open Sans Semibold",
+   "reason": "font name"
+  },
+  {
+   "file": "packages/shell/src/save/osm-change.ts",
+   "line": 126,
+   "kind": "sentence",
+   "text": "${name.trim()} ${version.trim()}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/shell/src/operation-changes.ts",
+   "line": 65,
+   "kind": "sentence",
+   "text": "${feature.label}  ${key}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/shell/src/auth.ts",
+   "line": 100,
+   "kind": "sentence",
+   "text": "Bearer ${token}",
+   "reason": "HTTP header"
+  },
+  {
+   "file": "packages/shell/src/auth.ts",
+   "line": 150,
+   "kind": "sentence",
+   "text": "Bearer ${token}",
+   "reason": "HTTP header"
+  },
+  {
+   "file": "packages/shell/src/sheet-harness.tsx",
+   "line": 78,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Torgauer Straße",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/sheet-harness.tsx",
+   "line": 82,
+   "kind": "sentence",
+   "key": "source:cycleway:both:width",
+   "text": "Luftbild 2025",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/sheet-harness.tsx",
+   "line": 109,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Tags of several",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/sheet-harness.tsx",
+   "line": 162,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Tags of the feature",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/shell/src/sheet-harness.tsx",
+   "line": 180,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Tags of several",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/module-buildings/src/FlatsOnMap.tsx",
+   "line": 23,
+   "kind": "sentence",
+   "text": "Open Sans Semibold",
+   "reason": "font name"
+  },
+  {
+   "file": "packages/module-sidepaths/src/move-side-tags.ts",
+   "line": 43,
+   "kind": "sentence",
+   "text": "${roadId} ${prefix} ${side}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-sidepaths/src/operations.ts",
+   "line": 69,
+   "kind": "sentence",
+   "text": "${roadId} ${prefix} ${side}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-sidepaths/src/extract-operations.ts",
+   "line": 99,
+   "kind": "sentence",
+   "text": "${entry.id} ${road.id}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 27,
+   "kind": "keyed",
+   "key": "title",
+   "text": "One-lane each way",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 28,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Three collinear segments, lanes=2, both sidewalks.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 61,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Two-lane each way + centre line",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 62,
+   "kind": "keyed",
+   "key": "description",
+   "text": "lanes=4, markings present.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 104,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Right turn pocket",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 106,
+   "kind": "keyed",
+   "key": "description",
+   "text": "2-lane prev/current; next (downstream, top on audit) gains through|through|right — pocket ahead on the approach; left kerb fixed (left_of:2).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 147,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Turn pocket then continue",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 149,
+   "kind": "keyed",
+   "key": "description",
+   "text": "4-lane pocket (left|through|through|right) then 2-lane continue. The pocket↔continue seam is an implied junction (pure-turn lanes end at the cross street) — drawn as a full-width placeholder band inst",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 193,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Dual carriageway island",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 195,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Bidirectional approach meeting a dual_carriageway=yes pair (selected + opposite branches) that continues; real opposite slots + median gap (no grey placeholder).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 251,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Five ways: prev approach, selected current/next (502→503), opposite current/next (512→513).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 255,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Karl-Marx-Straße dual split",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 257,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Bidirectional Karl-Marx-Straße (way/37184618) with advisory cycle lanes meeting dual_carriageway oneways (selected way/964589555 + opposite way/213887879, crossing median).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 258,
+   "kind": "keyed",
+   "key": "note",
+   "text": "cycleway:both:oneway=yes → each side oneway with traffic (left←back, right←fwd). See research/lane-editor-tags/tags/cycleway-oneway.md.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 340,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Karl-Marx bi → dual (way/964589554)",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 342,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Bidirectional approach with cycleway:both=lane meeting a dual_carriageway split (selected way/964589555 + opposite way/1002238499).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 510,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Field bug (way/964589554): top row does not match middle; missing glue-row between top and middle; on the right, cycleway and car lane are swapped.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 514,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Karl-Marx dual opposite (way/213887879)",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 516,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Selected dual_carriageway oneway (way/213887879) with opposite branch way/964589555 at a crossing median; prev continues the same dual.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 670,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Field bug (way/213887879): layout is a mess at this dual crossing segment — regression target, no next (junction butt-end).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 674,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Karl-Marx crossing turns (way/1002238496)",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 676,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Crossing segment with cycleway:both=lane and turn:lanes:backward=through;right between a 2-lane approach and a 3-lane left|through pocket.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 697,
+   "kind": "sentence",
+   "key": "source:cycleway:both:width",
+   "text": "Luftbild 2025",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 733,
+   "kind": "sentence",
+   "key": "source:cycleway:both:width",
+   "text": "Luftbild 2025",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 785,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Gaps in the middle still under review. CW direction: cycleway:both:oneway=yes follows cars per side (see cycleway-oneway.md).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 789,
+   "kind": "keyed",
+   "key": "title",
+   "text": "T-junction",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 790,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Chain ends / angled stub; butt-end caps.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 811,
+   "kind": "keyed",
+   "key": "note",
+   "text": "No next segment — layout must emit a bottom butt-end cap.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 815,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Mid-road cycle lane",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 816,
+   "kind": "keyed",
+   "key": "description",
+   "text": "cycleway:lanes + placement + width:lanes (SRK mid-road case).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 835,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Oneway + sidewalks + cycle lane",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 836,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Asymmetric L→R stack.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 856,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Placement transition",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 858,
+   "kind": "keyed",
+   "key": "description",
+   "text": "3→2 forward lanes with no turn:lanes — the dropped leftmost lane is a plain OSM merge (not a turn pocket). placement=middle_of:2 → transition → left_of:2 shifts the centreline axis while the merge sea",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 897,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Shared sidepath, segregated",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 899,
+   "kind": "keyed",
+   "key": "description",
+   "text": "sidewalk+cycleway=track with segregated=yes; cycleway:right:surface ≠ footway:right:surface.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 919,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Shared sidepath, not segregated",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 920,
+   "kind": "keyed",
+   "key": "description",
+   "text": "segregated=no single shared band.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 938,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Contraflow cycling",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 939,
+   "kind": "keyed",
+   "key": "description",
+   "text": "oneway=yes + oneway:bicycle=no, backward cycle slot on a oneway.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 958,
+   "kind": "keyed",
+   "key": "title",
+   "text": "No sidewalk tagged",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 959,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Asserts nothing is drawn at the edges; form flags sidewalk unknown.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 973,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Sidewalk no + separate",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 975,
+   "kind": "keyed",
+   "key": "description",
+   "text": "sidewalk:left=no and sidewalk:right=separate produce no edge slots; separate is a text hint only.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 991,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Reversed neighbour",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 993,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Prev segment was digitised the opposite way; tags here are already normalized to the current way direction.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1026,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Orientation is applied by the app before buildRoadSpaceSegment.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1030,
+   "kind": "keyed",
+   "key": "title",
+   "text": "width vs width:lanes (Scenario A)",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1031,
+   "kind": "keyed",
+   "key": "description",
+   "text": "width:lanes=3|3 + width≈6.36 with paint residual; diagram uses clear 3+3.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1049,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Parking + bike + buffer (Scenario B)",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1051,
+   "kind": "keyed",
+   "key": "description",
+   "text": "width=8 = width:lanes 3+2 + parking:left=lane 2 m + cycleway:right:buffer:left 1 m (residual 0). Parking/buffer metres are soft-sum parts only — not matrix columns or diagram slots.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1072,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Needs parking:left=lane (not only parking:left:width) for parkingM to count. Soft sum may warn cycleway_width_double_count when bike metres appear in both width:lanes and cycleway:right:width.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1076,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Parking both sides (lane + half_on_kerb)",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1078,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Bidirectional residential: width:lanes 3.2+3.2 + parking:left=lane 2 m + parking:right=half_on_kerb 1.8 m = 10.2 of width=10.4 (residual 0.2 ≈ paint/gutter). Parking metres are reconciliation parts on",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1101,
+   "kind": "keyed",
+   "key": "note",
+   "text": "half_on_kerb still counts its full parking:*:width in the current soft sum (on-carriageway set). Sketch shows travel lanes + sidewalks only.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1105,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Street-side parking excluded from width sum",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1107,
+   "kind": "keyed",
+   "key": "description",
+   "text": "parking:left=street_side + parking:left:width=2.5 must NOT enter parkingM (off-carriageway with separate/no). Clean reconcile: width:lanes 3.25+3.25 = width=6.5; residual 0 without the 2.5 m.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1125,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Off-carriageway positions street_side / separate / no are excluded from Σ parking even when *:width is tagged. Tag panel still shows the keys.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1129,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Protected bike lane: buffer vs separation",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1131,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Protected cycleway:right=lane: width:lanes 3.25+2 + buffer:left 0.75 + buffer:right 0.5 = 6.5 = width (residual 0). Numeric cycleway:*:buffer* enters the soft sum; separation:left=bollard and traffic_",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1152,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Buffer metres count; separation/traffic_mode do not. Soft sum may warn cycleway_width_double_count (bike in width:lanes and cycleway:right:width). Sketch has no buffer/separation geometry.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1156,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Unmarked carriageway",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1157,
+   "kind": "keyed",
+   "key": "description",
+   "text": "lane_markings=no, width present, no invented multilane lanes from metres.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1174,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Streitstraße: cycle lane between turn lanes",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1176,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Oneway with a cycle lane right of the kerb that moves between the through and the right-turn lane at the junction (cycleway:lanes=no|no|lane|no, way/125646623).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1234,
+   "kind": "keyed",
+   "key": "note",
+   "text": "lanes=3 counts motor lanes only; turn:lanes has 4 values because the cycle lane has its own value. The next way has no cycleway:lanes, so its cycle lane position is unknown.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1238,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Karl-Liebknecht-Straße: bus lane and turn lanes",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1240,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Bus lane on the right (bus:lanes=…|designated) between a 5-lane approach with a right-turn lane and a 3-lane continuation (way/4790828).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1298,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Heerstraße: centre lane for both directions",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1300,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Five lanes with a centre lane used in both directions (lanes:both_ways=1, way/4474789). The next way only has lanes=5.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1344,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Seestraße: lane drop with merge_to_left",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1346,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Three lanes where the right lane merges to the left (turn:lanes=none|none|merge_to_left), then two lanes (way/4429838).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1392,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Hermannstraße: placement:forward before a dual split",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1394,
+   "kind": "keyed",
+   "key": "description",
+   "text": "One backward and three forward lanes with placement:forward=left_of:1 (way/4526454), then the street splits into two carriageways (way/954390046 and opposite way/954390045).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1465,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Nahmitzer Damm: two left-turn lanes",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1467,
+   "kind": "keyed",
+   "key": "description",
+   "text": "turn:lanes=left|left|through|through with lanes=3 and lane_markings=no on one carriageway of a dual road (way/4378719). The lane count and the turn values do not match.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1489,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Real data with a mismatch: lanes=3 but four turn:lanes values.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1493,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Gertraudenstraße: cyclists share a part-time bus lane",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1495,
+   "kind": "keyed",
+   "key": "description",
+   "text": "cycleway:right=share_busway with lanes:psv:conditional (way/4773463). Cyclists ride in the bus lane; there is no extra cycle lane. 866 Berlin ways use share_busway.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1549,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Open: the bus lane only exists at certain times (lanes:psv:conditional) and is not shown, so nothing shows where cyclists ride.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1553,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Unter den Eichen: bus and cycle lane by access tags",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1555,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Forward lanes described by access:lanes, vehicle:lanes, bus:lanes and bicycle:lanes with lanes:bus:forward=1 (way/71001582).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1620,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Dudenstraße: bus lane in backward direction",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1622,
+   "kind": "keyed",
+   "key": "description",
+   "text": "bus:lanes:backward=||yes on a five-lane road with cycle lanes on both sides (way/110450334).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1680,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Sickingenbrücke: cycle lane between forward lanes",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1682,
+   "kind": "keyed",
+   "key": "description",
+   "text": "cycleway:lanes:forward=no|lane|no on a bidirectional road, plus cycle lanes on both sides (way/4540254).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1726,
+   "kind": "keyed",
+   "key": "note",
+   "text": "The forward pipe rebuilds only the forward lanes; the backward lane and the left cycle lane stay (fixed in Maid 2026-11-11).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1730,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Bergstraße: cycle lane, then shared right-turn lane",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1732,
+   "kind": "keyed",
+   "key": "description",
+   "text": "cycleway:lanes=no|lane|shared_lane with lanes=2 and three turn:lanes values (way/22021211).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1801,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Open: shared_lane is drawn as a cycle lane, so one driving lane is missing.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1805,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Kaiserin-Augusta-Allee: 1+3 lanes meet 3+1 lanes",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1807,
+   "kind": "keyed",
+   "key": "description",
+   "text": "One backward and three forward lanes, the next way has three backward and one forward (way/4469836).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1839,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Tegeler Weg: four lanes to two",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1841,
+   "kind": "keyed",
+   "key": "description",
+   "text": "2+2 lanes with turn:lanes:backward=slight_right|slight_right, then 1+1 (way/4446635).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1885,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Falkenseer Chaussee: same placement, other width",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1887,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Three ways with placement=right_of:1 and lanes=3, but width 7 m and 9.5 m (way/35813431).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1935,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Open: the way line jumps although all three ways tag the same placement; bands are aligned by lane centres, not by placement.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1939,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Großer Stern: six-lane roundabout",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1941,
+   "kind": "keyed",
+   "key": "description",
+   "text": "junction=circular with lanes=6, placement=middle_of:3 and slight_right exits (way/4413638).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1992,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Am Tierpark: U-turn lane",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 1993,
+   "kind": "keyed",
+   "key": "description",
+   "text": "turn:lanes=reverse|through|through|right (way/169457592).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2042,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Schönholzer Straße: change:lanes and placement:forward",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2044,
+   "kind": "keyed",
+   "key": "description",
+   "text": "change:lanes:forward/backward, access:lanes:forward=yes|yes|no and bicycle:lanes:forward=no|no|designated (way/4764162).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2110,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Open: change:lanes (solid or dashed lane lines) is not drawn.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2114,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Teltower Damm: cycle track on one side, lane on the other",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2116,
+   "kind": "keyed",
+   "key": "description",
+   "text": "cycleway:left=lane and cycleway:right=track between a four-lane and a two-lane part (way/30148742).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2168,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Open: a cycle track is joined to a sidewalk across the seam.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2172,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Steglitzer Damm: cycle crossing with three turn values",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2174,
+   "kind": "keyed",
+   "key": "description",
+   "text": "cycleway:right=crossing and turn:lanes=none|through|right with lanes=2 (way/4617309).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2227,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Open: three driving lanes are drawn for lanes=2.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2231,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Solinger Straße: no lanes tag, lane_markings=no, width and parking",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2233,
+   "kind": "keyed",
+   "key": "description",
+   "text": "lane_markings=no, width=11 and parking on both sides, no lanes=* (way/4490370). The most common kind of residential street.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2278,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Kienhorststraße: only parking tags",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2280,
+   "kind": "keyed",
+   "key": "description",
+   "text": "No lanes, no width, no lane_markings; parking:left=lane and parking:right=on_kerb are the only carriageway tags (way/4067941). 11,000 Berlin ways.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2318,
+   "kind": "keyed",
+   "key": "note",
+   "text": "The width is a default (6 m for both directions) and is drawn as untagged.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2322,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Colbestraße: oneway, cyclists both ways, no lanes tag",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2324,
+   "kind": "keyed",
+   "key": "description",
+   "text": "oneway=yes, oneway:bicycle=no, lane_markings=no and a width, no lanes=* (way/4479174).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2371,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Open: nothing shows that cyclists may ride against the oneway.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2375,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Ohlauer Straße: cycle lanes, lanes:unmarked=2",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2377,
+   "kind": "keyed",
+   "key": "description",
+   "text": "cycleway:both=lane with width:carriageway=15 and lanes:unmarked=2, no lanes=* (way/4494998).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2427,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Open: lanes:unmarked is not read; width:carriageway includes the cycle lanes and the parking, but is used for the unmarked area alone.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2431,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Prinzregentenstraße: bicycle road",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2432,
+   "kind": "keyed",
+   "key": "description",
+   "text": "bicycle_road=yes with a width and parking, no lanes=* (way/4395584).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2473,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Open: nothing marks the street as a bicycle road.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2477,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Reichweindamm: lanes:forward and lanes:backward without lanes",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2479,
+   "kind": "keyed",
+   "key": "description",
+   "text": "lanes:forward=2 and lanes:backward=2 but no lanes=* (way/4536966); the previous way has only lane_markings=no.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2524,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Britzer Damm: turn lanes without lanes",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2526,
+   "kind": "keyed",
+   "key": "description",
+   "text": "lanes:forward=3, lanes:backward=2 and turn:lanes:forward, no lanes=* (way/4662880).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2571,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Oranienplatz: contraflow cycle lane, no lanes tag",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2573,
+   "kind": "keyed",
+   "key": "description",
+   "text": "oneway=yes with cycleway:left=lane and oneway:bicycle=no, no lanes=* (way/973566410).",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2630,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Belziger Straße: lane_markings=yes without a lane count",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2631,
+   "kind": "keyed",
+   "key": "description",
+   "text": "lane_markings=yes but no lanes=* (way/8590561); the next way is a oneway.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2667,
+   "kind": "keyed",
+   "key": "note",
+   "text": "The lanes are marked on the ground but their number is not tagged, so one area is drawn.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2671,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Seepromenade: only highway=residential",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2673,
+   "kind": "keyed",
+   "key": "description",
+   "text": "No tag describes the carriageway on the previous and the current way (way/4906390). 850 Berlin ways.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/osm-lane-diagram/src/fixtures/scenarios.ts",
+   "line": 2699,
+   "kind": "keyed",
+   "key": "note",
+   "text": "Nothing is drawn for a way without any carriageway tag: the editor shows the data, not a guess.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/module-street-imagery/src/image-keys.ts",
+   "line": 104,
+   "kind": "sentence",
+   "text": "Panoramax ${number}",
+   "reason": "product or proper name"
+  },
+  {
+   "file": "packages/module-street-imagery/src/image-field.tsx",
+   "line": 198,
+   "kind": "sentence",
+   "key": "aria-label",
+   "text": "${keyLabel(imageKey)} (${imageKey})",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/route-analysis/src/synthetic/mutate.ts",
+   "line": 313,
+   "kind": "keyed",
+   "key": "name",
+   "text": "removeWays",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/route-analysis/src/synthetic/mutate.ts",
+   "line": 317,
+   "kind": "keyed",
+   "key": "name",
+   "text": "shuffleBlock",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/route-analysis/src/synthetic/mutate.ts",
+   "line": 319,
+   "kind": "keyed",
+   "key": "name",
+   "text": "reverseWays",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/route-analysis/src/synthetic/mutate.ts",
+   "line": 324,
+   "kind": "keyed",
+   "key": "name",
+   "text": "duplicateMember",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/route-analysis/src/synthetic/mutate.ts",
+   "line": 333,
+   "kind": "keyed",
+   "key": "name",
+   "text": "unknownRole",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/route-analysis/src/synthetic/mutate.ts",
+   "line": 335,
+   "kind": "keyed",
+   "key": "name",
+   "text": "moveGuidepostFar",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/route-analysis/src/synthetic/mutate.ts",
+   "line": 339,
+   "kind": "keyed",
+   "key": "name",
+   "text": "swapStops",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/route-analysis/src/synthetic/mutate.ts",
+   "line": 341,
+   "kind": "keyed",
+   "key": "name",
+   "text": "dropGuideposts",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/route-analysis/src/synthetic/mutate.ts",
+   "line": 345,
+   "kind": "keyed",
+   "key": "name",
+   "text": "detachBranch",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/route-analysis/src/synthetic/mutate.ts",
+   "line": 346,
+   "kind": "keyed",
+   "key": "name",
+   "text": "addSubroute",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/route-analysis/src/synthetic/mutate.ts",
+   "line": 348,
+   "kind": "keyed",
+   "key": "name",
+   "text": "addAreaMember",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/route-analysis/src/synthetic/generate.ts",
+   "line": 298,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Stop ${n + 1}",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/route-analysis/src/synthetic/generate.ts",
+   "line": 300,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Stop ${n + 1}",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/route-analysis/src/synthetic/generate.ts",
+   "line": 333,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Synthetic ${options.kind} ${options.seed}",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/module-parking/src/buttons/quick-tags.ts",
+   "line": 180,
+   "kind": "sentence",
+   "text": "Maid's addition from qa-markings-obstacles-process.md, 5.2 'No parking, with reason' (O3, S5, S15)",
+   "reason": "origin documentation, only read by tests"
+  },
+  {
+   "file": "packages/module-parking/src/buttons/quick-tags.ts",
+   "line": 244,
+   "kind": "sentence",
+   "key": "origin",
+   "text": "Maid's addition from qa-markings-obstacles-process.md, 5.2 'Lane parking, one side, parallel' (S1: offer it when the carriageway is 5 to 7 m wide)",
+   "reason": "origin documentation, only read by tests"
+  },
+  {
+   "file": "packages/module-parking/src/buttons/quick-tags.ts",
+   "line": 271,
+   "kind": "sentence",
+   "text": "Maid's addition: removes every parking key of both sides. No entry of the documents.",
+   "reason": "origin documentation, only read by tests"
+  },
+  {
+   "file": "packages/module-parking/src/buttons/quick-tags.ts",
+   "line": 272,
+   "kind": "sentence",
+   "text": "Maid's addition: removes every parking key of the side; the other side keeps what it had. No entry of the documents.",
+   "reason": "origin documentation, only read by tests"
+  },
+  {
+   "file": "packages/module-parking/src/restriction/RestrictionField.tsx",
+   "line": 428,
+   "kind": "keyed",
+   "key": "placeholder",
+   "text": "Mo-Fr 08:00-18:00",
+   "reason": "technical value or example data"
+  },
+  {
+   "file": "packages/module-parking/src/validation/shared.ts",
+   "line": 19,
+   "kind": "sentence",
+   "text": "${tags.name} (${kind})",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/style/src/lens.ts",
+   "line": 241,
+   "kind": "sentence",
+   "text": "${key} is set",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/style/src/lens.ts",
+   "line": 242,
+   "kind": "sentence",
+   "text": "${key} is missing",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/traffic-sign-field/src/texts.ts",
+   "line": 32,
+   "kind": "sentence",
+   "key": "addPlaceholder",
+   "text": "Add sign…",
+   "reason": "English defaults of a host-agnostic package; Maid passes its own texts"
+  },
+  {
+   "file": "packages/traffic-sign-field/src/texts.ts",
+   "line": 33,
+   "kind": "sentence",
+   "key": "searchLabel",
+   "text": "Search traffic signs",
+   "reason": "English defaults of a host-agnostic package; Maid passes its own texts"
+  },
+  {
+   "file": "packages/traffic-sign-field/src/texts.ts",
+   "line": 34,
+   "kind": "sentence",
+   "key": "noResults",
+   "text": "No sign matches. Press Enter to add the text as it is.",
+   "reason": "English defaults of a host-agnostic package; Maid passes its own texts"
+  },
+  {
+   "file": "packages/traffic-sign-field/src/texts.ts",
+   "line": 35,
+   "kind": "sentence",
+   "text": "${count} more, keep typing to narrow down",
+   "reason": "English defaults of a host-agnostic package; Maid passes its own texts"
+  },
+  {
+   "file": "packages/traffic-sign-field/src/texts.ts",
+   "line": 36,
+   "kind": "sentence",
+   "key": "noSign",
+   "text": "No sign",
+   "reason": "English defaults of a host-agnostic package; Maid passes its own texts"
+  },
+  {
+   "file": "packages/traffic-sign-field/src/texts.ts",
+   "line": 37,
+   "kind": "sentence",
+   "key": "unknownSign",
+   "text": "Unknown sign",
+   "reason": "English defaults of a host-agnostic package; Maid passes its own texts"
+  },
+  {
+   "file": "packages/traffic-sign-field/src/texts.ts",
+   "line": 38,
+   "kind": "sentence",
+   "key": "moveUp",
+   "text": "Move up",
+   "reason": "English defaults of a host-agnostic package; Maid passes its own texts"
+  },
+  {
+   "file": "packages/traffic-sign-field/src/texts.ts",
+   "line": 39,
+   "kind": "sentence",
+   "key": "moveDown",
+   "text": "Move down",
+   "reason": "English defaults of a host-agnostic package; Maid passes its own texts"
+  },
+  {
+   "file": "packages/traffic-sign-field/src/texts.ts",
+   "line": 40,
+   "kind": "sentence",
+   "text": "Moved to position ${position} of ${total}",
+   "reason": "English defaults of a host-agnostic package; Maid passes its own texts"
+  },
+  {
+   "file": "packages/traffic-sign-field/src/texts.ts",
+   "line": 42,
+   "kind": "sentence",
+   "text": "Remove ${sign}",
+   "reason": "English defaults of a host-agnostic package; Maid passes its own texts"
+  },
+  {
+   "file": "packages/traffic-sign-field/src/texts.ts",
+   "line": 43,
+   "kind": "sentence",
+   "key": "loading",
+   "text": "Loading signs…",
+   "reason": "English defaults of a host-agnostic package; Maid passes its own texts"
+  },
+  {
+   "file": "packages/traffic-sign-field/src/texts.ts",
+   "line": 44,
+   "kind": "sentence",
+   "key": "mixed",
+   "text": "Multiple values",
+   "reason": "English defaults of a host-agnostic package; Maid passes its own texts"
+  },
+  {
+   "file": "packages/module-way-table/src/WayTableBar.tsx",
+   "line": 20,
+   "kind": "sentence",
+   "text": "${BUTTON} border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/module-way-table/src/WayTableBar.tsx",
+   "line": 21,
+   "kind": "sentence",
+   "text": "${BUTTON} border-blue-600 bg-blue-600 text-white dark:border-blue-500 dark:bg-blue-600",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/module-way-table/src/cell-tone.ts",
+   "line": 22,
+   "kind": "keyed",
+   "key": "text",
+   "text": "text-zinc-950 dark:text-white",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/module-way-table/src/cell-tone.ts",
+   "line": 26,
+   "kind": "keyed",
+   "key": "text",
+   "text": "text-zinc-950 dark:text-white",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/module-way-table/src/cell-tone.ts",
+   "line": 29,
+   "kind": "keyed",
+   "key": "text",
+   "text": "text-amber-900 dark:text-amber-200",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/module-way-table/src/cell-tone.ts",
+   "line": 35,
+   "kind": "keyed",
+   "key": "text",
+   "text": "text-emerald-900 dark:text-emerald-200",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/module-way-table/src/cell-tone.ts",
+   "line": 41,
+   "kind": "keyed",
+   "key": "text",
+   "text": "text-red-800 dark:text-red-300",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/module-way-table/src/cell-tone.ts",
+   "line": 45,
+   "kind": "keyed",
+   "key": "text",
+   "text": "text-zinc-400 dark:text-zinc-500",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/module-levels/src/look.ts",
+   "line": 9,
+   "kind": "sentence",
+   "text": "${BUTTON} ${pressed ? ROW_CURRENT : 'bg-white hover:bg-zinc-50 dark:bg-zinc-800 dark:hover:bg-zinc-700'}",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/operations/src/merge-details.ts",
+   "line": 88,
+   "kind": "sentence",
+   "key": "label",
+   "text": "${name} (${relation.id})",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-tasks/src/TaskContent.tsx",
+   "line": 554,
+   "kind": "sentence",
+   "text": "${chip} font-mono text-zinc-600 dark:text-zinc-300",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/module-tasks/src/links.ts",
+   "line": 22,
+   "kind": "sentence",
+   "text": "${element[1]} ${element[2]}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-tasks/src/links.ts",
+   "line": 26,
+   "kind": "keyed",
+   "key": "label",
+   "text": "OSM Wiki",
+   "reason": "product or proper name"
+  },
+  {
+   "file": "packages/module-tasks/src/test-support.ts",
+   "line": 11,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Test list",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/module-tasks/src/test-support.ts",
+   "line": 17,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Task ${spec.id}",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/module-tasks/src/test-support.ts",
+   "line": 18,
+   "kind": "keyed",
+   "key": "description",
+   "text": "Check **this**.",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/module-tasks/src/test-support.ts",
+   "line": 23,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Fix it",
+   "reason": "test fixture or dev harness, not shown in the app"
+  },
+  {
+   "file": "packages/module-reroute/src/operation.ts",
+   "line": 38,
+   "kind": "sentence",
+   "text": "${name} (${ref})",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-imagery/src/oam-rows.ts",
+   "line": 42,
+   "kind": "sentence",
+   "text": "${cm < 10 ? Math.round(cm * 10) / 10 : Math.round(cm)} cm/px",
+   "reason": "number with a unit"
+  },
+  {
+   "file": "packages/module-imagery/src/oam-rows.ts",
+   "line": 44,
+   "kind": "sentence",
+   "text": "${Math.round(gsd * 10) / 10} m/px",
+   "reason": "number with a unit"
+  },
+  {
+   "file": "packages/module-imagery/src/oam-rows.ts",
+   "line": 50,
+   "kind": "sentence",
+   "text": "${Math.round(squareMeters).toLocaleString('en')} m²",
+   "reason": "number with a unit"
+  },
+  {
+   "file": "packages/module-imagery/src/oam-rows.ts",
+   "line": 51,
+   "kind": "sentence",
+   "text": "${(Math.round(squareMeters / 100_000) / 10).toLocaleString('en')} km²",
+   "reason": "number with a unit"
+  },
+  {
+   "file": "packages/module-imagery/src/oam-rows.ts",
+   "line": 91,
+   "kind": "sentence",
+   "text": "${row.name} ${row.provider ?? ''} ${row.date ?? ''} OpenAerialMap",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-imagery/src/helpers.ts",
+   "line": 216,
+   "kind": "sentence",
+   "text": "${item.name} ${categoryLabel(item.category) ?? ''}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-imagery/src/custom.ts",
+   "line": 230,
+   "kind": "sentence",
+   "text": "Custom (${redactTemplate(template)} )",
+   "reason": "technical value or example data"
+  },
+  {
+   "file": "packages/model/src/schema/Ruleset.ts",
+   "line": 218,
+   "kind": "sentence",
+   "text": "${this.include.length} include",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/model/src/schema/Ruleset.ts",
+   "line": 220,
+   "kind": "sentence",
+   "text": "${this.exclude.length} exclude",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/module-shapes/src/room/RoomOnMap.tsx",
+   "line": 65,
+   "kind": "sentence",
+   "text": "Open Sans Semibold",
+   "reason": "font name"
+  },
+  {
+   "file": "packages/module-shapes/src/messages.ts",
+   "line": 24,
+   "kind": "sentence",
+   "text": "${number} m",
+   "reason": "number with a unit"
+  },
+  {
+   "file": "packages/module-shapes/src/rectangle/RectangleOnMap.tsx",
+   "line": 47,
+   "kind": "sentence",
+   "text": "Open Sans Semibold",
+   "reason": "font name"
+  },
+  {
+   "file": "packages/module-shapes/src/extrude/ExtrudeOnMap.tsx",
+   "line": 62,
+   "kind": "sentence",
+   "text": "Open Sans Semibold",
+   "reason": "font name"
+  },
+  {
+   "file": "packages/module-shapes/src/resize/ResizeOnMap.tsx",
+   "line": 72,
+   "kind": "sentence",
+   "text": "Open Sans Semibold",
+   "reason": "font name"
+  },
+  {
+   "file": "packages/module-shapes/src/resize/resize.ts",
+   "line": 61,
+   "kind": "sentence",
+   "text": "${graph.key} ${ids.join(',')}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-data-layers/src/Panel.tsx",
+   "line": 346,
+   "kind": "keyed",
+   "key": "placeholder",
+   "text": "buildings, roads",
+   "reason": "technical value or example data"
+  },
+  {
+   "file": "packages/presets/src/presets.ts",
+   "line": 55,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Point",
+   "reason": "generic preset seeds replaced by the translated schema presets"
+  },
+  {
+   "file": "packages/presets/src/presets.ts",
+   "line": 56,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Line",
+   "reason": "generic preset seeds replaced by the translated schema presets"
+  },
+  {
+   "file": "packages/presets/src/presets.ts",
+   "line": 57,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Area",
+   "reason": "generic preset seeds replaced by the translated schema presets"
+  },
+  {
+   "file": "packages/presets/src/presets.ts",
+   "line": 58,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Relation",
+   "reason": "generic preset seeds replaced by the translated schema presets"
+  },
+  {
+   "file": "packages/presets/src/changes.ts",
+   "line": 250,
+   "kind": "sentence",
+   "text": "${problems.length} problems",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/presets/src/changes.ts",
+   "line": 379,
+   "kind": "sentence",
+   "text": "${setKey} cannot be combined with ${addKey} or ${removeKey}",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/module-maproulette/src/Panel.tsx",
+   "line": 62,
+   "kind": "jsx-text",
+   "text": "MapRoulette",
+   "reason": "product or proper name"
+  },
+  {
+   "file": "packages/module-maproulette/src/Panel.tsx",
+   "line": 256,
+   "kind": "sentence",
+   "text": "${Math.round(metres)} m",
+   "reason": "number with a unit"
+  },
+  {
+   "file": "packages/module-maproulette/src/Panel.tsx",
+   "line": 256,
+   "kind": "sentence",
+   "text": "${(metres / 1000).toFixed(1)} km",
+   "reason": "number with a unit"
+  },
+  {
+   "file": "packages/module-surface/src/field.tsx",
+   "line": 62,
+   "kind": "sentence",
+   "text": "${TILE} cursor-pointer hover:border-zinc-950/20 enabled:hover:bg-zinc-50 dark:hover:border-white/20 dark:enabled:hover:bg-zinc-900",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/module-lanes/src/diagram/turn-arrows.ts",
+   "line": 61,
+   "kind": "sentence",
+   "text": "M${r(a.x)} ${r(a.y)}L${r(tip.x)} ${r(tip.y)}L${r(b.x)} ${r(b.y)}",
+   "reason": "SVG path data"
+  },
+  {
+   "file": "packages/module-lanes/src/LanesSection.tsx",
+   "line": 253,
+   "kind": "sentence",
+   "text": "${DIRECTION_ARROW[column.direction]} ${column.index + 1}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-lanes/src/LanesSection.tsx",
+   "line": 421,
+   "kind": "sentence",
+   "text": "${DIRECTION_ARROW[direction]} ${index + 1}, ${directionLabel(direction, oneway)}",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-lanes/src/rules/value-rules.ts",
+   "line": 73,
+   "kind": "sentence",
+   "text": "${tags.name} (${kind})",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-lanes/src/rules/lane-rules.ts",
+   "line": 27,
+   "kind": "sentence",
+   "text": "${tags.name} (${kind})",
+   "reason": "joins data values (names, ids, tags) without words"
+  },
+  {
+   "file": "packages/module-tilda/src/TildaSection.tsx",
+   "line": 109,
+   "kind": "keyed",
+   "key": "info",
+   "text": "text-blue-600 dark:text-blue-400",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/module-osmchange/src/load.ts",
+   "line": 268,
+   "kind": "sentence",
+   "text": "HTTP ${status}",
+   "reason": "technical value or example data"
+  },
+  {
+   "file": "packages/maproulette/src/status.ts",
+   "line": 21,
+   "kind": "sentence",
+   "key": "2",
+   "text": "False positive",
+   "reason": "not shown (module-maproulette translates by status code) / comment sent to MapRoulette"
+  },
+  {
+   "file": "packages/maproulette/src/status.ts",
+   "line": 24,
+   "kind": "sentence",
+   "key": "5",
+   "text": "Already fixed",
+   "reason": "not shown (module-maproulette translates by status code) / comment sent to MapRoulette"
+  },
+  {
+   "file": "packages/maproulette/src/status.ts",
+   "line": 25,
+   "kind": "sentence",
+   "key": "6",
+   "text": "Too hard",
+   "reason": "not shown (module-maproulette translates by status code) / comment sent to MapRoulette"
+  },
+  {
+   "file": "packages/maproulette/src/client.ts",
+   "line": 53,
+   "kind": "sentence",
+   "key": "Authorization",
+   "text": "Bearer ${token}",
+   "reason": "HTTP header"
+  },
+  {
+   "file": "packages/osm-lanes/src/validate.ts",
+   "line": 46,
+   "kind": "keyed",
+   "key": "message",
+   "text": "lanes=${model.lanesTotal} but forward+backward+both_ways=${directionalSum}",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/osm-lanes/src/validate.ts",
+   "line": 64,
+   "kind": "keyed",
+   "key": "message",
+   "text": "lanes:${direction}=${declared} but ${dirSlots.length} pipe slot(s)",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/osm-lanes/src/validate.ts",
+   "line": 91,
+   "kind": "keyed",
+   "key": "message",
+   "text": "${reference.name} (${reference.length}) and ${other.name} (${other.length}) differ for ${direction}",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/osm-lanes/src/validate.ts",
+   "line": 111,
+   "kind": "keyed",
+   "key": "message",
+   "text": "bicycle lanes appear in :lanes pipes but are excluded from lanes=* count (common DE/EU pattern)",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/osm-lanes/src/validate.ts",
+   "line": 131,
+   "kind": "keyed",
+   "key": "message",
+   "text": "${key}=${placement} references lane ${idx} but ${direction} has ${maxIdx} slot(s)",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/osm-lanes/src/width-reconciliation.ts",
+   "line": 234,
+   "kind": "keyed",
+   "key": "message",
+   "text": "${reference.name} pipe count (${reference.length}) ≠ ${mismatch.name} (${mismatch.length})",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/osm-lanes/src/width-reconciliation.ts",
+   "line": 263,
+   "kind": "keyed",
+   "key": "message",
+   "text": "lane_markings=no: prefer tagging width or est_width (do not invent lanes from metres)",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/osm-lanes/src/width-reconciliation.ts",
+   "line": 270,
+   "kind": "keyed",
+   "key": "message",
+   "text": "Σ width:lanes + parking + buffer (${partsSum} m) exceeds ${widthSource}=${widthM}",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/osm-lanes/src/width-reconciliation.ts",
+   "line": 271,
+   "kind": "keyed",
+   "key": "detail",
+   "text": "parts=${partsSum}, width=${widthM}",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/osm-lanes/src/width-reconciliation.ts",
+   "line": 278,
+   "kind": "keyed",
+   "key": "message",
+   "text": "Residual ${residualM.toFixed(2)} m is larger than paint estimate (${paintEstimateM} m) + plausible gutter (${PLAUSIBLE_GUTTER_M} m)",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/osm-lanes/src/width-reconciliation.ts",
+   "line": 279,
+   "kind": "keyed",
+   "key": "detail",
+   "text": "residual=${residualM}, paintEstimate=${paintEstimateM}",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/osm-lanes/src/width-reconciliation.ts",
+   "line": 294,
+   "kind": "keyed",
+   "key": "message",
+   "text": "Bike strip appears both in width:lanes and as cycleway:*:width — pick one primary for sum checks",
+   "reason": "developer error or diagnostic, not shown (tasks: file-author errors of the tasks-check CLI)"
+  },
+  {
+   "file": "packages/module-turn-restrictions/src/fixtures.ts",
+   "line": 24,
+   "kind": "keyed",
+   "key": "name",
+   "text": "North",
+   "reason": "test fixture"
+  },
+  {
+   "file": "packages/module-turn-restrictions/src/fixtures.ts",
+   "line": 29,
+   "kind": "keyed",
+   "key": "name",
+   "text": "East",
+   "reason": "test fixture"
+  },
+  {
+   "file": "packages/module-turn-restrictions/src/fixtures.ts",
+   "line": 34,
+   "kind": "sentence",
+   "key": "ref",
+   "text": "S 1",
+   "reason": "test fixture"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 174,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Past/Future Features",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 184,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Address Points",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 193,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Building Parts",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 202,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Indoor Features",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 211,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Pistes",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 220,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Aerial Features",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 229,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Power Features",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 238,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Water Features",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 251,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Traffic Roads",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 260,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Service Roads",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 269,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Paths",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 284,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Street Areas",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 302,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Rail Features",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 322,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Buildings",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 331,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Boundaries",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 376,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Landuse Features",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 431,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Shops and Businesses",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 448,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Other Points",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/filters/src/default.ts",
+   "line": 458,
+   "kind": "keyed",
+   "key": "label",
+   "text": "Other Features",
+   "reason": "fallback label: the UI shows ui_filter_name_<id> (packages/ui filterLabel)"
+  },
+  {
+   "file": "packages/ui/src/Toast.tsx",
+   "line": 209,
+   "kind": "keyed",
+   "key": "title",
+   "text": "leading-snug [overflow-wrap:anywhere]",
+   "reason": "CSS classes"
+  },
+  {
+   "file": "packages/shell/src/components/reference.ts",
+   "line": 178,
+   "kind": "keyed",
+   "key": "title",
+   "text": "Special:Redirect/file/${file}",
+   "reason": "wiki file name parameter"
+  },
+  {
+   "file": "packages/shell/src/shell.ts",
+   "line": 184,
+   "kind": "keyed",
+   "key": "name",
+   "text": "Maid",
+   "reason": "default brand: product name; the detail is shown as brand_detail_<app>"
+  },
+  {
+   "file": "packages/shell/src/shell.ts",
+   "line": 184,
+   "kind": "keyed",
+   "key": "detail",
+   "text": "MapLibre iD Editor",
+   "reason": "default brand: product name; the detail is shown as brand_detail_<app>"
+  },
+  {
+   "file": "packages/shell/src/modules/route-overview/overview-logic.ts",
+   "line": 30,
+   "kind": "keyed",
+   "key": "title",
+   "text": "${base}_title",
+   "reason": "message key names"
+  },
+  {
+   "file": "packages/shell/src/modules/route-overview/overview-logic.ts",
+   "line": 30,
+   "kind": "keyed",
+   "key": "text",
+   "text": "${base}_text",
+   "reason": "message key names"
+  },
+  {
+   "file": "packages/module-parking/src/presets/presets.ts",
+   "line": 120,
+   "kind": "sentence",
+   "text": "Parkplatz Behinderte",
+   "reason": "preset search terms (deliberately German)"
+  },
+  {
+   "file": "packages/module-parking/src/presets/presets.ts",
+   "line": 144,
+   "kind": "sentence",
+   "text": "Einfahrt Tiefgarage",
+   "reason": "preset search terms (deliberately German)"
+  },
+  {
+   "file": "packages/module-parking/src/presets/presets.ts",
+   "line": 162,
+   "kind": "sentence",
+   "text": "Hindernis im Parkbereich",
+   "reason": "preset search terms (deliberately German)"
+  },
+  {
+   "file": "packages/module-tasks/src/TaskContent.tsx",
+   "line": 79,
+   "kind": "keyed",
+   "key": "title",
+   "text": "${label}\\n${link}",
+   "reason": "data label and link of a task file"
+  },
+  {
+   "file": "packages/module-reroute/src/preview-shapes.ts",
+   "line": 78,
+   "kind": "keyed",
+   "key": "name",
+   "text": "via-${index}",
+   "reason": "internal id"
+  }
+ ]
+}
