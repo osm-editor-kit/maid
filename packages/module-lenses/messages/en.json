@@ -62,5 +62,8 @@
   "lenses_file_id_means_none": "{path}: \"{id}\" means no lens in a link",
   "lenses_file_id_built_in": "{path}: \"{id}\" is a built-in lens",
   "lenses_file_id_twice": "{path}: \"{id}\" is used twice in the file",
-  "lenses_file_and_more": "and {count} more"
+  "lenses_file_and_more": "and {count} more",
+  "lens_match_is_set": "{key} is set",
+  "lens_match_is_missing": "{key} is missing",
+  "lens_match_every": "every feature"
 }

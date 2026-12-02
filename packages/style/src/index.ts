@@ -17,6 +17,7 @@ export {
   type LensLegend,
   type LensLegendEntry,
   type LensMatchValue,
+  type MatchTexts,
   type LensRule,
   type LensStyle,
 } from './lens'

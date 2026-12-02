@@ -156,4 +156,16 @@ describe('colours', () => {
     expect(describeMatch({ surface: false, lit: true })).toBe('surface is missing, lit is set')
     expect(describeMatch({})).toBe('every feature')
   })
+
+  test('describeMatch says the words of the texts it is given', () => {
+    const german = {
+      isSet: (key: string) => `${key} ist gesetzt`,
+      isMissing: (key: string) => `${key} fehlt`,
+      every: () => 'alle Objekte',
+    }
+    expect(describeMatch({ surface: false, lit: true, access: 'no' }, german)).toBe(
+      'surface fehlt, lit ist gesetzt, access: no',
+    )
+    expect(describeMatch({}, german)).toBe('alle Objekte')
+  })
 })

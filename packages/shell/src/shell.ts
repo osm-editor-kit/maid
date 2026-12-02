@@ -10,6 +10,7 @@ import {
   type SuggestedFavourite,
 } from '@osm-editor-kit/maid-ui'
 import { createAuth } from './auth'
+import { localizedBrand } from './brand'
 import { DEPLOYED, DEV_API, OSM_API, readConfig, type Config } from './config'
 import { watchFavourites } from './favourites'
 import { createShellJournal } from './journal'
@@ -24,7 +25,10 @@ export const BETA_URL = 'https://github.com/osm-editor-kit/maid/issues/9'
 export type AppBrand = {
   /** The short name, for example "Maid Parking": the tab's title and the changeset's `created_by` */
   name: string
-  /** The long name, for example "Street-side parking editor": under the name on hover */
+  /**
+   * The long name, for example "Street-side parking": under the name on hover. In English; the apps of this repository
+   * have it in every language, by their `id` (brand.ts, texts `brand_detail_*` in packages/i18n).
+   */
   detail?: string
   /** URL of the logo (300 x 285), shown at the top left */
   logo?: string
@@ -177,7 +181,7 @@ export function createShell(app: AppConfig) {
 
   return {
     id,
-    brand: app.brand ?? { name: 'Maid', detail: 'MapLibre iD Editor' },
+    brand: localizedBrand(id, app.brand ?? { name: 'Maid', detail: 'MapLibre iD Editor' }),
     beta: app.beta === false ? undefined : (app.beta ?? BETA_URL),
     version: app.version,
     config,

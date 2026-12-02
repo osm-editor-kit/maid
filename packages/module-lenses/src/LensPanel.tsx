@@ -15,6 +15,15 @@ import {
 } from './lens-store.ts'
 import { m } from './messages.ts'
 
+/** The words of a legend line without a label of its own, in the app's language */
+function matchTexts() {
+  return {
+    isSet: (key: string) => m.lens_match_is_set({ key }),
+    isMissing: (key: string) => m.lens_match_is_missing({ key }),
+    every: () => m.lens_match_every(),
+  }
+}
+
 /** What the legend says of everything the rules do not match, read when it is shown */
 function restText(rest: 'dim' | 'normal' | 'hide') {
   if (rest === 'normal') return m.lenses_rest_normal()
@@ -166,7 +175,9 @@ export function LensPanel({ engine }: { engine: MaidEngine }) {
                     className="inline-block h-2.5 w-5 shrink-0 rounded-sm bg-zinc-300 dark:bg-zinc-600"
                     style={rule.color ? { backgroundColor: rule.color } : undefined}
                   />
-                  <span className="min-w-0">{rule.label ?? describeMatch(rule.match)}</span>
+                  <span className="min-w-0">
+                    {rule.label ?? describeMatch(rule.match, matchTexts())}
+                  </span>
                 </li>
               ))}
             </ul>

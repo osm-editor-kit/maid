@@ -1,5 +1,6 @@
 import { EyeSlashIcon, PencilIcon, XMarkIcon } from '@heroicons/react/16/solid'
 import { m } from '@osm-editor-kit/maid-i18n'
+import { filterLabel } from '@osm-editor-kit/maid-ui'
 import { useEffect, useRef, useState } from 'react'
 import { closeLockedBubble, useLockedBubble } from '../locked-bubble'
 import { useSelection } from '../selection'
@@ -71,7 +72,7 @@ export function LockedBubble() {
   const tags = Object.entries(entity.tags).sort(([a], [b]) => a.localeCompare(b))
   const shown = showAll ? tags : tags.slice(0, TAGS_SHOWN)
   const title = entity.tags.name ?? entity.preset?.name ?? geometryLabel(entity.geometry)
-  const filterName = filter?.label ?? ''
+  const filterName = filter ? filterLabel(filter) : ''
 
   return (
     <div

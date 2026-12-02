@@ -3,6 +3,7 @@
  * the rows with no side, the headline of each group and the copy of its rows. The rows with no side come first, with
  * the empty row; each group follows under a tinted headline that names it and the two sides.
  */
+import { m } from '@osm-editor-kit/maid-i18n'
 import { useEffect, useState, type ReactNode, type RefObject } from 'react'
 import type { Combined } from '../../inspector/fields/shared.ts'
 import { SidePiece } from '../../inspector/fields/SidedField.tsx'
@@ -47,7 +48,7 @@ function renderPattern(text: string, short: ReadonlySet<string>): ReactNode | un
             : before.slice(at)}
         </span>
       )}
-      <i className="text-violet-600 dark:text-violet-400">side</i>
+      <i className="text-violet-600 dark:text-violet-400">{m.ui_tags_side()}</i>
       {after}
     </>
   )

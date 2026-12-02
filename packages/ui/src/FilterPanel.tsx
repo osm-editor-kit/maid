@@ -1,7 +1,8 @@
 import { EyeSlashIcon, PencilIcon } from '@heroicons/react/16/solid'
 import type { Filter, FilterState } from '@osm-editor-kit/maid-filters'
-import { m } from '@osm-editor-kit/maid-i18n'
+import { getLocale, m } from '@osm-editor-kit/maid-i18n'
 import { twJoin } from 'tailwind-merge'
+import { filterLabel } from './filter-label.ts'
 import { PencilSlashIcon } from './PencilSlashIcon.tsx'
 import { SegmentedControl } from './Toolbar.tsx'
 
@@ -65,7 +66,7 @@ export function FilterPanel(props: {
             // the switch first, so the switches of a column line up and each row reads as one group
             <li key={filter.id} className="flex break-inside-avoid items-center gap-3 py-1.5">
               <SegmentedControl
-                label={m.ui_filter_switch_label({ filter: filter.label })}
+                label={m.ui_filter_switch_label({ filter: filterLabel(filter) })}
                 options={stateChoices}
                 value={state}
                 onSelect={(next) => onChange(filter.id, next)}
@@ -79,7 +80,7 @@ export function FilterPanel(props: {
                     : 'text-zinc-950 dark:text-white',
                 )}
               >
-                {filter.label}
+                {filterLabel(filter)}
               </span>
               {changed ? (
                 <span
@@ -91,7 +92,7 @@ export function FilterPanel(props: {
               ) : null}
               {count !== undefined ? (
                 <span className="ml-auto shrink-0 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
-                  {count.toLocaleString('en')}
+                  {count.toLocaleString(getLocale())}
                 </span>
               ) : null}
             </li>

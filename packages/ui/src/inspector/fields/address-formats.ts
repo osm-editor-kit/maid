@@ -1,6 +1,7 @@
 // Ported from iD data/address_formats.json (ISC, © iD contributors), at commit 0194f3926; the hk and mo layouts
 // from commit 2fc990a94 (territory-aware address hints).
-// The placeholders are id-tagging-schema's English strings for fields.address (ISC, © iD contributors).
+// The placeholders are id-tagging-schema's strings for fields.address (ISC, © iD contributors), in packages/i18n.
+import { m } from '@osm-editor-kit/maid-i18n'
 
 /**
  * One layout of the address field. `format` is the rows of input names; `street+place` is one
@@ -273,42 +274,117 @@ export const ADDRESS_FORMATS: readonly AddressFormat[] = [
   },
 ]
 
-/** The input placeholders by name; `name!cc` is the variant for a country (iD's placeholders.<key>!<cc>). */
+/**
+ * The input placeholders by name; `name!cc` is the variant for a country (iD's placeholders.<key>!<cc>). Getters, so a
+ * text is read when it is looked up, in the language of the page (the texts are in packages/i18n, from the tagging schema).
+ */
 export const ADDRESS_PLACEHOLDERS: Readonly<Record<string, string>> = {
-  block_number: 'Block Number',
-  'block_number!jp': 'Block No.',
-  city: 'City',
-  'city!cn': 'City/Prefecture/League',
-  'city!jp': 'City/Town/Village/Tokyo Special Ward',
-  'city!vn': 'City/Town',
-  conscriptionnumber: '123',
-  country: 'Country',
-  county: 'County',
-  'county!jp': 'District',
-  district: 'District',
-  'district!cn': 'District/County/Banner',
-  'district!vn': 'Arrondissement/Town/District',
-  door: 'Door Number',
-  floor: 'Floor',
-  hamlet: 'Hamlet',
-  housename: 'Housename',
-  housenumber: '123',
-  'housenumber!jp': 'Building No./Lot No.',
-  neighbourhood: 'Neighborhood',
-  'neighbourhood!jp': 'Machi/Chōme/Aza/Koaza',
-  place: 'Place',
-  postcode: 'Postcode',
-  province: 'Province',
-  'province!cn': 'Province/Municipality/AR/SAR',
-  'province!jp': 'Prefecture',
-  quarter: 'Quarter',
-  'quarter!jp': 'Ōaza',
-  state: 'State',
-  street: 'Street',
-  subdistrict: 'Subdistrict',
-  'subdistrict!vn': 'Ward/Commune/Townlet',
-  suburb: 'Suburb',
-  'suburb!jp': 'Ward (政令市)',
-  town: 'Town',
-  unit: 'Unit',
+  get block_number() {
+    return m.ui_address_placeholder_block_number()
+  },
+  get 'block_number!jp'() {
+    return m.ui_address_placeholder_block_number_jp()
+  },
+  get city() {
+    return m.ui_address_placeholder_city()
+  },
+  get 'city!cn'() {
+    return m.ui_address_placeholder_city_cn()
+  },
+  get 'city!jp'() {
+    return m.ui_address_placeholder_city_jp()
+  },
+  get 'city!vn'() {
+    return m.ui_address_placeholder_city_vn()
+  },
+  get conscriptionnumber() {
+    return m.ui_address_placeholder_conscriptionnumber()
+  },
+  get country() {
+    return m.ui_address_placeholder_country()
+  },
+  get county() {
+    return m.ui_address_placeholder_county()
+  },
+  get 'county!jp'() {
+    return m.ui_address_placeholder_county_jp()
+  },
+  get district() {
+    return m.ui_address_placeholder_district()
+  },
+  get 'district!cn'() {
+    return m.ui_address_placeholder_district_cn()
+  },
+  get 'district!vn'() {
+    return m.ui_address_placeholder_district_vn()
+  },
+  get door() {
+    return m.ui_address_placeholder_door()
+  },
+  get floor() {
+    return m.ui_address_placeholder_floor()
+  },
+  get hamlet() {
+    return m.ui_address_placeholder_hamlet()
+  },
+  get housename() {
+    return m.ui_address_placeholder_housename()
+  },
+  get housenumber() {
+    return m.ui_address_placeholder_housenumber()
+  },
+  get 'housenumber!jp'() {
+    return m.ui_address_placeholder_housenumber_jp()
+  },
+  get neighbourhood() {
+    return m.ui_address_placeholder_neighbourhood()
+  },
+  get 'neighbourhood!jp'() {
+    return m.ui_address_placeholder_neighbourhood_jp()
+  },
+  get place() {
+    return m.ui_address_placeholder_place()
+  },
+  get postcode() {
+    return m.ui_address_placeholder_postcode()
+  },
+  get province() {
+    return m.ui_address_placeholder_province()
+  },
+  get 'province!cn'() {
+    return m.ui_address_placeholder_province_cn()
+  },
+  get 'province!jp'() {
+    return m.ui_address_placeholder_province_jp()
+  },
+  get quarter() {
+    return m.ui_address_placeholder_quarter()
+  },
+  get 'quarter!jp'() {
+    return m.ui_address_placeholder_quarter_jp()
+  },
+  get state() {
+    return m.ui_address_placeholder_state()
+  },
+  get street() {
+    return m.ui_address_placeholder_street()
+  },
+  get subdistrict() {
+    return m.ui_address_placeholder_subdistrict()
+  },
+  get 'subdistrict!vn'() {
+    return m.ui_address_placeholder_subdistrict_vn()
+  },
+  get suburb() {
+    return m.ui_address_placeholder_suburb()
+  },
+  get 'suburb!jp'() {
+    return m.ui_address_placeholder_suburb_jp()
+  },
+  get town() {
+    return m.ui_address_placeholder_town()
+  },
+  get unit() {
+    return m.ui_address_placeholder_unit()
+  },
 }

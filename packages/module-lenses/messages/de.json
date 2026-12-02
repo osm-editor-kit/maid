@@ -62,5 +62,8 @@
   "lenses_file_id_means_none": "{path}: \"{id}\" bedeutet in einem Link keine Linse",
   "lenses_file_id_built_in": "{path}: \"{id}\" ist eine eingebaute Linse",
   "lenses_file_id_twice": "{path}: \"{id}\" kommt in der Datei zweimal vor",
-  "lenses_file_and_more": "und {count} weitere"
+  "lenses_file_and_more": "und {count} weitere",
+  "lens_match_is_set": "{key} ist gesetzt",
+  "lens_match_is_missing": "{key} fehlt",
+  "lens_match_every": "alle Objekte"
 }

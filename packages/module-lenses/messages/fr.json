@@ -62,5 +62,8 @@
   "lenses_file_id_means_none": "{path} : « {id} » signifie aucune lentille dans un lien",
   "lenses_file_id_built_in": "{path} : « {id} » est une lentille intégrée",
   "lenses_file_id_twice": "{path} : « {id} » est utilisé deux fois dans le fichier",
-  "lenses_file_and_more": "et {count} de plus"
+  "lenses_file_and_more": "et {count} de plus",
+  "lens_match_is_set": "{key} est renseigné",
+  "lens_match_is_missing": "{key} est absent",
+  "lens_match_every": "tous les éléments"
 }

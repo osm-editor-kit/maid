@@ -28,6 +28,7 @@ export {
   type ReferenceLoader,
 } from './InfoPopover.tsx'
 export { FilterPanel } from './FilterPanel.tsx'
+export { filterLabel } from './filter-label.ts'
 export { MapDisplayChoice } from './MapDisplayChoice.tsx'
 export { chooseDisplay } from './display.ts'
 export { FadeSlideIn, UI_SPRING } from './motion.tsx'

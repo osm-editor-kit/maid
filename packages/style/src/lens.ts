@@ -230,13 +230,32 @@ export function lensFill(style: LensStyle, fill: string | undefined) {
   return scaleAlpha(fill, style.opacity)
 }
 
-/** One line of text for a match, for the legend: `surface: asphalt, concrete`, `surface is missing` */
-export function describeMatch(match: Record<string, LensMatchValue>) {
+/** The words of a legend line: the style package has no texts of its own, so the caller passes them in its language */
+export type MatchTexts = {
+  isSet(key: string): string
+  isMissing(key: string): string
+  every(): string
+}
+
+const ENGLISH_MATCH_TEXTS: MatchTexts = {
+  isSet: (key) => `${key} is set`,
+  isMissing: (key) => `${key} is missing`,
+  every: () => 'every feature',
+}
+
+/**
+ * One line of text for a match, for the legend: `surface: asphalt, concrete`, `surface is missing`.
+ * `texts` says "is set", "is missing" and "every feature" in the language of the page; English without them.
+ */
+export function describeMatch(
+  match: Record<string, LensMatchValue>,
+  texts: MatchTexts = ENGLISH_MATCH_TEXTS,
+) {
   const parts = Object.entries(match).map(([key, value]) => {
-    if (value === true) return `${key} is set`
-    if (value === false) return `${key} is missing`
+    if (value === true) return texts.isSet(key)
+    if (value === false) return texts.isMissing(key)
     if (typeof value === 'string') return `${key}: ${value}`
     return `${key}: ${value.join(', ')}`
   })
-  return parts.length > 0 ? parts.join(', ') : 'every feature'
+  return parts.length > 0 ? parts.join(', ') : texts.every()
 }

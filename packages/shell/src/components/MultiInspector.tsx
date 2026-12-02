@@ -193,7 +193,11 @@ export function MultiInspector({
                   </li>
                 )
               })}
-              {more > 0 && <li className="px-2 py-1 text-xs text-zinc-500">and {more} more</li>}
+              {more > 0 && (
+                <li className="px-2 py-1 text-xs text-zinc-500">
+                  {m.shell_multi_more({ count: more })}
+                </li>
+              )}
             </ul>
           </SidebarDisclosure>
           <div className="py-2 text-sm">

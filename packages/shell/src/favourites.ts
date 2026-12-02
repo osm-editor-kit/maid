@@ -124,7 +124,7 @@ export function changeTypeMany(
   { editor, engine }: Parts,
   ids: readonly string[],
   preset: Preset,
-  annotation = m.ui_tags_changed(),
+  annotation: string = m.ui_tags_changed(),
 ): ChangeTagsResult {
   const { presets } = editor
   if (!presets) return { ok: false, reason: 'missing' }
