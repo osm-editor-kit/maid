@@ -1,6 +1,12 @@
 export type Tags = Record<string, string>
 export type Geometry = 'point' | 'vertex' | 'line' | 'area' | 'relation'
 
+/**
+ * The tags of the relations a way is a member of, or a function that gives them: the function is called only when
+ * the way's own tags leave the decision to its relations, which spares the lookup for most ways.
+ */
+export type Parents = readonly Tags[] | (() => readonly Tags[] | undefined) | undefined
+
 /** What can be done with the objects of a filter: edit them, only look at them, or not have them on the map */
 export type FilterState = 'editable' | 'readonly' | 'hidden'
 
@@ -62,14 +68,14 @@ export type FilterSet = {
    * The filter that decides for this object, if any. For a rule, that rule. For categories, the
    * first category of the object that has the state the object gets.
    */
-  filterOf(tags: Tags, geometry: Geometry, parents?: readonly Tags[]): Filter | undefined
+  filterOf(tags: Tags, geometry: Geometry, parents?: Parents): Filter | undefined
   /**
    * The categories the object belongs to, in list order, whatever their states. A fallback is
    * listed only when no other category is.
    */
-  categoriesOf(tags: Tags, geometry: Geometry, parents?: readonly Tags[]): Filter[]
+  categoriesOf(tags: Tags, geometry: Geometry, parents?: Parents): Filter[]
   /** What can be done with this object */
-  stateOf(tags: Tags, geometry: Geometry, parents?: readonly Tags[]): FilterState
+  stateOf(tags: Tags, geometry: Geometry, parents?: Parents): FilterState
   /** A set with the state of one filter changed. An unknown id returns the same set. */
   with(id: string, state: FilterState): FilterSet
   /**

@@ -704,7 +704,12 @@ export class FeatureBuilder {
   private isFiltered(id: string, tags: Tags, geometry: Geometry, count: boolean) {
     const { filters } = this
     if (!filters) return false
-    const filter = filters.filterOf(tags, geometry, this.parentTags(id))
+    // the relations' tags only when the way's own tags leave the decision to them (a function, called then)
+    const filter = filters.filterOf(
+      tags,
+      geometry,
+      id[0] === 'w' && this.data.wayRelations.has(id) ? () => this.parentTags(id) : undefined,
+    )
     // the filter of a set carries its current state
     let state = filter?.state ?? 'editable'
     if (state === 'readonly' && this.unlocked.has(id)) state = 'editable'

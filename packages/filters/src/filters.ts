@@ -1,4 +1,4 @@
-import type { Filter, FilterSet, FilterState, Geometry, Tags, TagMatch } from './types'
+import type { Filter, FilterSet, FilterState, Geometry, Parents, Tags, TagMatch } from './types'
 
 /** One tag condition: the key must have one of `values`, or any value but `no` when `any` is set */
 type Cond = { readonly key: string; readonly any: boolean; readonly values: readonly string[] }
@@ -190,16 +190,12 @@ function decidingParent(parents: readonly Tags[] | undefined) {
  * `decide` for an object with its parent relations. A way that no rule and no category takes
  * (nothing, or only a fallback) takes the decision of its parent relation (decidingParent).
  */
-function decideWithParents(
-  parts: Parts,
-  tags: Tags,
-  geometry: Geometry,
-  parents: readonly Tags[] | undefined,
-) {
+function decideWithParents(parts: Parts, tags: Tags, geometry: Geometry, parents: Parents) {
   const own = decide(parts, tags, geometry)
+  if (parents === undefined) return own
   if (own !== undefined && (own.filter.kind ?? 'rule') !== 'fallback') return own
   if (geometry !== 'line' && geometry !== 'area') return own
-  const parent = decidingParent(parents)
+  const parent = decidingParent(typeof parents === 'function' ? parents() : parents)
   if (parent === undefined) return own
   return decide(parts, parent, relationGeometry(parent)) ?? own
 }
@@ -241,7 +237,7 @@ function makeSet(
     },
 
     categoriesOf(tags, geometry, parents) {
-      const parent = decidingParent(parents)
+      const parent = decidingParent(typeof parents === 'function' ? parents() : parents)
       if (parent !== undefined && (geometry === 'line' || geometry === 'area')) {
         const own = parts.categories.filter((rule) => ruleMatches(rule.matcher, tags, geometry))
         if (own.length === 0) return set.categoriesOf(parent, relationGeometry(parent))

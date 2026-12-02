@@ -817,6 +817,18 @@ describe('iD.rendererFeatures', () => {
       expect(set.stateOf({ highway: 'residential' }, 'line', [postal])).toBe('editable')
     })
 
+    it('asks for the relations only when the way leaves the decision to them', () => {
+      let asked = 0
+      const parents = () => {
+        asked++
+        return [{ type: 'boundary', boundary: 'administrative' }]
+      }
+      expect(set.stateOf({ highway: 'residential' }, 'line', parents)).toBe('editable')
+      expect(asked).toBe(0)
+      expect(set.stateOf({ note: 'x' }, 'line', parents)).toBe('hidden')
+      expect(asked).toBe(1)
+    })
+
     // needs F-features-4: objects that are not saved yet (no version) are never hidden by a filter
     it.todo('hides only versioned entities', () => {})
 

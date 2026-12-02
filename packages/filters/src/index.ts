@@ -5,6 +5,7 @@ export type {
   FilterSet,
   FilterState,
   Geometry,
+  Parents,
   TagMatch,
   Tags,
 } from './types'
