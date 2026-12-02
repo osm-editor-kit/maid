@@ -42,3 +42,5 @@ Research for a Maid variant that focuses on building levels and interiors, done 
 ## Next
 
 Parked by Tobias on 2026-10-20. Three prototypes are listed in [steps.md](../../build-out/steps.md) under "Indoor and levels": MapLibre `fill-extrusion` per level, OSM2World in a floating panel, and a level mode like the relation column, with MapComplete's floor picker.
+
+OSM Simple 3D Editor (2026-12-02), a web editor that shows a floor as a cut through the 3D building, is compared with Maid Indoor in [simple3d-editor-comparison.md](../simple3d-editor-comparison.md), with ideas ranked for the level mode.

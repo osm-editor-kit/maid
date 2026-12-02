@@ -13,6 +13,7 @@ Findings that the plan builds on. Collected 2026-10-10 by research subagents rea
 - [expected-vertices.md](expected-vertices.md): the schema's `related.expectedVertices`, its pull requests, Mapache issue 14, and where it fits in Maid (2026-12-02)
 - [photocad-street-space-drafts.md](photocad-street-space-drafts.md): what PhotoCAD does, and how drafts of the street space (trees, cabinets, parking lanes, sidewalks, lanes) from photos and aerial imagery could reach a person for review in Maid (2026-11-05)
 - [mapache-comparison.md](mapache-comparison.md): Mapache, a native desktop OSM editor, against Maid: features, ideas to adopt, and how both draw lanes (2026-12-02)
+- [simple3d-editor-comparison.md](simple3d-editor-comparison.md): OSM Simple 3D Editor, a web editor for 3D buildings and indoor floor plans in one view, against Maid Indoor: features, ranked ideas, what the forum said (2026-12-02)
 
 ## How to read these notes
 

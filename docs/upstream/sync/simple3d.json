@@ -1,0 +1,22 @@
+{
+  "name": "OSM Simple 3D Editor",
+  "repo": "https://github.com/FelisPimeja/osm-simple3d-editor.git",
+  "branch": "main",
+  "base": "5b94f2cc0bfe29f6f605cb0c2ee02394b0e3446b",
+  "cursor": "5b94f2cc0bfe29f6f605cb0c2ee02394b0e3446b",
+  "noise": [
+    {
+      "name": "translations",
+      "files": "^src/i18n/locales/|^README\\.ru\\.md$|^\\.tx/"
+    },
+    {
+      "name": "dependencies",
+      "files": "^package(-lock)?\\.json$"
+    },
+    {
+      "name": "ci",
+      "files": "^\\.github/"
+    }
+  ],
+  "intents": []
+}

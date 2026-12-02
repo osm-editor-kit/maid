@@ -1,6 +1,6 @@
-# Upstream sync: iD, Rapid, the Radnetz fork of iD and Mapache
+# Upstream sync: iD, Rapid, the Radnetz fork of iD, Mapache and OSM Simple 3D Editor
 
-Maid rewrites iD and borrows from Rapid and from FixMyBerlin's iD fork for the Radnetz Berlin campaign, and watches Mapache, another new OSM editor, for ideas. Here we record, commit by commit, what changed in each since the commits Maid was built against, and what we did about it. The `upstream-sync` skill runs the review; this file is its context.
+Maid rewrites iD and borrows from Rapid and from FixMyBerlin's iD fork for the Radnetz Berlin campaign, and watches two new OSM editors for ideas: Mapache and OSM Simple 3D Editor. Here we record, commit by commit, what changed in each since the commits Maid was built against, and what we did about it. The `upstream-sync` skill runs the review; this file is its context.
 
 | Log                      | Parent                                                  | Branch    | Started from                                                                                |
 | ------------------------ | ------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------- |
@@ -8,8 +8,9 @@ Maid rewrites iD and borrows from Rapid and from FixMyBerlin's iD fork for the R
 | [rapid.json](rapid.json) | [bhousel/Rapid](https://github.com/bhousel/Rapid)       | `main`    | `413c0519f`, the pin in `tools/refs/rapid/pin.json`                                         |
 | [id-radnetz.json](id-radnetz.json) | [FixMyBerlin/iD](https://github.com/FixMyBerlin/iD) | `radnetz-mapping` | `32c05ed6f`, where the fork left iD's `develop` (no pin: Maid has no reference build of the fork) |
 | [mapache.json](mapache.json) | [oxcar/mapache](https://github.com/oxcar/mapache) | `main` | `6099a4565` (Mapache 2026.12.2), the pin in `tools/refs/mapache/pin.json` |
+| [simple3d.json](simple3d.json) | [FelisPimeja/osm-simple3d-editor](https://github.com/FelisPimeja/osm-simple3d-editor) | `main` | `5b94f2cc0` (2026-12-02), the pin in `tools/refs/simple3d/pin.json` |
 
-The pins are in `tools/refs/id/pin.json`, `tools/refs/rapid/pin.json` and `tools/refs/mapache/pin.json` (Mapache: source only, no build). Moving one is a step of its own after a sync: change the pin, `bun run refs-setup`, then `bun run compare` and `bun run bench-smoke` to see that the comparison still works.
+The pins are in `tools/refs/id/pin.json`, `tools/refs/rapid/pin.json`, `tools/refs/mapache/pin.json` and `tools/refs/simple3d/pin.json` (Mapache and Simple 3D: source only, no build). Moving one is a step of its own after a sync: change the pin, `bun run refs-setup`, then `bun run compare` and `bun run bench-smoke` to see that the comparison still works.
 
 ## Where their code is ours
 
@@ -56,6 +57,16 @@ Mapache is not a parent: it is a desktop OSM editor in Rust, written from scratc
 - **Where it maps to us:** `crates/mod-lanes`, `crates/app/src/lanes_mesh.rs`, `lanes_ui.rs` → `packages/module-lanes`, `osm-lanes`, `osm-lane-diagram`; `crates/validator` → `packages/validation`; `crates/mod-sidewalks` → `packages/module-sidepaths`; `crates/mod-turns` → `packages/module-turn-restrictions`; `crates/app/src/review.rs`, `crates/editor/src/conflict.rs` → `packages/shell/src/save`; `crates/presets` → `packages/presets`.
 - **Releases are big commits** ("Mapache 2026.12.2"): split one into intents by feature, from its diff and the user guide's changes.
 - The pin is source only (`bun run refs-setup-mapache`); moving it needs no build or benchmark.
+
+## OSM Simple 3D Editor (FelisPimeja/osm-simple3d-editor, `main`)
+
+Not a parent either: a web editor for Simple 3D Buildings and indoor floor plans in one view (MapLibre and three.js, no backend, ISC), by Aleksandr Petrov. Maid ports nothing from it line by line; we track it for ideas for Maid Indoor and Maid Buildings. The comparison and the ranked ideas are in [docs/research/simple3d-editor-comparison.md](../../research/simple3d-editor-comparison.md).
+
+- **Started at the pin**, `5b94f2cc0` (2026-12-02), with no intents: the 1,458 commits since 2026-10-06 are summed up in the note's section "Its history" instead of being triaged one by one.
+- **Many small commits, one per behaviour**, about 20 a day, nearly all by the author: group a run by feature (floor plans, 3D rendering, validation, editing tools, touch), not by file. Most are rendering and performance work in three.js: `not-relevant` unless they change what a mapper sees or can do.
+- **Decisions:** `adopted` when Maid builds the same idea (`ours` names the commit); `later` for an idea we want, with a step in `docs/build-out/steps.md`; `not-relevant` for three.js rendering, shadows, tile caching, its JOSM plugin and userscripts; `rejected` where Maid deliberately differs.
+- **Where it maps to us:** floors, floor plans, indoor badges (`src/main.ts` floors panel, `src/view/indoor-badges.ts`, `src/osm/levels.ts`, `src/osm/indoor-categories.ts`) → `packages/module-levels`, `packages/levels`; indoor and building tools (`src/edit/`, `stairs-pair.ts`) → `packages/module-shapes`, `module-levels`; `src/edit/validate.ts` → `packages/validation`; building parts and heights (`src/osm/heights.ts`) → `packages/module-buildings`; `src/render/` (three.js) → `packages/renderer` only for what a mapper sees, and the OSM2World prototype; `PLAN.md` → ideas only.
+- The pin is source only (`bun run refs-setup-simple3d`); moving it needs no build or benchmark.
 
 ## Rules for a run
 
