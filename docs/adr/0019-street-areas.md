@@ -14,12 +14,13 @@ like everything that is not a road or building. iD's feature filter has no categ
 ## Decision
 
 - **Look, Maid standard** (`packages/style/src/street-areas.ts`, used by `areaFeature` in the renderer): like a
-  building, a thin outline and a light fill of the same colour (alpha 0.3), one calm tint per kind of space:
-  carriageway (the road values, bus stops, parking) grey, cycleway pale blue, footway (footway, pedestrian, path,
-  steps, …) pale pink, everything else (traffic islands, verges) pale green-grey.
-- **Look, bicycle style** (`module-bike-infrastructure`, `streetAreaRules` of the lens): the same kinds in greys with
-  a hint of the kind, fill alpha 0.25, so they never compete with the bicycle colours. The bicycle lines are map
-  content above all OSM lines and areas, so they stay on top. The legend has a row for them.
+  building, a thin outline and a light fill (alpha 0.2), in one neutral grey for every kind of street space.
+- **Look, bicycle style** (`module-bike-infrastructure`, `streetAreaRule` of the lens): the same in a slightly darker
+  grey, so they never compete with the bicycle colours. The bicycle lines are map content above all OSM lines and
+  areas, so they stay on top. The legend has a row for them.
+- **No colours, no patterns.** A first version tinted each kind (carriageway grey, cycleway blue, footway pink, other
+  green-grey). Tobias rejected it on the same day: no colours for these areas, at most patterns, and patterns make the
+  map too restless with all the street lines on top. So one grey it is; which kind an area is shows in its tags.
 - **Filter** (`streetAreas`, id `area_highway`, label "Street Areas", `packages/filters/src/default.ts`): a category
   for any `area:highway` value, editable at the start, listed after the roads and paths.
 - **Order.** Maid's defaults are categories, not rules (ADR 0009 #6): an object is in every category that matches and

@@ -331,13 +331,12 @@ describe('lens', () => {
     ])
   })
 
-  test('street areas (area:highway) get a grey outline and a light fill, a hint of their kind', () => {
+  test('street areas (area:highway) get a grey outline and a light fill, the same for every kind', () => {
     const look = (tags: Record<string, string>) => lensStyle(bikeInfrastructureLens, tags, 'area')
-    const junction = look({ 'area:highway': 'primary', junction: 'yes' })
-    expect(junction).toEqual({ color: 'rgb(125, 125, 135)', fillOpacity: 0.25 })
-    expect(look({ 'area:highway': 'footway' })?.color).toBe('rgb(170, 150, 135)')
-    expect(look({ 'area:highway': 'cycleway' })?.color).toBe('rgb(130, 145, 170)')
-    expect(look({ 'area:highway': 'traffic_island' })?.color).toBe('rgb(140, 160, 135)')
+    const grey = { color: 'rgb(130, 130, 130)', fillOpacity: 0.2 }
+    expect(look({ 'area:highway': 'primary', junction: 'yes' })).toEqual(grey)
+    expect(look({ 'area:highway': 'footway' })).toEqual(grey)
+    expect(look({ 'area:highway': 'traffic_island' })).toEqual(grey)
     // not dimmed like the rest
     expect(look({ landuse: 'grass' })).toEqual({ opacity: 0.25 })
   })
