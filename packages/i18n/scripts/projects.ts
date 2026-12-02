@@ -1,6 +1,6 @@
 /**
- * The inlang projects of Maid: the app's texts (this package) and the texts of each module that has its own
- * (`packages/module-*\/project.inlang/settings.json`). `compile.ts` and `missing.ts` read this list, so a new module
+ * The inlang projects of Maid: the app's texts (this package) and the texts of each module or headless package that has
+ * its own (`packages/*\/project.inlang/settings.json`, for example `module-parking`, `operations`, `validation`). `compile.ts` and `missing.ts` read this list, so a new module
  * with texts is picked up by adding its `project.inlang` and `messages/` folders, nothing else.
  *
  * `strategy` is the Paraglide strategy that `compile.ts` passes to the CLI. The app keeps the locale in memory (`custom-maid`).
@@ -24,7 +24,7 @@ const PACKAGES = join(I18N, '..')
 export const PROJECTS: readonly Project[] = [
   { dir: I18N, name: 'packages/i18n', strategy: ['custom-maid', 'baseLocale'] },
   ...readdirSync(PACKAGES)
-    .filter((name) => name.startsWith('module-'))
+    .filter((name) => name !== 'i18n')
     .sort()
     .map((name) => join(PACKAGES, name))
     .filter((dir) => existsSync(join(dir, 'project.inlang', 'settings.json')))

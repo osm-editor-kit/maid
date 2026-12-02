@@ -900,6 +900,7 @@
       "name": "@osm-editor-kit/maid-operations",
       "version": "0.0.0",
       "dependencies": {
+        "@osm-editor-kit/maid-i18n": "workspace:*",
         "@osm-editor-kit/maid-model": "workspace:*",
       },
     },
@@ -933,6 +934,7 @@
       "dependencies": {
         "@osm-editor-kit/maid-core": "workspace:*",
         "@osm-editor-kit/maid-filters": "workspace:*",
+        "@osm-editor-kit/maid-i18n": "workspace:*",
         "@osm-editor-kit/maid-levels": "workspace:*",
         "@osm-editor-kit/maid-model": "workspace:*",
         "@osm-editor-kit/maid-operations": "workspace:*",
@@ -1064,6 +1066,7 @@
       "name": "@osm-editor-kit/maid-validation",
       "version": "0.0.0",
       "dependencies": {
+        "@osm-editor-kit/maid-i18n": "workspace:*",
         "@osm-editor-kit/maid-levels": "workspace:*",
         "@osm-editor-kit/maid-model": "workspace:*",
       },
