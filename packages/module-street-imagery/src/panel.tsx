@@ -307,15 +307,19 @@ function useRangeLabel(date: PhotoDates) {
 
 /**
  * The capture dates: the range in the heading line with "All dates" to clear it, and the package's slider with the
- * photos in view as a chart above it (before the date filter, so the chart shows what a wider range would add). The
- * package's own range line under the slider is hidden (street-imagery.css): the heading says it.
+ * photos in view as a chart above it (before the date filter, so the chart shows what a wider range would add). With
+ * "flat" or "360°" chosen, each bar shows the photos of that kind strong and the rest subdued, so the chart says
+ * where to expect photos of the kind (Tobias, 2026-12-02). The package's own range line under the slider is hidden
+ * (street-imagery.css): the heading says it.
  */
 function DateChoice({
   providers,
+  kind,
   date,
   onChange,
 }: {
   providers: readonly ImageryProviderId[]
+  kind: PhotoKind
   date: PhotoDates
   onChange: (date: PhotoDates) => void
 }) {
@@ -344,6 +348,13 @@ function DateChoice({
           value={date}
           onChange={onChange}
           capturedAt={photos.map((photo) => photo.capturedAt)}
+          highlightCapturedAt={
+            kind === 'all'
+              ? undefined
+              : photos
+                  .filter((photo) => photo.isPano === (kind === 'pano'))
+                  .map((photo) => photo.capturedAt)
+          }
           yearLines={[1, 2, 3, 4]}
           allDatesAction={false}
         />
@@ -407,7 +418,10 @@ export function PhotosPanel() {
         <ColorLegend providers={photoProviders} />
       </div>
       <section>
-        <DateChoice providers={photoProviders} date={shown.date} onChange={shown.chooseDate} />
+        <DateChoice
+          providers={photoProviders}
+          kind={shown.kind}
+          date={shown.date} onChange={shown.chooseDate} />
       </section>
     </div>
   )
