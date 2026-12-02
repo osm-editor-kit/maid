@@ -21,6 +21,8 @@ import {
   sidesOff,
   allowedWhenOff,
   splitBoth,
+  patternInGroup,
+  withDrafts,
 } from './tag-sides.ts'
 
 describe('sidePlaceOf: which keys belong to a side group', () => {
@@ -511,5 +513,160 @@ describe('read-only keys in the group rows', () => {
     )
     expect(result.tags).toEqual({ 'cycleway:left:width': '1', 'cycleway:right:width': '1' })
     expect(result.refused).toHaveLength(1)
+  })
+})
+
+describe('a new row in a group: the key typed after the group prefix', () => {
+  it('patternInGroup: the last segment after the prefix; a key with a side or a pattern as it is', () => {
+    expect(patternInGroup('surface', 'cycleway')).toBe('cycleway:{side}:surface')
+    expect(patternInGroup('buffer:left', 'cycleway')).toBe('cycleway:{side}:buffer:left')
+    expect(patternInGroup('cycleway:right:width', 'cycleway')).toBe('cycleway:{side}:width')
+    expect(patternInGroup('source:cycleway:{side}:width', 'cycleway')).toBe(
+      'source:cycleway:{side}:width',
+    )
+    // another group, or no side where the side stands
+    expect(patternInGroup('sidewalk:left:width', 'cycleway')).toBeUndefined()
+    expect(patternInGroup('cycleway:{side}', 'sidewalk')).toBeUndefined()
+  })
+
+  const shown = { 'cycleway:left': 'track', 'cycleway:right': 'track', lit: 'yes' }
+  const rows = sideLayout(shown).groups[0]?.rows ?? []
+  const under = sideRowId('cycleway:{side}')
+
+  it('the key alone makes a draft row of the group and writes nothing', () => {
+    const result = applySideBatch(shown, rows, {
+      cause: 'edit',
+      changes: [{ type: 'insert', row: 't5', cells: { key: 'surface' }, after: under }],
+    })
+    expect(result.tags).toEqual(shown)
+    expect(result.refused).toEqual([])
+    expect(result.drafts).toEqual([{ id: 't5', pattern: 'cycleway:{side}:surface', after: under }])
+  })
+
+  it('values on the draft row write the left and the right key', () => {
+    const groups = withDrafts(sideLayout(shown).groups, [
+      { id: 't5', pattern: 'cycleway:{side}:surface', after: under },
+    ])
+    const withDraft = groups[0]?.rows ?? []
+    const result = applySideBatch(shown, withDraft, {
+      cause: 'edit',
+      changes: [
+        { type: 'set', row: 't5', col: 'value', text: 'asphalt' },
+        { type: 'set', row: 't5', col: 'right', text: 'paving_stones' },
+      ],
+    })
+    expect(result.tags).toEqual({
+      ...shown,
+      'cycleway:left:surface': 'asphalt',
+      'cycleway:right:surface': 'paving_stones',
+    })
+    // two equal sides typed are stored as :both; the sides nobody touched stay as they were
+    const same = applySideBatch(shown, withDraft, {
+      cause: 'edit',
+      changes: [
+        { type: 'set', row: 't5', col: 'value', text: 'asphalt' },
+        { type: 'set', row: 't5', col: 'right', text: 'asphalt' },
+      ],
+    })
+    expect(mergeSides(same.tags, shown, shown)).toEqual({
+      'cycleway:left': 'track',
+      'cycleway:right': 'track',
+      'cycleway:both:surface': 'asphalt',
+      lit: 'yes',
+    })
+  })
+
+  it('an insert with values sets them; one without a key, or with a key that exists, is refused', () => {
+    expect(
+      applySideBatch(shown, rows, {
+        cause: 'paste',
+        changes: [
+          {
+            type: 'insert',
+            row: 't6',
+            cells: { key: 'width', value: '2', right: '1.5' },
+            after: under,
+          },
+        ],
+      }).tags,
+    ).toEqual({ ...shown, 'cycleway:left:width': '2', 'cycleway:right:width': '1.5' })
+    const noKey = applySideBatch(shown, rows, {
+      cause: 'edit',
+      changes: [{ type: 'insert', row: 't7', cells: { value: 'x' }, after: under }],
+    })
+    expect(noKey.tags).toEqual(shown)
+    expect(noKey.refused).toHaveLength(1)
+    expect(noKey.drafts).toEqual([])
+    const taken = applySideBatch(shown, rows, {
+      cause: 'edit',
+      changes: [{ type: 'insert', row: 't8', cells: { key: 'cycleway:left' }, after: under }],
+    })
+    expect(taken.refused).toHaveLength(1)
+    expect(taken.drafts).toEqual([])
+  })
+
+  it('a key renamed on a draft row names the draft again', () => {
+    const groups = withDrafts(sideLayout(shown).groups, [
+      { id: 't5', pattern: 'cycleway:{side}:surface', after: under },
+    ])
+    const result = applySideBatch(shown, groups[0]?.rows ?? [], {
+      cause: 'edit',
+      changes: [{ type: 'set', row: 't5', col: 'key', text: 'cycleway:{side}:smoothness' }],
+    })
+    expect(result.drafts).toEqual([{ id: 't5', pattern: 'cycleway:{side}:smoothness', after: '' }])
+  })
+
+  it('several features: each gets the new keys on its own tags', () => {
+    const first = { 'cycleway:both': 'lane' }
+    const second = { 'cycleway:left': 'track', 'cycleway:right': 'no' }
+    const many = sideLayout(combineTags([splitBoth(first), splitBoth(second)]))
+    const groups = withDrafts(many.groups, [
+      { id: 't5', pattern: 'cycleway:{side}:width', after: under },
+    ])
+    const { steps } = sideSteps(
+      groups[0]?.rows ?? [],
+      {
+        cause: 'edit',
+        changes: [
+          { type: 'set', row: 't5', col: 'value', text: '2' },
+          { type: 'set', row: 't5', col: 'right', text: '2' },
+        ],
+      },
+      () => false,
+    )
+    const each = [first, second].map((tags) => {
+      const before = splitBoth(tags)
+      return mergeSides(applySteps(before, steps), before, tags)
+    })
+    expect(each).toEqual([
+      { 'cycleway:both': 'lane', 'cycleway:both:width': '2' },
+      { 'cycleway:left': 'track', 'cycleway:right': 'no', 'cycleway:both:width': '2' },
+    ])
+  })
+
+  it('withDrafts: a draft row stands under the row it was made under, an existing pattern takes the draft id', () => {
+    const tags = {
+      'cycleway:left': 'track',
+      'cycleway:right': 'track',
+      'cycleway:left:width': '2',
+      'cycleway:right:width': '2',
+    }
+    const groups = withDrafts(sideLayout(tags).groups, [
+      { id: 't5', pattern: 'cycleway:{side}:surface', after: under },
+    ])
+    expect(groups[0]?.rows.map((row) => [row.pattern, row.id])).toEqual([
+      ['cycleway:{side}', undefined],
+      ['cycleway:{side}:surface', 't5'],
+      ['cycleway:{side}:width', undefined],
+    ])
+    const valued = withDrafts(sideLayout({ ...tags, 'cycleway:left:surface': 'asphalt' }).groups, [
+      { id: 't5', pattern: 'cycleway:{side}:surface', after: under },
+    ])
+    expect(valued[0]?.rows[1]).toEqual({
+      pattern: 'cycleway:{side}:surface',
+      left: 'asphalt',
+      id: 't5',
+    })
+    expect(sideSheetRows(valued[0]?.rows ?? [], 'cycleway')[1]?.id).toBe('t5')
   })
 })

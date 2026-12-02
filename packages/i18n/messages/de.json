@@ -739,6 +739,7 @@
   "ui_tags_side_none": "{key} ist „{value}“: Auf dieser Seite gibt es nichts zu beschreiben. Entferne den Tag.",
   "ui_tags_side_separate": "{key} ist „separate“: Verschiebe diesen Tag auf den separat erfassten Weg.",
   "ui_tags_side_new_row": "Neue Schlüssel kommen in die Tabelle darüber",
+  "ui_tags_side_key_first": "Zuerst den Schlüssel eingeben",
   "ui_tags_side_token": "Der Schlüssel braucht {token} an der Stelle der Seite",
   "ui_tags_view": "Ansicht der Tags",
   "ui_tags_view_exact": "Roh",

@@ -55,6 +55,12 @@ export type SheetCellData = {
   tone?: 'default' | 'muted' | 'differs' | 'changed'
   /** The column suggests, but not for this cell: no list and no list button (a free number in a sheet of choices) */
   noSuggestions?: boolean
+  /**
+   * A fixed start of the text, drawn in front of the input (with the column's `display`) and not part of what is typed
+   * or committed: the group's `cycleway:{side}:` in a new row of the Tags sheet's sides view. The suggestion list hangs
+   * under the input, right of it.
+   */
+  prefix?: string
 }
 
 /** One row of the sheet. The trailing empty row is NOT a `SheetRow`: the sheet has its id and no data. */
@@ -230,6 +236,18 @@ export type SheetProps = {
   trailingBefore?: RowId
   /** Merged cells of the rows the sheet makes (the trailing, inserted and pending row), as `SheetRow.merged` */
   newRowMerged?: Record<ColId, ColId>
+  /**
+   * How the row inserted under `after` looks, when it differs from the other new rows: its merged cells (an empty
+   * object: none), the names of its columns and its empty cells (a `prefix`). Undefined: as the other new rows.
+   */
+  insertedLook?: (after: RowId) => InsertedLook | undefined
+}
+
+/** The look of an inserted row (SheetProps.insertedLook) */
+export type InsertedLook = {
+  merged?: Record<ColId, ColId>
+  colLabels?: Record<ColId, string>
+  cells?: Record<ColId, SheetCellData>
 }
 
 /**

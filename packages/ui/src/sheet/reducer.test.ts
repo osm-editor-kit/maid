@@ -630,6 +630,44 @@ describe('sheetReducer: a row inserted under another', () => {
     expect(result.state.active).toEqual(cell('t1', 'key'))
   })
 
+  it('a fixed start of the inserted row (prefix) counts for the unique check', () => {
+    const once = sheetReducer(focus(cell('a', 'key')), { type: 'insertBelow' }, shape)
+    const grown = shapeOf(rows, columns, { trailingId: 't0', inserted: once.inserted })
+    const taken = textOfKey(rowB)
+    const prefixed = (prefix: string): SheetRow => ({
+      id: 't1',
+      label: 'new',
+      cells: { key: { value: { kind: 'value', text: '' }, prefix } },
+    })
+    // the typed text alone equals another row's key, the whole text does not: an insert
+    const free = commitEdit(
+      { ...once, mode: 'edit' },
+      grown,
+      rows,
+      columns,
+      taken,
+      'stay',
+      prefixed('x:'),
+    )
+    expect(free.refused).toBeUndefined()
+    expect(free.batch?.changes).toEqual([
+      { type: 'insert', row: 't1', cells: { key: taken }, after: 'a' },
+    ])
+    // with the prefix the text is another row's key: refused
+    const [head = '', ...rest] = taken.split('')
+    const clash = commitEdit(
+      { ...once, mode: 'edit' },
+      grown,
+      rows,
+      columns,
+      rest.join(''),
+      'stay',
+      prefixed(head),
+    )
+    expect(clash.batch).toBeUndefined()
+    expect(clash.refused).toBeDefined()
+  })
+
   it('an empty commit on the inserted row gives no batch and the row stays until the focus leaves', () => {
     const once = sheetReducer(focus(cell('a', 'key')), { type: 'insertBelow' }, shape)
     const grown = shapeOf(rows, columns, { trailingId: 't0', inserted: once.inserted })
@@ -1035,3 +1073,8 @@ describe('rowsChanged: the active cell stays on a cell there is', () => {
     expect(next.active).toEqual(cell('a', 'key'))
   })
 })
+
+function textOfKey(row: SheetRow): string {
+  const value = row.cells.key?.value
+  return value?.kind === 'value' ? value.text : ''
+}

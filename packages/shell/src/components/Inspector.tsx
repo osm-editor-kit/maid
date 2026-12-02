@@ -65,6 +65,7 @@ function tagSuggestSourcesOf(editor: Editor): Record<TaginfoGeometry, TagSuggest
     values: (key, query, signal) => taginfo.values(key, query, kind, signal),
     // the presets' values come first, at once: read when asked, as the presets may load after the editor
     options: (key) => editor.presets?.valueOptions(key) ?? [],
+    fieldKeys: () => editor.presets?.fieldKeys() ?? [],
   })
   return {
     point: sourceOf('point'),

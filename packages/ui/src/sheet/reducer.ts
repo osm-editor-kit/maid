@@ -52,6 +52,8 @@ export function shapeOf(
     trailingBefore?: RowId
     /** Merged cells of the trailing, inserted and pending row (SheetProps.newRowMerged) */
     newRowMerged?: Record<ColId, ColId>
+    /** Merged cells of the inserted row when it has a look of its own (SheetProps.insertedLook) */
+    insertedMerged?: Record<ColId, ColId>
   } = {},
 ): SheetShape {
   const rowById = new Map<RowId, SheetRow>(rows.map((row): [RowId, SheetRow] => [row.id, row]))
@@ -82,7 +84,12 @@ export function shapeOf(
   if (pending !== null) madeRows.add(pending.id)
   return {
     owner: (cell) => {
-      const merged = madeRows.has(cell.row) ? options.newRowMerged : rowById.get(cell.row)?.merged
+      const merged =
+        cell.row === options.inserted?.id && options.insertedMerged !== undefined
+          ? options.insertedMerged
+          : madeRows.has(cell.row)
+            ? options.newRowMerged
+            : rowById.get(cell.row)?.merged
       const col = merged?.[cell.col]
       return col === undefined ? cell : { row: cell.row, col }
     },
@@ -545,6 +552,8 @@ export function commitEdit(
   columns: SheetColumn[],
   text: string,
   after: EndThen = 'stay',
+  /** The inserted row as the sheet shows it (its cells may have a `prefix`): the unique check reads the whole text */
+  insertedRow?: SheetRow,
 ): CommitResult {
   const at = state.active
   if (at === null || state.mode !== 'edit') return { state }
@@ -567,11 +576,15 @@ export function commitEdit(
   }
 
   const cleaned = col.clean !== undefined ? col.clean(text) : text
-  const subject: SheetRow = row ?? { id: at.row, label: '', cells: {} }
+  const subject: SheetRow =
+    row ??
+    (isInserted && insertedRow?.id === at.row ? insertedRow : { id: at.row, label: '', cells: {} })
   const invalid = col.validate?.(cleaned, subject)
+  // a fixed start of the cell (SheetCellData.prefix) is part of the text another row must not have
+  const whole = `${subject.cells[col.id]?.prefix ?? ''}${cleaned}`
 
   if (col.unique === true && cleaned !== '') {
-    const other = rows.find((r) => r.id !== at.row && textOf(r.cells[col.id]) === cleaned)
+    const other = rows.find((r) => r.id !== at.row && textOf(r.cells[col.id]) === whole)
     if (other !== undefined) {
       const colIndex = columns.indexOf(col)
       const focus: CellRef = { row: other.id, col: columns[colIndex + 1]?.id ?? col.id }
@@ -585,7 +598,7 @@ export function commitEdit(
           mode: 'navigate',
           tabOrigin: null,
         }),
-        refused: m.ui_sheet_duplicate({ column: col.header, value: cleaned }),
+        refused: m.ui_sheet_duplicate({ column: col.header, value: whole }),
         focus,
         invalid,
       }

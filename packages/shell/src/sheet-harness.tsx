@@ -140,6 +140,7 @@ function OneOrSeveral() {
           keys: () => Promise.resolve([]),
           values: () => Promise.resolve([]),
           options: (key: string) => editor.presets?.valueOptions(key) ?? [],
+          fieldKeys: () => editor.presets?.fieldKeys() ?? [],
         }
       : undefined,
   )

@@ -6,6 +6,7 @@ import {
   ownersHint,
   presetSuggestions,
   sortPrefixFirst,
+  subKeySuggestions,
   toSheetSuggestions,
   valueSuggestions,
   withTagSuggestions,
@@ -268,5 +269,63 @@ describe('a mixed value cell nobody typed in', () => {
 describe('ownersHint', () => {
   test('names a repeated name once with its count', () => {
     expect(ownersHint(['A', 'B', 'A'])).toBe('A ×2, B')
+  })
+})
+
+describe('a new row of a group: the key column offers what may follow the prefix', () => {
+  const asked: string[] = []
+  const source: TagSuggestSource = {
+    keys: async (query) => {
+      asked.push(query)
+      const known = [
+        'cycleway:left:surface',
+        'cycleway:right:surface',
+        'cycleway:right:smoothness',
+        'cycleway:both:segregated',
+        'cycleway:left:width_2',
+        'cycleway:surface',
+        'building',
+      ]
+      return known.filter((key) => key.includes(query)).map((value) => ({ value }))
+    },
+    values: async () => [],
+    fieldKeys: () => [
+      'cycleway:left:width',
+      'cycleway:both:lane',
+      'highway',
+      'sidewalk:left:width',
+    ],
+  }
+
+  test('the last segments from the fields and taginfo, each once, without the side and the used ones', async () => {
+    asked.length = 0
+    const result = await subKeySuggestions(
+      'cycleway:{side}:',
+      '',
+      source,
+      new Set(['cycleway:{side}:lane']),
+      new AbortController().signal,
+    )
+    expect(asked).toEqual(['cycleway:left:', 'cycleway:right:', 'cycleway:both:'])
+    expect(result.map((item) => item.value)).toEqual([
+      'width',
+      'surface',
+      'smoothness',
+      'segregated',
+    ])
+  })
+
+  test('the typed text filters, and the key column of a row with a prefix uses it', async () => {
+    const prefixed: SheetRow = {
+      id: 't5',
+      label: 'new',
+      cells: { key: { value: { kind: 'value', text: '' }, prefix: 'cycleway:{side}:' } },
+    }
+    const [keyColumn] = withTagSuggestions(TAG_COLUMNS, source, [])
+    const result = await keyColumn!.suggest!(
+      { cell: { row: 't5', col: 'key' }, row: prefixed, text: 'sm' },
+      new AbortController().signal,
+    )
+    expect(result.map((item) => item.value)).toEqual(['smoothness'])
   })
 })

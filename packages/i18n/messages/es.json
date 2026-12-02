@@ -739,6 +739,7 @@
   "ui_tags_side_none": "{key} es «{value}»: este lado no tiene nada que describir. Quita la etiqueta.",
   "ui_tags_side_separate": "{key} es «separate»: mueve esta etiqueta a la vía cartografiada por separado.",
   "ui_tags_side_new_row": "Las claves nuevas van en la tabla de arriba",
+  "ui_tags_side_key_first": "Escribe primero la clave",
   "ui_tags_side_token": "La clave necesita {token} donde va el lado",
   "ui_tags_view": "Vista de las etiquetas",
   "ui_tags_view_exact": "Sin procesar",

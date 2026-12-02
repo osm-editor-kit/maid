@@ -2,11 +2,11 @@ import { ClipboardDocumentIcon } from '@heroicons/react/16/solid'
 import { m } from '@osm-editor-kit/maid-i18n'
 import type { Tags } from '@osm-editor-kit/maid-presets'
 import { useMemo, useRef, useState, type FocusEvent as ReactFocusEvent } from 'react'
-import type { CombinedTags } from '../../inspector/fields/shared.ts'
+import type { Combined, CombinedTags } from '../../inspector/fields/shared.ts'
 import { notify } from '../../Toast.tsx'
 import { Tooltip } from '../../Tooltip.tsx'
 import { Sheet } from '../Sheet.tsx'
-import type { SheetBatch, SheetClipboard } from '../types.ts'
+import type { InsertedLook, RowId, SheetBatch, SheetClipboard } from '../types.ts'
 import {
   changeCombinedModel,
   copyAllCombinedText,
@@ -35,6 +35,8 @@ import {
   applySideBatch,
   applySteps,
   combineTags,
+  groupOfPattern,
+  groupPrefix,
   mergeSides,
   sameTags,
   sideLayout,
@@ -44,6 +46,8 @@ import {
   splitBoth,
   splitBothSteps,
   stepsOfChange,
+  withDrafts,
+  type SideDraft,
   type SideGroupRows,
   type TagStep,
 } from './tag-sides.ts'
@@ -192,6 +196,10 @@ export type TagSheetProps = TagSheetCommon &
 
 const NO_TAGS: Tags = {}
 const NO_GROUPS: readonly SideGroupRows<unknown>[] = []
+const NO_DRAFTS: readonly SideDraft[] = []
+const NO_MERGE = {}
+// the side words of the keys, not translated: the sheet shows raw tags (as sideSheetRows)
+const SIDE_LABELS = { value: 'left', right: 'right' }
 
 /**
  * The tags of one feature, or of several, as a sheet: key and value columns, an empty row at the end, paste and
@@ -225,9 +233,32 @@ export function TagSheet(props: TagSheetProps) {
     [shownEach],
   )
   const combinedRows = manyLayout?.plain ?? combined
-  const groups = layout?.groups ?? manyLayout?.groups
   // the view is part of the model's identity: a switch starts the rows over, sorted
   const modelKey = `${featureKey}|${sides || sidesMany ? 'sides' : 'exact'}`
+  // the rows the person added inside a group, while they have no value or the focus is in the sheet (SideDraft)
+  const [drafts, setDrafts] = useState<{ key: string; rows: readonly SideDraft[] }>({
+    key: modelKey,
+    rows: [],
+  })
+  const draftRows = drafts.key === modelKey ? drafts.rows : NO_DRAFTS
+  const shownGroups: readonly SideGroupRows<string | Combined>[] | undefined =
+    layout?.groups ?? manyLayout?.groups
+  // without drafts the groups are the layout's own object, so the rows below stay the same between renders
+  const groups =
+    shownGroups === undefined || draftRows.length === 0
+      ? shownGroups
+      : withDrafts(shownGroups, draftRows)
+  /** The drafts after a batch: new rows added, renamed ones with their new pattern */
+  function keepDrafts(next: readonly SideDraft[]): void {
+    if (next.length === 0) return
+    const rows = [...draftRows]
+    for (const draft of next) {
+      const at = rows.findIndex((row) => row.id === draft.id)
+      if (at < 0) rows.push(draft)
+      else rows[at] = { ...rows[at], pattern: draft.pattern } as SideDraft
+    }
+    setDrafts({ key: modelKey, rows })
+  }
   const [model, setModel] = useState<TagModel>(() =>
     combinedRows !== undefined
       ? initialCombinedModel(modelKey, combinedRows, readOnlyKeys)
@@ -282,8 +313,14 @@ export function TagSheet(props: TagSheetProps) {
 
   /** A batch of the sides view, split: the changes of the rows with no side, and those of the group rows */
   function splitBatch(batch: SheetBatch): { plain?: SheetBatch; side?: SheetBatch } {
-    const plain = batch.changes.filter((change) => !isSideRow(change.row))
-    const side = batch.changes.filter((change) => isSideRow(change.row))
+    // a group row, and a row inserted under one (a new row of that group)
+    const sideIds = new Set(sideRows.map((row) => row.id))
+    const onSide = (change: SheetBatch['changes'][number]) =>
+      isSideRow(change.row) ||
+      sideIds.has(change.row) ||
+      (change.type === 'insert' && change.after !== undefined && sideIds.has(change.after))
+    const plain = batch.changes.filter((change) => !onSide(change))
+    const side = batch.changes.filter(onSide)
     return {
       ...(plain.length > 0 ? { plain: { ...batch, changes: plain } } : {}),
       ...(side.length > 0 ? { side: { ...batch, changes: side } } : {}),
@@ -308,10 +345,11 @@ export function TagSheet(props: TagSheetProps) {
       next = shownAfterPlain(shown, tags, change.tags)
     }
     if (side !== undefined) {
-      const rows = layout?.groups.flatMap((group) => group.rows) ?? []
+      const rows = groups?.flatMap((group) => group.rows) ?? []
       const result = applySideBatch(next, rows, side, readOnlyKeys)
       const refusal = result.refused[0]
       if (refusal !== undefined) setNote({ text: refusal })
+      keepDrafts(result.drafts)
       next = result.tags
     }
     const label = tagChangeLabel(shown, next)
@@ -341,11 +379,12 @@ export function TagSheet(props: TagSheetProps) {
       if (change.change !== undefined) steps.push(...splitBothSteps(stepsOfChange(change.change)))
     }
     if (side !== undefined) {
-      const rows = manyLayout.groups.flatMap((group) => group.rows)
+      const rows = groups?.flatMap((group) => group.rows) ?? []
       const taken = (key: string) => shownEach.some((each) => each[key] !== undefined)
       const result = sideSteps(rows, side, taken, readOnlyKeys)
       const refusal = result.refused[0]
       if (refusal !== undefined) setNote({ text: refusal })
+      keepDrafts(result.drafts)
       steps.push(...result.steps)
     }
     const changed = features.flatMap((feature, index) => {
@@ -369,17 +408,12 @@ export function TagSheet(props: TagSheetProps) {
   const shortGroups = useShortGroups(root, groups ?? NO_GROUPS)
 
   // the sides view: the rows with no side (their value cell spans the right column), then the groups' rows
-  const plainRows = useMemo(
-    () =>
-      groups === undefined
-        ? current.rows.rows
-        : current.rows.rows.map((row) => ({ ...row, merged: VALUE_SPANS })),
-    [groups, current.rows.rows],
-  )
-  const sideRows = useMemo(
-    () => (groups === undefined ? [] : groupSheetRows(groups, readOnlyKeys)),
-    [groups, readOnlyKeys],
-  )
+  // (no useMemo: the React Compiler keeps them while their inputs stay the same)
+  const plainRows =
+    groups === undefined
+      ? current.rows.rows
+      : current.rows.rows.map((row) => ({ ...row, merged: VALUE_SPANS }))
+  const sideRows = groups === undefined ? [] : groupSheetRows(groups, readOnlyKeys)
   const rows = sideRows.length === 0 ? plainRows : [...plainRows, ...sideRows]
 
   // The columns are made again when the rows change: the key column leaves out the keys the other rows have, and
@@ -418,6 +452,20 @@ export function TagSheet(props: TagSheetProps) {
     const next = event.relatedTarget
     if (next instanceof Node && event.currentTarget.contains(next)) return
     setModel((prev) => settleTagModel(prev))
+    if (draftRows.length > 0) setDrafts({ key: modelKey, rows: [] })
+  }
+
+  // a row inserted under a group row is a new row of that group: the group's prefix before the key, left and right apart
+  const insertedLook = (after: RowId): InsertedLook | undefined => {
+    const row = sideRows.find((each) => each.id === after)
+    const text = row?.cells.key?.value
+    const group = text?.kind === 'value' ? groupOfPattern(text.text) : undefined
+    if (group === undefined) return undefined
+    return {
+      merged: NO_MERGE,
+      colLabels: SIDE_LABELS,
+      cells: { key: { value: { kind: 'value', text: '' }, prefix: groupPrefix(group) } },
+    }
   }
 
   const copyAll = () => {
@@ -448,6 +496,7 @@ export function TagSheet(props: TagSheetProps) {
         headingBefore={groups === undefined ? undefined : groupHeadings(groups)}
         trailingBefore={sideRows[0]?.id}
         newRowMerged={groups === undefined ? undefined : VALUE_SPANS}
+        insertedLook={groups === undefined ? undefined : insertedLook}
       />
       {props.copyButton === false ? null : (
         <div className="mt-1 flex justify-end">

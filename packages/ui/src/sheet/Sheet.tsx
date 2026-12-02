@@ -144,11 +144,14 @@ export function Sheet(props: SheetProps) {
     headingBefore,
     trailingBefore,
     newRowMerged,
+    insertedLook,
   } = props
   const editable = onChange !== undefined
   const reduced = useReducedMotion() === true
   const [state, setState] = useState<SheetState>(initialSheetState)
   const showTrailing = trailingRow && editable
+  const insertedAfter = showTrailing ? state.inserted?.after : undefined
+  const look = insertedAfter === undefined ? undefined : insertedLook?.(insertedAfter)
   const shape: SheetShape = shapeOf(rows, columns, {
     trailingId: showTrailing ? state.trailingId : undefined,
     sheetReadOnly: !editable,
@@ -156,6 +159,7 @@ export function Sheet(props: SheetProps) {
     pending: showTrailing ? state.pending : null,
     trailingBefore,
     newRowMerged,
+    insertedMerged: look?.merged,
   })
   const [seenIds, setSeenIds] = useState<RowId[]>(shape.rowIds)
   const [mintRowId] = useState(newRowIds)
@@ -192,8 +196,14 @@ export function Sheet(props: SheetProps) {
   )
   const insertedId = showTrailing ? state.inserted?.id : undefined
   const insertedRow = useMemo<SheetRow>(
-    () => ({ id: insertedId ?? '', label: m.ui_sheet_new_row(), cells: {}, merged: newRowMerged }),
-    [insertedId, newRowMerged],
+    () => ({
+      id: insertedId ?? '',
+      label: m.ui_sheet_new_row(),
+      cells: look?.cells ?? {},
+      merged: look?.merged ?? newRowMerged,
+      ...(look?.colLabels === undefined ? {} : { colLabels: look.colLabels }),
+    }),
+    [insertedId, newRowMerged, look],
   )
   // The pending row: its texts as cells, and its problem as a warning while it is not edited (checked when an edit
   // in it ends, never while it is typed).
@@ -336,7 +346,7 @@ export function Sheet(props: SheetProps) {
   /** Ends an edit with the draft (the input's value): one batch, and the state as `after` says. */
   function leaveEdit(input: HTMLTextAreaElement, after: EndThen, from: SheetState): SheetState {
     input.readOnly = true
-    const result = commitEdit(from, shape, rows, columns, input.value, after)
+    const result = commitEdit(from, shape, rows, columns, input.value, after, insertedRow)
     if (result.batch !== undefined && onChange !== undefined) onChange(result.batch)
     if (result.refused !== undefined) setStatus({ text: result.refused, refused: [] })
     setDraftNote(undefined)

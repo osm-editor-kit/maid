@@ -63,6 +63,7 @@ export const SheetCell = memo(function SheetCell(props: SheetCellProps) {
     span = 1,
     onPick,
   } = props
+  const prefix = data?.prefix
   const committed = data?.value.kind === 'value' ? data.value.text : ''
   const mixed = data?.value.kind === 'mixed' ? data.value.values : undefined
   const [draft, setDraft] = useState<string | null>(null)
@@ -125,6 +126,55 @@ export const SheetCell = memo(function SheetCell(props: SheetCellProps) {
     event.stopPropagation()
   }
 
+  const input = (
+    <textarea
+      {...PLAIN_INPUT}
+      ref={setAnchor}
+      rows={1}
+      value={value}
+      readOnly={!editing}
+      tabIndex={tabIndex}
+      spellCheck={false}
+      role={suggest !== undefined ? 'combobox' : undefined}
+      aria-autocomplete={suggest !== undefined ? 'list' : undefined}
+      aria-expanded={suggest !== undefined ? listShown : undefined}
+      aria-controls={listShown ? listId : undefined}
+      aria-activedescendant={
+        listShown && suggestions.highlighted >= 0 ? optionId(suggestions.highlighted) : undefined
+      }
+      aria-label={m.ui_cell_label({
+        column: row.colLabels?.[column.id] ?? column.header,
+        row: row.label,
+      })}
+      aria-invalid={invalid !== undefined ? true : undefined}
+      aria-describedby={invalid !== undefined ? messageId : undefined}
+      aria-description={warning ?? (mixed ? m.ui_cell_mixed({ count: mixed.length }) : undefined)}
+      title={
+        mixedTitle ?? (editing ? undefined : (data?.invalid ?? (value === '' ? undefined : value)))
+      }
+      placeholder={mixed ? m.ui_multiple_values() : trailing ? column.header : undefined}
+      // a tag is one line, as in a text input: a pasted line break becomes a space
+      onChange={(event) => setDraft(event.target.value.replace(/\r?\n/g, ' '))}
+      onKeyDown={onKeyDown}
+      style={drawn !== undefined ? { color: 'transparent' } : undefined}
+      // a cell closes to two lines after it loses the focus: it shows the start of its text, not the scroll
+      // position the edit left
+      onBlur={(event) => {
+        event.currentTarget.scrollTop = 0
+      }}
+      className={`${inputClassName({
+        mono: column.mono === true,
+        tone,
+        mixed: mixed !== undefined,
+        editing,
+        open,
+      })}${(suggest !== undefined && !readOnly) || (warning !== undefined && warningIcon) ? ' pr-6' : ''}${
+        // the drawn text gives the cell its height (it may be shorter than the text): the input lies over it
+        drawn !== undefined ? ' absolute inset-0 h-full' : ''
+      }${prefix === undefined ? '' : ' flex-1 pl-0'}`}
+    />
+  )
+
   return (
     <div
       role={role}
@@ -150,53 +200,23 @@ export const SheetCell = memo(function SheetCell(props: SheetCellProps) {
         ...(span > 1 ? { gridColumn: `span ${span}` } : {}),
       }}
     >
-      <textarea
-        {...PLAIN_INPUT}
-        ref={setAnchor}
-        rows={1}
-        value={value}
-        readOnly={!editing}
-        tabIndex={tabIndex}
-        spellCheck={false}
-        role={suggest !== undefined ? 'combobox' : undefined}
-        aria-autocomplete={suggest !== undefined ? 'list' : undefined}
-        aria-expanded={suggest !== undefined ? listShown : undefined}
-        aria-controls={listShown ? listId : undefined}
-        aria-activedescendant={
-          listShown && suggestions.highlighted >= 0 ? optionId(suggestions.highlighted) : undefined
-        }
-        aria-label={m.ui_cell_label({
-          column: row.colLabels?.[column.id] ?? column.header,
-          row: row.label,
-        })}
-        aria-invalid={invalid !== undefined ? true : undefined}
-        aria-describedby={invalid !== undefined ? messageId : undefined}
-        aria-description={warning ?? (mixed ? m.ui_cell_mixed({ count: mixed.length }) : undefined)}
-        title={
-          mixedTitle ??
-          (editing ? undefined : (data?.invalid ?? (value === '' ? undefined : value)))
-        }
-        placeholder={mixed ? m.ui_multiple_values() : trailing ? column.header : undefined}
-        // a tag is one line, as in a text input: a pasted line break becomes a space
-        onChange={(event) => setDraft(event.target.value.replace(/\r?\n/g, ' '))}
-        onKeyDown={onKeyDown}
-        style={drawn !== undefined ? { color: 'transparent' } : undefined}
-        // a cell closes to two lines after it loses the focus: it shows the start of its text, not the scroll
-        // position the edit left
-        onBlur={(event) => {
-          event.currentTarget.scrollTop = 0
-        }}
-        className={`${inputClassName({
-          mono: column.mono === true,
-          tone,
-          mixed: mixed !== undefined,
-          editing,
-          open,
-        })}${(suggest !== undefined && !readOnly) || (warning !== undefined && warningIcon) ? ' pr-6' : ''}${
-          // the drawn text gives the cell its height (it may be shorter than the text): the input lies over it
-          drawn !== undefined ? ' absolute inset-0 h-full' : ''
-        }`}
-      />
+      {prefix === undefined ? (
+        input
+      ) : (
+        // a fixed start of the key (SheetCellData.prefix): drawn before the input, the list hangs under the input
+        <div className="flex min-w-0 items-start">
+          <span
+            aria-hidden="true"
+            data-cell-prefix=""
+            className={`shrink-0 py-1 pl-1.5 text-zinc-950 dark:text-white ${
+              column.mono === true ? 'font-mono text-xs/5' : 'text-sm/5'
+            }`}
+          >
+            {column.display?.(prefix) ?? prefix}
+          </span>
+          {input}
+        </div>
+      )}
       {drawn !== undefined ? (
         <span
           aria-hidden="true"

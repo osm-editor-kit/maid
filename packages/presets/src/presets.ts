@@ -502,6 +502,18 @@ export function createPresets(data: PresetData): Presets {
     return optionsByKey.get(key) ?? []
   }
 
+  let allFieldKeys: string[] | undefined
+  function fieldKeys(): string[] {
+    allFieldKeys ??= [
+      ...new Set(
+        [...fields.values()].flatMap((field) =>
+          [field.key, ...(field.keys ?? [])].filter((key) => key !== undefined),
+        ),
+      ),
+    ]
+    return allFieldKeys
+  }
+
   function buildField(id: string, raw: RawRecord) {
     const fieldLookup = (key: string) => (fieldId: string) =>
       textOf(fieldTexts, fieldId, key) ?? asString(rawFields.get(fieldId)?.[key])
@@ -1171,6 +1183,7 @@ export function createPresets(data: PresetData): Presets {
     defaults,
     field: (id) => fields.get(id),
     valueOptions,
+    fieldKeys,
     fieldsFor,
     moreFieldsFor,
     matchesLocation: (locationSet, loc) => locations.matchesLocation(locationSet, loc),

@@ -739,6 +739,7 @@
   "ui_tags_side_none": "{key} is \"{value}\": this side has nothing to describe. Remove the tag.",
   "ui_tags_side_separate": "{key} is \"separate\": move this tag to the separately mapped way.",
   "ui_tags_side_new_row": "New keys go in the table above",
+  "ui_tags_side_key_first": "Write the key first",
   "ui_tags_side_token": "The key needs {token} where the side stands",
   "ui_tags_view": "View of the tags",
   "ui_tags_view_exact": "Raw",

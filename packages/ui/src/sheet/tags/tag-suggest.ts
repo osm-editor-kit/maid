@@ -22,6 +22,8 @@ export type TagSuggestSource = {
    * with no request. Absent: none.
    */
   options?: (key: string) => readonly { value: string; label: string }[]
+  /** The keys the presets' fields write: the sub keys of a group's new row (subKeySuggestions). Absent: none. */
+  fieldKeys?: () => readonly string[]
 }
 
 /** iD raw_tag_editor `sort(value, data)`: the items that start with the typed text first, the rest after, both in order. */
@@ -88,8 +90,15 @@ export function withTagSuggestions(
   owners?: ValueOwners,
 ): SheetColumn[] {
   const keySuggest: Suggest = async (ctx, signal) => {
+    if (source === undefined) return []
+    // a new row of a group (sides view): its key starts with the group's prefix, the list offers what may follow it
+    const prefix = ctx.row.cells[ctx.cell.col]?.prefix
+    if (prefix?.includes(SIDE_TOKEN) === true) {
+      const used = new Set(rows.map(rowKey))
+      return subKeySuggestions(prefix, ctx.text, source, used, signal)
+    }
     // a group row's key is a pattern (`cycleway:{side}:width`): taginfo has no such keys
-    if (source === undefined || rowKey(ctx.row).includes(SIDE_TOKEN)) return []
+    if (rowKey(ctx.row).includes(SIDE_TOKEN)) return []
     const used = new Set(rows.filter((row) => row.id !== ctx.row.id).map(rowKey))
     const items = await source.keys(ctx.text, signal)
     return keySuggestions(ctx.text, toSheetSuggestions(items), used)
@@ -129,6 +138,43 @@ export function withTagSuggestions(
     }
     return column
   })
+}
+
+/**
+ * The keys that may follow a group's prefix (`cycleway:{side}:`), without it (`surface`, `width`, `lane`): what the
+ * presets' fields write and taginfo knows under the prefix with each side (`cycleway:left:`, `cycleway:right:`,
+ * `cycleway:both:`), the side stripped. The fields' keys first, then taginfo's in its order; each once. A key whose
+ * pattern a row has already (`used`) is left out, as are keys ending in `_1`, `_2` ... (keySuggestions). The rest must
+ * contain the typed text, ignoring case; those that start with it first.
+ */
+export async function subKeySuggestions(
+  prefix: string,
+  text: string,
+  source: TagSuggestSource,
+  used: ReadonlySet<string>,
+  signal: AbortSignal,
+): Promise<SheetSuggestion[]> {
+  const starts = (['left', 'right', 'both'] as const).map((side) =>
+    prefix.replace(SIDE_TOKEN, side),
+  )
+  const restOf = (key: string) => {
+    const start = starts.find((each) => key.startsWith(each))
+    return start === undefined ? undefined : key.slice(start.length)
+  }
+  const rests = (keys: readonly string[]) =>
+    keys.flatMap((key) => {
+      const rest = restOf(key)
+      return rest === undefined || rest === '' ? [] : [rest]
+    })
+  const fromFields = rests(source.fieldKeys?.() ?? [])
+  const answers = await Promise.all(
+    starts.map((start) => withinTime(source.keys(`${start}${text}`, signal), TAGINFO_WAIT_MS)),
+  )
+  const fromTaginfo = rests(answers.flat().map((item) => item.value))
+  const items = [...new Set([...fromFields, ...fromTaginfo])]
+    .filter((rest) => !used.has(`${prefix}${rest}`))
+    .map((rest) => ({ value: rest }))
+  return keySuggestions(text, items, new Set())
 }
 
 /**

@@ -155,7 +155,77 @@ export function keyOfPattern(pattern: string, side: Side): string {
  * One attribute of a side group: its pattern and the value on each side (absent: no tag on that side). `V` is a
  * value: a text for one feature, a `Combined` (one value or "Multiple values") for several.
  */
-export type SideRow<V = string> = { pattern: string; left?: V; right?: V }
+export type SideRow<V = string> = { pattern: string; left?: V; right?: V; id?: string }
+
+/** The id of a group row in the sheet: its own (a row the person added, `SideDraft`), else the pattern's */
+export function idOfSideRow(row: SideRow<unknown>): string {
+  return row.id ?? sideRowId(row.pattern)
+}
+
+/**
+ * A row the person added inside a group (the sheet's inserted row under a group row), with the id the sheet gave it
+ * and the row it was made under. It stays, with its pattern as the key, while it has no value yet, and keeps its place
+ * and id when values come, until the focus leaves the sheet.
+ */
+export type SideDraft = { id: string; pattern: string; after: string }
+
+/** The prefix of a new key in a group: `cycleway:{side}:`. The person types only what follows. */
+export function groupPrefix(group: SideGroup): string {
+  return `${group}:${SIDE_TOKEN}:`
+}
+
+/** The group of a group row, by its pattern */
+export function groupOfPattern(pattern: string): SideGroup | undefined {
+  return sidePlaceOf(keyOfPattern(pattern, 'left'))?.group
+}
+
+/**
+ * The pattern of a key typed in a new row of a group: a pattern as it is, a key with a side as its pattern
+ * (`cycleway:left:surface` → `cycleway:{side}:surface`), anything else after the group's prefix (`surface` →
+ * `cycleway:{side}:surface`). Undefined when the result is no pattern of this group.
+ */
+export function patternInGroup(text: string, group: SideGroup): string | undefined {
+  const pattern = text.includes(SIDE_TOKEN)
+    ? text
+    : (sidePatternOf(text)?.pattern ?? `${groupPrefix(group)}${text}`)
+  const left = keyOfPattern(pattern, 'left')
+  if (pattern.split(SIDE_TOKEN).length !== 2) return undefined
+  if (sidePatternOf(left)?.pattern !== pattern) return undefined
+  if (sidePlaceOf(left)?.group !== group) return undefined
+  return pattern
+}
+
+/**
+ * The groups with the rows the person added (`drafts`): a draft whose pattern has a row gives it its id, else it is an
+ * empty row of its group. Each draft row stands right under the row it was made under while that row is in its group.
+ */
+export function withDrafts<V>(
+  groups: readonly SideGroupRows<V>[],
+  drafts: readonly SideDraft[],
+): SideGroupRows<V>[] {
+  if (drafts.length === 0) return [...groups]
+  const byGroup = new Map<SideGroup, SideGroupRows<V>>(
+    groups.map((group) => [group.group, { ...group, rows: [...group.rows] }]),
+  )
+  for (const draft of drafts) {
+    const group = groupOfPattern(draft.pattern)
+    if (group === undefined) continue
+    const entry = byGroup.get(group) ?? { group, rows: [] }
+    byGroup.set(group, entry)
+    const at = entry.rows.findIndex((row) => row.pattern === draft.pattern)
+    const row: SideRow<V> =
+      at < 0
+        ? { pattern: draft.pattern, id: draft.id }
+        : { ...entry.rows[at], pattern: draft.pattern, id: draft.id }
+    if (at >= 0) entry.rows.splice(at, 1)
+    const after = entry.rows.findIndex((each) => idOfSideRow(each) === draft.after)
+    entry.rows.splice(after < 0 ? (at < 0 ? entry.rows.length : at) : after + 1, 0, row)
+  }
+  return SIDE_GROUPS.flatMap((group) => {
+    const entry = byGroup.get(group)
+    return entry === undefined ? [] : [entry]
+  })
+}
 
 /**
  * The sided keys of one group, a row per pattern, in the order of the sides view. `common`: the group's keys with no
@@ -250,17 +320,20 @@ export function applySteps(tags: Tags, steps: readonly TagStep[]): Tags {
 /**
  * One batch of the group rows as steps: a value sets or clears that side's key; a new key text renames both sides (it
  * must keep `{side}` where the side stands, in the same group, and not take keys that exist: `taken`); clearing the
- * key or removing the row removes both sides. New rows come from the table on top, not from here.
+ * key or removing the row removes both sides. A row inserted under a group row is a new row of that group: its key is
+ * typed without the group's prefix (patternInGroup) and must come first; `drafts` names it with its pattern, as it has
+ * no tag until a side gets a value. A key renamed on such a row is in `drafts` too.
  */
 export function sideSteps(
   rows: readonly SideRow<unknown>[],
   batch: SheetBatch,
   taken: (key: string) => boolean,
   readOnlyKey: ReadOnlyKeys = NONE,
-): { steps: TagStep[]; refused: string[] } {
+): { steps: TagStep[]; refused: string[]; drafts: SideDraft[] } {
   const steps: TagStep[] = []
   const refused: string[] = []
-  const rowOf = (id: string) => rows.find((row) => sideRowId(row.pattern) === id)
+  const drafts: SideDraft[] = []
+  const rowOf = (id: string) => rows.find((row) => idOfSideRow(row) === id)
   const sides: Side[] = ['left', 'right']
   // a read-only key is never written: the whole change of its row is refused
   const blocked = (pattern: string) => {
@@ -273,7 +346,35 @@ export function sideSteps(
   }
   for (const change of batch.changes) {
     if (change.type === 'insert') {
-      refused.push(m.ui_tags_side_new_row())
+      const under = change.after === undefined ? undefined : rowOf(change.after)
+      const group = under === undefined ? undefined : groupOfPattern(under.pattern)
+      if (under === undefined || group === undefined || change.after === undefined) {
+        refused.push(m.ui_tags_side_new_row())
+        continue
+      }
+      const text = cleanText(change.cells.key ?? '')
+      if (text === '') {
+        refused.push(m.ui_tags_side_key_first())
+        continue
+      }
+      const pattern = patternInGroup(text, group)
+      if (pattern === undefined) {
+        refused.push(m.ui_tags_side_token({ token: SIDE_TOKEN }))
+        continue
+      }
+      if (blocked(pattern)) continue
+      if (sides.some((each) => taken(keyOfPattern(pattern, each)))) {
+        refused.push(duplicateOf(pattern))
+        continue
+      }
+      drafts.push({ id: change.row, pattern, after: change.after })
+      for (const [col, side] of [
+        ['value', 'left'],
+        ['right', 'right'],
+      ] as const) {
+        const value = cleanText(change.cells[col] ?? '')
+        if (value !== '') steps.push({ type: 'set', key: keyOfPattern(pattern, side), value })
+      }
       continue
     }
     const row = rowOf(change.row)
@@ -320,8 +421,9 @@ export function sideSteps(
         to: keyOfPattern(pattern, each),
       })
     }
+    if (row.id !== undefined) drafts.push({ id: row.id, pattern, after: '' })
   }
-  return { steps, refused }
+  return { steps, refused, drafts }
 }
 
 /** One batch of the group rows on one feature's shown tags (sideSteps, applied) */
@@ -330,10 +432,10 @@ export function applySideBatch(
   rows: readonly SideRow<unknown>[],
   batch: SheetBatch,
   readOnlyKey: ReadOnlyKeys = NONE,
-): { tags: Tags; refused: string[] } {
+): { tags: Tags; refused: string[]; drafts: SideDraft[] } {
   const taken = (key: string) => shown[key] !== undefined
-  const { steps, refused } = sideSteps(rows, batch, taken, readOnlyKey)
-  return { tags: applySteps(shown, steps), refused }
+  const { steps, refused, drafts } = sideSteps(rows, batch, taken, readOnlyKey)
+  return { tags: applySteps(shown, steps), refused, drafts }
 }
 
 /**
@@ -511,7 +613,7 @@ export function sideSheetRows(
             }
     }
     return {
-      id: sideRowId(row.pattern),
+      id: idOfSideRow(row),
       label: row.pattern.replace(SIDE_TOKEN, 'side'),
       cells,
       // the side words of the keys, not translated: the sheet shows raw tags

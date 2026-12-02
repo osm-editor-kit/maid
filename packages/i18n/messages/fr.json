@@ -739,6 +739,7 @@
   "ui_tags_side_none": "{key} vaut « {value} » : ce côté n’a rien à décrire. Supprimez l’étiquette.",
   "ui_tags_side_separate": "{key} vaut « separate » : déplacez cette étiquette sur la voie cartographiée séparément.",
   "ui_tags_side_new_row": "Les nouvelles clés vont dans le tableau du dessus",
+  "ui_tags_side_key_first": "Saisissez d'abord la clé",
   "ui_tags_side_token": "La clé a besoin de {token} à la place du côté",
   "ui_tags_view": "Affichage des étiquettes",
   "ui_tags_view_exact": "Brut",

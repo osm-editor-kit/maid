@@ -9,13 +9,13 @@ import type { ColId, SheetColumn, SheetRow } from '../types.ts'
 import { serializeTagCells } from './tag-paste.ts'
 import {
   copySideRow,
+  idOfSideRow,
   isSideRow,
   SIDE_TOKEN,
-  sideRowId,
   sideSheetRows,
   type SideGroupRows,
 } from './tag-sides.ts'
-import type { ReadOnlyKeys } from './tags.ts'
+import { rowKey, type ReadOnlyKeys } from './tags.ts'
 
 /** A row of the value cell that spans the right column: the rows with no side, and the rows the sheet makes */
 export const VALUE_SPANS: Record<ColId, ColId> = { right: 'value' }
@@ -87,7 +87,7 @@ export function groupHeadings(
   const firsts = new Map<string, string>()
   for (const group of groups) {
     const first = group.rows[0]
-    if (first !== undefined) firsts.set(sideRowId(first.pattern), group.group)
+    if (first !== undefined) firsts.set(idOfSideRow(first), group.group)
   }
   return (row) => {
     const group = firsts.get(row.id)
@@ -104,7 +104,8 @@ export function groupHeadings(
 export function serializeSides(rows: readonly SheetRow[], cols: readonly ColId[]): string {
   return rows
     .flatMap((row) =>
-      isSideRow(row.id)
+      // a row the person added in a group has the sheet's id, and its pattern as the key
+      isSideRow(row.id) || rowKey(row).includes(SIDE_TOKEN)
         ? copySideRow(row, cols)
         : // a row with no side has one value cell over both side columns: either column is its value
           [
