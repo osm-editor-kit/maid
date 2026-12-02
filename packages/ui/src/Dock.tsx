@@ -1,9 +1,9 @@
-import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/20/solid'
 import { m } from '@osm-editor-kit/maid-i18n'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useId, useState, type ReactNode } from 'react'
 import { twJoin } from 'tailwind-merge'
 import { BottomSheet } from './BottomSheet.tsx'
+import { DisclosureChevron } from './DisclosureChevron.tsx'
 import { useDockRequest } from './dock-request.ts'
 import { MAPROULETTE_TAB, MAPROULETTE_TAB_SELECTED } from './maproulette-tone.ts'
 import { UI_SPRING } from './motion.tsx'
@@ -166,11 +166,7 @@ export function Dock(props: { tabs: DockTab[]; defaultOpen?: boolean }) {
           onClick={() => setOpen(!open)}
           className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-950 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white touch:size-10"
         >
-          {open ? (
-            <ChevronDownIcon aria-hidden="true" className="size-4" />
-          ) : (
-            <ChevronUpIcon aria-hidden="true" className="size-4" />
-          )}
+          <DisclosureChevron open={open} className="text-current dark:text-current" />
         </button>
       </div>
       <AnimatePresence initial={false}>

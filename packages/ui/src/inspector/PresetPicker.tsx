@@ -1,6 +1,5 @@
 import {
   ChevronDownIcon,
-  ChevronRightIcon,
   ChevronUpIcon,
   StarIcon as StarSolidIcon,
 } from '@heroicons/react/16/solid'
@@ -16,6 +15,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
+import { DisclosureChevron } from '../DisclosureChevron.tsx'
 import { isDrawnGeometry, type FavouriteEntry, type FavouriteTexts } from '../favourites.ts'
 import { FlyoutPinnedContext } from '../Flyout.tsx'
 import { GeometryIcon } from '../GeometryIcons.tsx'
@@ -392,17 +392,7 @@ export function PresetPicker(props: {
           <span className="min-w-0 flex-1">
             <span className="block truncate font-semibold">{category.name}</span>
           </span>
-          {row.expanded ? (
-            <ChevronDownIcon
-              className="size-4 shrink-0 text-zinc-500 dark:text-zinc-400"
-              aria-hidden="true"
-            />
-          ) : (
-            <ChevronRightIcon
-              className="size-4 shrink-0 text-zinc-500 dark:text-zinc-400"
-              aria-hidden="true"
-            />
-          )}
+          <DisclosureChevron open={row.expanded} />
         </div>
       </div>
     )
@@ -435,17 +425,7 @@ export function PresetPicker(props: {
           <span className="min-w-0 flex-1">
             <span className="block truncate font-semibold">{texts.favourites}</span>
           </span>
-          {row.expanded ? (
-            <ChevronDownIcon
-              className="size-4 shrink-0 text-zinc-500 dark:text-zinc-400"
-              aria-hidden="true"
-            />
-          ) : (
-            <ChevronRightIcon
-              className="size-4 shrink-0 text-zinc-500 dark:text-zinc-400"
-              aria-hidden="true"
-            />
-          )}
+          <DisclosureChevron open={row.expanded} />
         </div>
       </div>
     )

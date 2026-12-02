@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react'
 import { twMerge } from 'tailwind-merge'
+import { DisclosureChevron } from './DisclosureChevron.tsx'
 import { Flyout } from './Flyout.tsx'
 import { FadeSlideIn } from './motion.tsx'
 import { useBreakpoint } from './useBreakpoint.ts'
@@ -194,7 +195,8 @@ export function SidebarHeader(props: {
           {plainContent}
           <ChevronDownIcon
             aria-hidden="true"
-            className={`mr-1 size-4 shrink-0 text-zinc-500 transition dark:text-zinc-400 ${expanded ? 'rotate-180' : ''}`}
+            // a menu's chevron: it points down and does not turn (docs/design/disclosures.md)
+            className="mr-1 size-4 shrink-0 text-zinc-500 dark:text-zinc-400"
           />
         </button>
       ) : (
@@ -404,7 +406,7 @@ export function SidebarDisclosure(props: {
           onClick={toggle}
           className="grid w-8 shrink-0 cursor-pointer place-items-center text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
         >
-          <ChevronDownIcon className={`size-4 transition ${open ? 'rotate-180' : ''}`} />
+          <DisclosureChevron open={open} />
         </button>
       </h3>
       <div

@@ -1,5 +1,6 @@
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/16/solid'
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/16/solid'
 import type { Graph } from '@osm-editor-kit/maid-model'
+import { DisclosureChevron } from '@osm-editor-kit/maid-ui'
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import type { Cell } from './cell-state.ts'
 import { REFERENCE_HEADER_CLASS, REMOVED_ROW_KEY_CLASS } from './cell-tone.ts'
@@ -415,11 +416,6 @@ export function WayTableGrid(props: WayTableGridProps) {
                   className="sticky left-2 flex items-center gap-1 text-xs font-semibold text-zinc-800 focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-zinc-100"
                   onClick={() => actions.toggleGroup(group.id)}
                 >
-                  {isFolded ? (
-                    <ChevronRightIcon className="size-3.5" />
-                  ) : (
-                    <ChevronDownIcon className="size-3.5" />
-                  )}
                   <span>{GROUP_NAME[group.id]()}</span>
                   <span className="font-normal text-zinc-500 dark:text-zinc-400">
                     {showChanges
@@ -430,6 +426,7 @@ export function WayTableGrid(props: WayTableGridProps) {
                         ? m.way_table_group_differ({ count: group.differing })
                         : ''}
                   </span>
+                  <DisclosureChevron open={!isFolded} className="size-3.5" />
                 </button>
               </th>
             </tr>

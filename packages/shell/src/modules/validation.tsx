@@ -1,7 +1,7 @@
 import { defineModule, type Editor } from '@osm-editor-kit/maid-core'
 import { m } from '@osm-editor-kit/maid-i18n'
 import { OsmWay, type Graph } from '@osm-editor-kit/maid-model'
-import { breakpoints, notify, useBreakpoint } from '@osm-editor-kit/maid-ui'
+import { breakpoints, DisclosureChevron, notify, useBreakpoint } from '@osm-editor-kit/maid-ui'
 import type { DockViewProps, InspectorSectionProps } from '@osm-editor-kit/maid-ui'
 import {
   applyOverrides,
@@ -430,9 +430,10 @@ function ExistingFolded({ editor, issues }: { editor: Editor; issues: readonly I
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="cursor-pointer text-xs text-zinc-500 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-zinc-400"
+        className="flex cursor-pointer items-center gap-1 text-xs text-zinc-500 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-zinc-400"
       >
         {count === 1 ? m.issues_existing_one() : m.issues_existing_many({ count })}
+        <DisclosureChevron open={open} className="size-3.5 text-current dark:text-current" />
       </button>
       {open && (
         <ul className="mt-1">

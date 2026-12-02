@@ -6,7 +6,6 @@ import {
   ArrowsUpDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  ChevronDownIcon,
   ArrowPathIcon,
   TrashIcon,
 } from '@heroicons/react/16/solid'
@@ -27,7 +26,7 @@ import {
   stillMissing,
   withPreview,
 } from '@osm-editor-kit/maid-route-analysis'
-import { absoluteTime, browserTimeZone, notify } from '@osm-editor-kit/maid-ui'
+import { absoluteTime, browserTimeZone, DisclosureChevron, notify } from '@osm-editor-kit/maid-ui'
 import {
   Fragment,
   useEffect,
@@ -362,11 +361,8 @@ export function OverviewHead({
         onClick={onToggle}
         className="-ml-1 flex cursor-pointer items-center gap-1 rounded text-[11px] font-semibold tracking-wide text-zinc-700 uppercase focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-zinc-300"
       >
-        <ChevronDownIcon
-          aria-hidden="true"
-          className={`size-4 text-zinc-400 transition-transform motion-reduce:transition-none ${expanded ? '' : '-rotate-90'}`}
-        />
         {title}
+        <DisclosureChevron open={expanded} />
       </button>
       {analysis ? (
         <>
@@ -883,14 +879,11 @@ export function RouteDiagram({
                       onClick={() => setOpenGroup(expanded ? null : row.key)}
                       className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded py-1 text-left text-sm focus-visible:outline-2 focus-visible:outline-blue-500"
                     >
-                      <ChevronRightIcon
-                        aria-hidden="true"
-                        className={`size-4 shrink-0 text-zinc-400 ${expanded ? 'rotate-90' : ''}`}
-                      />
-                      <span className="truncate">{label}</span>
+                      <span className="min-w-0 flex-1 truncate">{label}</span>
+                      <DisclosureChevron open={expanded} />
                     </button>
                   ) : (
-                    <span className="flex-1 truncate py-1 pl-5 text-sm">{label}</span>
+                    <span className="flex-1 truncate py-1 pr-5 text-sm">{label}</span>
                   )}
                   <IssueButtons
                     row={row}
@@ -1200,11 +1193,8 @@ function Row({
           onClick={() => toggleJunctions(row.key)}
           className="flex min-w-0 flex-1 cursor-pointer items-center gap-1 rounded text-left text-sm text-zinc-600 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-zinc-300"
         >
-          <ChevronRightIcon
-            aria-hidden="true"
-            className={`size-4 shrink-0 text-zinc-400 ${row.folded?.open ? 'rotate-90' : ''}`}
-          />
-          <span className="min-w-0 truncate">{label}</span>
+          <span className="min-w-0 flex-1 truncate">{label}</span>
+          <DisclosureChevron open={row.folded?.open ?? false} />
         </button>
       ) : gap.length > 0 || node ? (
         <button
@@ -1737,12 +1727,7 @@ function Stretch({
             <span className="ml-auto shrink-0 text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">
               {count}
             </span>
-            {only ? null : (
-              <ChevronDownIcon
-                aria-hidden="true"
-                className={`size-3.5 shrink-0 text-zinc-400 ${open ? 'rotate-180' : ''}`}
-              />
-            )}
+            {only ? null : <DisclosureChevron open={open} className="size-3.5" />}
           </>
         ) : null}
       </button>

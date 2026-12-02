@@ -1,8 +1,8 @@
-import { Bars3Icon, ChevronRightIcon } from '@heroicons/react/16/solid'
+import { Bars3Icon } from '@heroicons/react/16/solid'
 import { getLocale, m } from '@osm-editor-kit/maid-i18n'
 import { actionMoveMember, OsmRelation } from '@osm-editor-kit/maid-model'
 import type { PreviewRelation, RouteInput } from '@osm-editor-kit/maid-route-analysis'
-import { notify, UI_SPRING } from '@osm-editor-kit/maid-ui'
+import { DisclosureChevron, notify, UI_SPRING } from '@osm-editor-kit/maid-ui'
 import { Reorder, useDragControls, useReducedMotion } from 'motion/react'
 import { useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { useShell } from '../../shell-context'
@@ -269,23 +269,6 @@ function StageGroup({
         {...hover}
         className="group flex min-h-8 items-center gap-1 rounded-lg px-1 hover:bg-amber-100/60 dark:hover:bg-amber-500/10"
       >
-        {reordering ? null : (
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-label={(open ? m.route_overview_stage_hide : m.route_overview_stage_show)({
-              name: stage.name,
-            })}
-            disabled={!stage.route}
-            onClick={onToggle}
-            className="grid size-6 shrink-0 cursor-pointer place-items-center rounded-md hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-default disabled:opacity-40 dark:hover:bg-white/10"
-          >
-            <ChevronRightIcon
-              aria-hidden="true"
-              className={`size-4 text-zinc-400 ${open ? 'rotate-90' : ''}`}
-            />
-          </button>
-        )}
         <button
           type="button"
           aria-label={m.route_overview_stage_open({ name: stage.name })}
@@ -324,6 +307,21 @@ function StageGroup({
             </button>
           </>
         ) : null}
+        {/* the stage's chevron at the right end of its row, before the handle (docs/design/disclosures.md) */}
+        {reordering ? null : (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={(open ? m.route_overview_stage_hide : m.route_overview_stage_show)({
+              name: stage.name,
+            })}
+            disabled={!stage.route}
+            onClick={onToggle}
+            className="grid size-6 shrink-0 cursor-pointer place-items-center rounded-md hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-default disabled:opacity-40 dark:hover:bg-white/10"
+          >
+            <DisclosureChevron open={open} />
+          </button>
+        )}
         {canMove ? (
           <button
             type="button"

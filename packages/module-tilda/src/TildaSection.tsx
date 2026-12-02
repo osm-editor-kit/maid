@@ -7,6 +7,7 @@ import { getLocale } from '@osm-editor-kit/maid-i18n'
 import { actionChangeTags, type OsmEntity } from '@osm-editor-kit/maid-model'
 import {
   DirectionIcon,
+  DisclosureChevron,
   type DirectionIconShape,
   notify,
   TagDiff,
@@ -293,11 +294,15 @@ function TildaBox({ entity, editor, readOnly, onFieldFocus, profile }: TildaSect
         <div className="flex justify-end">
           <button
             type="button"
-            className="text-xs text-blue-700 hover:underline dark:text-blue-400"
+            className="flex cursor-pointer items-center gap-1 text-xs text-blue-700 hover:underline dark:text-blue-400"
             aria-expanded={showIntro}
             onClick={() => setShowIntro(!showIntro)}
           >
             {m.tilda_info()}
+            <DisclosureChevron
+              open={showIntro}
+              className="size-3.5 text-current dark:text-current"
+            />
           </button>
         </div>
         {showIntro && (
@@ -453,13 +458,13 @@ function CardHeader({
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="text-xs font-semibold tracking-wide text-zinc-600 uppercase disabled:cursor-default dark:text-zinc-400"
+          className="flex items-center gap-1 text-xs font-semibold tracking-wide text-zinc-600 uppercase enabled:cursor-pointer disabled:cursor-default dark:text-zinc-400"
           disabled={!card.collapsible}
           aria-expanded={card.collapsible ? !collapsed : undefined}
           onClick={onToggleCollapsed}
         >
-          {card.collapsible ? (collapsed ? '▸ ' : '▾ ') : ''}
           {sideTitle(card)}
+          {card.collapsible ? <DisclosureChevron open={!collapsed} className="size-3.5" /> : null}
         </button>
         {collapsed && <span className={MUTED}>{m.tilda_collapsed_hint()}</span>}
         <span className="ml-auto" />
@@ -827,11 +832,12 @@ function Checklist({
       {done.length > 0 && (
         <button
           type="button"
-          className="self-start text-xs text-zinc-600 hover:underline dark:text-zinc-400"
+          className="flex cursor-pointer items-center gap-1 self-start text-xs text-zinc-600 hover:underline dark:text-zinc-400"
           aria-expanded={showDone}
           onClick={onToggleDone}
         >
           {showDone ? m.tilda_done_hide() : m.tilda_done_rows({ n: done.length })}
+          <DisclosureChevron open={showDone} className="size-3.5 text-current dark:text-current" />
         </button>
       )}
     </div>

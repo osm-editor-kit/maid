@@ -257,7 +257,7 @@ function ItemCard(props: {
     >
       {hasDetails ? (
         <details open={item.status === 'decide'}>
-          <summary className="flex cursor-pointer list-none items-center gap-2 px-2.5 py-1.5 text-sm">
+          <summary className="flex cursor-pointer list-none items-center gap-2 px-2.5 py-1.5 text-sm after:ml-0">
             {summary}
           </summary>
           <div className="flex flex-col gap-2 px-2.5 pt-1 pb-2.5">

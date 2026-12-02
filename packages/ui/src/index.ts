@@ -83,6 +83,7 @@ export {
 export { ControlButton, ControlGroup, MapControls } from './MapControls.tsx'
 export { CommandBar, type CommandItem } from './CommandBar.tsx'
 export { ResizeHandle } from './ResizeHandle.tsx'
+export { DisclosureChevron } from './DisclosureChevron.tsx'
 export { Shell } from './Shell.tsx'
 export {
   Sidebar,

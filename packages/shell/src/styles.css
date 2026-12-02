@@ -102,3 +102,44 @@ body {
   padding-top: 4px;
   padding-bottom: 4px;
 }
+
+/* Every `<details>` folds with the chevron of DisclosureChevron (maid-ui): at the right end of its summary, pointing left
+   while closed and down while open, turning without motion when the system asks for less (docs/design/disclosures.md).
+   Here and not in each module, so the summaries of the photo package (street-imagery-react) match too. In the base
+   layer: a summary's own utilities (its gap, `after:ml-0` beside an `ml-auto` control) win. MapLibre's attribution
+   button is a `<summary>` with its own icon, so the map's controls are left out. */
+@layer base {
+  :where(details:not(.maplibregl-ctrl)) > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  :where(details:not(.maplibregl-ctrl)) > summary::-webkit-details-marker {
+    display: none;
+  }
+  :where(details:not(.maplibregl-ctrl)) > summary::after {
+    content: '';
+    flex: none;
+    width: 1.2em;
+    height: 1.2em;
+    margin-inline-start: auto;
+    background-color: var(--color-zinc-500);
+    /* heroicons 20/solid chevron-left, the icon of DisclosureChevron */
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M11.78 5.22a.75.75 0 0 1 0 1.06L8.06 10l3.72 3.72a.75.75 0 1 1-1.06 1.06l-4.25-4.25a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 0Z'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    transition: rotate 150ms;
+  }
+  :where(.dark details:not(.maplibregl-ctrl)) > summary::after {
+    background-color: var(--color-zinc-400);
+  }
+  :where(details[open]:not(.maplibregl-ctrl)) > summary::after {
+    rotate: -90deg;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :where(details:not(.maplibregl-ctrl)) > summary::after {
+      transition: none;
+    }
+  }
+}

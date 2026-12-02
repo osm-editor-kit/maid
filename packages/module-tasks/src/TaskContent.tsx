@@ -1,9 +1,4 @@
-import {
-  ArrowTopRightOnSquareIcon,
-  CameraIcon,
-  CheckCircleIcon,
-  ChevronDownIcon,
-} from '@heroicons/react/20/solid'
+import { ArrowTopRightOnSquareIcon, CameraIcon, CheckCircleIcon } from '@heroicons/react/20/solid'
 import type { Editor } from '@osm-editor-kit/maid-core'
 import type { EntityInfo } from '@osm-editor-kit/maid-renderer'
 import {
@@ -17,7 +12,14 @@ import {
   type Task,
   type TaskOption,
 } from '@osm-editor-kit/maid-tasks'
-import { TagDiff, TASKS_CARD, TASKS_FOOTER, TASKS_QUOTE, TASKS_TEXT } from '@osm-editor-kit/maid-ui'
+import {
+  DisclosureChevron,
+  TagDiff,
+  TASKS_CARD,
+  TASKS_FOOTER,
+  TASKS_QUOTE,
+  TASKS_TEXT,
+} from '@osm-editor-kit/maid-ui'
 import { formatShortcut, isApplePlatform } from '@osm-editor-kit/maid-ui'
 import { Markdown, type MarkdownContext, type OnOsmRef } from '@osm-editor-kit/maid-ui'
 import { useState } from 'react'
@@ -125,10 +127,7 @@ function TaskDescription({
         className="flex cursor-pointer items-center gap-1 self-start text-xs font-medium text-zinc-500 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-zinc-400 dark:hover:text-white"
       >
         {m.tasks_description()}
-        <ChevronDownIcon
-          aria-hidden="true"
-          className={`size-3.5 transition ${open ? 'rotate-180' : ''}`}
-        />
+        <DisclosureChevron open={open} className="size-3.5 text-current dark:text-current" />
       </button>
       {open && (
         <blockquote data-testid="tasks-description" className={TASKS_QUOTE}>
@@ -724,10 +723,7 @@ function OptionCard({
               className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
             />
             <span className="min-w-0">{option.label}</span>
-            <ChevronDownIcon
-              aria-hidden="true"
-              className={`mt-0.5 size-4 shrink-0 text-zinc-500 transition ${open ? 'rotate-180' : ''}`}
-            />
+            <DisclosureChevron open={open} className="mt-0.5" />
           </button>
           {chips}
         </div>
