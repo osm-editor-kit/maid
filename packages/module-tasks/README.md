@@ -10,7 +10,7 @@ through it in the dock, where the list and the current task with its options sta
 
 | Point | Id | What |
 | --- | --- | --- |
-| `dock.view` | `tasks` | The tab "Task lists (n)", always there (the count is of the lists this browser keeps). Without an open list, or with "<" beside its title, the overview: "Load task list…" (a new list, or a new version of a kept one), the kept lists to open or delete. With a list, two columns: the list (a compact head that stays while the rows scroll: title, progress, the counts as a filter with "Show all", a "⋯" menu with the ignored export and delete rows, 200 then "Show more", the current one kept in view) and the current task (a heading with "Select its feature" and "Next open task" that stays; description, links, options with tag diff and "Apply" on the task's feature even while something else is selected, one undo step; status buttons). Without a current task: "Next open task" |
+| `dock.view` | `tasks` | The tab "Task lists (n)", always there (the count is of the lists this browser keeps). Without an open list, or with "<" beside its title, the overview: "Load task list…" (a new list, or a new version of a kept one), the kept lists to open or delete. With a list, two columns: the list (a compact head that stays while the rows scroll: title, progress, the counts as a filter with "Show all", a "⋯" menu with the ignored export and delete rows, 200 then "Show more", the current one kept in view) and the current task (a heading with "Select its feature" and "Next open task" that stays; description, links, options with tag diff and "Apply" on the task's feature even while something else is selected, one undo step; status buttons). Without a current task: "Next open task". Keys while the tab is shown (`src/keys.ts`): Shift+N the next open task, Shift+A applies an option (again for the next option, 2×Shift+A the second); each button shows its key |
 | `inspector.section` | `tasks` | At the top, for a feature named by a task: a hint with each task's title and status and "Open in the task list", which makes it the current task in the dock (Tobias, 2026-11-26) |
 | `map.content` | `tasks` | Task geometries by status colour, the current task with a halo |
 | `map.content` | `tasks-controller` | Opens the last list, fetches `tasks=<url>` (with `editor.fetch`), follows undo and redo |
@@ -28,6 +28,7 @@ URL parameter `tasks=<address>`: `https:` (or `http:` on this computer).
 | `src/open.ts` | Parse, find saved progress, fill the store, remember the file |
 | `Markdown` (in `packages/ui`) | The safe Markdown renderer (no raw HTML, https links only), shared with MapRoulette |
 | `src/apply.ts` | Applying an option as one undo step |
+| `src/keys.ts`, `src/use-task-key.ts` | Shift+A and Shift+N: why Shift (iD's plain letters are all taken), the press count for several options |
 | `src/TasksController.tsx`, `TasksView.tsx`, `TaskSection.tsx`, `TaskContent.tsx`, `TasksOnMap.tsx`, `LoadTasksItem.tsx` | The React parts |
 
 Under automation (`isAutomated()`) nothing is stored or cached.

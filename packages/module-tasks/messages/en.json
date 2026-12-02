@@ -85,5 +85,8 @@
   "tasks_overview_title": "Task lists",
   "tasks_overview_back": "Back to the list",
   "tasks_overview_hint": "Kept in this browser. Load a list again in a new version: its statuses are kept by task id.",
-  "tasks_overview_none": "No task list yet. Load a task file (GeoJSON), or add tasks=<address of the file> to the link."
+  "tasks_overview_none": "No task list yet. Load a task file (GeoJSON), or add tasks=<address of the file> to the link.",
+  "tasks_key_apply": "{keys} applies this action",
+  "tasks_key_apply_again": "{count}× {keys} applies this action",
+  "tasks_key_next": "Next open task: {keys}"
 }

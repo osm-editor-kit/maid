@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import type { Editor } from '@osm-editor-kit/maid-core'
 import type { EntityInfo } from '@osm-editor-kit/maid-renderer'
+import { formatShortcut, isApplePlatform } from '@osm-editor-kit/maid-ui'
 import type { ReactElement } from 'react'
 import * as server from 'react-dom/server'
 import { createTasksStore } from './store.ts'
@@ -57,6 +58,44 @@ describe('TaskContent', () => {
     expect(out).toContain('data-testid="tasks-feature-w1"')
     expect(out).toContain('data-selected="true"')
     expect(out).toContain('this way')
+  })
+
+  it('shows Shift+A on the Apply button of each option that can be applied, repeated for the later ones', () => {
+    const two = makeFile([{ id: 'two', osm: ['way/1'], options: true }])
+    two.features[0]!.properties.options!.push({ id: 'lit', label: 'Lit', set: { lit: 'yes' } })
+    const out = render(
+      <TaskContent
+        store={openedStore(two)}
+        index={0}
+        editor={editor}
+        entity={entity({ highway: 'service' })}
+        hasRefs
+        onNext={() => {}}
+        hasNext
+      />,
+    )
+    const keys = [...out.matchAll(/data-testid="tasks-key"[^>]*>([^<]*)</g)].map(
+      (match) => match[1],
+    )
+    // as the platform the test runs on writes them: ⇧A on a Mac, Shift+A elsewhere
+    const apply = formatShortcut('Shift+A', isApplePlatform())
+    const next = formatShortcut('Shift+N', isApplePlatform())
+    expect(keys).toEqual([apply, `2×${apply}`, next])
+    expect(out).toContain('aria-keyshortcuts="Shift+A"')
+    expect(out).toContain('aria-keyshortcuts="Shift+N"')
+  })
+
+  it('gives no Shift+A to an option that is applied already', () => {
+    const out = render(
+      <TaskContent
+        store={openedStore(file)}
+        index={0}
+        editor={editor}
+        entity={entity({ surface: 'asphalt' })}
+        hasRefs
+      />,
+    )
+    expect(out).not.toContain('data-testid="tasks-key"')
   })
 
   it('says "Already applied" instead of the button when the tags are there', () => {
@@ -131,6 +170,17 @@ describe('TasksView', () => {
     expect(out).toContain('data-testid="tasks-current"')
     expect(out).toContain('data-testid="tasks-next"')
     expect(out).toContain('data-testid="tasks-show"')
+  })
+
+  it('marks the row of the current task with aria-current and the strong highlight only', () => {
+    const Tasks = View(openedStore(file))
+    const out = render(<Tasks {...props} />)
+    const row = (id: string) =>
+      out.match(new RegExp(`<button[^>]*data-testid="tasks-row-${id}"[^>]*>`))?.[0] ?? ''
+    expect(row('with-option')).toContain('aria-current="true"')
+    expect(row('with-option')).toContain('bg-blue-100')
+    expect(row('plain')).not.toContain('aria-current')
+    expect(row('plain')).not.toContain('bg-blue-100')
   })
 
   it('draws at most 200 rows and offers Show more', () => {

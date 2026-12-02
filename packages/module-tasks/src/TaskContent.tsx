@@ -18,6 +18,7 @@ import {
   type TaskOption,
 } from '@osm-editor-kit/maid-tasks'
 import { TagDiff, TASKS_CARD, TASKS_FOOTER, TASKS_QUOTE, TASKS_TEXT } from '@osm-editor-kit/maid-ui'
+import { formatShortcut, isApplePlatform } from '@osm-editor-kit/maid-ui'
 import { Markdown, type MarkdownContext, type OnOsmRef } from '@osm-editor-kit/maid-ui'
 import { useState } from 'react'
 import {
@@ -28,11 +29,13 @@ import {
   deleteTaskFeatures,
   type DeleteOutcome,
 } from './apply.ts'
+import { TASK_KEYS } from './keys.ts'
 import { type LinkKind, linkKind } from './links.ts'
 import { entityIdOfRef } from './list.ts'
 import { m } from './messages.ts'
 import type { TaskStatus } from './progress-codec.ts'
 import { type AppliedTask, type TasksStore, useTasks } from './store.ts'
+import { useApplyKey } from './use-task-key.ts'
 
 /** A status button in the closing bar: white on the olive, so it reads as a button */
 const STATUS_BUTTON =
@@ -177,24 +180,7 @@ const ACTIONS: readonly { status: TaskStatus; label: () => string }[] = [
   { status: 'open', label: () => m.tasks_btn_reopen() },
 ]
 
-/**
- * One task as the person works on it: title and status, the description, links, Mapillary links, the options (each
- * with the tag diff against the feature and an Apply button) and the status buttons. The inspector section and the
- * dock both use it. Without a feature (`entity` absent) the options are shown without Apply.
- */
-export function TaskContent({
-  store,
-  index,
-  entity,
-  editor,
-  readOnly,
-  hasRefs,
-  select,
-  hover,
-  headed = true,
-  onNext,
-  hasNext = false,
-}: {
+type TaskContentProps = {
   store: TasksStore
   index: number
   entity?: EntityInfo
@@ -213,14 +199,40 @@ export function TaskContent({
   onNext?: () => void
   /** Whether there is another open task for `onNext` */
   hasNext?: boolean
-}) {
-  const task = useTasks(store, (state) => state.list?.file.features[index])
-  const status = useTasks(store, (state) => state.statuses[index])
+}
+
+/**
+ * One task as the person works on it: title and status, the description, links, Mapillary links, the options (each
+ * with the tag diff against the feature and an Apply button) and the status buttons. The inspector section and the
+ * dock both use it. Without a feature (`entity` absent) the options are shown without Apply. Shift+A applies an
+ * option (keys.ts).
+ */
+export function TaskContent(props: TaskContentProps) {
+  const task = useTasks(props.store, (state) => state.list?.file.features[props.index])
+  const status = useTasks(props.store, (state) => state.statuses[props.index])
+  if (!task || status === undefined) return null
+  return <TaskBody {...props} task={task} status={status} />
+}
+
+function TaskBody({
+  store,
+  index,
+  entity,
+  editor,
+  readOnly,
+  hasRefs,
+  select,
+  hover,
+  headed = true,
+  onNext,
+  hasNext = false,
+  task,
+  status,
+}: TaskContentProps & { task: Task; status: TaskStatus }) {
   const applied = useTasks(store, (state) => state.applied)
   const [message, setMessage] = useState<string>()
   // the status set with the action bar in this card: its button then offers the next task
   const [closedHere, setClosedHere] = useState<TaskStatus | null>(null)
-  if (!task || status === undefined) return null
   const p = task.properties
   const setStatus = (next: TaskStatus) => store.getState().actions.setStatus(index, next)
 
@@ -303,6 +315,21 @@ export function TaskContent({
     status === 'done' && applied.some((each) => each.index === index && each.optionId === option.id)
   const onOsm = select && ((ref: string) => select(entityIdOfRef(ref)))
   const hasTagOption = (p.options ?? []).some((option) => actionOf(option) === 'tag')
+  // the options Shift+A can apply, in their order: the first press picks the first of them
+  const keyed = (p.options ?? []).filter(
+    (option) =>
+      optionState({
+        option,
+        entity,
+        editor,
+        appliedHere: appliedHere(option),
+        taskDone: status === 'done',
+      }).ready,
+  )
+  const pendingRank = useApplyKey(keyed.length, (rank) => {
+    const option = keyed[rank - 1]
+    if (option) apply(option)
+  })
 
   return (
     <section
@@ -347,6 +374,8 @@ export function TaskContent({
                 appliedHere={appliedHere(option)}
                 taskDone={status === 'done'}
                 onApply={() => apply(option)}
+                keyRank={keyRank(keyed, option)}
+                pending={pendingRank !== null && keyed[pendingRank - 1] === option}
               />
             ))}
           </ul>
@@ -377,11 +406,13 @@ export function TaskContent({
               type="button"
               data-testid="tasks-next-here"
               disabled={!hasNext}
-              title={hasNext ? m.tasks_next() : m.tasks_none_open()}
+              title={hasNext ? nextKeyHint() : m.tasks_none_open()}
+              aria-keyshortcuts={TASK_KEYS.next}
               onClick={onNext}
-              className={`${STATUS_BUTTON} border-blue-600 bg-blue-600 text-white hover:bg-blue-700 dark:border-blue-500 dark:bg-blue-600 dark:hover:bg-blue-500`}
+              className={`${STATUS_BUTTON} inline-flex items-center gap-1.5 border-blue-600 bg-blue-600 text-white hover:bg-blue-700 dark:border-blue-500 dark:bg-blue-600 dark:hover:bg-blue-500`}
             >
               {m.tasks_next_short()} →
+              <ShortcutKey shortcut={TASK_KEYS.next} tone="on-color" />
             </button>
           ) : (
             <button
@@ -406,15 +437,58 @@ export function TaskContent({
             type="button"
             data-testid="tasks-next"
             disabled={!hasNext}
-            title={hasNext ? undefined : m.tasks_none_open()}
+            title={hasNext ? nextKeyHint() : m.tasks_none_open()}
+            aria-keyshortcuts={TASK_KEYS.next}
             onClick={onNext}
-            className={`${STATUS_BUTTON} ml-auto`}
+            className={`${STATUS_BUTTON} ml-auto inline-flex items-center gap-1.5`}
           >
             {m.tasks_next()}
+            <ShortcutKey shortcut={TASK_KEYS.next} />
           </button>
         )}
       </footer>
     </section>
+  )
+}
+
+/** The place of an option among the ones Shift+A can apply (1-based), or undefined */
+function keyRank(keyed: readonly TaskOption[], option: TaskOption): number | undefined {
+  const at = keyed.indexOf(option)
+  return at < 0 ? undefined : at + 1
+}
+
+/** The tooltip of an Apply button: which presses apply it */
+function applyKeyHint(rank: number): string {
+  const keys = formatShortcut(TASK_KEYS.apply, isApplePlatform())
+  return rank === 1 ? m.tasks_key_apply({ keys }) : m.tasks_key_apply_again({ keys, count: rank })
+}
+
+/** The tooltip of a Next button */
+export function nextKeyHint(): string {
+  return m.tasks_key_next({ keys: formatShortcut(TASK_KEYS.next, isApplePlatform()) })
+}
+
+/**
+ * A shortcut on its button, as the platform writes it (⇧A, Shift+A); `times` repeats it (2×⇧A). Hidden on a touch device
+ * until a keyboard is known (`nokeys`, shell styles). `on-color` is for a coloured button.
+ */
+export function ShortcutKey({
+  shortcut,
+  times = 1,
+  tone = 'plain',
+}: {
+  shortcut: string
+  times?: number
+  tone?: 'plain' | 'on-color'
+}) {
+  const label = formatShortcut(shortcut, isApplePlatform())
+  return (
+    <kbd
+      data-testid="tasks-key"
+      className={`font-sans text-[11px] font-normal nokeys:hidden ${tone === 'on-color' ? 'text-white/80' : 'text-zinc-500 dark:text-zinc-400'}`}
+    >
+      {times > 1 ? `${times}×${label}` : label}
+    </kbd>
   )
 }
 
@@ -503,35 +577,21 @@ function createdKind(task: Task, option: TaskOption): string {
   return m.tasks_creates_line()
 }
 
-function OptionCard({
-  task,
+/** What an option offers now: shared by its card and the keys, which count the options that can be applied */
+function optionState({
   option,
   entity,
   editor,
   appliedHere,
   taskDone,
-  onApply,
-  context,
-  onOsm,
-  select,
-  hover,
 }: {
-  task: Task
   option: TaskOption
   entity?: EntityInfo
   editor: Editor
-  context: MarkdownContext
-  onOsm?: OnOsmRef
-  select?: (selection: string | readonly string[] | null) => void
-  hover?: (id: string | null) => void
-  /** A create or delete option this session applied (its edit has no state to compare with) */
   appliedHere: boolean
-  /** A create or delete option of a done task is not offered: it would add or delete a second time */
   taskDone: boolean
-  onApply: () => void
 }) {
   const action = actionOf(option)
-  const [open, setOpen] = useState(false)
   const lookup = (id: string) =>
     id === entity?.id ? entity : editor.history.staging.graph.hasEntity(id)
   // the features a tag option changes: the ones it names, else the selected one
@@ -544,7 +604,6 @@ function OptionCard({
     loaded.find((each) => !isApplied(each.tags, option)) ??
     loaded[0]
   const before = action === 'tag' ? (shown?.tags ?? {}) : {}
-  const changes = action === 'delete' ? [] : diffOption(before, option)
   const operations = option.operations ?? []
   // an option with operations is applied when this session applied it: its shape cannot be read from the tags
   const applied =
@@ -562,6 +621,48 @@ function OptionCard({
   // again (a second Reverse would turn the way back); a tag option without operations can, and is
   const blocked = (action !== 'tag' || operations.length > 0) && !applied && taskDone
   const canApply = action !== 'tag' || (tagIds.length > 0 && loaded.length === tagIds.length)
+  // its Apply button is there and enabled
+  const ready = !applied && canApply && !blocked && refusal === undefined
+  return { action, tagIds, before, operations, applied, refusal, blocked, canApply, ready, lookup }
+}
+
+function OptionCard({
+  task,
+  option,
+  entity,
+  editor,
+  appliedHere,
+  taskDone,
+  onApply,
+  context,
+  onOsm,
+  select,
+  hover,
+  keyRank,
+  pending = false,
+}: {
+  task: Task
+  option: TaskOption
+  entity?: EntityInfo
+  editor: Editor
+  context: MarkdownContext
+  onOsm?: OnOsmRef
+  select?: (selection: string | readonly string[] | null) => void
+  hover?: (id: string | null) => void
+  /** A create or delete option this session applied (its edit has no state to compare with) */
+  appliedHere: boolean
+  /** A create or delete option of a done task is not offered: it would add or delete a second time */
+  taskDone: boolean
+  onApply: () => void
+  /** Its place among the options Shift+A can apply (1 is the first), absent when it has none */
+  keyRank?: number
+  /** Shift+A has picked it and waits for the keys to pause */
+  pending?: boolean
+}) {
+  const [open, setOpen] = useState(false)
+  const { action, tagIds, before, operations, applied, refusal, blocked, canApply, lookup } =
+    optionState({ option, entity, editor, appliedHere, taskDone })
+  const changes = action === 'delete' ? [] : diffOption(before, option)
   // the features named beside the label: what a tag option changes, what a delete option deletes
   const named =
     action === 'tag'
@@ -650,8 +751,9 @@ function OptionCard({
       data-testid={`tasks-apply-${option.id}`}
       onClick={onApply}
       disabled={refusal !== undefined}
-      title={refusal}
-      className={`shrink-0 self-start ${action === 'delete' ? DANGER : PRIMARY}`}
+      title={refusal ?? (keyRank === undefined ? undefined : applyKeyHint(keyRank))}
+      aria-keyshortcuts={keyRank === 1 ? TASK_KEYS.apply : undefined}
+      className={`inline-flex shrink-0 items-center gap-1.5 self-start ${action === 'delete' ? DANGER : PRIMARY}`}
     >
       {action === 'create'
         ? m.tasks_apply_create()
@@ -660,13 +762,17 @@ function OptionCard({
           : action === 'none'
             ? m.tasks_apply_none()
             : m.tasks_apply()}
+      {keyRank !== undefined && (
+        <ShortcutKey shortcut={TASK_KEYS.apply} times={keyRank} tone="on-color" />
+      )}
     </button>
   )
   return (
     <li
       data-testid={`tasks-option-${option.id}`}
       data-action={action}
-      className={`flex flex-col gap-1.5 rounded-lg p-2.5 ${TASKS_CARD}`}
+      data-pending={pending || undefined}
+      className={`flex flex-col gap-1.5 rounded-lg p-2.5 ${TASKS_CARD} ${pending ? 'ring-2 ring-blue-500 dark:ring-blue-400' : ''}`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="text-sm font-medium break-words">{option.label}</div>

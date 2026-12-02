@@ -85,5 +85,8 @@
   "tasks_overview_title": "Listas de tareas",
   "tasks_overview_back": "Volver a la lista",
   "tasks_overview_hint": "Guardadas en este navegador. Carga una lista en una versión nueva: sus estados se mantienen por id de tarea.",
-  "tasks_overview_none": "Todavía no hay lista de tareas. Carga un archivo de tareas (GeoJSON) o añade tasks=<dirección del archivo> al enlace."
+  "tasks_overview_none": "Todavía no hay lista de tareas. Carga un archivo de tareas (GeoJSON) o añade tasks=<dirección del archivo> al enlace.",
+  "tasks_key_apply": "{keys} aplica esta acción",
+  "tasks_key_apply_again": "{count}× {keys} aplica esta acción",
+  "tasks_key_next": "Siguiente tarea abierta: {keys}"
 }

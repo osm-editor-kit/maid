@@ -85,5 +85,8 @@
   "tasks_overview_title": "Listes de tâches",
   "tasks_overview_back": "Retour à la liste",
   "tasks_overview_hint": "Gardées dans ce navigateur. Rechargez une liste dans une nouvelle version : ses statuts restent, par identifiant de tâche.",
-  "tasks_overview_none": "Pas encore de liste de tâches. Chargez un fichier de tâches (GeoJSON) ou ajoutez tasks=<adresse du fichier> au lien."
+  "tasks_overview_none": "Pas encore de liste de tâches. Chargez un fichier de tâches (GeoJSON) ou ajoutez tasks=<adresse du fichier> au lien.",
+  "tasks_key_apply": "{keys} applique cette action",
+  "tasks_key_apply_again": "{count}× {keys} applique cette action",
+  "tasks_key_next": "Tâche ouverte suivante : {keys}"
 }

@@ -85,5 +85,8 @@
   "tasks_overview_title": "Aufgabenlisten",
   "tasks_overview_back": "Zurück zur Liste",
   "tasks_overview_hint": "In diesem Browser gespeichert. Eine Liste in neuer Version wieder laden: Ihre Status bleiben nach Aufgaben-ID erhalten.",
-  "tasks_overview_none": "Noch keine Aufgabenliste. Lade eine Aufgabendatei (GeoJSON) oder hänge tasks=<Adresse der Datei> an den Link."
+  "tasks_overview_none": "Noch keine Aufgabenliste. Lade eine Aufgabendatei (GeoJSON) oder hänge tasks=<Adresse der Datei> an den Link.",
+  "tasks_key_apply": "{keys} wendet diese Aktion an",
+  "tasks_key_apply_again": "{count}× {keys} wendet diese Aktion an",
+  "tasks_key_next": "Nächste offene Aufgabe: {keys}"
 }

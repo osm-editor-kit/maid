@@ -6,6 +6,7 @@ import {
 import type { EntityInfo } from '@osm-editor-kit/maid-renderer'
 import { type DockViewProps, Flyout, notify, TASKS_SURFACE } from '@osm-editor-kit/maid-ui'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { TASK_KEYS } from './keys.ts'
 import {
   countStatuses,
   entityIdsOfTask,
@@ -23,7 +24,22 @@ import { refreshKept, setBrowsing, useOverview } from './overview.ts'
 import type { TaskStatus } from './progress-codec.ts'
 import { type Shared, useSharedEngine } from './shared.ts'
 import { type TasksStore, useTasks } from './store.ts'
-import { StatusBadge, TaskContent, TaskLinks, statusLabel } from './TaskContent.tsx'
+import {
+  nextKeyHint,
+  ShortcutKey,
+  StatusBadge,
+  TaskContent,
+  TaskLinks,
+  statusLabel,
+} from './TaskContent.tsx'
+import { useTaskKey } from './use-task-key.ts'
+
+/**
+ * The row of the current task: a blue fill with a blue edge and a bar on the left, and the title in bold, so it stands
+ * out in a long list in light and dark mode (the faint fill before was easy to miss, Tobias 2026-12-02)
+ */
+const CURRENT_ROW =
+  'bg-blue-100 font-semibold text-blue-950 shadow-[inset_3px_0_0_var(--color-blue-600)] ring-1 ring-blue-600/40 ring-inset dark:bg-blue-500/25 dark:text-white dark:shadow-[inset_3px_0_0_var(--color-blue-400)] dark:ring-blue-400/50'
 
 /** Rows drawn at first and added by "Show more" (a list can hold 20 000 tasks) */
 export const ROW_LIMIT = 200
@@ -408,7 +424,7 @@ function Rows({
                 aria-current={current === index ? 'true' : undefined}
                 ref={current === index ? currentRow : undefined}
                 onClick={() => goToTask({ store, select, engine: shared.engine }, index)}
-                className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1 text-left hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:bg-white/5 ${current === index ? 'bg-blue-50 dark:bg-blue-950/30' : ''}`}
+                className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1 text-left focus-visible:outline-2 focus-visible:outline-blue-500 ${current === index ? CURRENT_ROW : 'hover:bg-zinc-950/5 dark:hover:bg-white/5'}`}
               >
                 <span className="min-w-0 truncate">{task.properties.title}</span>
                 <StatusBadge status={status} />
@@ -501,16 +517,23 @@ function Detail({
     })
     if (index !== undefined) go(index)
   }
+  // Shift+N: the same as "Next open task" and the "Next" that replaces a status just set (keys.ts)
+  useTaskKey('next', () => {
+    if (next === undefined) return false
+    goNext()
+  })
   const nextButton = (
     <button
       type="button"
       data-testid="tasks-next"
       disabled={next === undefined}
-      title={next === undefined ? m.tasks_none_open() : undefined}
+      title={next === undefined ? m.tasks_none_open() : nextKeyHint()}
+      aria-keyshortcuts={TASK_KEYS.next}
       onClick={goNext}
-      className={BUTTON}
+      className={`${BUTTON} inline-flex items-center gap-1.5`}
     >
       {m.tasks_next()}
+      <ShortcutKey shortcut={TASK_KEYS.next} />
     </button>
   )
   const task = current === null ? undefined : list?.file.features[current]
