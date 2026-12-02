@@ -1,3 +1,5 @@
+import { isTextField } from '@osm-editor-kit/maid-renderer'
+
 /**
  * The keys of the task list (Tobias, 2026-12-02): Shift+A applies an action of the current task, Shift+N goes to the
  * next open task. Every plain letter is taken by iD's keyboard map, which Maid follows (A continues a line, N turns the
@@ -28,23 +30,28 @@ export type TaskKeyPress = {
   target: unknown
 }
 
-/** The task key of a press, or undefined: Shift with A or N alone, outside a text field, not a held key */
+/**
+ * The task key of a press, or undefined: Shift with A or N alone, not a held key, and not while the focus is in a text
+ * field, a menu or a dialog (a Shift+A there must not apply an option behind it)
+ */
 export function taskKeyOf(press: TaskKeyPress): TaskKey | undefined {
   if (!press.shiftKey || press.altKey || press.ctrlKey || press.metaKey) return undefined
-  if (press.repeat || press.isComposing || isTextField(press.target)) return undefined
+  if (press.repeat || press.isComposing) return undefined
+  if (isTextField(press.target) || inMenuOrDialog(press.target)) return undefined
   const key = press.key.toLowerCase()
   if (key === 'a') return 'apply'
   if (key === 'n') return 'next'
   return undefined
 }
 
-/** A text input, text area, select or editable element: it keeps the letters typed in it */
-function isTextField(target: unknown): boolean {
-  const element = target as { tagName?: unknown; isContentEditable?: unknown } | null | undefined
-  if (element?.isContentEditable === true) return true
+/** Inside an open menu, list box or dialog: its keys are its own */
+function inMenuOrDialog(target: unknown): boolean {
+  const element = target as { closest?: unknown } | null | undefined
+  if (typeof element?.closest !== 'function') return false
   return (
-    typeof element?.tagName === 'string' &&
-    ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName)
+    (element as Element).closest(
+      '[role="menu"], [role="menubar"], [role="listbox"], [role="dialog"], [role="alertdialog"]',
+    ) !== null
   )
 }
 
@@ -60,9 +67,11 @@ const WINDOW_TIMER: Timer = {
 }
 
 /**
- * Counts the presses of Shift+A. `press(count)` takes one press with `count` actions that can be applied now; it calls
- * `pending(n)` with the action picked so far (1-based, null when the choice ends) and `apply(n)` when the choice is
- * made. After the last action the next press starts at the first again.
+ * Counts the presses of Shift+A. `press(ids)` takes one press with the ids of the actions that can be applied now, in
+ * order; it calls `pending(id)` with the action picked so far (null when the choice ends) and `apply(id)` when the
+ * choice is made. The choice is kept by id from the last press, so a list that changes before the keys pause never
+ * moves it onto another action; the caller applies the id only while it can still be applied. After the last action
+ * the next press starts at the first again.
  */
 export function createApplySequence({
   apply,
@@ -70,32 +79,35 @@ export function createApplySequence({
   pause = SEQUENCE_PAUSE_MS,
   timer = WINDOW_TIMER,
 }: {
-  apply: (rank: number) => void
-  pending?: (rank: number | null) => void
+  apply: (id: string) => void
+  pending?: (id: string | null) => void
   pause?: number
   timer?: Timer
 }) {
   let rank = 0
+  let chosen: string | undefined
   let handle: unknown
   const stop = () => {
     if (handle !== undefined) timer.clear(handle)
     handle = undefined
     rank = 0
+    chosen = undefined
     pending?.(null)
   }
   const run = () => {
-    const chosen = rank
+    const id = chosen
     stop()
-    apply(chosen)
+    if (id !== undefined) apply(id)
   }
   return {
-    press(count: number) {
-      if (count <= 0) return stop()
+    press(ids: readonly string[]) {
+      if (ids.length === 0) return stop()
       if (handle !== undefined) timer.clear(handle)
       handle = undefined
-      rank = rank >= count ? 1 : rank + 1
-      if (rank === count) return run()
-      pending?.(rank)
+      rank = rank >= ids.length ? 1 : rank + 1
+      chosen = ids[rank - 1]
+      if (rank === ids.length) return run()
+      pending?.(chosen ?? null)
       handle = timer.set(run, pause)
     },
     /** Ends a choice without applying (another task, the dock closes) */

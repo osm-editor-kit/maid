@@ -37,6 +37,16 @@ describe('taskKeyOf', () => {
     expect(taskKeyOf(press('A', { repeat: true }))).toBeUndefined()
     expect(taskKeyOf(press('A', { isComposing: true }))).toBeUndefined()
   })
+
+  it('leaves the keys to an open menu or dialog', () => {
+    const inside = (role: string | null) => ({
+      tagName: 'BUTTON',
+      closest: (selector: string) => (role !== null && selector.includes(`"${role}"`) ? {} : null),
+    })
+    expect(taskKeyOf(press('A', { target: inside('menu') }))).toBeUndefined()
+    expect(taskKeyOf(press('A', { target: inside('dialog') }))).toBeUndefined()
+    expect(taskKeyOf(press('A', { target: inside(null) }))).toBe('apply')
+  })
 })
 
 /** A timer the test runs by hand */
@@ -67,61 +77,70 @@ function manualTimer() {
 describe('createApplySequence', () => {
   const setup = () => {
     const clock = manualTimer()
-    const applied: number[] = []
-    const pending: (number | null)[] = []
+    const applied: string[] = []
+    const pending: (string | null)[] = []
     const sequence = createApplySequence({
-      apply: (rank) => applied.push(rank),
-      pending: (rank) => pending.push(rank),
+      apply: (id) => applied.push(id),
+      pending: (id) => pending.push(id),
       timer: clock.timer,
     })
     return { clock, applied, pending, sequence }
   }
+  const three = ['a', 'b', 'c']
 
   it('applies the only action at once', () => {
     const { clock, applied, sequence } = setup()
-    sequence.press(1)
-    expect(applied).toEqual([1])
+    sequence.press(['a'])
+    expect(applied).toEqual(['a'])
     expect(clock.waiting).toBe(false)
   })
 
   it('waits for the keys to pause before the first of several actions', () => {
     const { clock, applied, pending, sequence } = setup()
-    sequence.press(3)
+    sequence.press(three)
     expect(applied).toEqual([])
-    expect(pending).toEqual([1])
+    expect(pending).toEqual(['a'])
     clock.fire()
-    expect(applied).toEqual([1])
-    expect(pending).toEqual([1, null])
+    expect(applied).toEqual(['a'])
+    expect(pending).toEqual(['a', null])
   })
 
   it('picks the second action with a second press', () => {
     const { clock, applied, pending, sequence } = setup()
-    sequence.press(3)
-    sequence.press(3)
-    expect(pending).toEqual([1, 2])
+    sequence.press(three)
+    sequence.press(three)
+    expect(pending).toEqual(['a', 'b'])
     clock.fire()
-    expect(applied).toEqual([2])
+    expect(applied).toEqual(['b'])
   })
 
   it('applies at once when the presses reach the last action', () => {
     const { clock, applied, sequence } = setup()
-    sequence.press(2)
-    sequence.press(2)
-    expect(applied).toEqual([2])
+    sequence.press(['a', 'b'])
+    sequence.press(['a', 'b'])
+    expect(applied).toEqual(['b'])
     expect(clock.waiting).toBe(false)
     // the next press starts at the first action again
-    sequence.press(2)
+    sequence.press(['a', 'b'])
     clock.fire()
-    expect(applied).toEqual([2, 1])
+    expect(applied).toEqual(['b', 'a'])
+  })
+
+  it('keeps the picked action when the list changes before the keys pause', () => {
+    const { clock, applied, sequence } = setup()
+    sequence.press(three)
+    // the first action was applied with a click meanwhile: the list shrinks, the choice stays "a"
+    clock.fire()
+    expect(applied).toEqual(['a'])
   })
 
   it('applies nothing when cancelled or when no action can be applied', () => {
     const { clock, applied, pending, sequence } = setup()
-    sequence.press(3)
+    sequence.press(three)
     sequence.cancel()
     expect(clock.waiting).toBe(false)
     expect(pending.at(-1)).toBeNull()
-    sequence.press(0)
+    sequence.press([])
     clock.fire()
     expect(applied).toEqual([])
   })

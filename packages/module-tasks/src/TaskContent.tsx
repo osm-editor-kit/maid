@@ -202,8 +202,8 @@ type TaskContentProps = {
 
 /**
  * One task as the person works on it: title and status, the description, links, Mapillary links, the options (each
- * with the tag diff against the feature and an Apply button) and the status buttons. The inspector section and the
- * dock both use it. Without a feature (`entity` absent) the options are shown without Apply. Shift+A applies an
+ * with the tag diff against the feature and an Apply button) and the status buttons, in the dock's task list (the
+ * inspector only points there, TaskSection). Without a feature (`entity` absent) the options are shown without Apply. Shift+A applies an
  * option (keys.ts).
  */
 export function TaskContent(props: TaskContentProps) {
@@ -325,10 +325,14 @@ function TaskBody({
         taskDone: status === 'done',
       }).ready,
   )
-  const pendingRank = useApplyKey(keyed.length, (rank) => {
-    const option = keyed[rank - 1]
-    if (option) apply(option)
-  })
+  const pendingId = useApplyKey(
+    keyed.map((option) => option.id),
+    (id) => {
+      // only while it can still be applied: the options may have changed since the press
+      const option = keyed.find((each) => each.id === id)
+      if (option) apply(option)
+    },
+  )
 
   return (
     <section
@@ -374,7 +378,7 @@ function TaskBody({
                 taskDone={status === 'done'}
                 onApply={() => apply(option)}
                 keyRank={keyRank(keyed, option)}
-                pending={pendingRank !== null && keyed[pendingRank - 1] === option}
+                pending={pendingId === option.id}
               />
             ))}
           </ul>
