@@ -421,7 +421,9 @@ export function PhotosPanel() {
         <DateChoice
           providers={photoProviders}
           kind={shown.kind}
-          date={shown.date} onChange={shown.chooseDate} />
+          date={shown.date}
+          onChange={shown.chooseDate}
+        />
       </section>
     </div>
   )
