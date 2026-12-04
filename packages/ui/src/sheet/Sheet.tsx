@@ -195,16 +195,14 @@ export function Sheet(props: SheetProps) {
     [state.trailingId, newRowMerged],
   )
   const insertedId = showTrailing ? state.inserted?.id : undefined
-  const insertedRow = useMemo<SheetRow>(
-    () => ({
-      id: insertedId ?? '',
-      label: m.ui_sheet_new_row(),
-      cells: look?.cells ?? {},
-      merged: look?.merged ?? newRowMerged,
-      ...(look?.colLabels === undefined ? {} : { colLabels: look.colLabels }),
-    }),
-    [insertedId, newRowMerged, look],
-  )
+  // No useMemo: the React Compiler memoizes it (a manual one could not be kept, `look.merged` also goes to shapeOf)
+  const insertedRow: SheetRow = {
+    id: insertedId ?? '',
+    label: m.ui_sheet_new_row(),
+    cells: look?.cells ?? {},
+    merged: look?.merged ?? newRowMerged,
+    ...(look?.colLabels === undefined ? {} : { colLabels: look.colLabels }),
+  }
   // The pending row: its texts as cells, and its problem as a warning while it is not edited (checked when an edit
   // in it ends, never while it is typed).
   const pending = showTrailing ? state.pending : null

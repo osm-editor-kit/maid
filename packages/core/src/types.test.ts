@@ -11,7 +11,7 @@ export function _moduleApiTypes(): void {
     setup(api) {
       // fine
       api.register('test:layers', { id: 'a', color: 'red' })
-      api.on('test:selected', (id) => void id.length)
+      api.on('test:selected', (id) => id.length)
       api.on('test:title', (title, id) => title + id)
 
       // @ts-expect-error unknown extension point
@@ -23,7 +23,7 @@ export function _moduleApiTypes(): void {
       // @ts-expect-error unknown hook
       api.on('test:nope', () => {})
       // @ts-expect-error listener argument is a string, not a number
-      api.on('test:selected', (id: number) => void id)
+      api.on('test:selected', (id: number) => id)
       // @ts-expect-error a filter listener must return the value
       api.on('test:title', (title) => title.length)
       // @ts-expect-error a filter listener must return something
