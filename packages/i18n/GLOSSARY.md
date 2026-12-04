@@ -58,7 +58,7 @@ words of this table. Where Maid deliberately differs from iD, the table says so.
 | level (indoor, `level=*`) | Ebene | as in "Ebene 2" |
 | lens | Linse | Maid's colour views of a theme |
 | note (OSM note) | Hinweis | as iD's German |
-| task / task list | Aufgabe / Aufgabenliste | |
+| task / task list | Aufgabe / Aufgabenliste | also a Tasking Manager task and a MapRoulette task (Tobias, 2026-12-04) |
 | challenge (MapRoulette) | Challenge | MapRoulette's word |
 | selection / select | Auswahl / auswählen | |
 | inspector (side panel) | Seitenleiste | not named in texts if avoidable |
@@ -90,6 +90,8 @@ words of this table. Where Maid deliberately differs from iD, the table says so.
 | surface / smoothness | Oberfläche / Befahrbarkeit | |
 | grade (climbing) | Schwierigkeitsgrad | |
 | crag / boulder | Klettergebiet (Fels) / Boulder | |
+| traffic sign | Verkehrszeichen | the StVO term; the schema's "Verkehrsschild" is corrected in `packages/presets/src/translations.ts` (Tobias, 2026-12-04) |
+| key names (Ctrl, Shift, Delete) | Strg, Umschalt, Entf | as German keyboards print them (`keyName` in `packages/ui`); Apple devices show ⌘ ⌥ ⇧ (Tobias, 2026-12-04) |
 | fairway / green / tee / bunker | Fairway / Grün / Abschlag / Bunker | golf terms as German golfers use them |
 
 ## What stays English

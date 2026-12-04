@@ -75,7 +75,7 @@ describe('the field labels follow the language', () => {
       return fields.find((field) => field.id === 'traffic_sign_way')?.label
     }
     setLocale('de')
-    expect(labelOf()).toBe('Verkehrsschild')
+    expect(labelOf()).toBe('Verkehrszeichen')
     setLocale('fr')
     expect(labelOf()).toBe('Panneau de signalisation')
     setLocale('en')

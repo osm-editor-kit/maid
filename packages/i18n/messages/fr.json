@@ -1252,5 +1252,15 @@
   "brand_detail_indoor": "Intérieurs et niveaux de bâtiment",
   "brand_detail_lanes": "Voies des routes",
   "brand_detail_maproulette": "Défis MapRoulette",
-  "brand_detail_parking": "Stationnement le long de la rue"
+  "brand_detail_parking": "Stationnement le long de la rue",
+  "ui_key_ctrl": "Ctrl",
+  "ui_key_alt": "Alt",
+  "ui_key_shift": "Maj",
+  "ui_key_delete": "Suppr",
+  "ui_key_backspace": "Retour arrière",
+  "ui_key_space": "Espace",
+  "ui_key_home": "Début",
+  "ui_key_end": "Fin",
+  "ui_key_page_up": "Pg préc",
+  "ui_key_page_down": "Pg suiv"
 }

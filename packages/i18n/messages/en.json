@@ -1252,5 +1252,15 @@
   "brand_detail_indoor": "Indoor and building levels",
   "brand_detail_lanes": "Lanes of roads",
   "brand_detail_maproulette": "MapRoulette challenges",
-  "brand_detail_parking": "Street-side parking"
+  "brand_detail_parking": "Street-side parking",
+  "ui_key_ctrl": "Ctrl",
+  "ui_key_alt": "Alt",
+  "ui_key_shift": "Shift",
+  "ui_key_delete": "Delete",
+  "ui_key_backspace": "Backspace",
+  "ui_key_space": "Space",
+  "ui_key_home": "Home",
+  "ui_key_end": "End",
+  "ui_key_page_up": "PgUp",
+  "ui_key_page_down": "PgDn"
 }

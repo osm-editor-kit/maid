@@ -1252,5 +1252,15 @@
   "brand_detail_indoor": "Innenräume und Gebäudeebenen",
   "brand_detail_lanes": "Fahrstreifen von Straßen",
   "brand_detail_maproulette": "MapRoulette-Challenges",
-  "brand_detail_parking": "Straßenparken"
+  "brand_detail_parking": "Straßenparken",
+  "ui_key_ctrl": "Strg",
+  "ui_key_alt": "Alt",
+  "ui_key_shift": "Umschalt",
+  "ui_key_delete": "Entf",
+  "ui_key_backspace": "Rücktaste",
+  "ui_key_space": "Leertaste",
+  "ui_key_home": "Pos1",
+  "ui_key_end": "Ende",
+  "ui_key_page_up": "Bild ↑",
+  "ui_key_page_down": "Bild ↓"
 }

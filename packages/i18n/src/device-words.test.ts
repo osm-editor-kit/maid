@@ -22,7 +22,14 @@ const WORDS: Record<string, RegExp> = {
 }
 
 /** Messages that name a key or the mouse on purpose, by `project:key`, with the reason */
-const ALLOWED: Record<string, string> = {}
+const ALLOWED: Record<string, string> = {
+  'packages/i18n:ui_key_ctrl':
+    'the name of a key, shown only where a shortcut is shown (keyName in packages/ui)',
+  'packages/i18n:ui_key_alt':
+    'the name of a key, shown only where a shortcut is shown (keyName in packages/ui)',
+  'packages/i18n:ui_key_shift':
+    'the name of a key, shown only where a shortcut is shown (keyName in packages/ui)',
+}
 
 /** Whether a variant's match (`input=touch,os=*`) holds for the inputs */
 function holds(match: string, inputs: Record<string, string>) {

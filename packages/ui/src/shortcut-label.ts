@@ -1,3 +1,5 @@
+import { m } from '@osm-editor-kit/maid-i18n'
+
 /**
  * A keyboard shortcut as the platform writes it in a tooltip.
  *
@@ -84,9 +86,43 @@ function joined(modifiers: ReadonlySet<Modifier>, key: string, apple: boolean): 
   }
   const names = new Set<string>()
   for (const modifier of modifiers) names.add(modifier === 'Mod' ? 'Ctrl' : modifier)
-  const parts: string[] = WORD_ORDER.filter((name) => names.has(name))
-  if (key !== '') parts.push(key)
+  const parts: string[] = WORD_ORDER.filter((name) => names.has(name)).map(keyName)
+  if (key !== '') parts.push(keyName(key))
   return parts.join('+')
+}
+
+/**
+ * The name of a key in the app's language, as the keyboards of that language print it (German: Strg, Umschalt, Entf).
+ * A key without a name of its own (a letter, a digit, ⌫) stays as it is. Only the words: Apple devices show symbols.
+ */
+export function keyName(key: string): string {
+  switch (key) {
+    case 'Ctrl':
+      return m.ui_key_ctrl()
+    case 'Alt':
+      return m.ui_key_alt()
+    case 'Shift':
+      return m.ui_key_shift()
+    case 'Delete':
+    case 'Del':
+      return m.ui_key_delete()
+    case 'Backspace':
+      return m.ui_key_backspace()
+    case 'Space':
+      return m.ui_key_space()
+    case 'Home':
+      return m.ui_key_home()
+    case 'End':
+      return m.ui_key_end()
+    case 'PageUp':
+    case 'PgUp':
+      return m.ui_key_page_up()
+    case 'PageDown':
+    case 'PgDn':
+      return m.ui_key_page_down()
+    default:
+      return key
+  }
 }
 
 /** True on Apple devices, read in the browser when a tooltip shows (the same test as platform.ts) */

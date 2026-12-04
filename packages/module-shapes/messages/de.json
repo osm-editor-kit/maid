@@ -13,7 +13,7 @@
       "selectors": ["input"],
       "match": {
         "input=touch": "Ändere die Spalten und Reihen in den Feldern. Tippe auf „Übernehmen“, um die Fläche zu teilen, oder auf „Abbrechen“.",
-        "input=*": "+ und - ändern die Spalten, mit Shift die Reihen. Enter übernimmt, Escape bricht ab."
+        "input=*": "+ und - ändern die Spalten, mit Umschalt die Reihen. Enter übernimmt, Escape bricht ab."
       }
     }
   ],
@@ -130,7 +130,7 @@
       "selectors": ["input"],
       "match": {
         "input=touch": "Tippe auf eine Wand des Gebäudes, dann auf jede Ecke des Raums und zum Schluss wieder auf eine Wand. Tippe noch einmal auf die letzte Ecke, um den Raum entlang der Hilfslinie zu schließen.",
-        "input=*": "Klicke auf eine Wand des Gebäudes, dann auf jede Ecke des Raums und zum Schluss wieder auf eine Wand. Enter schließt den Raum entlang der Hilfslinie. Shift: 45°-Schritte, Shift+Alt: 10°-Schritte. Escape: abbrechen."
+        "input=*": "Klicke auf eine Wand des Gebäudes, dann auf jede Ecke des Raums und zum Schluss wieder auf eine Wand. Enter schließt den Raum entlang der Hilfslinie. Umschalt: 45°-Schritte, Umschalt+Alt: 10°-Schritte. Escape: abbrechen."
       }
     }
   ],

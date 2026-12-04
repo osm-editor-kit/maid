@@ -1252,5 +1252,15 @@
   "brand_detail_indoor": "Interiores y niveles de edificios",
   "brand_detail_lanes": "Carriles de las vías",
   "brand_detail_maproulette": "Desafíos de MapRoulette",
-  "brand_detail_parking": "Estacionamiento en la calle"
+  "brand_detail_parking": "Estacionamiento en la calle",
+  "ui_key_ctrl": "Ctrl",
+  "ui_key_alt": "Alt",
+  "ui_key_shift": "Mayús",
+  "ui_key_delete": "Supr",
+  "ui_key_backspace": "Retroceso",
+  "ui_key_space": "Espacio",
+  "ui_key_home": "Inicio",
+  "ui_key_end": "Fin",
+  "ui_key_page_up": "RePág",
+  "ui_key_page_down": "AvPág"
 }

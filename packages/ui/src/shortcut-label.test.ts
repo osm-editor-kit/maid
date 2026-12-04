@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'bun:test'
+import { afterEach, describe, expect, it } from 'bun:test'
+import { setLocale } from '@osm-editor-kit/maid-i18n'
 import { formatModifiers, formatShortcut } from './shortcut-label.ts'
 
 describe('formatShortcut: Apple devices', () => {
@@ -68,5 +69,21 @@ describe('formatModifiers: modifier keys alone, for a hint', () => {
     expect(formatModifiers('Shift+Alt', true)).toBe('⌥⇧')
     expect(formatModifiers('Shift+Alt', false)).toBe('Alt+Shift')
     expect(formatModifiers('Mod+Shift', false)).toBe('Ctrl+Shift')
+  })
+})
+
+describe('the key names follow the language', () => {
+  afterEach(() => setLocale('en'))
+
+  it('German keyboards say Strg, Umschalt and Entf', () => {
+    setLocale('de')
+    expect(formatShortcut('Mod+Shift+Z', false)).toBe('Strg+Umschalt+Z')
+    expect(formatShortcut('Ctrl+Delete', false)).toBe('Strg+Entf')
+    expect(formatModifiers('Shift+Alt', false)).toBe('Alt+Umschalt')
+  })
+
+  it('Apple devices keep their symbols', () => {
+    setLocale('de')
+    expect(formatShortcut('Mod+Shift+Z', true)).toBe('⇧⌘Z')
   })
 })

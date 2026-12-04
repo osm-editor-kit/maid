@@ -173,7 +173,7 @@ export {
 } from './time.ts'
 export { InfoTip } from './InfoTip.tsx'
 export { Tooltip, TooltipGroup } from './Tooltip.tsx'
-export { formatModifiers, formatShortcut, isApplePlatform } from './shortcut-label.ts'
+export { formatModifiers, formatShortcut, isApplePlatform, keyName } from './shortcut-label.ts'
 export type { TooltipHint } from './tooltip-group.ts'
 export { errorText, notify, Toaster, type NotifyOptions } from './Toast.tsx'
 export { useResizable } from './useResizable.ts'

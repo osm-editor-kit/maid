@@ -23,13 +23,13 @@
   "traffic_sign_loading": "Zeichen werden geladen…",
   "traffic_sign_mixed": "Mehrere Werte",
   "traffic_sign_placeholder_example": "z. B. {example}",
-  "traffic_sign_field_way": "Verkehrsschild",
-  "traffic_sign_field_forward": "Verkehrsschild (vorwärts)",
-  "traffic_sign_field_backward": "Verkehrsschild (rückwärts)",
-  "traffic_sign_field_cycleway_left": "Verkehrsschild (Radweg links)",
-  "traffic_sign_field_cycleway_right": "Verkehrsschild (Radweg rechts)",
-  "traffic_sign_field_cycleway_both": "Verkehrsschild (Radweg beidseitig)",
-  "traffic_sign_field_sidewalk_left": "Verkehrsschild (Gehweg links)",
-  "traffic_sign_field_sidewalk_right": "Verkehrsschild (Gehweg rechts)",
-  "traffic_sign_field_sidewalk_both": "Verkehrsschild (Gehweg beidseitig)"
+  "traffic_sign_field_way": "Verkehrszeichen",
+  "traffic_sign_field_forward": "Verkehrszeichen (vorwärts)",
+  "traffic_sign_field_backward": "Verkehrszeichen (rückwärts)",
+  "traffic_sign_field_cycleway_left": "Verkehrszeichen (Radweg links)",
+  "traffic_sign_field_cycleway_right": "Verkehrszeichen (Radweg rechts)",
+  "traffic_sign_field_cycleway_both": "Verkehrszeichen (Radweg beidseitig)",
+  "traffic_sign_field_sidewalk_left": "Verkehrszeichen (Gehweg links)",
+  "traffic_sign_field_sidewalk_right": "Verkehrszeichen (Gehweg rechts)",
+  "traffic_sign_field_sidewalk_both": "Verkehrszeichen (Gehweg beidseitig)"
 }
