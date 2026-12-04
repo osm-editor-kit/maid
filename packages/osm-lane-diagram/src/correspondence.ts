@@ -378,7 +378,7 @@ export function matchSegmentStacks(a: SegmentStack, b: SegmentStack): StackCorre
 
   if (bBi && aDual && a.siblingSlots) {
     const flipped = matchSegmentStacks(b, a)
-    return flipCorrespondence(flipped, a.slots.length, a.siblingSlots.length)
+    return flipCorrespondence(flipped)
   }
 
   if (aDual && bDual) {
@@ -494,13 +494,7 @@ function mergeDualDual(
   }
 }
 
-function flipCorrespondence(
-  corr: StackCorrespondence,
-  aTravelLen: number,
-  aSiblingLen: number,
-): StackCorrespondence {
-  void aTravelLen
-  void aSiblingLen
+function flipCorrespondence(corr: StackCorrespondence): StackCorrespondence {
   return {
     pairs: corr.pairs.map((p) => ({
       indexA: p.indexB,
