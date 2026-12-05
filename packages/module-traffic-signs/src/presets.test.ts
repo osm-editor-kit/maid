@@ -58,9 +58,21 @@ describe('trafficSignPresetChanges', () => {
     expect(ids).not.toContain('cycleway_right_traffic_sign')
   })
 
-  it('leaves the sign presets alone: they keep the base traffic_sign field', () => {
-    const ids = fieldIds({ highway: 'traffic_sign', traffic_sign: 'DE:274' }, 'point')
-    expect(ids).not.toContain('traffic_sign_way')
+  it('gives the sign presets the picker in place of the base traffic_sign field, first in the list', () => {
+    const signs: Record<string, string>[] = [
+      { highway: 'traffic_sign', traffic_sign: 'DE:274' },
+      { traffic_sign: 'DE:283-10' },
+    ]
+    for (const tags of signs) {
+      const ids = fieldIds(tags, 'point')
+      expect(ids[0]).toBe('traffic_sign_node')
+      expect(ids).not.toContain('traffic_sign')
+      expect(ids).not.toContain('traffic_sign_way')
+    }
+    const preset = presets.match({ highway: 'traffic_sign' }, 'point')!
+    const field = presets.fieldsFor(preset, {}, 'point').find((f) => f.id === 'traffic_sign_node')
+    expect(field?.type).toBe(TRAFFIC_SIGN_FIELD_TYPE)
+    expect(field?.key).toBe('traffic_sign')
   })
 })
 

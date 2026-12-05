@@ -7,7 +7,7 @@
  *
  *   bun tools/bench/zones-check.ts zones --app zones
  *
- * Prints one line per check: `ok <check>`, or `FAIL <check>`. Exits 1 on any failure. Expected: 30 `ok` lines.
+ * Prints one line per check: `ok <check>`, or `FAIL <check>`. Exits 1 on any failure. Expected: 35 `ok` lines.
  */
 import { mkdirSync } from 'node:fs'
 import { ZONE_SOURCE } from '../../packages/module-traffic-sign-zones/src/layers.ts'
@@ -70,7 +70,11 @@ process.exit(
         const primary = find((t) => t.highway === 'primary')
         const building = find((t) => t.building !== undefined)
         const street = find((t) => t.name === 'G1')
+        const service = find((t) => t.name === 'S2')
+        const driveway = find((t) => t.name === 'S3')
         return {
+          service: engine.isReadOnly(service),
+          driveway: engine.isReadOnly(driveway),
           footway,
           primary: engine.isReadOnly(primary),
           building: engine.isReadOnly(building),
@@ -82,6 +86,8 @@ process.exit(
       report('filters: the main road is read-only', true, states.primary)
       report('filters: the building is read-only', true, states.building)
       report('filters: a street of a zone is editable', false, states.street)
+      report('filters: a public service road is editable', false, states.service)
+      report('filters: a driveway is read-only', true, states.driveway)
 
       // Rixdorf: one zone tagged three ways, the section asks for the scheme most of it uses
       const m1 = (await idOf('M1'))!

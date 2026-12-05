@@ -5,8 +5,9 @@
  */
 import { defaultFilters, type Filter, type FilterState } from '@osm-editor-kit/maid-filters'
 import { m } from './messages.ts'
+import { isPublicService } from './signals.ts'
 
-/** The streets a zone can be made of: the residential-type roads of signals.ts GAP_HIGHWAYS */
+/** The streets a zone can be made of: the residential-type roads of signals.ts GAP_HIGHWAYS, and public service roads */
 export const ZONE_STREET_HIGHWAYS = [
   'residential',
   'living_street',
@@ -38,13 +39,13 @@ const ZONE_FILTER_STATES: Record<string, FilterState> = {
   others: 'hidden',
 }
 
-/** The streets of zones: editable, decided before any category */
+/** The streets of zones, public service roads included (no driveways): editable, decided before any category */
 export const zoneStreetsFilter: Filter = {
   id: 'zone_streets',
   get label() {
     return m.filter_zone_streets()
   },
-  match: { highway: ZONE_STREET_HIGHWAYS },
+  match: (tags) => ZONE_STREET_HIGHWAYS.includes(tags.highway ?? '') || isPublicService(tags),
   geometry: ['line', 'area'],
   state: 'editable',
 }

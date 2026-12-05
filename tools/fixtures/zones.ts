@@ -97,6 +97,16 @@ export const ZONE_CASES: ZoneCase[] = [
     east: zone30,
   },
   { id: 'N1', role: 'none', tags: { ...residential, maxspeed: '50' } },
+  // public service roads belong to the zone (Tobias, 2026-12-05); driveways do not
+  { id: 'S1', role: 'speed', tags: { ...zone30, highway: 'service' } },
+  { id: 'S2', role: 'gap', tags: { highway: 'service' }, west: zone30, east: zone30 },
+  {
+    id: 'S3',
+    role: 'none',
+    tags: { highway: 'service', service: 'driveway' },
+    west: zone30,
+    east: zone30,
+  },
 ]
 
 if (import.meta.main) {

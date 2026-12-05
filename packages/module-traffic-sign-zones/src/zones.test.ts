@@ -1,7 +1,15 @@
 import { describe, expect, test } from 'bun:test'
+import { zoneStreetsFilter } from './filters.ts'
 import { applyFix, hintsOf, joinTags, majorityScheme, wayRole } from './hints.ts'
 import { analyse, neighbourComponent, type GraphEntity, type GraphLike } from './network.ts'
-import { hasZoneClass, signNumber, zoneKeys, zoneSignals } from './signals.ts'
+import {
+  hasZoneClass,
+  isPublicService,
+  isRoad,
+  signNumber,
+  zoneKeys,
+  zoneSignals,
+} from './signals.ts'
 
 describe('zoneSignals: the rules of TILDA zone_signals.lua', () => {
   test.each([
@@ -270,5 +278,37 @@ describe('hints', () => {
     expect(joinTags('speed:20', 'type')).toEqual({ maxspeed: '20', 'maxspeed:type': 'DE:zone20' })
     expect(joinTags('bicycle')).toEqual({ 'source:maxspeed': 'DE:bicycle_zone' })
     expect(joinTags('parking:yes')).toBeUndefined()
+  })
+})
+
+describe('public service roads', () => {
+  test('a service road the public drives on belongs to the road network; driveways and private ones do not', () => {
+    expect(isPublicService({ highway: 'service' })).toBe(true)
+    expect(isPublicService({ highway: 'service', service: 'alley' })).toBe(true)
+    expect(isPublicService({ highway: 'service', service: 'driveway' })).toBe(false)
+    expect(isPublicService({ highway: 'service', service: 'parking_aisle' })).toBe(false)
+    expect(isPublicService({ highway: 'service', access: 'private' })).toBe(false)
+    expect(isPublicService({ highway: 'service', access: 'private', motor_vehicle: 'yes' })).toBe(
+      true,
+    )
+    expect(isRoad({ highway: 'service' })).toBe(true)
+    expect(isRoad({ highway: 'service', service: 'driveway' })).toBe(false)
+  })
+
+  test('a public service road with only maxspeed=30 is assumed in a zone', () => {
+    expect(zoneKeys(zoneSignals({ highway: 'service', maxspeed: '30' }))).toEqual([
+      'speed_assumed:30',
+    ])
+  })
+
+  test('the zone streets filter takes public service roads, not driveways', () => {
+    const match = zoneStreetsFilter.match as (
+      tags: Record<string, string>,
+      geometry: 'line',
+    ) => boolean
+    expect(match({ highway: 'service' }, 'line')).toBe(true)
+    expect(match({ highway: 'residential' }, 'line')).toBe(true)
+    expect(match({ highway: 'service', service: 'driveway' }, 'line')).toBe(false)
+    expect(match({ highway: 'primary' }, 'line')).toBe(false)
   })
 })

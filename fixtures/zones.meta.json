@@ -13,13 +13,13 @@
   ],
   "zoom": 17,
   "counts": {
-    "node": 115,
-    "way": 33,
+    "node": 134,
+    "way": 40,
     "relation": 0
   },
   "source": {
     "script": "tools/fixtures/zones.ts"
   },
   "attribution": "Made up for the tests, not OSM data",
-  "sha256": "7307364be3473e8210ce2e5bfe81153ec22010b6a3ee92ce14d31439a7242281"
+  "sha256": "7a94d1c81cbe2bf0e9b26f933350ce65eba0a968b204e611246cc62df315b761"
 }

@@ -3,9 +3,9 @@
  * read. Pure apart from its cache. The rules follow TILDA's `trafficSignZones.sql` (head comment), on the ways Maid has
  * loaded instead of all of Germany:
  *
- * - The road network (signals.ts ROAD_HIGHWAYS) is cut into segments at every node that two road ways share, as TILDA's
+ * - The road network (signals.ts isRoad: TILDA's road class and public service roads) is cut into segments at every node that two road ways share, as TILDA's
  *   `_trafficSigns_segments`. A segment has the zones of its way.
- * - Gap: a segment of a street people live in (GAP_HIGHWAYS) in no calming zone whose both ends touch segments of the
+ * - Gap: a segment of a street people live in or a public service road (isGapStreet) in no calming zone whose both ends touch segments of the
  *   same zone. A sign along the road (`maxspeed:type=sign`) or a `maxspeed` that differs from the zone's speed says it
  *   is not part of the zone: then it is `outside`, as is a would-be gap with `check_date:maxspeed` (a proposal).
  * - Candidate: a segment with an assumed speed (maxspeed only) that touches a segment of a tagged zone of that speed.
@@ -13,7 +13,7 @@
  * - Assumed: the other segments with an assumed speed.
  */
 import {
-  GAP_HIGHWAYS,
+  isGapStreet,
   isCalmingZone,
   isRoad,
   type SpeedScheme,
@@ -191,7 +191,6 @@ export function analyse(graph: GraphLike): Analysis {
   for (const [wayId, result] of byWay) {
     const { signals, keys } = result
     const way = graph.hasEntity(wayId)
-    const highway = way?.tags.highway ?? ''
     const calming = keys.filter(isCalmingZone)
     const role = zoneRole(signals)
     for (const segment of result.segments) {
@@ -201,7 +200,7 @@ export function analyse(graph: GraphLike): Analysis {
       }
       const from = zonesAt(segment.nodes[0], segment)
       const to = zonesAt(segment.nodes[segment.nodes.length - 1], segment)
-      if (calming.length === 0 && GAP_HIGHWAYS.has(highway)) {
+      if (calming.length === 0 && way !== undefined && isGapStreet(way.tags)) {
         // a zone on both ends that this segment is not in: the tagged zones only, parking of another name too
         const shared = [...from].filter(
           (key) => to.has(key) && !key.startsWith('speed_assumed:') && !keys.includes(key),

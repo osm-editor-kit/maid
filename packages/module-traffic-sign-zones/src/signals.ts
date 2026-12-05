@@ -8,7 +8,7 @@
  * - Bicycle zone: `source:maxspeed=DE:bicycle_zone` or the sign 244.3.
  * - Living street: `highway=living_street` or the sign 325.1 (325); pedestrian zone: `highway=pedestrian` or 242.1 (242).
  * - Parking zone: `zone:parking=*` (not `no`, `none`) or the sign 290.1 or 314.1.
- * - Assumed: `highway=residential|living_street|unclassified` with `maxspeed=30|20|10`, no zone signal for the speed
+ * - Assumed: `highway=residential|living_street|unclassified` or a public service road (see isPublicService) with `maxspeed=30|20|10`, no zone signal for the speed
  *   and no sign along the road that states it (`maxspeed:type=sign`, `source:maxspeed=sign`).
  */
 
@@ -159,7 +159,7 @@ export function zoneSignals(tags: Tags): ZoneSignals {
   if (
     speed === undefined &&
     !sign &&
-    ASSUMED_HIGHWAYS.has(tags.highway ?? '') &&
+    (ASSUMED_HIGHWAYS.has(tags.highway ?? '') || isPublicService(tags)) &&
     speedLimit !== undefined &&
     ZONE_SPEEDS.has(String(speedLimit))
   ) {
@@ -203,7 +203,10 @@ export function isCalmingZone(key: string) {
   return !key.startsWith('parking:') && !key.startsWith('speed_assumed:')
 }
 
-/** The highways that form the road network the zones are computed on (TILDA's road class `road`) */
+/**
+ * The highways that form the road network the zones are computed on: TILDA's road class `road`, and public service
+ * roads (isPublicService), which Maid adds
+ */
 export const ROAD_HIGHWAYS: ReadonlySet<string> = new Set([
   'motorway',
   'motorway_link',
@@ -231,7 +234,41 @@ export const GAP_HIGHWAYS: ReadonlySet<string> = new Set([
   'road',
 ])
 
+/** Service roads that lead onto private ground or only serve one place: not part of a zone */
+const PRIVATE_SERVICES: ReadonlySet<string> = new Set([
+  'driveway',
+  'parking_aisle',
+  'drive-through',
+])
+
+/** Access values that keep the public out */
+const PRIVATE_ACCESS: ReadonlySet<string> = new Set([
+  'private',
+  'no',
+  'customers',
+  'permit',
+  'delivery',
+  'agricultural',
+  'forestry',
+])
+
+/**
+ * A service road the public drives on (no driveway, parking aisle or drive-through, no private access): in a zone it
+ * belongs to the zone (Tobias, 2026-12-05). TILDA leaves service roads out; Maid counts these as streets of a zone.
+ */
+export function isPublicService(tags: Tags) {
+  if (tags.highway !== 'service') return false
+  if (PRIVATE_SERVICES.has(tags.service ?? '')) return false
+  const access = tags['motor_vehicle'] ?? tags.vehicle ?? tags.access
+  return !PRIVATE_ACCESS.has(access ?? '')
+}
+
 /** Whether a way is part of the road network: a road, not an area */
 export function isRoad(tags: Tags) {
-  return ROAD_HIGHWAYS.has(tags.highway ?? '') && tags.area !== 'yes'
+  return (ROAD_HIGHWAYS.has(tags.highway ?? '') || isPublicService(tags)) && tags.area !== 'yes'
+}
+
+/** Whether a road can be a gap: a street people live in, or a public service road */
+export function isGapStreet(tags: Tags) {
+  return GAP_HIGHWAYS.has(tags.highway ?? '') || isPublicService(tags)
 }

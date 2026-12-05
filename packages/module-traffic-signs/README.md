@@ -38,7 +38,7 @@ Next steps (docs/research/traffic-sign-field.md): the tag plan panel ("The traff
 - Roads that have their own field list (trunk, primary, residential, living street, service) get `traffic_sign_way` (key `traffic_sign`). Secondary, tertiary and unclassified inherit from primary and residential in the schema, so they get it too.
 - Cycleways, paths and footways get `traffic_sign_way` and the directions.
 - Roads also get the directions and the six side keys (`cycleway:{left,right,both}:traffic_sign`, `sidewalk:{left,right,both}:traffic_sign`) as more fields, shown once they have a value.
-- The base `traffic_sign` field is untouched, so the sign presets (`highway/traffic_sign`, `traffic_sign/*`) are unchanged.
+- A sign as a point (`highway/traffic_sign`, `traffic_sign`) gets `traffic_sign_node` (key `traffic_sign`, point and vertex) in place of the base `traffic_sign` text field, so a node has the same picker with the sign images as a way. The base field stays in the data; `traffic_sign/maxspeed`, `/city_limit` and the other sign presets with a fixed value are unchanged.
 
 ## Known gaps
 

@@ -34,8 +34,12 @@ run on the loaded data. No network request.
   - A street of a zone whose connected zone mostly uses another way of tagging (Rixdorf in Neukölln): "{count} of the
     {ways} connected streets use …", with a button that adds that tag (nothing is removed).
   - A zone tag without `maxspeed` ("Add maxspeed"), or with another `maxspeed` (no button: check which is right).
-- Filters (`zoneFilters`, the app's): the streets of zones (residential, living street, pedestrian, unclassified, road)
-  and traffic signs editable; main and service roads, buildings, water and rail read-only; the rest hidden.
+- Filters (`zoneFilters`, the app's): the streets of zones (residential, living street, pedestrian, unclassified, road,
+  public service roads) and traffic signs editable; main roads, other service roads, buildings, water and rail
+  read-only; the rest hidden.
+- Public service roads (`highway=service` without `service=driveway|parking_aisle|drive-through` and without private
+  access) belong to the zone (Tobias, 2026-12-05): they are part of the road network, can be gaps and assumed zones.
+  TILDA leaves service roads out, so here Maid differs from the map on osm-verkehrswende.org.
 
 ## Using it in an editor's config
 

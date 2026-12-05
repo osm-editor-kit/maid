@@ -690,6 +690,12 @@ traffic sign zone map there (tilda-geo PR 442).
       "Zur Zone hinzufügen" with `maxspeed=30` + `zone:maxspeed=DE:30`; click, the line turns blue; undo. Select M1:
       "2 der 3 verbundenen Straßen … nutzen zone:maxspeed=DE:…". Then on OSM:
       <https://osm-editor-kit.github.io/maid/maid-zones/?map=17/52.4746/13.4447> (Rixdorf) after the deploy.
+- [x] 2026-12-05: public service roads (no driveway, parking aisle, drive-through, no private access) belong to the
+      zone: editable under the zone filters, part of the road network, can be gaps and assumed zones (TILDA leaves them
+      out). Cases S1–S3 in the scene; unit tests 31; `check-zones` 35 ok. And in every Maid with the traffic sign
+      module: a sign as a point (`highway/traffic_sign`, `traffic_sign`) has the sign picker with images, as ways do.
+      **Test for Tobias:** select a public service road at Richardplatz (`api=osm`): editable, coloured by its role;
+      a driveway stays read-only. Select a traffic sign node: the field "Verkehrszeichen" shows the sign images.
 - [ ] The zone areas, gaps and candidates of TILDA's PMTiles as a styled layer of the module (now: `data=<PMTiles URL>`
       in one colour through the data layers module), once the file is public.
 - [ ] A screenshot for the overview page (`tools/deploy/showcase/shots/maid-zones.webp`).
