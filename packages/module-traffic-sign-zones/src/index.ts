@@ -1,13 +1,17 @@
 // Traffic sign zones (Verkehrszeichen-Zonen) for the zone editor (apps/maid-zones): every road coloured by its role in
 // the zone rules of TILDA's traffic sign zone map (tempo, bicycle, living street, pedestrian and parking zones, gaps,
 // candidates, assumed zones), the lens with the legend, and an inspector section with hints and the tags that join a
-// road to its zone or say it is not part of it. No network request: everything runs on the tags of the loaded data.
-import { defineModule } from '@osm-editor-kit/maid-core'
+// road to its zone or say it is not part of it. The roles run on the tags of the loaded data; only the optional areas
+// (`areas`) are read from TILDA's PMTiles archive, never under automation.
+import { defineModule, isAutomated } from '@osm-editor-kit/maid-core'
 import type { LensSource } from '@osm-editor-kit/maid-style'
+import { addProtocol } from 'maplibre-gl'
+import { Protocol } from 'pmtiles'
 import { createElement } from 'react'
 import { m } from './messages.ts'
 import { connectZones } from './shown.ts'
 import { isRoad } from './signals.ts'
+import { zoneAreasContent } from './ZoneAreasOnMap.tsx'
 import { ZonesOnMap } from './ZonesOnMap.tsx'
 import { ZonesSection } from './ZonesSection.tsx'
 
@@ -17,6 +21,11 @@ export type TrafficSignZonesOptions = {
    * sign zones" (`zonesLens`, which the app gives to `lenses({ lenses })`) is the active one. Without it, always.
    */
   lenses?: LensSource
+  /**
+   * The address of TILDA's PMTiles archive of the zone areas, gaps and candidates (`TILDA_ZONE_AREAS`), drawn under
+   * the OSM data while the zone lines show. Absent: no areas, no request.
+   */
+  areas?: string
 }
 
 /** The zone lines on the map (`map.content`) and the section of a road (`inspector.section`, above the fields) */
@@ -24,6 +33,15 @@ export function trafficSignZones(options: TrafficSignZonesOptions = {}) {
   return defineModule({
     id: 'traffic-sign-zones',
     setup(api) {
+      if (options.areas !== undefined && !isAutomated()) {
+        // the PMTiles protocol of MapLibre: a static of the library, so an imperative call (the data layers module makes
+        // the same one; a second call only replaces the loader under the name)
+        addProtocol('pmtiles', new Protocol().tile)
+        api.register('map.content', {
+          id: 'traffic-sign-zone-areas',
+          component: zoneAreasContent(options.areas),
+        })
+      }
       api.register('map.content', { id: 'traffic-sign-zones', component: ZonesOnMap })
       api.register('inspector.section', {
         id: 'traffic-sign-zones',
@@ -37,6 +55,7 @@ export function trafficSignZones(options: TrafficSignZonesOptions = {}) {
   })
 }
 
+export { AREA_COLOURS, AREA_LAYERS, TILDA_ZONE_AREAS } from './areas.ts'
 export { zoneCollection, type ZoneLineProperties } from './features.ts'
 export { zoneFilters, zoneStreetsFilter, trafficSignsFilter } from './filters.ts'
 export {

@@ -3,15 +3,18 @@
  * read. Pure apart from its cache. The rules follow TILDA's `trafficSignZones.sql` (head comment), on the ways Maid has
  * loaded instead of all of Germany:
  *
- * - The road network (signals.ts isRoad: TILDA's road class and public service roads) is cut into segments at every node that two road ways share, as TILDA's
- *   `_trafficSigns_segments`. A segment has the zones of its way.
- * - Gap: a segment of a street people live in or a public service road (isGapStreet) in no calming zone whose both ends touch segments of the
- *   same zone. A sign along the road (`maxspeed:type=sign`) or a `maxspeed` that differs from the zone's speed says it
- *   is not part of the zone: then it is `outside`, as is a would-be gap with `check_date:maxspeed` (a proposal).
- * - Candidate: a segment with an assumed speed (maxspeed only) that touches a segment of a tagged zone of that speed.
- *   TILDA asks for "within 50 m of a zone area"; touching is what the loaded ways can tell without areas.
- * - Assumed: the other segments with an assumed speed.
+ * - The road network (signals.ts isRoad: TILDA's road class and public service roads) is cut into segments at every
+ *   node that two road ways share, as TILDA's `_trafficSigns_segments`. A segment has the zones of its way.
+ * - Gap: a segment of a street people live in or a public service road (isGapStreet) in no calming zone whose both
+ *   ends touch segments of the same zone. A sign along the road (`maxspeed:type=sign`, `source:maxspeed=sign`) or a
+ *   `maxspeed` that differs from the zone's speed says it is not part of the zone: then it is `outside`, no gap.
+ * - Assumed: the ways with a speed from `maxspeed` only (no zone tag), connected through shared nodes, form an assumed
+ *   zone when they make up at least 90 % of the border of one block (blocks.ts).
+ * - Candidate: such ways without a whole block that lie within 50 m of a zone of the same speed (tagged, or assumed
+ *   with a whole block). TILDA measures between the zone areas, which reach 15 m beyond their streets: here it is
+ *   80 m between the streets. Farther away they are a street with a speed limit, and get no role.
  */
+import { blocksOf, edgesOf, type Point, projector, SegmentGrid, shareOf } from './blocks.ts'
 import {
   isGapStreet,
   isCalmingZone,
@@ -48,7 +51,7 @@ export const ROLES: readonly ZoneRole[] = [
 ]
 
 /** Why a would-be gap is not part of the zone */
-export type OutsideReason = 'sign' | 'maxspeed' | 'checked'
+export type OutsideReason = 'sign' | 'maxspeed'
 
 export type Segment = {
   wayId: string
@@ -132,7 +135,6 @@ function outsideReason(signals: ZoneSignals, zone: string): OutsideReason | unde
   if (signals.speedBySign) return 'sign'
   if (zone.startsWith('speed:') && signals.speedLimit !== undefined)
     if (String(signals.speedLimit) !== zone.slice('speed:'.length)) return 'maxspeed'
-  if (signals.checked) return 'checked'
   return undefined
 }
 
@@ -216,20 +218,135 @@ export function analyse(graph: GraphLike): Analysis {
           continue
         }
       }
-      if (signals.speedSource === 'maxspeed') {
-        const zone = `speed:${signals.speed}`
-        if (from.has(zone) || to.has(zone)) {
-          segment.role = 'candidate'
-          segment.zone = zone
-        } else segment.role = 'assumed'
-        continue
-      }
+      if (signals.speedSource === 'maxspeed') continue
       if (signals.parking !== undefined) segment.role = 'parking'
     }
   }
 
+  assumedZones(graph, roads, byWay)
   connectZones(roads, byWay)
   return { segments, byWay, waysAt }
+}
+
+/** TILDA's 50 m between zone areas, and the 15 m band each area reaches beyond its streets */
+const CANDIDATE_DISTANCE = 50 + 15 + 15
+
+/** As TILDA: an assumed zone needs one block whose border it makes up to at least 90 % */
+const WHOLE_BLOCK_SHARE = 0.9
+
+/**
+ * The roles of the segments with an assumed speed that are no gap: `assumed` in a part with a whole block, `candidate`
+ * near a zone of the same speed, else none (a street with a speed limit; its parking zone, if any).
+ */
+function assumedZones(
+  graph: GraphLike,
+  roads: readonly { way: GraphEntity; keys: string[]; signals: ZoneSignals }[],
+  byWay: Map<string, WayResult>,
+) {
+  const assumed = roads.filter(({ signals }) => signals.speedSource === 'maxspeed')
+  if (assumed.length === 0) return
+  const locOf = (node: string) => graph.hasEntity(node)?.loc as Point | undefined
+  const first = assumed[0]!.way.nodes!.map(locOf).find((loc) => loc !== undefined)
+  if (first === undefined) return
+  const project = projector(first)
+  const projected = new Map<string, Point | undefined>()
+  const at = (node: string) => {
+    if (!projected.has(node)) {
+      const loc = locOf(node)
+      projected.set(node, loc === undefined ? undefined : project(loc))
+    }
+    return projected.get(node)
+  }
+
+  // the parts of each assumed zone: union-find over its ways, joined through shared nodes
+  const parent = new Map<string, string>()
+  const find = (id: string): string => {
+    let root = id
+    while (parent.get(root) !== root) root = parent.get(root)!
+    parent.set(id, root)
+    return root
+  }
+  const keyOf = new Map<string, string>()
+  const firstAt = new Map<string, string>()
+  for (const { way, keys } of assumed) {
+    const key = keys.find((k) => k.startsWith('speed_assumed:'))!
+    keyOf.set(way.id, key)
+    parent.set(way.id, way.id)
+    for (const node of way.nodes!) {
+      const at_ = `${key}|${node}`
+      const other = firstAt.get(at_)
+      if (other === undefined) firstAt.set(at_, way.id)
+      else parent.set(find(way.id), find(other))
+    }
+  }
+
+  // the parts with a whole block
+  const whole = new Set<string>()
+  const blocks = blocksOf(edgesOf(roads.map(({ way }) => ({ id: way.id, nodes: way.nodes! }))), at)
+  const position = (node: string) => at(node)!
+  for (const block of blocks) {
+    const keys = new Set<string>()
+    for (const edge of block.edges)
+      for (const wayId of edge.ways) {
+        const key = keyOf.get(wayId)
+        if (key !== undefined) keys.add(key)
+      }
+    for (const key of keys) {
+      if (shareOf(block, (wayId) => keyOf.get(wayId) === key, position) < WHOLE_BLOCK_SHARE)
+        continue
+      for (const edge of block.edges)
+        for (const wayId of edge.ways) if (keyOf.get(wayId) === key) whole.add(find(wayId))
+    }
+  }
+
+  // the zones a candidate can lie near, per speed: tagged zones and assumed parts with a whole block
+  const grids = new Map<string, SegmentGrid>()
+  const addWay = (speed: string, nodes: readonly string[]) => {
+    let grid = grids.get(speed)
+    if (!grid) grids.set(speed, (grid = new SegmentGrid(CANDIDATE_DISTANCE)))
+    for (let i = 1; i < nodes.length; i++) {
+      const a = at(nodes[i - 1]!)
+      const b = at(nodes[i]!)
+      if (a && b) grid.add(a, b)
+    }
+  }
+  for (const { way, signals } of roads) {
+    if (signals.speed === undefined) continue
+    if (signals.speedSource === 'tag' || whole.has(find(way.id))) addWay(signals.speed, way.nodes!)
+  }
+  const nearZone = (speed: string, nodes: readonly string[]) => {
+    const grid = grids.get(speed)
+    if (!grid) return false
+    for (let i = 1; i < nodes.length; i++) {
+      const a = at(nodes[i - 1]!)
+      const b = at(nodes[i]!)
+      if (a && b && grid.near(a, b, CANDIDATE_DISTANCE)) return true
+    }
+    return false
+  }
+
+  // a part is a candidate when one of its ways lies near the zone
+  const nearParts = new Set<string>()
+  for (const { way, signals } of assumed) {
+    const root = find(way.id)
+    if (whole.has(root) || nearParts.has(root)) continue
+    if (nearZone(signals.speed!, way.nodes!)) nearParts.add(root)
+  }
+
+  for (const { way, signals } of assumed) {
+    const root = find(way.id)
+    const role: ZoneRole | undefined = whole.has(root)
+      ? 'assumed'
+      : nearParts.has(root)
+        ? 'candidate'
+        : undefined
+    for (const segment of byWay.get(way.id)!.segments) {
+      if (segment.role !== undefined) continue
+      if (role === 'candidate') segment.zone = `speed:${signals.speed}`
+      if (role !== undefined) segment.role = role
+      else if (signals.parking !== undefined) segment.role = 'parking'
+    }
+  }
 }
 
 /**

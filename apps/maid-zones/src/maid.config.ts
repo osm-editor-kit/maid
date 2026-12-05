@@ -15,6 +15,7 @@ import { notes } from '@osm-editor-kit/maid-module-notes'
 import { streetImagery } from '@osm-editor-kit/maid-module-street-imagery'
 import { tasks } from '@osm-editor-kit/maid-module-tasks'
 import {
+  TILDA_ZONE_AREAS,
   trafficSignZones,
   zoneFilters,
   zonesLens,
@@ -89,7 +90,7 @@ function editorConfig(config: Config) {
     // top bar "Map style": "Standard: Traffic sign zones" is this editor's standard, on at the first visit
     lenses({ lenses: [zonesLens], editorDefault: ZONES_LENS_ID }),
     // the zone lines on the map while that lens is on, and the section "Traffic sign zones" on a road with hints
-    trafficSignZones({ lenses: lensChoice }),
+    trafficSignZones({ lenses: lensChoice, areas: TILDA_ZONE_AREAS }),
     // inspector field "Traffic Sign" on roads and paths, with the German signs (274.1 marks where a zone starts)
     trafficSigns({ country: 'DE' }),
     // top bar and dock "Photos": street-level photos, for the zone signs; Mapillary uses apps/mapillary-token.ts

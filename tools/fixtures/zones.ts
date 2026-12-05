@@ -34,6 +34,12 @@ export type ZoneCase = {
   tags: Tags
   west?: Tags
   east?: Tags
+  /**
+   * Where the case lies: a row of the first column (the default), or in the second column, more than 80 m from every
+   * other case, as the rules of the assumed zones measure distances: `block` rings a block with three more ways of
+   * the case's tags, `alone` is a single way, `near` lies 44 m from a street of a tempo 30 zone without touching it
+   */
+  place?: 'block' | 'alone' | 'near'
 }
 
 export const ZONE_CASES: ZoneCase[] = [
@@ -64,7 +70,9 @@ export const ZONE_CASES: ZoneCase[] = [
   { id: 'L1', role: 'living', tags: { highway: 'living_street' } },
   { id: 'P1', role: 'pedestrian', tags: { highway: 'pedestrian' } },
   { id: 'K1', role: 'parking', tags: { ...residential, maxspeed: '50', 'zone:parking': 'A' } },
-  { id: 'V1', role: 'assumed', tags: { ...residential, maxspeed: '30' } },
+  { id: 'V1', role: 'assumed', tags: { ...residential, maxspeed: '30' }, place: 'block' },
+  { id: 'V2', role: 'none', tags: { ...residential, maxspeed: '30' }, place: 'alone' },
+  { id: 'C2', role: 'candidate', tags: { ...residential, maxspeed: '30' }, place: 'near' },
   { id: 'C1', role: 'candidate', tags: { ...residential, maxspeed: '30' }, west: zone30 },
   { id: 'G1', role: 'gap', tags: residential, west: zone30, east: zone30 },
   {
@@ -84,7 +92,8 @@ export const ZONE_CASES: ZoneCase[] = [
   {
     id: 'O2',
     role: 'outside',
-    tags: { ...residential, 'check_date:maxspeed': '2026-11-01' },
+    // another maxspeed: not part of the zone (a check date says nothing any more)
+    tags: { ...residential, maxspeed: '50', 'check_date:maxspeed': '2026-11-01' },
     west: zone30,
     east: zone30,
   },
@@ -132,8 +141,9 @@ if (import.meta.main) {
   const [west, south, , north] = scene.bbox
   const x0 = west + 0.0015
   const length = 0.0011
-  const step = (north - south - 0.0006) / ZONE_CASES.length
-  ZONE_CASES.forEach((item, row) => {
+  const rows = ZONE_CASES.filter((item) => item.place === undefined)
+  const step = (north - south - 0.0006) / rows.length
+  rows.forEach((item, row) => {
     const lat = north - 0.0003 - row * step
     // four nodes along the row, the case way in the middle; a slight bend in each way so it is not a plain line
     const xs = [0, 1, 2, 3].map((i) => x0 + i * length)
@@ -148,8 +158,38 @@ if (import.meta.main) {
     if (item.east) way([ids[2]!, bend(2, 3), ids[3]!], { ...item.east, name: `${item.id} east` })
   })
 
+  // the second column, 100 m east of the first: the cases of the assumed zones, each more than 80 m from the others
+  const x2 = x0 + 3 * length + 0.0015
+  const caseWay = (item: ZoneCase, nodes: number[]) =>
+    way(nodes, { ...item.tags, name: item.id, note: `expected role: ${item.role}` })
+  const tops = { block: north - 0.0005, alone: north - 0.0022, near: north - 0.0034 }
+  for (const item of ZONE_CASES) {
+    if (item.place === undefined) continue
+    const top = tops[item.place]
+    if (item.place === 'block') {
+      // about 75 × 60 m: the case way is the north side
+      const ring = [
+        node(x2, top),
+        node(x2 + length, top),
+        node(x2 + length, top - 0.00054),
+        node(x2, top - 0.00054),
+      ]
+      caseWay(item, [ring[0]!, ring[1]!])
+      for (const [a, b] of [
+        [1, 2],
+        [2, 3],
+        [3, 0],
+      ] as const)
+        way([ring[a]!, ring[b]!], { ...item.tags, name: `${item.id} block` })
+    } else if (item.place === 'alone') caseWay(item, [node(x2, top), node(x2 + length, top)])
+    else {
+      way([node(x2, top), node(x2 + length, top)], { ...zone30, name: `${item.id} zone` })
+      caseWay(item, [node(x2, top - 0.0004), node(x2 + length, top - 0.0004)])
+    }
+  }
+
   // the zone sign at the start of Z2, as a point beside the road
-  const z2 = ZONE_CASES.findIndex((item) => item.id === 'Z2')
+  const z2 = rows.findIndex((item) => item.id === 'Z2')
   node(x0 + length + 0.00005, north - 0.0003 - z2 * step + 0.00004, { traffic_sign: 'DE:274.1' })
 
   // a primary road along the west edge (read-only), a footway (hidden) and a building (read-only)

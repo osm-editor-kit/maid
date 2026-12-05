@@ -11,15 +11,17 @@ import type { SpeedScheme } from './signals.ts'
 
 /** A set of tags to add (or replace) on the way, with what it does */
 export type Fix = {
-  kind: 'join' | 'scheme' | 'maxspeed' | 'sign' | 'checked'
+  kind: 'join' | 'scheme' | 'maxspeed' | 'sign'
   set: Record<string, string>
 }
 
 export type Hint =
   /** A gap or candidate: the zone it most likely belongs to */
   | { kind: 'gap' | 'candidate'; zone: string; fixes: Fix[] }
-  /** Only `maxspeed`: no zone tag */
+  /** Only `maxspeed`: no zone tag, around a whole block */
   | { kind: 'assumed'; speed: string; fixes: Fix[] }
+  /** Only `maxspeed`, no whole block and no zone nearby: a street with a speed limit */
+  | { kind: 'limit'; speed: string; fixes: Fix[] }
   /** The tags say the street is not part of the zone it lies in */
   | { kind: 'outside'; zone: string; reason: OutsideReason; fixes: Fix[] }
   /** The zone uses another scheme than this way, mostly */
@@ -74,13 +76,8 @@ export function joinTags(
   return undefined
 }
 
-/** The fixes that say a street is not part of the zone: a sign along it states the speed, or someone checked it */
-function notInZoneFixes(today: string): Fix[] {
-  return [
-    { kind: 'sign', set: { 'maxspeed:type': 'sign' } },
-    { kind: 'checked', set: { 'check_date:maxspeed': today } },
-  ]
-}
+/** The fix that says a street is not part of the zone: a sign along it states the speed (TILDA reads it) */
+const NOT_IN_ZONE: Fix = { kind: 'sign', set: { 'maxspeed:type': 'sign' } }
 
 /** The roles of a way's segments, most pressing first: a way with one gap segment is a gap */
 const PRESSING: readonly ZoneRole[] = ['gap', 'candidate', 'outside', 'assumed']
@@ -92,12 +89,11 @@ export function wayRole(result: WayResult): ZoneRole | undefined {
 }
 
 /**
- * The hints for one way. `today` is the date for `check_date:maxspeed`, `YYYY-MM-DD`. The scheme of a fix that adds a
+ * The hints for one way. The scheme of a fix that adds a
  * speed zone is the one the neighbouring zone uses most (`neighbourScheme`).
  */
 export function hintsOf(
   result: WayResult,
-  today: string,
   neighbourScheme: (zone: string) => SpeedScheme = () => 'zone',
 ): Hint[] {
   const hints: Hint[] = []
@@ -113,14 +109,14 @@ export function hintsOf(
     hints.push({
       kind: 'gap',
       zone: gap.zone,
-      fixes: [...join(gap.zone), ...notInZoneFixes(today)],
+      fixes: [...join(gap.zone), NOT_IN_ZONE],
     })
   const candidate = segment('candidate')
   if (candidate?.zone && !gap)
     hints.push({
       kind: 'candidate',
       zone: candidate.zone,
-      fixes: [...join(candidate.zone), notInZoneFixes(today)[0]!],
+      fixes: [...join(candidate.zone), NOT_IN_ZONE],
     })
   const outside = segment('outside')
   if (outside?.zone && outside.reason)
@@ -129,7 +125,17 @@ export function hintsOf(
     hints.push({
       kind: 'assumed',
       speed: signals.speed,
-      fixes: [...join(`speed:${signals.speed}`), notInZoneFixes(today)[0]!],
+      fixes: [...join(`speed:${signals.speed}`), NOT_IN_ZONE],
+    })
+  if (
+    signals.speedSource === 'maxspeed' &&
+    signals.speed !== undefined &&
+    !result.segments.some((s) => s.role === 'gap' || s.role === 'candidate' || s.role === 'assumed')
+  )
+    hints.push({
+      kind: 'limit',
+      speed: signals.speed,
+      fixes: [...join(`speed:${signals.speed}`), NOT_IN_ZONE],
     })
 
   if (signals.speedSource === 'tag' && signals.speed !== undefined) {

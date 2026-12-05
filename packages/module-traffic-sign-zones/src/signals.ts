@@ -34,8 +34,6 @@ export type ZoneSignals = {
   pedestrian: boolean
   /** The name of the parking zone, `yes` for a parking zone sign without a name */
   parking?: string
-  /** `check_date:maxspeed`: a person checked the speed (a proposal, not in TILDA yet) */
-  checked: boolean
 }
 
 /** Zone signs by zone class. A sign is matched by its exact number, so `325.2` (end of a living street) is none. */
@@ -174,7 +172,6 @@ export function zoneSignals(tags: Tags): ZoneSignals {
     bicycle: tags['source:maxspeed'] === 'DE:bicycle_zone' || signsHave(values, 'bicycle'),
     living: tags.highway === 'living_street' || signsHave(values, 'living'),
     pedestrian: tags.highway === 'pedestrian' || signsHave(values, 'pedestrian'),
-    checked: tags['check_date:maxspeed'] !== undefined,
   }
   if (speed !== undefined) signals.speed = speed
   if (speedSource !== undefined) signals.speedSource = speedSource

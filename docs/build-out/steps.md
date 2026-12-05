@@ -696,8 +696,20 @@ traffic sign zone map there (tilda-geo PR 442).
       module: a sign as a point (`highway/traffic_sign`, `traffic_sign`) has the sign picker with images, as ways do.
       **Test for Tobias:** select a public service road at Richardplatz (`api=osm`): editable, coloured by its role;
       a driveway stays read-only. Select a traffic sign node: the field "Verkehrszeichen" shows the sign images.
-- [ ] The zone areas, gaps and candidates of TILDA's PMTiles as a styled layer of the module (now: `data=<PMTiles URL>`
-      in one colour through the data layers module), once the file is public.
+- [x] 2026-12-05: the rules of tilda-geo commit `ada8cf1eb`: a sign along the road (`maxspeed:type=sign`,
+      `source:maxspeed=sign`) or another `maxspeed` makes a street no gap and no assumed zone; `check_date:maxspeed`
+      counts no more (the button "Checked, not in the zone" is gone, "A sign states the speed" stays). An assumed zone
+      needs a whole block: its streets make up 90 % of the border of a face of the loaded road network (`blocks.ts`). A
+      part without one within 50 m of a zone of its speed (80 m between the streets) is a candidate, farther away a
+      street with a speed limit (no role, hint "limit"). TILDA's zone areas, gaps and candidates from its public
+      PMTiles archive (Berlin and Brandenburg) under the OSM data, styled as on osm-verkehrswende.org, while the lens is
+      on and never under automation (`areas`, `TILDA_ZONE_AREAS`). Bicycle and living street colours now TILDA's.
+      Cases V1 (block), V2 (alone, none), C2 (44 m from a zone) in a second column of the scene; unit tests 37;
+      `check-zones` 37 ok. Differs from TILDA: parts are joined through shared nodes only (TILDA also through
+      touching 15 m bands), and distances are between streets, not areas.
+      **Test for Tobias:** <http://127.0.0.1:5185/?scene=zones&map=17/52.6035/13.3645>: the right column: V1's ring
+      dashed blue (assumed), V2 without colour (its section: "eine Straße mit Tempolimit"), C2 dashed dark blue
+      (candidate). On OSM data in Berlin: the pale areas of the website's map under the lines.
 - [ ] A screenshot for the overview page (`tools/deploy/showcase/shots/maid-zones.webp`).
 
 ### Buildings (started 2026-11-13)

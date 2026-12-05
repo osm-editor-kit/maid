@@ -4,7 +4,8 @@ The zones of German traffic signs (Verkehrszeichen-Zonen) in Maid Zones (`apps/m
 role in the zone rules, so the streets that miss a zone tag stand out, and a section on a selected road that says what to
 add. The rules are those of the traffic sign zone map of TILDA on osm-verkehrswende.org (tilda-geo PR 442,
 `processing/topics/trafficSigns/helper/zone_signals.lua` and `processing/topics/trafficSignZones/trafficSignZones.sql`),
-run on the loaded data. No network request.
+run on the loaded data (as of tilda-geo commit `ada8cf1eb`, 2026-12-05). The roles make no network request; the
+optional areas (`areas`) come from TILDA's public PMTiles archive, never under automation.
 
 ## What a person sees / can do
 
@@ -14,22 +15,31 @@ run on the loaded data. No network request.
   | Role | Colour | When |
   | --- | --- | --- |
   | Tempo zone | `#60A5FA` | `maxspeed:type=DE:zone30\|20\|10`, `zone:maxspeed=DE:30\|20\|10`, `source:maxspeed=DE:zone30\|20\|10` or sign 274.1 |
-  | Bicycle zone | `#10B981` (Maid's; the website has none) | `source:maxspeed=DE:bicycle_zone` or sign 244.3 |
-  | Living street | `#FACC15` | `highway=living_street` or sign 325.1 |
+  | Bicycle zone | `#16A34A` | `source:maxspeed=DE:bicycle_zone` or sign 244.3 |
+  | Living street | `#FEE13A` | `highway=living_street` or sign 325.1 |
   | Pedestrian zone | `#8B5CF6` | `highway=pedestrian` or sign 242.1 |
   | Parking zone | `#6B7280` | `zone:parking=*` or sign 290.1, 314.1, and no other zone |
   | Gap | `#F97316` | a residential-type street in no zone whose both ends touch the same zone |
-  | Candidate | `#1D4ED8` dashed | speed 30, 20 or 10 from `maxspeed` only, touching a tagged zone of that speed |
-  | Assumed | `#60A5FA` dashed | speed 30, 20 or 10 from `maxspeed` only (residential, living street, unclassified) |
-  | Not part of the zone | `#475569` dashed (Maid's) | a would-be gap with `maxspeed:type=sign`, another `maxspeed`, or `check_date:maxspeed` |
+  | Candidate | `#1D4ED8` dashed | speed 30, 20 or 10 from `maxspeed` only, no whole block, within 50 m of a zone of that speed (80 m between the streets) |
+  | Assumed | `#60A5FA` dashed | speed 30, 20 or 10 from `maxspeed` only (residential, living street, unclassified, public service), connected streets that make up at least 90 % of the border of one block |
+  | Not part of the zone | `#475569` dashed (Maid's) | a would-be gap with `maxspeed:type=sign`, `source:maxspeed=sign` or another `maxspeed` |
+
+  A street with speed 30, 20 or 10 from `maxspeed` only, with no whole block and no zone nearby, has no role: a street
+  with a speed limit. Its section says so and offers the zone tag and "A sign states the speed".
+- Blocks (`blocks.ts`): the faces of the loaded road network, dead ends dropped, below 250,000 m², as TILDA's
+  `ST_Polygonize`. Parts of an assumed zone are joined through shared nodes; TILDA also joins parts whose 15 m bands
+  touch.
+- Areas (`areas.ts`, option `areas`, Maid Zones passes `TILDA_ZONE_AREAS`): the zones, gaps and candidates of TILDA's
+  archive under the OSM data, styled as on osm-verkehrswende.org. Only Berlin and Brandenburg, made nightly, so they can
+  lag behind an edit; the lines show the loaded data.
 
 - Roads are cut into segments where two roads meet (as TILDA's segments), so only the part of a long street between the
   zone streets is a gap.
 - The section "Traffic sign zones" above the fields of a road: its role, and hints with buttons, each one undo step, the
   tags they add shown before the click:
   - Gap or candidate: "Add to the zone" (`maxspeed` and the zone tag in the scheme the neighbouring zone uses most),
-    "A sign states the speed" (`maxspeed:type=sign`), for a gap also "Checked, not in the zone"
-    (`check_date:maxspeed=<today>`, a proposal TILDA does not read yet).
+    "A sign states the speed" (`maxspeed:type=sign`). `check_date:maxspeed` no longer says anything: the sign tag is
+    the better tagging (Tobias, 2026-12-05).
   - Assumed: "Add to the zone" and "A sign states the speed".
   - A street of a zone whose connected zone mostly uses another way of tagging (Rixdorf in Neukölln): "{count} of the
     {ways} connected streets use …", with a button that adds that tag (nothing is removed).

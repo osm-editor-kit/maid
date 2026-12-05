@@ -430,7 +430,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 0,
     maproulette: 0,
-    zones: 35,
+    zones: 37,
   },
   rectangle: {
     maid: 0,

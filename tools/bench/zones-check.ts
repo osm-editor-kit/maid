@@ -7,7 +7,7 @@
  *
  *   bun tools/bench/zones-check.ts zones --app zones
  *
- * Prints one line per check: `ok <check>`, or `FAIL <check>`. Exits 1 on any failure. Expected: 35 `ok` lines.
+ * Prints one line per check: `ok <check>`, or `FAIL <check>`. Exits 1 on any failure. Expected: 37 `ok` lines.
  */
 import { mkdirSync } from 'node:fs'
 import { ZONE_SOURCE } from '../../packages/module-traffic-sign-zones/src/layers.ts'

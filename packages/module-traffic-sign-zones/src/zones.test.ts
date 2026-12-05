@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test'
+import { AREA_LAYERS } from './areas.ts'
+import { blocksOf, edgesOf, segmentDistance } from './blocks.ts'
 import { zoneStreetsFilter } from './filters.ts'
 import { applyFix, hintsOf, joinTags, majorityScheme, wayRole } from './hints.ts'
 import { analyse, neighbourComponent, type GraphEntity, type GraphLike } from './network.ts'
@@ -83,12 +85,20 @@ describe('zoneSignals: the rules of TILDA zone_signals.lua', () => {
 })
 
 /** A small graph: ways from west to east along one line, each node at [x, 0] */
-function graphOf(ways: { id: string; nodes: string[]; tags: Record<string, string> }[]): GraphLike {
+/** Nodes at `locs` (lon, lat), else on a line one degree apart (far from each other) */
+function graphOf(
+  ways: { id: string; nodes: string[]; tags: Record<string, string> }[],
+  locs: Record<string, [number, number]> = {},
+): GraphLike {
   const entities = new Map<string, GraphEntity>()
   for (const way of ways) {
     entities.set(way.id, way)
     for (const node of way.nodes)
-      entities.set(node, { id: node, tags: {}, loc: [Number(node.slice(1)) || 0, 0] })
+      entities.set(node, {
+        id: node,
+        tags: {},
+        loc: locs[node] ?? [Number(node.slice(1)) || 0, 0],
+      })
   }
   return {
     base: { entities },
@@ -133,11 +143,11 @@ describe('analyse: roles on the road network', () => {
     expect(segments.map((s) => s.role)).toEqual(['gap', undefined])
   })
 
-  test('a sign, another maxspeed or a check date make a would-be gap "outside"', () => {
+  test('a sign or another maxspeed make a would-be gap "outside"; a check date does not', () => {
     for (const [tags, reason] of [
       [{ highway: 'residential', maxspeed: '50', 'maxspeed:type': 'sign' }, 'sign'],
       [{ highway: 'residential', maxspeed: '50' }, 'maxspeed'],
-      [{ highway: 'residential', 'check_date:maxspeed': '2026-11-01' }, 'checked'],
+      [{ highway: 'residential', maxspeed: '30', 'source:maxspeed': 'sign' }, 'sign'],
     ] as const) {
       const graph = graphOf([
         { id: 'w1', nodes: ['n1', 'n2'], tags: zone30 },
@@ -148,7 +158,7 @@ describe('analyse: roles on the road network', () => {
     }
   })
 
-  test('a street with maxspeed 30 between zone streets is a gap, next to one a candidate, alone assumed', () => {
+  test('a street with maxspeed 30 between zone streets is a gap, next to one a candidate, alone a speed limit', () => {
     const assumed = { highway: 'residential', maxspeed: '30' }
     const between = graphOf([
       { id: 'w1', nodes: ['n1', 'n2'], tags: zone30 },
@@ -165,7 +175,67 @@ describe('analyse: roles on the road network', () => {
       zone: 'speed:30',
     })
     const alone = graphOf([{ id: 'w2', nodes: ['n2', 'n3'], tags: assumed }])
-    expect(analyse(alone).byWay.get('w2')!.segments[0]!.role).toBe('assumed')
+    const result = analyse(alone).byWay.get('w2')!
+    expect(result.segments[0]!.role).toBeUndefined()
+    expect(hintsOf(result).map((hint) => hint.kind)).toEqual(['limit'])
+  })
+
+  // a block of about 70 × 55 m at 13.36 / 52.6
+  const block = {
+    n1: [13.36, 52.6],
+    n2: [13.361, 52.6],
+    n3: [13.361, 52.6005],
+    n4: [13.36, 52.6005],
+  } satisfies Record<string, [number, number]>
+  const ring = (tags: Record<string, string>[]) =>
+    ['n1', 'n2', 'n3', 'n4'].map((node, i, all) => ({
+      id: `w${i + 1}`,
+      nodes: [node, all[(i + 1) % 4]!],
+      tags: tags[i]!,
+    }))
+  const assumed30 = { highway: 'residential', maxspeed: '30' }
+
+  test('streets with maxspeed 30 around a whole block are an assumed zone', () => {
+    const { byWay } = analyse(graphOf(ring([assumed30, assumed30, assumed30, assumed30]), block))
+    for (const id of ['w1', 'w2', 'w3', 'w4']) expect(wayRole(byWay.get(id)!)).toBe('assumed')
+  })
+
+  test('below 90 % of the block border they are no zone, and a sign takes a street out', () => {
+    const primary = { highway: 'primary', maxspeed: '50' }
+    const three = analyse(graphOf(ring([assumed30, assumed30, assumed30, primary]), block))
+    expect(wayRole(three.byWay.get('w1')!)).toBeUndefined()
+    const signed = { ...assumed30, 'maxspeed:type': 'sign' }
+    const withSign = analyse(graphOf(ring([assumed30, assumed30, assumed30, signed]), block))
+    expect(wayRole(withSign.byWay.get('w1')!)).toBeUndefined()
+    expect(withSign.byWay.get('w4')!.signals.speed).toBeUndefined()
+  })
+
+  test('a part without a whole block within 50 m of a zone of its speed is a candidate, farther away none', () => {
+    const locs = (gap: number): Record<string, [number, number]> => ({
+      n1: [13.36, 52.6],
+      n2: [13.361, 52.6],
+      n3: [13.36, 52.6 + gap],
+      n4: [13.361, 52.6 + gap],
+    })
+    const ways = [
+      { id: 'w1', nodes: ['n1', 'n2'], tags: zone30 },
+      { id: 'w2', nodes: ['n3', 'n4'], tags: assumed30 },
+    ]
+    // 0.0004° of latitude is about 44 m, 0.002° about 220 m
+    expect(analyse(graphOf(ways, locs(0.0004))).byWay.get('w2')!.segments[0]).toMatchObject({
+      role: 'candidate',
+      zone: 'speed:30',
+    })
+    expect(wayRole(analyse(graphOf(ways, locs(0.002))).byWay.get('w2')!)).toBeUndefined()
+    // an assumed zone with a whole block counts as a zone for a candidate too
+    const nearBlock = graphOf(
+      [
+        ...ring([assumed30, assumed30, assumed30, assumed30]),
+        { id: 'w5', nodes: ['n5', 'n6'], tags: assumed30 },
+      ],
+      { ...block, n5: [13.36, 52.6009], n6: [13.361, 52.6009] },
+    )
+    expect(wayRole(analyse(nearBlock).byWay.get('w5')!)).toBe('candidate')
   })
 
   test('a living street inside a tempo 30 zone is its own zone, not a gap; a primary road plays no part', () => {
@@ -212,8 +282,6 @@ describe('analyse: roles on the road network', () => {
 })
 
 describe('hints', () => {
-  const today = '2026-12-05'
-
   test('a gap asks to join the zone in the scheme of its neighbours, or to say it is not part of it', () => {
     const graph = graphOf([
       {
@@ -233,12 +301,11 @@ describe('hints', () => {
     expect(wayRole(result)).toBe('gap')
     const scheme = (zone: string) =>
       majorityScheme(neighbourComponent(analysis, 'w2', ['n2', 'n3'], zone)?.schemes ?? {}).scheme
-    const [hint] = hintsOf(result, today, scheme)
+    const [hint] = hintsOf(result, scheme)
     expect(hint).toMatchObject({ kind: 'gap', zone: 'speed:30' })
     expect(hint!.fixes.map((fix) => fix.set)).toEqual([
       { maxspeed: '30', 'source:maxspeed': 'DE:zone30' },
       { 'maxspeed:type': 'sign' },
-      { 'check_date:maxspeed': today },
     ])
   })
 
@@ -252,7 +319,7 @@ describe('hints', () => {
         tags: { highway: 'residential', 'maxspeed:type': 'DE:zone30' },
       },
     ])
-    const hints = hintsOf(analyse(graph).byWay.get('w3')!, today)
+    const hints = hintsOf(analyse(graph).byWay.get('w3')!)
     expect(hints.map((hint) => hint.kind)).toEqual(['maxspeed-missing', 'scheme'])
     expect(hints[1]).toMatchObject({ scheme: 'zone', count: 2, ways: 3 })
     expect(applyFix({ highway: 'residential' }, hints[1]!.fixes[0]!)).toEqual({
@@ -269,7 +336,7 @@ describe('hints', () => {
         tags: { highway: 'residential', maxspeed: '50', 'zone:maxspeed': 'DE:30' },
       },
     ])
-    expect(hintsOf(analyse(graph).byWay.get('w1')!, today)).toEqual([
+    expect(hintsOf(analyse(graph).byWay.get('w1')!)).toEqual([
       { kind: 'maxspeed-conflict', speed: '30', maxspeed: 50, fixes: [] },
     ])
   })
@@ -310,5 +377,41 @@ describe('public service roads', () => {
     expect(match({ highway: 'residential' }, 'line')).toBe(true)
     expect(match({ highway: 'service', service: 'driveway' }, 'line')).toBe(false)
     expect(match({ highway: 'primary' }, 'line')).toBe(false)
+  })
+})
+
+describe('blocks', () => {
+  const at = (node: string) =>
+    (
+      { a: [0, 0], b: [100, 0], c: [100, 50], d: [0, 50], e: [150, 0] } as Record<
+        string,
+        [number, number]
+      >
+    )[node]
+  test('a ring of streets is one block; a dead end adds nothing', () => {
+    const edges = edgesOf([
+      { id: 'w1', nodes: ['a', 'b', 'c', 'd', 'a'] },
+      { id: 'w2', nodes: ['b', 'e'] },
+    ])
+    const blocks = blocksOf(edges, at)
+    expect(blocks).toHaveLength(1)
+    expect(blocks[0]!.area).toBeCloseTo(5000)
+    expect(blocks[0]!.perimeter).toBeCloseTo(300)
+  })
+
+  test('the distance between two segments', () => {
+    expect(segmentDistance([0, 0], [10, 0], [0, 5], [10, 5])).toBeCloseTo(5)
+    expect(segmentDistance([0, 0], [10, 10], [0, 10], [10, 0])).toBe(0)
+  })
+})
+
+describe('TILDA areas', () => {
+  test('one layer per kind of the archive, all on its layer "default"', () => {
+    expect(AREA_LAYERS.every((layer) => layer['source-layer'] === 'default')).toBe(true)
+    const kinds = new Set(
+      JSON.stringify(AREA_LAYERS.map((layer) => layer.filter)).match(/"(zone|gap|candidate)"/g),
+    )
+    expect([...kinds].sort()).toEqual(['"candidate"', '"gap"', '"zone"'])
+    expect(new Set(AREA_LAYERS.map((layer) => layer.id)).size).toBe(AREA_LAYERS.length)
   })
 })

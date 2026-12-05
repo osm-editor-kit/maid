@@ -64,11 +64,13 @@ function hintText(hint: Hint): string {
       return m.hint_candidate({ zone: zoneName(hint.zone) })
     case 'assumed':
       return m.hint_assumed({ speed: hint.speed })
+    case 'limit':
+      return m.hint_limit({ speed: hint.speed })
     case 'outside': {
       const zone = zoneName(hint.zone)
-      if (hint.reason === 'sign') return m.hint_outside_sign({ zone })
-      if (hint.reason === 'maxspeed') return m.hint_outside_maxspeed({ zone })
-      return m.hint_outside_checked({ zone })
+      return hint.reason === 'sign'
+        ? m.hint_outside_sign({ zone })
+        : m.hint_outside_maxspeed({ zone })
     }
     case 'scheme':
       return m.hint_scheme({
@@ -93,14 +95,7 @@ function fixLabel(fix: Fix): string {
       return m.fix_maxspeed()
     case 'sign':
       return m.fix_sign()
-    case 'checked':
-      return m.fix_checked()
   }
-}
-
-/** Today as `YYYY-MM-DD`, for `check_date:maxspeed` */
-function today() {
-  return new Date().toISOString().slice(0, 10)
 }
 
 export function ZonesSection({ entity, editor, readOnly }: InspectorSectionProps) {
@@ -114,7 +109,7 @@ export function ZonesSection({ entity, editor, readOnly }: InspectorSectionProps
   const nodes = graph.hasEntity(entity.id)?.nodes ?? []
   const scheme = (zone: string) =>
     majorityScheme(neighbourComponent(analysis, entity.id, nodes, zone)?.schemes ?? {}).scheme
-  const hints = hintsOf(result, today(), scheme)
+  const hints = hintsOf(result, scheme)
   const locked = readOnly?.(entity.id) ?? entity.readOnly
 
   const apply = (fix: Fix) => {
