@@ -90,6 +90,15 @@ export const SCENES: Scene[] = [
     zoom: 16,
     madeBy: 'fixtures-lanes',
   },
+  {
+    name: 'zones',
+    description:
+      'Made-up test cases of traffic sign zones, one row per case: tempo zones in every way of tagging, bicycle zone, living street, pedestrian and parking zone, an assumed zone, a candidate, gaps, streets not part of the zone, one zone tagged three ways (Rixdorf), and a street in no zone',
+    bbox: [13.358, 52.6, 13.368, 52.606],
+    center: [13.3612, 52.603],
+    zoom: 17,
+    madeBy: 'fixtures-zones',
+  },
 ]
 
 export function getScene(name: string) {

@@ -17,6 +17,8 @@ export const PORTS = {
   maidBuildings: 5182,
   /** apps/maid-maproulette (the ninth app): MapRoulette challenges */
   maidMapRoulette: 5183,
+  /** apps/maid-zones (the tenth app): traffic sign zones */
+  maidZones: 5185,
   /** Production build of Maid, used by the benchmark */
   maidBuild: 5175,
   // not 5174: that is taken by other Vite projects on this machine

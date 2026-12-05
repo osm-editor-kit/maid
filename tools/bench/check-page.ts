@@ -25,7 +25,7 @@ export const appPort = Number(process.env.MAID_APP_PORT ?? APPS[app].port)
  * and buildings read-only, Maid Golf roads and buildings). A check that edits those objects would fail there, so it gets the
  * default states in the URL unless it sets `filters=` itself or asks for the app's own states.
  */
-const FOCUSED_APPS: readonly string[] = ['lanes', 'golf', 'climbing', 'buildings']
+const FOCUSED_APPS: readonly string[] = ['lanes', 'golf', 'climbing', 'buildings', 'zones']
 const DEFAULT_FILTER_PARAM = `filters=${defaultFilters.map((f) => `${f.id}:${f.state}`).join(',')}`
 
 export type Check = {

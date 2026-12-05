@@ -3,7 +3,7 @@
  * only for the apps that have the module (parking; way table, reroute and sidepaths in bicycle; levels in indoor; the drawing
  * tools in parking and indoor).
  *
- *   bun run check-all [--app maid|bicycle|parking|indoor|lanes|golf|climbing|buildings|maproulette]
+ *   bun run check-all [--app maid|bicycle|parking|indoor|lanes|golf|climbing|buildings|maproulette|zones]
  *
  * Each check is started as `bun run check-<name> --app <app>` and must exit 0 with at least the
  * expected number of `ok` lines. Prints one line per check, then its FAIL lines. Writes
@@ -41,6 +41,7 @@ const CHECKS = [
   'reroute',
   'sidepaths',
   'bike-style',
+  'zones',
   'rectangle',
   'room',
   'angle-snap',
@@ -75,6 +76,7 @@ const MODULE_CHECKS = new Set<CheckName>([
   'reroute',
   'sidepaths',
   'bike-style',
+  'zones',
   'rectangle',
   'room',
   'angle-snap',
@@ -119,6 +121,8 @@ const RUNS: Run[] = [
   { name: 'sidepaths', check: 'sidepaths', scene: 'medium', only: ['bicycle'] },
   // module-bike-infrastructure, the bicycle app's own style (its lens): every case of the made-up scene, signs, preset, lenses
   { name: 'bike-style', check: 'bike-style', scene: 'bicycle', only: ['bicycle'] },
+  // module-traffic-sign-zones, the zone app's own style: every case of the made-up scene, filters, hints, "Add to the zone"
+  { name: 'zones', check: 'zones', scene: 'zones', only: ['zones'] },
   // the drawing tools of module-shapes, on in the parking and the indoor app
   { name: 'rectangle', check: 'rectangle', only: ['parking', 'indoor', 'golf', 'buildings'] },
   { name: 'angle-snap', check: 'angle-snap', only: ['parking', 'indoor', 'golf', 'buildings'] },
@@ -160,6 +164,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 157,
     buildings: 157,
     maproulette: 157,
+    zones: 157,
   },
   edit: {
     maid: 20,
@@ -171,6 +176,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 20,
     buildings: 20,
     maproulette: 20,
+    zones: 20,
   },
   draw: {
     maid: 18,
@@ -182,6 +188,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 18,
     buildings: 18,
     maproulette: 18,
+    zones: 18,
   },
   undo: {
     maid: 43,
@@ -193,6 +200,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 43,
     buildings: 43,
     maproulette: 43,
+    zones: 43,
   },
   ops: {
     maid: 17,
@@ -204,6 +212,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 17,
     buildings: 17,
     maproulette: 17,
+    zones: 17,
   },
   relations: {
     maid: 21,
@@ -215,6 +224,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 21,
     buildings: 21,
     maproulette: 21,
+    zones: 21,
   },
   validation: {
     maid: 8,
@@ -226,6 +236,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 8,
     buildings: 8,
     maproulette: 8,
+    zones: 8,
   },
   'close-nodes': {
     maid: 8,
@@ -237,6 +248,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 8,
     buildings: 8,
     maproulette: 8,
+    zones: 8,
   },
   journal: {
     maid: 23,
@@ -248,6 +260,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 23,
     buildings: 23,
     maproulette: 23,
+    zones: 23,
   },
   filters: {
     maid: 25,
@@ -259,6 +272,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 21,
     buildings: 0,
     maproulette: 21,
+    zones: 0,
   },
   tags: {
     maid: 51,
@@ -270,6 +284,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 51,
     buildings: 51,
     maproulette: 51,
+    zones: 51,
   },
   multi: {
     maid: 11,
@@ -281,6 +296,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 11,
     buildings: 11,
     maproulette: 11,
+    zones: 11,
   },
   access: {
     maid: 14,
@@ -292,6 +308,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 14,
     buildings: 14,
     maproulette: 14,
+    zones: 14,
   },
   'relations-scene': {
     maid: 25,
@@ -303,6 +320,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 25,
     buildings: 25,
     maproulette: 25,
+    zones: 25,
   },
   'relation-column': {
     maid: 37,
@@ -314,6 +332,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 37,
     buildings: 37,
     maproulette: 37,
+    zones: 37,
   },
   'route-overview': {
     maid: 74,
@@ -325,6 +344,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 74,
     buildings: 74,
     maproulette: 74,
+    zones: 74,
   },
   // module checks run only for the apps in `only` (RUNS): the count is 0 elsewhere
   parking: {
@@ -337,6 +357,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 0,
     maproulette: 0,
+    zones: 0,
   },
   lanes: {
     maid: 0,
@@ -348,6 +369,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 0,
     maproulette: 0,
+    zones: 0,
   },
   'way-table': {
     maid: 0,
@@ -359,6 +381,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 0,
     maproulette: 0,
+    zones: 0,
   },
   reroute: {
     maid: 0,
@@ -370,6 +393,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 0,
     maproulette: 0,
+    zones: 0,
   },
   sidepaths: {
     maid: 0,
@@ -381,6 +405,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 0,
     maproulette: 0,
+    zones: 0,
   },
   'bike-style': {
     maid: 0,
@@ -393,6 +418,19 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 0,
     maproulette: 0,
+    zones: 0,
+  },
+  zones: {
+    maid: 0,
+    bicycle: 0,
+    parking: 0,
+    indoor: 0,
+    lanes: 0,
+    golf: 0,
+    climbing: 0,
+    buildings: 0,
+    maproulette: 0,
+    zones: 30,
   },
   rectangle: {
     maid: 0,
@@ -404,6 +442,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 24,
     maproulette: 0,
+    zones: 24,
   },
   'angle-snap': {
     maid: 0,
@@ -415,6 +454,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 35,
     maproulette: 0,
+    zones: 35,
   },
   merge: {
     maid: 0,
@@ -426,6 +466,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 32,
     maproulette: 0,
+    zones: 31,
   },
   cut: {
     maid: 0,
@@ -437,6 +478,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 25,
     maproulette: 0,
+    zones: 25,
   },
   divide: {
     maid: 0,
@@ -448,6 +490,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 23,
     maproulette: 0,
+    zones: 0,
   },
   resize: {
     maid: 0,
@@ -459,6 +502,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 32,
     maproulette: 0,
+    zones: 32,
   },
   extrude: {
     maid: 0,
@@ -470,6 +514,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 22,
     maproulette: 0,
+    zones: 0,
   },
   display: {
     maid: 12,
@@ -481,6 +526,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 12,
     buildings: 12,
     maproulette: 12,
+    zones: 12,
   },
   touch: {
     maid: 0,
@@ -492,6 +538,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 14,
     maproulette: 0,
+    zones: 14,
   },
   levels: {
     maid: 0,
@@ -503,6 +550,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 0,
     maproulette: 0,
+    zones: 0,
   },
   room: {
     maid: 0,
@@ -514,6 +562,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 0,
     maproulette: 0,
+    zones: 0,
   },
   menu: {
     maid: 20,
@@ -525,6 +574,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 20,
     buildings: 20,
     maproulette: 20,
+    zones: 20,
   },
   'merge-polygon': {
     maid: 23,
@@ -536,6 +586,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 23,
     buildings: 23,
     maproulette: 23,
+    zones: 23,
   },
   favourites: {
     maid: 13,
@@ -547,6 +598,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 13,
     buildings: 13,
     maproulette: 13,
+    zones: 13,
   },
   'expected-vertices': {
     maid: 8,
@@ -558,6 +610,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 8,
     buildings: 8,
     maproulette: 8,
+    zones: 8,
   },
   'move-handle': {
     maid: 15,
@@ -569,6 +622,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 15,
     buildings: 15,
     maproulette: 15,
+    zones: 15,
   },
   'rotate-handle': {
     maid: 22,
@@ -580,6 +634,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 22,
     buildings: 22,
     maproulette: 22,
+    zones: 22,
   },
   tooltips: {
     maid: 10,
@@ -591,6 +646,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 10,
     buildings: 10,
     maproulette: 10,
+    zones: 10,
   },
   maproulette: {
     maid: 0,
@@ -602,6 +658,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 0,
     maproulette: 14,
+    zones: 0,
   },
   'tasking-manager': {
     maid: 0,
@@ -613,6 +670,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 11,
     maproulette: 0,
+    zones: 0,
   },
   'save-conflict': {
     maid: 15,
@@ -624,6 +682,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 0,
     maproulette: 0,
+    zones: 0,
   },
   osmchange: {
     maid: 0,
@@ -635,6 +694,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 0,
     maproulette: 0,
+    zones: 0,
   },
   tasks: {
     maid: 20,
@@ -646,6 +706,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 20,
     buildings: 20,
     maproulette: 20,
+    zones: 20,
   },
 }
 

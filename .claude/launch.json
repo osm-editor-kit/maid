@@ -44,6 +44,13 @@
       "url": "http://127.0.0.1:5180"
     },
     {
+      "name": "maid-zones",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "--cwd", "apps/maid-zones", "dev"],
+      "port": 5185,
+      "url": "http://127.0.0.1:5185"
+    },
+    {
       "name": "mock-osm-api",
       "runtimeExecutable": "bun",
       "runtimeArgs": ["tools/mock-osm-api/server.ts"],

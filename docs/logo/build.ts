@@ -37,6 +37,7 @@ type Fork =
   | 'climbing'
   | 'buildings'
   | 'maproulette'
+  | 'zones'
 const FORKS: Fork[] = [
   'maid',
   'bicycle',
@@ -47,6 +48,7 @@ const FORKS: Fork[] = [
   'climbing',
   'buildings',
   'maproulette',
+  'zones',
 ]
 // The lane colours: cycle lanes and parking lanes (the blue of the Parkraum lens). maid and indoor have none.
 const ACCENT: Record<Fork, string> = {
@@ -61,6 +63,8 @@ const ACCENT: Record<Fork, string> = {
   buildings: '#e06e5f',
   // the teal of Maid MapRoulette's task colour (module-maproulette), near MapRoulette's own green
   maproulette: '#0d9488',
+  // the blue of the tempo zones on the traffic sign zone map (module-traffic-sign-zones)
+  zones: '#3b82f6',
 }
 const VERTEX = 'fill="#fff" stroke="#222"'
 
@@ -153,6 +157,12 @@ const ICON: Record<Fork, string> = {
     '<g fill="none" stroke="#fff" stroke-width="3"><circle r="13"/>' +
     '<path stroke-width="2.4" stroke-linecap="round" d="M0-13V-6M0 6V13M-13 0H-6M6 0H13"/></g>' +
     '<circle r="4" fill="#fff"/>',
+  // a zone sign: a ring with a 30 in it, upright against the pen's angle
+  zones:
+    '<g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" transform="rotate(45)">' +
+    '<circle r="13.5" stroke-width="3.2"/>' +
+    '<path stroke-width="2.4" d="M-9-5.5h5.5l-3.6 4.4c2.8 0 4.4 1.4 4.4 3.4S-4.4 6-6.6 6-9.6 4.8-9.6 4.8"/>' +
+    '<ellipse cx="5" cy=".3" rx="3.4" ry="5.8" stroke-width="2.4"/></g>',
 }
 
 // A pencil the size of the OSM lens, tip at the vertex, pointing down-left.
@@ -197,6 +207,7 @@ const APP_DIR: Record<Fork, string> = {
   climbing: 'apps/maid-climbing',
   buildings: 'apps/maid-buildings',
   maproulette: 'apps/maid-maproulette',
+  zones: 'apps/maid-zones',
 }
 
 const logo = (fork: Fork, viewBox: string) => {

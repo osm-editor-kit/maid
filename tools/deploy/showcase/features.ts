@@ -326,6 +326,15 @@ export const GROUPS: FeatureGroup[] = [
         rapid: 'no',
       },
       {
+        title: 'Traffic sign zones',
+        text: 'Every road coloured by its role in the zones of German traffic signs (tempo, bicycle, living street, pedestrian, parking), with gaps and candidates where a zone tag is missing; hints with the tags that join a road to its zone or say it is not part of it.',
+        maid: { factory: 'trafficSignZones' },
+        pkg: 'module-traffic-sign-zones',
+        iD: 'no',
+        rapid: 'no',
+        note: 'The rules of the traffic sign zone map of TILDA on osm-verkehrswende.org.',
+      },
+      {
         title: 'Climbing',
         text: "A crag's routes left to right with grade, length and bolts; a route's crag, or a crag nearby to add it to, or a new crag; the climbing fields of id-tagging-schema PR 2793.",
         maid: { factory: 'climbing' },

@@ -21,6 +21,7 @@ export const APPS = {
   climbing: { dir: 'apps/maid-climbing', port: PORTS.maidClimbing },
   buildings: { dir: 'apps/maid-buildings', port: PORTS.maidBuildings },
   maproulette: { dir: 'apps/maid-maproulette', port: PORTS.maidMapRoulette },
+  zones: { dir: 'apps/maid-zones', port: PORTS.maidZones },
 } as const
 
 export type AppName = keyof typeof APPS

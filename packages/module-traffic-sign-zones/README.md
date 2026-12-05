@@ -1,0 +1,77 @@
+# Traffic sign zones module (`@osm-editor-kit/maid-module-traffic-sign-zones`)
+
+The zones of German traffic signs (Verkehrszeichen-Zonen) in Maid Zones (`apps/maid-zones`): every road coloured by its
+role in the zone rules, so the streets that miss a zone tag stand out, and a section on a selected road that says what to
+add. The rules are those of the traffic sign zone map of TILDA on osm-verkehrswende.org (tilda-geo PR 442,
+`processing/topics/trafficSigns/helper/zone_signals.lua` and `processing/topics/trafficSignZones/trafficSignZones.sql`),
+run on the loaded data. No network request.
+
+## What a person sees / can do
+
+- The map style "Traffic sign zones" (Maid Zones' standard): everything but roads and buildings dimmed, each road of a
+  zone in the colour of its role, over a white casing. The colours are those of the map on osm-verkehrswende.org.
+
+  | Role | Colour | When |
+  | --- | --- | --- |
+  | Tempo zone | `#60A5FA` | `maxspeed:type=DE:zone30\|20\|10`, `zone:maxspeed=DE:30\|20\|10`, `source:maxspeed=DE:zone30\|20\|10` or sign 274.1 |
+  | Bicycle zone | `#10B981` (Maid's; the website has none) | `source:maxspeed=DE:bicycle_zone` or sign 244.3 |
+  | Living street | `#FACC15` | `highway=living_street` or sign 325.1 |
+  | Pedestrian zone | `#8B5CF6` | `highway=pedestrian` or sign 242.1 |
+  | Parking zone | `#6B7280` | `zone:parking=*` or sign 290.1, 314.1, and no other zone |
+  | Gap | `#F97316` | a residential-type street in no zone whose both ends touch the same zone |
+  | Candidate | `#1D4ED8` dashed | speed 30, 20 or 10 from `maxspeed` only, touching a tagged zone of that speed |
+  | Assumed | `#60A5FA` dashed | speed 30, 20 or 10 from `maxspeed` only (residential, living street, unclassified) |
+  | Not part of the zone | `#475569` dashed (Maid's) | a would-be gap with `maxspeed:type=sign`, another `maxspeed`, or `check_date:maxspeed` |
+
+- Roads are cut into segments where two roads meet (as TILDA's segments), so only the part of a long street between the
+  zone streets is a gap.
+- The section "Traffic sign zones" above the fields of a road: its role, and hints with buttons, each one undo step, the
+  tags they add shown before the click:
+  - Gap or candidate: "Add to the zone" (`maxspeed` and the zone tag in the scheme the neighbouring zone uses most),
+    "A sign states the speed" (`maxspeed:type=sign`), for a gap also "Checked, not in the zone"
+    (`check_date:maxspeed=<today>`, a proposal TILDA does not read yet).
+  - Assumed: "Add to the zone" and "A sign states the speed".
+  - A street of a zone whose connected zone mostly uses another way of tagging (Rixdorf in Neukölln): "{count} of the
+    {ways} connected streets use …", with a button that adds that tag (nothing is removed).
+  - A zone tag without `maxspeed` ("Add maxspeed"), or with another `maxspeed` (no button: check which is right).
+- Filters (`zoneFilters`, the app's): the streets of zones (residential, living street, pedestrian, unclassified, road)
+  and traffic signs editable; main and service roads, buildings, water and rail read-only; the rest hidden.
+
+## Using it in an editor's config
+
+```ts
+import { lensChoice, lenses } from '@osm-editor-kit/maid-module-lenses'
+import { trafficSignZones, zoneFilters, zonesLens, ZONES_LENS_ID } from '@osm-editor-kit/maid-module-traffic-sign-zones'
+
+lenses({ lenses: [zonesLens], editorDefault: ZONES_LENS_ID }),
+trafficSignZones({ lenses: lensChoice }),
+// and `filters: zoneFilters` in the editor's config
+```
+
+Which apps call it: [docs/features.md](../../docs/features.md).
+
+## Parts
+
+| File | What it does |
+| --- | --- |
+| `src/signals.ts` | The zones of one way from its tags (port of `zone_signals.lua`, `zone_signs.lua`). Pure |
+| `src/network.ts` | Segments, the role of each, the connected zones and their schemes; `analysisOf` caches per graph version |
+| `src/hints.ts` | The hints and the tags of their fixes. Pure |
+| `src/roles.ts`, `src/layers.ts`, `src/features.ts` | Colours, MapLibre layers as data, the GeoJSON of the segments |
+| `src/ZonesOnMap.tsx`, `src/shown.ts` | The map content, drawn while the lens is on |
+| `src/lens.ts` | The lens and its legend |
+| `src/ZonesSection.tsx` | The inspector section |
+| `src/filters.ts` | The app's filters |
+
+## Tests
+
+`bun test packages/module-traffic-sign-zones`: the rules per way, gaps, candidates, outside, segments, components and the
+hints. The made-up scene `zones` (`bun run fixtures-zones`, `tools/fixtures/zones.ts`) has one row per case; the script
+fails when a case does not get its role.
+
+## Open
+
+- The zone areas, gaps and candidates of TILDA's PMTiles (`traffic-sign-zones.pmtiles`, layer `default`) as a styled
+  layer of this module. Until then a link with `data=<PMTiles URL>` shows them in one colour through the data layers module.
+- TILDA's candidate rule asks for "within 50 m of a zone area" and an assumed zone for a whole block; here a candidate
+  touches a zone street, and every other assumed street is "assumed".

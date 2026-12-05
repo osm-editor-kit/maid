@@ -15,6 +15,7 @@
 @source '../../module-surface/src';
 @source '../../module-parking/src';
 @source '../../module-climbing/src';
+@source '../../module-traffic-sign-zones/src';
 @source '../../module-terrain/src';
 @source '../../module-lanes/src';
 @source '../../module-golf/src';

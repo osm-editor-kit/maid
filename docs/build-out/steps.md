@@ -666,6 +666,34 @@ Tobias, 2026-11-12: a Maid for climbing and bouldering, with MapLibre's 3D view 
       **Test for Tobias:** https://osm-editor-kit.github.io/maid/maid-climbing/?map=17/49.6666/14.2517&id=r14297763&terrain=3d : Velká (Vltavská žula) in 3D with its routes in the section "Klettern"; tilt or turn the map, the compass shows, a click lays it flat.
 - [ ] Next (climbing.md, "Next steps"): a climbing lens, batch adding routes, rules, point crag to relation, a per-source terrain notice, a browser check `check-climbing`.
 
+### Traffic sign zones (2026-12-05)
+
+Tobias, 2026-12-05: a Maid that shows the zones of traffic signs, so missing zone tags can be mapped (Rixdorf in
+Neukölln: one zone tagged in several ways), linked from a blog post on osm-verkehrswende.org, with the colours of the
+traffic sign zone map there (tilda-geo PR 442).
+
+- [x] 2026-12-05: `apps/maid-zones` (port 5185, German by default) with `packages/module-traffic-sign-zones`: the lens
+      "Traffic sign zones" (standard) colours every road by its role in TILDA's zone rules (`zone_signals.lua`,
+      `trafficSignZones.sql`, run on the loaded ways): tempo, bicycle, living street, pedestrian and parking zones,
+      gaps (a residential street in no zone with the same zone at both ends, per segment between junctions),
+      candidates (speed from maxspeed only, touching a zone of that speed), assumed zones, and streets the tags say are
+      not part of the zone (`maxspeed:type=sign`, another maxspeed, `check_date:maxspeed` as proposed). The section on
+      a road names its role and offers the tags: "Add to the zone" in the scheme the neighbouring zone uses most,
+      "A sign states the speed", "Checked, not in the zone", "Add zone:maxspeed=…" where a zone mixes ways of tagging,
+      "Add maxspeed". Filters: streets of zones and traffic signs editable, main and service roads, buildings, water and
+      rail read-only, the rest hidden. Legend in en and de (fr, es drafts). Made-up scene `zones`
+      (`bun run fixtures-zones`, one row per case, the script checks each role). Unit tests 28; `check-zones` 30 ok;
+      `check-all --app zones`: every check at its count except `display` (9 of 12: its wireframe test expects a 1 px stroke, and the core draws read-only lines 1 px and the rest 1.5 px; Maid Golf fails the same way, a follow-up of the check).
+      **Test for Tobias:** `bun run dev-zones` and `bun run dev-api`, open
+      <http://127.0.0.1:5185/?scene=zones&map=18/52.6015/13.3612>: the rows from top to bottom are the cases of
+      `tools/fixtures/zones.ts` (name = case id). Select G1 (orange, a gap): the section "Verkehrszeichen-Zonen" offers
+      "Zur Zone hinzufügen" with `maxspeed=30` + `zone:maxspeed=DE:30`; click, the line turns blue; undo. Select M1:
+      "2 der 3 verbundenen Straßen … nutzen zone:maxspeed=DE:…". Then on OSM:
+      <https://osm-editor-kit.github.io/maid/maid-zones/?map=17/52.4746/13.4447> (Rixdorf) after the deploy.
+- [ ] The zone areas, gaps and candidates of TILDA's PMTiles as a styled layer of the module (now: `data=<PMTiles URL>`
+      in one colour through the data layers module), once the file is public.
+- [ ] A screenshot for the overview page (`tools/deploy/showcase/shots/maid-zones.webp`).
+
 ### Buildings (started 2026-11-13)
 
 Tobias, 2026-11-13: a Maid for building mapping campaigns: the building presets as favourites, a standard map style that

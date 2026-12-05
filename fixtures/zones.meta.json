@@ -1,0 +1,25 @@
+{
+  "name": "zones",
+  "description": "Made-up test cases of traffic sign zones, one row per case: tempo zones in every way of tagging, bicycle zone, living street, pedestrian and parking zone, an assumed zone, a candidate, gaps, streets not part of the zone, one zone tagged three ways (Rixdorf), and a street in no zone",
+  "bbox": [
+    13.358,
+    52.6,
+    13.368,
+    52.606
+  ],
+  "center": [
+    13.3612,
+    52.603
+  ],
+  "zoom": 17,
+  "counts": {
+    "node": 115,
+    "way": 33,
+    "relation": 0
+  },
+  "source": {
+    "script": "tools/fixtures/zones.ts"
+  },
+  "attribution": "Made up for the tests, not OSM data",
+  "sha256": "7307364be3473e8210ce2e5bfe81153ec22010b6a3ee92ce14d31439a7242281"
+}

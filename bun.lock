@@ -313,6 +313,39 @@
         "vite": "^8.3.5",
       },
     },
+    "apps/maid-zones": {
+      "name": "@osm-editor-kit/maid-zones",
+      "version": "0.1.0",
+      "dependencies": {
+        "@osm-editor-kit/maid-core": "workspace:*",
+        "@osm-editor-kit/maid-filters": "workspace:*",
+        "@osm-editor-kit/maid-module-data-layers": "workspace:*",
+        "@osm-editor-kit/maid-module-imagery": "workspace:*",
+        "@osm-editor-kit/maid-module-lenses": "workspace:*",
+        "@osm-editor-kit/maid-module-notes": "workspace:*",
+        "@osm-editor-kit/maid-module-street-imagery": "workspace:*",
+        "@osm-editor-kit/maid-module-tasks": "workspace:*",
+        "@osm-editor-kit/maid-module-traffic-sign-zones": "workspace:*",
+        "@osm-editor-kit/maid-module-traffic-signs": "workspace:*",
+        "@osm-editor-kit/maid-module-way-table": "workspace:*",
+        "@osm-editor-kit/maid-operations": "workspace:*",
+        "@osm-editor-kit/maid-presets": "workspace:*",
+        "@osm-editor-kit/maid-renderer": "workspace:*",
+        "@osm-editor-kit/maid-shell": "workspace:*",
+        "@osm-editor-kit/maid-ui": "workspace:*",
+        "@osm-editor-kit/maid-validation": "workspace:*",
+        "@tailwindcss/vite": "^4.3.3",
+        "maplibre-gl": "^6.0.0",
+        "react": "^19.3.1",
+        "tailwindcss": "^4.3.3",
+      },
+      "devDependencies": {
+        "@types/react": "^19.2.0",
+        "@vitejs/plugin-react": "6.1.2",
+        "oxc-transform-react": "^0.155.0",
+        "vite": "^8.3.5",
+      },
+    },
     "packages/core": {
       "name": "@osm-editor-kit/maid-core",
       "version": "0.0.0",
@@ -852,6 +885,26 @@
         "@types/react": "^19.3.0",
       },
     },
+    "packages/module-traffic-sign-zones": {
+      "name": "@osm-editor-kit/maid-module-traffic-sign-zones",
+      "version": "0.0.0",
+      "dependencies": {
+        "@osm-editor-kit/maid-core": "workspace:*",
+        "@osm-editor-kit/maid-filters": "workspace:*",
+        "@osm-editor-kit/maid-i18n": "workspace:*",
+        "@osm-editor-kit/maid-model": "workspace:*",
+        "@osm-editor-kit/maid-renderer": "workspace:*",
+        "@osm-editor-kit/maid-style": "workspace:*",
+        "@osm-editor-kit/maid-ui": "workspace:*",
+        "react": "^19.3.1",
+        "react-map-gl": "^8.1.3",
+        "zustand": "^5.0.16",
+      },
+      "devDependencies": {
+        "@types/geojson": "^7946.0.16",
+        "@types/react": "^19.3.0",
+      },
+    },
     "packages/module-traffic-signs": {
       "name": "@osm-editor-kit/maid-module-traffic-signs",
       "version": "0.0.0",
@@ -1290,6 +1343,8 @@
 
     "@osm-editor-kit/maid-module-tilda": ["@osm-editor-kit/maid-module-tilda@workspace:packages/module-tilda"],
 
+    "@osm-editor-kit/maid-module-traffic-sign-zones": ["@osm-editor-kit/maid-module-traffic-sign-zones@workspace:packages/module-traffic-sign-zones"],
+
     "@osm-editor-kit/maid-module-traffic-signs": ["@osm-editor-kit/maid-module-traffic-signs@workspace:packages/module-traffic-signs"],
 
     "@osm-editor-kit/maid-module-turn-restrictions": ["@osm-editor-kit/maid-module-turn-restrictions@workspace:packages/module-turn-restrictions"],
@@ -1317,6 +1372,8 @@
     "@osm-editor-kit/maid-ui": ["@osm-editor-kit/maid-ui@workspace:packages/ui"],
 
     "@osm-editor-kit/maid-validation": ["@osm-editor-kit/maid-validation@workspace:packages/validation"],
+
+    "@osm-editor-kit/maid-zones": ["@osm-editor-kit/maid-zones@workspace:apps/maid-zones"],
 
     "@osm-editor-kit/maplibre-editor-layer-index": ["@osm-editor-kit/maplibre-editor-layer-index@1.0.0", "", { "dependencies": { "@types/geojson": "^7946.0.16" }, "peerDependencies": { "maplibre-gl": ">=4", "react": ">=18", "react-map-gl": ">=7.1" }, "optionalPeers": ["maplibre-gl", "react", "react-map-gl"] }, "sha512-vOEdGDfCiXekaAmwsOn82/XS6tUyI8/5xToXLnyxGCOEAvq2wHHoEt3pdSoyjhLUlwp96HvVAOcH8cAdoY9dUg=="],
 

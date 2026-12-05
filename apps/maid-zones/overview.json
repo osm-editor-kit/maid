@@ -1,0 +1,12 @@
+{
+  "tagline": "Traffic sign zones",
+  "description": "Maps the zones of German traffic signs: tempo 30, 20 and 10 zones, bicycle zones, living streets, pedestrian and parking zones. Each road is coloured by its role in the zone rules of the traffic sign zone map on osm-verkehrswende.org, so the streets that miss a zone tag stand out.",
+  "highlights": [
+    "Every road in the colour of its zone, with gaps (a street inside a zone without the zone tag) in orange",
+    "Candidates and assumed zones: speed 30 without a zone tag, next to a zone or on its own",
+    "Hints on a selected road with the tags that join it to its zone, or say it is not part of it",
+    "One way of tagging per zone: the scheme most of its streets use",
+    "Filters show the streets of zones and the traffic signs; main roads read-only, the rest hidden"
+  ],
+  "open": "map=17/52.6030/13.3612"
+}
