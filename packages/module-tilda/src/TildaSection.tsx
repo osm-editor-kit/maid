@@ -925,7 +925,7 @@ function AttributeRow({
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span>
-          <span className="font-medium">{attributeLabel(attribute.id, lang)}</span>
+          <span className="font-medium">{attributeLabel(attribute, lang)}</span>
           {tagged.length === 0 && attribute.state !== 'inherited' && (
             <span className={tone}>
               {' '}
@@ -999,7 +999,7 @@ function AttributeRow({
                   type="text"
                   className="w-32 rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-xs dark:border-zinc-600 dark:bg-zinc-900"
                   placeholder={m.tilda_enter_value()}
-                  aria-label={attributeLabel(attribute.id, lang)}
+                  aria-label={attributeLabel(attribute, lang)}
                   list={attribute.options.length ? listId : undefined}
                   onKeyDown={onKey}
                 />
