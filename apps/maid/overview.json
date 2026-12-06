@@ -1,4 +1,5 @@
 {
+  "status": "beta",
   "tagline": "MapLibre iD Editor",
   "description": "The general editor: iD's presets, fields and editing on a fast WebGL map, for every kind of feature. Start here, or use it as the base of your own editor.",
   "highlights": [

@@ -17,7 +17,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { factoriesOf, indexPage } from './showcase/page.ts'
-import type { ListedApp, Overview } from './showcase/types.ts'
+import { MATURITIES, type ListedApp, type Maturity, type Overview } from './showcase/types.ts'
 
 export { indexPage }
 
@@ -62,16 +62,18 @@ export function readOverview(text: string): Overview {
   const texts = (list: unknown) =>
     Array.isArray(list) && list.every((item) => typeof item === 'string')
   if (
+    !MATURITIES.includes(value.status as Maturity) ||
     typeof value.tagline !== 'string' ||
     typeof value.description !== 'string' ||
     typeof value.open !== 'string' ||
     !texts(value.highlights)
   ) {
     throw new Error(
-      'overview.json needs "tagline", "description", "open" (texts) and "highlights" (a list of texts)',
+      'overview.json needs "status" (alpha, beta or stable), "tagline", "description", "open" (texts) and "highlights" (a list of texts)',
     )
   }
   return {
+    status: value.status!,
     tagline: value.tagline,
     description: value.description,
     highlights: value.highlights!,

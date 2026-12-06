@@ -1,4 +1,5 @@
 {
+  "status": "beta",
   "tagline": "Building mapping campaigns",
   "description": "Maps buildings for a mapping campaign: draw them fast from the aerial imagery, give each its type, levels and dwellings, and see at a glance what is done. German by default.",
   "highlights": [

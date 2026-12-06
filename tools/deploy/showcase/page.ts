@@ -5,7 +5,13 @@
  */
 import { GROUPS, STRENGTHS, THANKS, THANKS_TOP } from './features.ts'
 import { namesPlace, openLink } from './open-link.ts'
-import type { FeatureRow, ListedApp, Support } from './types.ts'
+import {
+  MATURITIES,
+  type FeatureRow,
+  type ListedApp,
+  type Maturity,
+  type Support,
+} from './types.ts'
 
 const ID_REPO = 'https://github.com/openstreetmap/iD'
 const RAPID_REPO = 'https://github.com/bhousel/Rapid'
@@ -147,7 +153,7 @@ function comparison(apps: ListedApp[], repository: string) {
           : ''
         const source = row.noteUrl ? ` <a href="${row.noteUrl}">source</a>` : ''
         const note = row.note ? `<span class="note">${escapeHtml(row.note)}${source}</span>` : ''
-        return `<tr><th scope="row"><span class="feature">${escapeHtml(row.title)}</span>${rethought}${docsLink(row, repository)}<span class="text">${escapeHtml(row.text)}</span>${rethoughtNote}${note}</th>${rowCells}</tr>`
+        return `<tr><th scope="row"><span class="feature">${escapeHtml(row.title)}</span>${row.status ? ` ${maturity(row.status)}` : ''}${rethought}${docsLink(row, repository)}<span class="text">${escapeHtml(row.text)}</span>${rethoughtNote}${note}</th>${rowCells}</tr>`
       })
       .join('\n')
     const intro = group.intro ? `<span class="intro">${escapeHtml(group.intro)}</span>` : ''
@@ -161,6 +167,17 @@ ${body}
 </div>`
 }
 
+/** What each state means, as the badge's tooltip and in the legend */
+const MATURITY_TEXT: Record<Maturity, string> = {
+  alpha: 'a prototype: it may change or break, test with care',
+  beta: 'ready for real edits, with rough edges',
+  stable: 'in regular use, changed with care',
+}
+
+function maturity(status: Maturity) {
+  return `<span class="maturity ${status}" title="${MATURITY_TEXT[status]}">${status}</span>`
+}
+
 function tile(app: ListedApp, repository: string) {
   const { overview } = app
   const highlights = overview.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join('')
@@ -171,7 +188,7 @@ function tile(app: ListedApp, repository: string) {
   ${shot}
   <div class="tile-head">
     <span class="logo">${app.logo}</span>
-    <div><h3>${escapeHtml(app.name)}</h3><p class="detail">${escapeHtml(overview.tagline)}</p></div>
+    <div><h3>${escapeHtml(app.name)} ${maturity(overview.status)}</h3><p class="detail">${escapeHtml(overview.tagline)}</p></div>
   </div>
   <p class="description">${escapeHtml(overview.description)}</p>
   <ul class="highlights">${highlights}</ul>
@@ -255,6 +272,7 @@ ${apps.map((app) => tile(app, repository)).join('\n')}
   <h2>How the editors differ</h2>
   <p class="section-lead">iD and Rapid are mature editors that thousands of mappers rely on every day; Maid is a young project that builds on them and focuses on editors for one topic each. This table shows where they differ, including what Maid does not have yet. A Maid column follows the modules its config switches on. Rows with a <em>docs</em> link have a README that explains the module and how to use it in your own editor.</p>
   <p class="legend"><span class="cell yes"><span class="mark"></span></span> yes <span class="cell partial"><span class="mark"></span></span> partly <span class="cell no"><span class="mark"></span></span> no <span class="cell yes"><span class="bar"></span></span> the same across these columns <span class="rethought">✦ rethought</span> all have it, Maid does it differently</p>
+  <p class="legend">${MATURITIES.map((status) => `${maturity(status)} ${MATURITY_TEXT[status]}`).join(' · ')}</p>
 ${comparison(apps, repository)}
   <p class="source">iD and Rapid as of their main branches in November 2026, read in their code. Corrections are welcome as an issue. The full list with every module: <a href="https://github.com/${repository}/blob/main/docs/features.md">docs/features.md</a>.</p>
 </section>
@@ -415,6 +433,10 @@ td.cell.ref { background: var(--surface-2); }
 .legend .cell .bar { width: 2.2rem; margin: 0; }
 .rethought { display: inline-block; margin-left: 0.35rem; padding: 0 0.45rem; border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); white-space: nowrap; }
 .legend .rethought { margin-left: 0.8rem; }
+.maturity { display: inline-block; vertical-align: middle; margin-left: 0.35rem; padding: 0 0.45rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; border: 1px solid currentColor; }
+.maturity.alpha { color: var(--partial); }
+.maturity.beta { color: var(--muted); }
+.maturity.stable { color: var(--yes); }
 .mark { display: inline-block; width: 0.85rem; height: 0.85rem; border-radius: 50%; vertical-align: middle; }
 .yes .mark { background: var(--yes); }
 .partial .mark { background: linear-gradient(90deg, var(--partial) 50%, transparent 50%); box-shadow: inset 0 0 0 2px var(--partial); }

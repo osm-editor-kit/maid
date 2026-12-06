@@ -68,7 +68,7 @@ export function featuresDoc(apps: ListedApp[]) {
   const appHeads = apps.map((app) => app.name.replace(/^Maid /, ''))
   const editors = apps.map(
     (app) =>
-      `| **${app.name}** ([config](../apps/${app.folder}/src/maid.config.ts)) | ${app.overview.tagline}. ${app.overview.description} | ${[
+      `| **${app.name}** ([config](../apps/${app.folder}/src/maid.config.ts)) | ${app.overview.status} | ${app.overview.tagline}. ${app.overview.description} | ${[
         ...app.factories,
       ]
         .sort()
@@ -85,7 +85,8 @@ export function featuresDoc(apps: ListedApp[]) {
         (support) => MARK[support],
       )
       const rethought = row.rethought ? ` ✦ _Rethought: ${row.rethought}_` : ''
-      return `| **${row.title}**${docs}: ${row.text}${rethought}${note} | ${cells.join(' | ')} |`
+      const status = row.status ? ` (${row.status})` : ''
+      return `| **${row.title}**${status}${docs}: ${row.text}${rethought}${note} | ${cells.join(' | ')} |`
     })
     return [
       `### ${group.title}`,
@@ -105,8 +106,11 @@ same data makes the overview page of the deployed site (https://osm-editor-kit.g
 
 ## Editors
 
-| Editor | What it is for | Modules in its config |
-| --- | --- | --- |
+How far along an editor or a feature is: **alpha** a prototype that may change or break, test with care; **beta** ready
+for real edits, with rough edges; **stable** in regular use, changed with care.
+
+| Editor | Status | What it is for | Modules in its config |
+| --- | --- | --- | --- |
 ${editors.join('\n')}
 
 ## Features compared with iD and Rapid

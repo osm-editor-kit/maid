@@ -3,6 +3,14 @@
  * and of the feature index `docs/features.md` (`bun run features-doc`). One source for both: `features.ts`.
  */
 
+/**
+ * How far along an app or a feature is (Tobias, 2026-12-06): `alpha` a prototype that may change or break, test with
+ * care; `beta` ready for real edits, with rough edges; `stable` in regular use, changed with care.
+ */
+export type Maturity = 'alpha' | 'beta' | 'stable'
+
+export const MATURITIES: readonly Maturity[] = ['alpha', 'beta', 'stable']
+
 /** How far an editor has a feature: `partial` takes a note in the row */
 export type Support = 'yes' | 'partial' | 'no'
 
@@ -19,6 +27,8 @@ export type FeatureRow = {
   maid: 'core' | { factory: string } | { factories: string[] }
   /** How far a Maid that has it has it, when not `yes` */
   maidSupport?: Support
+  /** How far along the feature is in Maid, when it is worth saying apart from the apps that have it */
+  status?: Maturity
   /** The package folder under `packages/` whose README explains it */
   pkg?: string
   iD: Support
@@ -38,6 +48,8 @@ export type FeatureGroup = { id: string; title: string; intro?: string; rows: Fe
 
 /** `apps/<app>/overview.json`: what the app's tile on the overview page says */
 export type Overview = {
+  /** How far along the app is */
+  status: Maturity
   /** One line under the name: what the editor is for */
   tagline: string
   /** Two or three sentences: who it is for and what it does */

@@ -1,4 +1,5 @@
 {
+  "status": "alpha",
   "tagline": "MapRoulette challenges",
   "description": "Works through MapRoulette challenges in Maid: open a challenge by its number or pick one near you, see its tasks on the map, read the instructions next to the feature, accept a tag fix, and the tasks are reported as fixed only once your changeset is uploaded. The MapRoulette API is changing its login, so status updates wait for it.",
   "highlights": [

@@ -1,4 +1,5 @@
 {
+  "status": "alpha",
   "tagline": "Street-side parking",
   "description": "Maps the parking on both sides of every street, the way the Berlin parking project does it. German by default.",
   "highlights": [

@@ -1,4 +1,5 @@
 {
+  "status": "beta",
   "tagline": "Cycling infrastructure",
   "description": "For the people who map bike lanes, cycle tracks and routes. Every road is drawn by its TILDA category, and each side gets a section that says what is missing and how to tag it.",
   "highlights": [

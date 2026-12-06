@@ -377,6 +377,7 @@ export const GROUPS: FeatureGroup[] = [
     rows: [
       {
         title: 'Relation editing',
+        status: 'alpha',
         text: 'Add to and remove from relations, reorder members, see the members on the map.',
         rethought:
           'A relation opens in a column beside the inspector, which keeps the selected feature.',
@@ -387,6 +388,7 @@ export const GROUPS: FeatureGroup[] = [
       },
       {
         title: 'Route overview',
+        status: 'alpha',
         text: 'A route as a line diagram like a railway sidebar: stops, guideposts, junctions, gaps, with kilometres; the whole route previewed from Postpass before it is loaded.',
         maid: 'core',
         pkg: 'route-analysis',
@@ -395,6 +397,7 @@ export const GROUPS: FeatureGroup[] = [
       },
       {
         title: 'Reroute a route',
+        status: 'alpha',
         text: "Right click a way of a bicycle or hiking route, then drag the route like in a route planner, from the line or a support point; letting go writes it, and the route's list of ways marks what joined and what left. Turn restrictions respected.",
         maid: { factory: 'reroute' },
         pkg: 'module-reroute',
@@ -427,6 +430,7 @@ export const GROUPS: FeatureGroup[] = [
       },
       {
         title: 'Private task lists',
+        status: 'stable',
         text: 'Open a GeoJSON task file from another project: Markdown instructions, one-click tag fixes, progress kept in this browser.',
         maid: { factory: 'tasks' },
         pkg: 'module-tasks',

@@ -1,4 +1,5 @@
 {
+  "status": "alpha",
   "tagline": "Indoor and building levels",
   "description": "For stations, malls and public buildings: edit one floor at a time while the others are dimmed and locked, and draw rooms that share their walls with the building.",
   "highlights": [
