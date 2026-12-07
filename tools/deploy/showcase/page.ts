@@ -175,7 +175,7 @@ const MATURITY_TEXT: Record<Maturity, string> = {
 }
 
 function maturity(status: Maturity) {
-  return `<span class="maturity ${status}" title="${MATURITY_TEXT[status]}">${status}</span>`
+  return `<span class="maturity maturity-${status}" title="${MATURITY_TEXT[status]}">${status}</span>`
 }
 
 function tile(app: ListedApp, repository: string) {
@@ -272,7 +272,7 @@ ${apps.map((app) => tile(app, repository)).join('\n')}
   <h2>How the editors differ</h2>
   <p class="section-lead">iD and Rapid are mature editors that thousands of mappers rely on every day; Maid is a young project that builds on them and focuses on editors for one topic each. This table shows where they differ, including what Maid does not have yet. A Maid column follows the modules its config switches on. Rows with a <em>docs</em> link have a README that explains the module and how to use it in your own editor.</p>
   <p class="legend"><span class="cell yes"><span class="mark"></span></span> yes <span class="cell partial"><span class="mark"></span></span> partly <span class="cell no"><span class="mark"></span></span> no <span class="cell yes"><span class="bar"></span></span> the same across these columns <span class="rethought">✦ rethought</span> all have it, Maid does it differently</p>
-  <p class="legend">${MATURITIES.map((status) => `${maturity(status)} ${MATURITY_TEXT[status]}`).join(' · ')}</p>
+  <p class="legend maturity-legend">${MATURITIES.map((status) => `<span class="maturity-item">${maturity(status)} ${MATURITY_TEXT[status]}</span>`).join('')}</p>
 ${comparison(apps, repository)}
   <p class="source">iD and Rapid as of their main branches in November 2026, read in their code. Corrections are welcome as an issue. The full list with every module: <a href="https://github.com/${repository}/blob/main/docs/features.md">docs/features.md</a>.</p>
 </section>
@@ -433,10 +433,13 @@ td.cell.ref { background: var(--surface-2); }
 .legend .cell .bar { width: 2.2rem; margin: 0; }
 .rethought { display: inline-block; margin-left: 0.35rem; padding: 0 0.45rem; border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: var(--accent-strong); background: var(--accent-soft); white-space: nowrap; }
 .legend .rethought { margin-left: 0.8rem; }
-.maturity { display: inline-block; vertical-align: middle; margin-left: 0.35rem; padding: 0 0.45rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; border: 1px solid currentColor; }
-.maturity.alpha { color: var(--partial); }
-.maturity.beta { color: var(--muted); }
-.maturity.stable { color: var(--yes); }
+.maturity { display: inline-block; vertical-align: 0.15em; margin-left: 0.35rem; padding: 0.05rem 0.45rem; border-radius: 999px; font-size: 0.68rem; font-weight: 600; line-height: 1.3; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; border: 1px solid currentColor; }
+.maturity-alpha { color: var(--partial); }
+.maturity-beta { color: var(--muted); }
+.maturity-stable { color: var(--yes); }
+.maturity-legend { gap: 0.4rem 1.4rem; }
+.maturity-item { display: inline-flex; align-items: center; gap: 0.45rem; }
+.maturity-item .maturity { margin-left: 0; vertical-align: baseline; }
 .mark { display: inline-block; width: 0.85rem; height: 0.85rem; border-radius: 50%; vertical-align: middle; }
 .yes .mark { background: var(--yes); }
 .partial .mark { background: linear-gradient(90deg, var(--partial) 50%, transparent 50%); box-shadow: inset 0 0 0 2px var(--partial); }
