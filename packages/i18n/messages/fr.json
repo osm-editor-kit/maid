@@ -575,7 +575,7 @@
   "ui_yes": "Oui",
   "ui_no": "Non",
   "ui_none": "Aucun",
-  "ui_check_assumed_yes": "Supposé Oui",
+  "ui_check_default": "{value} (par défaut)",
   "ui_too_long": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

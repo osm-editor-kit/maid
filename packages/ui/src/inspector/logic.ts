@@ -268,18 +268,32 @@ export function nextCheckValue(
 }
 
 /**
+ * Check fields whose unset value is the documented default of OSM (Key:oneway: oneway=no), not a guess.
+ * iD's options call it "Assumed to be No"; the field says "No (default)". Other unset options of iD
+ * (crossing:island, parcel_pickup, …) stay iD's wording: there it is a guess. Research:
+ * docs/research/osm-defaults-in-fields.md.
+ */
+const DEFAULT_WHEN_UNSET: Readonly<Record<string, 'yes' | 'no'>> = { oneway: 'no' }
+
+/**
  * The text next to the checkbox: the option's label for the value, else Yes or No, else the value
- * in quotes. Unset: "Assumed to be Yes" when implied, else the unset option's label or Unknown.
+ * in quotes. Unset: "Yes (default)" when implied (oneway on a roundabout or motorway, iD's
+ * osmOneWayTags), "No (default)" for a field of DEFAULT_WHEN_UNSET, else the unset option's label or
+ * Unknown.
  */
 export function checkLabel(
-  field: Pick<Field, 'options'>,
+  field: Pick<Field, 'options'> & { id?: string },
   type: string,
   value: string | undefined,
   impliedYes = false,
 ): string {
   const current = checkValue(type, value)
   if (current === undefined) {
-    if (impliedYes) return m.ui_check_assumed_yes()
+    if (impliedYes) return m.ui_check_default({ value: m.ui_yes() })
+    const fallback = field.id === undefined ? undefined : DEFAULT_WHEN_UNSET[field.id]
+    if (fallback) {
+      return m.ui_check_default({ value: fallback === 'yes' ? m.ui_yes() : m.ui_no() })
+    }
     return field.options.find((option) => isUnsetOption(option))?.label || m.ui_unknown()
   }
   const option = field.options.find(

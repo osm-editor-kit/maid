@@ -362,8 +362,25 @@ describe('checkLabel', () => {
     expect(checkLabel(withUnset, 'check', undefined)).toBe('Not specified')
   })
 
-  it('an implied yes says it is assumed', () => {
-    expect(checkLabel(plain, 'onewayCheck', undefined, true)).toBe('Assumed to be Yes')
+  it('an implied yes is the default', () => {
+    expect(checkLabel(plain, 'onewayCheck', undefined, true)).toBe('Yes (default)')
+  })
+
+  it('oneway unset is No (default), not iD\'s "Assumed to be No"', () => {
+    const oneway = field({
+      id: 'oneway',
+      type: 'onewayCheck',
+      key: 'oneway',
+      options: [{ value: '', label: 'Assumed to be No' }],
+    })
+    expect(checkLabel(oneway, 'onewayCheck', undefined)).toBe('No (default)')
+    const island = field({
+      id: 'crossing/island',
+      type: 'check',
+      key: 'crossing:island',
+      options: [{ value: '', label: 'Assumed to be No' }],
+    })
+    expect(checkLabel(island, 'check', undefined)).toBe('Assumed to be No')
   })
 
   it('yes and no without options: Yes and No', () => {
