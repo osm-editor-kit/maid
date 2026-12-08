@@ -1,3 +1,5 @@
+import type { Editor } from '@osm-editor-kit/maid-core'
+import type { MaidEngine } from '@osm-editor-kit/maid-renderer'
 import { PLAIN_INPUT } from '@osm-editor-kit/maid-ui'
 import { SegmentedControl } from '@osm-editor-kit/maid-ui'
 import {
@@ -17,6 +19,7 @@ import type { ReactNode } from 'react'
 import './street-imagery.css'
 import { legendEntries } from './colors.ts'
 import { m } from './messages.ts'
+import { OpenersChoice } from './openers.tsx'
 import { useShownPhotos } from './shown.ts'
 import {
   COLOR_MODES,
@@ -367,7 +370,7 @@ function DateChoice({
  * The photos button's flyout: which providers show photos on the map (and Mapillary's traffic signs), which photos
  * (all, flat or 360°), their colour, and from when. Nothing is requested before a provider is switched on.
  */
-export function PhotosPanel() {
+export function PhotosPanel({ editor, engine }: { editor: Editor; engine: MaidEngine }) {
   const shown = useShownPhotos(false)
   const token = useMapillaryToken()
 
@@ -399,6 +402,7 @@ export function PhotosPanel() {
           ))}
         </ul>
       </section>
+      <OpenersChoice editor={editor} engine={engine} date={shown.date} />
       {/* Which photos and their colour side by side: the panel needs less height (Tobias, 2026-12-02) */}
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-x-6 gap-y-3">

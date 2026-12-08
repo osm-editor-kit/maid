@@ -100,5 +100,7 @@
   "viewer_flat": "plate",
   "field_title": "Photos de rue",
   "openers_title": "Ouvrir ce lieu dans",
-  "openers_requires_account": "Uniquement avec votre propre compte"
+  "openers_requires_account": "Uniquement avec votre propre compte",
+  "openers_at_selection": "à l'objet sélectionné",
+  "openers_at_centre": "au centre de la carte"
 }

@@ -47,17 +47,18 @@ viewer cannot know the selection itself: the app keeps it, and the module may no
 
 ## Open this place in
 
-An inspector section (`openers.tsx`) under the tags of a selected node or way: one link per street-level imagery service
-that has images there, opened in a new tab: Mapillary, Panoramax, Google Street View, Apple Look Around, and the infra3D
-projects of the option `infra3dProjects` (each only inside its `bbox`, with a lock: infra3D needs an account). The
-links and their order follow TILDA (tilda-geo `imageryLinks.const.ts`); they come from the package's location openers.
+A row of links in the photos panel (`openers.tsx`), under the providers: one link per street-level imagery service that
+has images at the place, opened in a new tab: Mapillary, Panoramax, and the infra3D projects of the option
+`infra3dProjects` (each only inside its `bbox`, with a lock: infra3D needs an account). As TILDA's street imagery
+buttons (tilda-geo `StreetImageryControls.tsx`), with the package's location openers. Google Street View and Apple
+Look Around are left out on purpose: their images may not be used for mapping (Tobias, 2026-12-08).
 
-- **Place:** a node's location, a way's middle along its line (`openers-place.ts`), not the middle of its box.
-- **Mapillary** takes the photos panel's "Taken from" day (`photo_dates`) as `dateFrom`.
-- **Requests:** none until the pointer or the focus reaches a link. Then Mapillary (with the build's token) and Street
-  View (with a Google key, which Maid has not) are asked once for the nearest photo turned to the place; until the
-  answer is there the plain link opens. Under automation never.
-- **Apps:** every app with this module gets the section; `apps/maid-bicycle` adds infra3D Berlin.
+- **Place:** the selected feature (a node's location, a way's middle along its line, `openers-place.ts`; a relation's
+  box middle), else the map's centre. The heading says which.
+- **Mapillary** takes the panel's "Taken from" day (`photo_dates`) as `dateFrom`.
+- **Requests:** none until the pointer or the focus reaches a link. Then Mapillary (with the build's token) is asked
+  once for the nearest photo turned to the place; until the answer is there the plain link opens.
+- **Apps:** every app with this module gets the links; `apps/maid-bicycle` adds infra3D Berlin.
 
 ## Viewer, signs and colours
 
