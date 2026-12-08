@@ -98,5 +98,7 @@
   "viewer_sign_failed": "No se pudieron cargar las fotos de esta señal.",
   "viewer_pano": "360°",
   "viewer_flat": "plana",
-  "field_title": "Imágenes a nivel de calle"
+  "field_title": "Imágenes a nivel de calle",
+  "openers_title": "Abrir este lugar en",
+  "openers_requires_account": "Solo con una cuenta propia"
 }

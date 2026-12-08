@@ -6,6 +6,7 @@ import {
   createStreetImageryConfig,
   registerProviderAdapters,
   setStreetImageryConfig,
+  type Infra3dProject,
 } from '@osm-editor-kit/street-imagery'
 import { mapillaryAdapter } from '@osm-editor-kit/street-imagery/providers/mapillary'
 import { mapillarySignsAdapter } from '@osm-editor-kit/street-imagery/providers/mapillary-signs'
@@ -67,6 +68,9 @@ const PhotoViewerBox = lazyComponent(() =>
 const StreetImagesField = lazyComponent(() =>
   inViewerLocale(import('./image-field.tsx').then((field) => field.StreetImagesField)),
 )
+const OpenersSection = lazyComponent(() =>
+  import('./openers.tsx').then((openers) => ({ default: openers.OpenersSection })),
+)
 
 /** The icon of the photos button in the top bar */
 const PHOTOS_ICON = createElement(CameraIcon, { 'aria-hidden': true })
@@ -80,6 +84,11 @@ export type StreetImageryOptions = {
    * offered and nothing is ever requested from it. Panoramax needs no token.
    */
   mapillaryToken?: string
+  /**
+   * infra3D projects for the inspector's "Open this place in" links, one link each, shown only inside the project's
+   * `bbox`. infra3D needs an account; there is no infra3D link without a project here.
+   */
+  infra3dProjects?: Infra3dProject[]
 }
 
 /**
@@ -87,7 +96,8 @@ export type StreetImageryOptions = {
  * viewer over the map, Mapillary's traffic signs, and the switches and filters in the top bar. Everything is off until a person switches a
  * provider on; in automated browsers nothing is registered for the map and no photo is requested.
  * It also brings the "Street-level images" field type (`streetImages`): its preset change is
- * `streetImageryPresetChanges`.
+ * `streetImageryPresetChanges`, and the inspector section "Open this place in": links to Mapillary, Panoramax,
+ * Google Street View, Apple Look Around and the infra3D projects of the options, at the selected feature.
  */
 export function streetImagery(options: StreetImageryOptions = {}) {
   return defineModule({
@@ -103,9 +113,15 @@ export function streetImagery(options: StreetImageryOptions = {}) {
       api.urlParam(PHOTO_PARAM_DECLARATIONS.photo)
       // the writer of the photo settings and the photo's URL; a component of the map's content, mounted from the start
       api.register('map.content', { id: 'street-imagery-url', component: PhotoUrlSync })
+      // the package reads its configuration when it fetches (Panoramax needs it too) and when it builds the links of
+      // "Open this place in"; setting it requests nothing, so the links are there under automation too
+      setStreetImageryConfig(
+        createStreetImageryConfig({
+          mapillaryToken: token,
+          infra3d: { projects: options.infra3dProjects ?? [] },
+        }),
+      )
       if (!AUTOMATED) {
-        // the package reads its configuration when it fetches; Panoramax needs it too
-        setStreetImageryConfig(createStreetImageryConfig({ mapillaryToken: token }))
         registerProviderAdapters(
           token ? [panoramaxAdapter, mapillaryAdapter, mapillarySignsAdapter] : [panoramaxAdapter],
         )
@@ -135,6 +151,15 @@ export function streetImagery(options: StreetImageryOptions = {}) {
         switch: PhotosSwitch,
       }
       api.register('topbar.panel', topBar)
+      // links only: a request is made only when the pointer reaches a link that can open the nearest photo (openers.tsx)
+      api.register('inspector.section', {
+        id: 'street-imagery-openers',
+        get title() {
+          return m.openers_title()
+        },
+        when: (entity) => entity.type !== 'relation',
+        component: OpenersSection,
+      })
       // the field edits tags only: nothing of it is network or automation-sensitive
       api.register('inspector.field', {
         id: 'street-imagery-images',

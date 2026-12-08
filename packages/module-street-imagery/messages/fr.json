@@ -98,5 +98,7 @@
   "viewer_sign_failed": "Les photos de ce panneau n’ont pas pu être chargées.",
   "viewer_pano": "360°",
   "viewer_flat": "plate",
-  "field_title": "Photos de rue"
+  "field_title": "Photos de rue",
+  "openers_title": "Ouvrir ce lieu dans",
+  "openers_requires_account": "Uniquement avec votre propre compte"
 }

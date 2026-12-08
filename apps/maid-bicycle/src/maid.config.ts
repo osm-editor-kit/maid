@@ -69,6 +69,13 @@ const presets = lazyPresets(() =>
   ),
 )
 
+/** infra3D's Berlin project; its box also covers a rim of Brandenburg, where the link opens no image */
+const INFRA3D_BERLIN = {
+  uid: 'ec2428b7-8e49-4d93-80a0-edfec6da1cf3',
+  label: 'infra3D Berlin',
+  bbox: [13.08, 52.33, 13.77, 52.68] as [number, number, number, number],
+}
+
 // the imagery module, made once
 const background = imagery()
 
@@ -104,8 +111,10 @@ function editorConfig(config: Config) {
     // the editor's own style: the bicycle infrastructure as TILDA classifies it, blue for bicycles alone and pink
     // where it is shared with people on foot, drawn over iD's style only while the lens "Bicycle infrastructure" is on
     bikeInfrastructure({ lenses: lensChoice }),
-    // top bar and dock "Photos": street-level photos; Mapillary uses the token of apps/mapillary-token.ts
-    streetImagery({ mapillaryToken: mapillaryToken() }),
+    // top bar and dock "Photos": street-level photos; Mapillary uses the token of apps/mapillary-token.ts. Inspector
+    // "Open this place in": Mapillary, Panoramax, Street View, Look Around, and infra3D in Berlin (Berlin's own street
+    // imagery, login needed), with TILDA's project and box (tilda-geo `imageryLinks.const.ts`)
+    streetImagery({ mapillaryToken: mapillaryToken(), infra3dProjects: [INFRA3D_BERLIN] }),
     // inspector field "Surface and smoothness" on roads and paths: a photo per value, bundled, no network
     surface(),
     // inspector section "TILDA bike infrastructure" on highways: TILDA's category per side, the open question,

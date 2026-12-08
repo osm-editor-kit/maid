@@ -45,6 +45,20 @@ viewer cannot know the selection itself: the app keeps it, and the module may no
   Nothing is requested on render, nothing in an automated browser (`navigator.webdriver`), nothing without a token.
 - Panoramax: no request. "Show" is off for Panoramax ids.
 
+## Open this place in
+
+An inspector section (`openers.tsx`) under the tags of a selected node or way: one link per street-level imagery service
+that has images there, opened in a new tab: Mapillary, Panoramax, Google Street View, Apple Look Around, and the infra3D
+projects of the option `infra3dProjects` (each only inside its `bbox`, with a lock: infra3D needs an account). The
+links and their order follow TILDA (tilda-geo `imageryLinks.const.ts`); they come from the package's location openers.
+
+- **Place:** a node's location, a way's middle along its line (`openers-place.ts`), not the middle of its box.
+- **Mapillary** takes the photos panel's "Taken from" day (`photo_dates`) as `dateFrom`.
+- **Requests:** none until the pointer or the focus reaches a link. Then Mapillary (with the build's token) and Street
+  View (with a Google key, which Maid has not) are asked once for the nearest photo turned to the place; until the
+  answer is there the plain link opens. Under automation never.
+- **Apps:** every app with this module gets the section; `apps/maid-bicycle` adds infra3D Berlin.
+
 ## Viewer, signs and colours
 
 - **Viewer:** the package's `FloatingPhotoViewer` over the map (`viewer.tsx`, a `map.content` item), not the bottom dock

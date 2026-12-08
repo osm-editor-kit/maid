@@ -98,5 +98,7 @@
   "viewer_sign_failed": "The photos of this sign could not be loaded.",
   "viewer_pano": "360°",
   "viewer_flat": "flat",
-  "field_title": "Street-level images"
+  "field_title": "Street-level images",
+  "openers_title": "Open this place in",
+  "openers_requires_account": "Only with an account of your own"
 }
