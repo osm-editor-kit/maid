@@ -244,7 +244,7 @@ function ruleTagKeys(region: string | undefined) {
 
 /**
  * An access value and where it comes from: the key's own tag, another tag of the feature (`access`,
- * `vehicle`), or a default rule (the table, motorroad, access=yes).
+ * `vehicle`, `motorroad`), or a default rule (the table, access=yes).
  */
 export type ImpliedAccess =
   | { value: string; from: 'own' }
@@ -265,7 +265,7 @@ export function impliedAccessOf(
   const own = tags[key]
   if (own) return { value: own, from: 'own' }
   if (tags.motorroad === 'yes' && (key === 'foot' || key === 'bicycle' || key === 'horse')) {
-    return { value: 'no', from: 'default' }
+    return { value: 'no', from: 'tag', key: 'motorroad' }
   }
   if (tags.vehicle && (key === 'bicycle' || key === 'motor_vehicle')) {
     return { value: tags.vehicle, from: 'tag', key: 'vehicle' }
@@ -300,14 +300,24 @@ export function impliedAccessText(key: string, implied: ImpliedAccess | undefine
 
 /**
  * The placeholder text of an access row (impliedAccessText of accessPlaceholder's value). Several
- * features that agree: the first feature's source; that they disagree: "Multiple values".
+ * features that agree on value and source: that source; on the value only: the label alone; that
+ * disagree: "Multiple values".
  */
 export function accessPlaceholderText(key: string, tags: Tags, features?: readonly Tags[]) {
   const value = accessPlaceholder(key, tags, features)
   if (value === undefined) return ''
   if (value === multipleValues()) return value
-  const first = features !== undefined && features.length >= 2 ? features[0] : tags
-  return impliedAccessText(key, first === undefined ? undefined : impliedAccessOf(first, key))
+  if (features === undefined || features.length < 2) {
+    return impliedAccessText(key, impliedAccessOf(tags, key))
+  }
+  const sources = new Set(
+    features.map((feature) => {
+      const implied = impliedAccessOf(feature, key)
+      return implied?.from === 'tag' ? `tag:${implied.key}` : implied?.from
+    }),
+  )
+  const first = impliedAccessOf(features[0] ?? tags, key)
+  return sources.size === 1 ? impliedAccessText(key, first) : accessValueLabel(key, value)
 }
 
 /**

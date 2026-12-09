@@ -148,11 +148,36 @@ export function checkValue(type: string, value: string | undefined) {
 export function impliesYes(field: Field, tags: Tags) {
   if (field.key === undefined) return false
   if (field.key === 'oneway:bicycle') {
-    return tags[field.key] === undefined && checkValue('onewayCheck', tags.oneway) === 'yes'
+    return (
+      checkValue(field.type, tags[field.key]) === undefined &&
+      checkValue('onewayCheck', tags.oneway) === 'yes' &&
+      !hasOppositeCycleway(tags)
+    )
   }
   if (field.type !== 'onewayCheck') return false
   if (checkValue(field.type, tags[field.key]) !== undefined) return false
   return field.id === 'oneway_yes' || (field.id === 'oneway' && impliesOneway(tags))
+}
+
+/**
+ * The old contraflow tagging (cycleway=opposite, cycleway:left=opposite_lane, …): bicycles may ride
+ * against the oneway, so oneway:bicycle is not implied yes.
+ */
+function hasOppositeCycleway(tags: Tags) {
+  return Object.entries(tags).some(
+    ([key, value]) => /^cycleway(:(left|right|both))?$/.test(key) && value.startsWith('opposite'),
+  )
+}
+
+/**
+ * impliesYes for several features: true or false when all of them agree, 'mixed' when they do not (a
+ * roundabout and a plain road), so the field does not claim a default for all. One feature or none
+ * given: impliesYes of the shared tags.
+ */
+export function impliesYesOf(field: Field, tags: Tags, features?: readonly Tags[]) {
+  if (features === undefined || features.length < 2) return impliesYes(field, tags)
+  const implied = new Set(features.map((feature) => impliesYes(field, feature)))
+  return implied.size === 1 ? implied.has(true) : 'mixed'
 }
 
 /** iD's osmOneWayTags without oneway (osm/tags.ts:161-230): a way with one of these is one way. */

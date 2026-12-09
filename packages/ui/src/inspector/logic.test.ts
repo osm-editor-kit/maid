@@ -5,6 +5,7 @@ import {
   checkAfterClick,
   checkState,
   checkStateFor,
+  impliesYesOf,
   checkCycle,
   checkLabel,
   checkValue,
@@ -283,6 +284,21 @@ describe('impliesYes', () => {
     expect(impliesYes(bicycle, { highway: 'residential' })).toBe(false)
     expect(impliesYes(bicycle, { oneway: 'yes', 'oneway:bicycle': 'no' })).toBe(false)
     expect(checkLabel(bicycle, 'check', undefined, true)).toBe('Yes (default)')
+  })
+  it('oneway:bicycle is not implied with the old contraflow tagging', () => {
+    const bicycle = field({ id: 'oneway/bicycle', type: 'check', key: 'oneway:bicycle' })
+    expect(impliesYes(bicycle, { oneway: 'yes', cycleway: 'opposite' })).toBe(false)
+    expect(impliesYes(bicycle, { oneway: 'yes', 'cycleway:left': 'opposite_lane' })).toBe(false)
+    expect(impliesYes(bicycle, { oneway: 'yes', 'cycleway:right': 'lane' })).toBe(true)
+  })
+  it('several features: implied only when all agree, else mixed', () => {
+    const oneway = field({ id: 'oneway', type: 'onewayCheck', key: 'oneway' })
+    const roundabout = { highway: 'residential', junction: 'roundabout' }
+    const road = { highway: 'residential' }
+    expect(impliesYesOf(oneway, {}, [roundabout, road])).toBe('mixed')
+    expect(impliesYesOf(oneway, {}, [roundabout, roundabout])).toBe(true)
+    expect(impliesYesOf(oneway, {}, [road, road])).toBe(false)
+    expect(impliesYesOf(oneway, roundabout)).toBe(true)
   })
   it('other fields are never implied', () => {
     expect(impliesYes(field({ id: 'two_sided', type: 'defaultCheck', key: 'two_sided' }), {})).toBe(

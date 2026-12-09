@@ -1,5 +1,5 @@
 import { m } from '@osm-editor-kit/maid-i18n'
-import { checkAfterClick, checkCycle, checkLabel, checkStateFor, impliesYes } from '../logic.ts'
+import { checkAfterClick, checkCycle, checkLabel, checkStateFor, impliesYesOf } from '../logic.ts'
 import { checkBoxOf } from './check-logic.ts'
 import { CheckBox } from './CheckBox.tsx'
 import { FallbackField } from './Fallback.tsx'
@@ -17,17 +17,19 @@ import type { FieldProps } from './shared.ts'
  * on the title's line, see Row.tsx), so it is w-full of its wrapper, which is as wide as the longest value text.
  */
 export function CheckField(props: FieldProps) {
-  const { id, onChange, combined, tags, field } = props
+  const { id, onChange, combined, tags, field, features } = props
   const key = field.key
   if (key === undefined) return <FallbackField {...props} />
   const current = tags[key]
-  const implied = impliesYes(field, tags)
+  // features that disagree on the implied value (a roundabout and a plain road) read as mixed
+  const impliedOf = impliesYesOf(field, tags, features)
+  const implied = impliedOf === true
   const mixed = mixedOf(combined, key)
   const checked = checkStateFor(field.type, current, implied, mixed)
   // oneway=-1 counts as yes, as in iD; the text says that the traffic runs against the line's direction
   const reversed = field.type === 'onewayCheck' && current === '-1' && mixed === undefined
   const label =
-    mixed === undefined
+    mixed === undefined && impliedOf !== 'mixed'
       ? `${checkLabel(field, field.type, current, implied)}${reversed ? `, ${m.oneway_reversed_label()}` : ''}`
       : multipleValues()
   const cycle = checkCycle(field)

@@ -441,7 +441,12 @@ describe('impliedAccessOf and accessPlaceholderText', () => {
       'Prohibited (default)',
     )
     expect(accessPlaceholderText('access', {})).toBe('Allowed (default)')
-    expect(impliedAccessOf({ motorroad: 'yes' }, 'bicycle')?.from).toBe('default')
+  })
+
+  test('motorroad=yes says that the value comes from it', () => {
+    expect(accessPlaceholderText('bicycle', { highway: 'trunk', motorroad: 'yes' })).toBe(
+      'Prohibited (from motorroad)',
+    )
   })
 
   test('a value taken from access or vehicle says so', () => {
@@ -462,6 +467,13 @@ describe('impliedAccessOf and accessPlaceholderText', () => {
         { highway: 'motorway' },
       ]),
     ).toBe('Multiple values')
+  })
+
+  test('several features with one value from different sources: the label alone', () => {
+    const features: Tags[] = [{ highway: 'residential', access: 'no' }, { highway: 'motorway' }]
+    expect(accessPlaceholderText('foot', {}, features)).toBe('Prohibited')
+    const same = [{ highway: 'cycleway' }, { highway: 'cycleway' }]
+    expect(accessPlaceholderText('bicycle', {}, same)).toBe('Designated (default)')
   })
 
   test('a region without its own rules falls back to global', () => {

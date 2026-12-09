@@ -10,8 +10,8 @@ Legend for "Kind": documented default (wiki, unverified unless noted); implied b
 
 ## Decisions (Tobias, 2026-12-09)
 
-- **Access**: the placeholder of an access row says where its value comes from: "Allowed (default)" for a rule of the way or barrier type, "Private (from access)" for a value taken from another tag. The rules are data in `packages/ui/src/inspector/fields/access-implied.json` under `regions.global`; a country gets its own entry (`regions.DE`) with only what differs there, which wins over global (`impliedAccessOf(tags, key, region)`). The inspector does not pass a region yet.
-- **oneway:bicycle**: on a one-way road (`oneway=yes` or `-1`) an untagged `oneway:bicycle` shows "Yes (default)": a bicycle follows the road's oneway, and the mapper says yes or no on purpose. The field is only on road presets (18 in id-tagging-schema 7.3.0), so this is the centerline case.
+- **Access**: the placeholder of an access row says where its value comes from: "Allowed (default)" for a rule of the way or barrier type, "Private (from access)" or "Prohibited (from motorroad)" for a value taken from another tag. Several selected features that agree on the value but not on its source show the value alone. The rules are data in `packages/ui/src/inspector/fields/access-implied.json` under `regions.global`; a country gets its own entry (`regions.DE`) with only what differs there, which wins over global (`impliedAccessOf(tags, key, region)`). The inspector does not pass a region yet.
+- **oneway:bicycle**: on a one-way road (`oneway=yes` or `-1`) an untagged `oneway:bicycle` shows "Yes (default)": a bicycle follows the road's oneway, and the mapper says yes or no on purpose. Not with the old contraflow tagging (`cycleway=opposite…`), where bicycles may ride against. The field is only on road presets (18 in id-tagging-schema 7.3.0), so this is the centerline case.
 - **maxspeed**: a bicycle road or living street should not need a `maxspeed` tag in OSM, as the type sets the rule; data consumers derive the value. The speed field should show it as "30 (default)". `DE:urban` and `DE:rural` should be shown as a mapping suggestion instead (the value is the legal default, but a sign can change it). Not done here: the speed field is being rebuilt on another branch. The counts below are the data for it.
 - **Placeholder "Default" on bridge, tunnel, …**: open. In Maid Bicycle the structure is a row of buttons; on a bridge road (Lohmühlenbrücke, `dense`) no "Default" placeholder shows. To be discussed with screenshots when it shows up somewhere.
 
@@ -45,12 +45,12 @@ Reading: `DE:urban` 50, `DE:rural` 100, `DE:motorway` none, the zones their numb
 
 | Field (Maid/iD id, key) | Default value | Source | Global or country | Kind | Recommendation |
 |---|---|---|---|---|---|
-| `oneway` (onewayCheck), `oneway` | no | iD `en.min.json` `presets.fields.oneway.options.undefined` = "Assumed to be No"; Maid `logic.ts:276` (done) | global | documented default (wiki, unverified: Key:oneway) | "No (default)": done |
+| `oneway` (onewayCheck), `oneway` | no | iD `en.min.json` `presets.fields.oneway.options.undefined` = "Assumed to be No"; Maid `logic.ts` `DEFAULT_WHEN_UNSET` (done) | global | documented default (wiki, unverified: Key:oneway) | "No (default)": done |
 | `oneway` on `junction=roundabout\|circular`, `highway=motorway`, `conveying=forward\|backward\|reversible`, lift `aerialway=*`, `waterway=river\|canal\|…`, `man_made=goods_conveyor`, `piste:type=downhill\|sled\|yes` | yes | iD `modules/ui/fields/check.ts:58-71` (oneway hack at 64-68) with `modules/osm/tags.ts:160-235` (`osmOneWayTags`); Maid `logic.ts:146-192` (`impliesYes`, `IMPLYING_TAGS`) | global | implied by other tag (iD code; wiki on roundabouts unverified) | "Yes (implied by tag)". Maid says "Yes (default)" (`checkLabel` via `ui_value_default`) |
 | `oneway_yes` (presets motorway, lifts, goods conveyor, ski jump) | yes | iD `options.undefined` = "Assumed to be Yes"; `check.ts:60` (`_impliedYes` for `oneway_yes`) | global | implied by the feature's tag (highway=motorway); wiki unverified | "Yes (implied by tag)" |
-| `access` rows, by `highway=*` or `barrier=*` value: e.g. footway `foot=designated`, `motor_vehicle=no`; cycleway `bicycle=designated`, `motor_vehicle=no`; path `foot`, `bicycle`, `horse`=yes; steps/ladder `foot=yes`, `bicycle=no`; motorway `foot=no`, `motor_vehicle=yes` | per table | iD `modules/ui/fields/access.js:115-280` (table), `:318-346` (`getPlaceholder` order); Maid `radio-logic.ts:223-288` (`PLACEHOLDERS_BY_TAG`, `impliedAccess`); Rapid `UiFieldAccess.ts:315-321` | global; the table is iD's, its wiki source unverified | implied by other tag | Keep as the grey placeholder (Maid: `Access.tsx:164-173`) but word it "(implied by tag)" so it is not read as a stored value |
-| `access` with no barrier and no other access tag | yes | iD `access.js:343-344`; Maid `radio-logic.ts:285` | global | documented default (wiki, unverified: Key:access) | "Allowed (default)", after the wiki check. Maid shows the implied "Allowed" as placeholder now |
-| `foot`, `bicycle`, `horse` with `motorroad=yes` | no | iD `access.js:318-346` (motorroad branch, comment cites the wiki routing page); Maid `radio-logic.ts:271-288` | global | implied by other tag (wiki, unverified: OSM_tags_for_routing/Access_restrictions) | "No (implied by tag)", same wording as above |
+| `access` rows, by `highway=*` or `barrier=*` value: e.g. footway `foot=designated`, `motor_vehicle=no`; cycleway `bicycle=designated`, `motor_vehicle=no`; path `foot`, `bicycle`, `horse`=yes; steps/ladder `foot=yes`, `bicycle=no`; motorway `foot=no`, `motor_vehicle=yes` | per table | iD `modules/ui/fields/access.js:115-280` (table), `:318-346` (`getPlaceholder` order); Maid `access-implied.json` (`regions.global`) and `radio-logic.ts` (`impliedAccessOf`); Rapid `UiFieldAccess.ts:315-321` | global; the table is iD's, its wiki source unverified | implied by other tag | Done: "Allowed (default)" for a rule, "Private (from access)" for a value from another tag (`accessPlaceholderText`, shown in `Access.tsx`) |
+| `access` with no barrier and no other access tag | yes | iD `access.js:343-344`; Maid `radio-logic.ts` (`impliedAccessOf`) | global | documented default (wiki, unverified: Key:access) | Done: "Allowed (default)" |
+| `foot`, `bicycle`, `horse` with `motorroad=yes` | no | iD `access.js:318-346` (motorroad branch, comment cites the wiki routing page); Maid `radio-logic.ts` (`impliedAccessOf`) | global | implied by other tag (wiki, unverified: OSM_tags_for_routing/Access_restrictions) | Done: "Prohibited (from motorroad)" |
 | `layer` (integer), `layer_1` | 0 | iD `presets.fields.layer.placeholder` = "0" (translations/en.min.json); Maid `Number.tsx:119-126` shows it as placeholder | global | documented default (wiki, unverified: Key:layer) | "0 (default)" after the wiki check. Note `layer_1` has schema default "1", written only by `building/roof` presets on choice (iD `preset.ts:327-328`; Maid `presets.ts:1016-1017`) |
 | `maxspeed` (roadspeed) | none; examples only | iD translation placeholder "40, 50, 60..."; `roadspeed.js:154`; unit km/h or mph by country (`roadspeed.js:57`, `countryCoder.roadSpeedUnit`) | global; unit by country | no default (depends on built-up area, which Maid does not know; wiki, unverified) | Show nothing. The placeholder is examples |
 | `maxspeed` with `maxspeed:type=DE:urban` (or `source:maxspeed`) | 50 | No local source: not in iD, Rapid or Maid code (grepped). Wiki only (wiki, unverified: Key:maxspeed, Germany) | Germany | implied by other tag, if the wiki confirms | "50 (implied by tag)", only after the wiki check |
@@ -69,7 +69,7 @@ Reading: `DE:urban` 50, `DE:rural` 100, `DE:motorway` none, the zones their numb
 | `wheelchair` (radio) | none; "None" | iD `core.yaml:764` (`inspector.none`) | global | no default (wiki, unverified) | Keep "None" |
 | `building:levels` (number) | none; examples "2, 4, 6..." | iD translation placeholder | global | no default | Show nothing |
 | `tunnel`, `bridge`, `cutting`, `embankment`, `ford` (typeCombo) | none; placeholder "Default" | iD translation placeholder "Default"; Maid `Combo.tsx:38-46` shows it | global | no value default; "Default" means no tag | Show nothing. "Default" reads like a value |
-| `oneway:bicycle` (check, no undefined option) | none; "Unknown" | iD `check.ts:49-55`; schema `oneway/bicycle` | global (Germany: contraflow cycling) | no default in iD; wiki says it follows `oneway` when absent (wiki, unverified) | Keep "Unknown" for now. It matches the bike module's "not tagged" for tracks (`module-bike-infrastructure/src/features.ts:67-70`). Candidate "follows oneway (implied by tag)" after the wiki check |
+| `oneway:bicycle` (check, no undefined option) | none; "Unknown" | iD `check.ts:49-55`; schema `oneway/bicycle` | global (Germany: contraflow cycling) | no default in iD; wiki says it follows `oneway` when absent (wiki, unverified) | Done: "Yes (default)" when the road has `oneway=yes` or `-1` (`impliesYes` in `logic.ts`); "Unknown" otherwise |
 | `cycleway:left:oneway` default `implicit_yes`, and "a bicycle road, a crossing or a link on the carriageway is two-way unless tagged" | TILDA guess | Maid `module-bike-infrastructure/src/features.ts:65-66, 84` | Germany (TILDA rules) | guess (TILDA, not OSM) | Show nothing in the field. TILDA's own checklist already marks such values as assumed or guess |
 | `sidewalk`, `cycleway` (directionalCombo) | none; examples only | iD translation placeholders "Yes, No, Mapped Separately", "Lane, Track, Contraflow, …" | global | no default | Show nothing |
 | `area` (area=yes) | none | iD writes `area=yes` only on area geometry with no area key (`preset.ts:303-322`); Maid `presets.ts:969-1010` | global | write rule, not a display default | Show nothing |
@@ -88,17 +88,17 @@ Reading: `DE:urban` 50, `DE:rural` 100, `DE:motorway` none, the zones their numb
 - area=yes. `modules/presets/preset.ts:303-322` writes `area=yes` only when the geometry is an area and no preset key is an area key.
 - Rapid matches iD on the points that matter here: implied oneway (`modules/ui/fields/UiFieldCheck.ts:193-208`), access placeholders (`UiFieldAccess.ts:303-321`, with `access` → "yes" at 303-304), and maxspeed shows only the placeholder (`UiFieldRoadspeed.ts:197`). Neither editor encodes a German maxspeed default.
 
-Maid's own state, for comparison: `logic.ts:276` (`DEFAULT_WHEN_UNSET`, oneway only), `logic.ts:146-192` (implied oneway), `radio-logic.ts:223-288` (access placeholders), `Number.tsx:119`, `Combo.tsx:38-46`, `Link.tsx:111` (schema placeholders as grey text), `presets.ts:449-451` (`optionValueOf`: check fields' "undefined" is ''). No Maid code maps German maxspeed keywords to a default. The lens (`module-lenses/src/builtin.ts:175-`) only matches bands of maxspeed values.
+Maid's own state, for comparison: `logic.ts` (`DEFAULT_WHEN_UNSET`, oneway only), `logic.ts:146-192` (implied oneway), `access-implied.json` and `radio-logic.ts` (`impliedAccessOf`, access placeholders), `Number.tsx:119`, `Combo.tsx:38-46`, `Link.tsx:111` (schema placeholders as grey text), `presets.ts:449-451` (`optionValueOf`: check fields' "undefined" is ''). No Maid code maps German maxspeed keywords to a default. The lens (`module-lenses/src/builtin.ts:175-`) only matches bands of maxspeed values.
 
 ## Top recommendations
 
-Ordered by value for Maid Bicycle users who map cycling infrastructure in Germany.
+Ordered by value for Maid Bicycle users who map cycling infrastructure in Germany. State after Tobias's decisions (2026-12-09, above):
 
-1. Say "(implied by tag)" instead of "(default)" for implied oneway (`logic.ts:292`, test `logic.test.ts:366`). Roundabouts and motorways are typical for cyclists, and the value comes from a tag, not from a default. This is a small change: a new message key and an updated test.
-2. Word the access placeholders "(implied by tag)" (`radio-logic.ts:271-288`, shown in `Access.tsx:164-173`). For cyclists the important ones are `cycleway` bicycle=designated, `path` bicycle=yes and `footway`/`cycleway` motor_vehicle=no.
-3. `oneway:bicycle`: keep "Unknown" now. After Tobias allows a read of the wiki page Key:oneway:bicycle (the check is a read, not a fetch by an agent), show "follows oneway (implied by tag)" if it is confirmed. This is the most useful German cyclist default in the field (contraflow cycling).
-4. Germany maxspeed by `maxspeed:type` (`DE:urban` 50, `DE:rural` 100, `DE:living_street`, `DE:motorway`): show as "(implied by tag)" only after the wiki is confirmed, since the values are not in any local code. Keep the placeholder examples as they are until then.
-5. Remove the "Default" placeholder on `bridge`, `tunnel`, `cutting`, `embankment`, `ford` (`Combo.tsx:38-46`): show nothing when the tag is absent. Low effort, and it stops "Default" reading as a value.
+1. Implied oneway (roundabouts, motorways) says "Yes (default)". The research suggested "(implied by tag)"; Tobias chose one wording for both.
+2. Access placeholders: done, "(default)" for a rule of the type and "(from <key>)" for a value of another tag.
+3. `oneway:bicycle`: done, "Yes (default)" on a one-way road.
+4. Germany maxspeed by type: decided (bicycle road and living street "30 (default)", `DE:urban`/`DE:rural` as a mapping suggestion), to be built in the speed field.
+5. The "Default" placeholder on `bridge`, `tunnel`, `cutting`, `embankment`, `ford` (`Combo.tsx:38-46`): open, see the decisions.
 
 ## Unverified
 
@@ -108,7 +108,7 @@ Every claim below needs the wiki (or a person's check) before it is shown in the
 - Roundabouts and circular junctions are one way (wiki, unverified). iD's code implies it (`tags.ts:160-235`), but the wiki statement itself is not checked.
 - Motorway, motorway link and lift/conveyor oneway defaults (wiki, unverified).
 - access default yes (wiki, unverified: Key:access).
-- The access table per highway and barrier (`access.js:115-280`, `radio-logic.ts:223-269`): iD's table; the wiki source (access restrictions) is unverified.
+- The access table per highway and barrier (`access.js:115-280`, `access-implied.json`): iD's table; the wiki source (access restrictions) is unverified.
 - motorroad=yes implying foot, bicycle, horse = no (wiki, unverified: OSM_tags_for_routing/Access_restrictions, cited in iD's code).
 - layer default 0 (wiki, unverified: Key:layer).
 - Germany maxspeed defaults: DE:urban 50, DE:rural 100, DE:motorway no limit, DE:living_street walk (all wiki, unverified). Also the brief's DE:bicycle_road 30: no local source found, wiki unverified. The German default is context-dependent (built-up area), so no single value applies.
@@ -120,7 +120,6 @@ Every claim below needs the wiki (or a person's check) before it is shown in the
 
 ## Unsure
 
-- The "(default)" wording for implied oneway is pinned by `logic.test.ts:366`. Changing it is a test change, which is why it is listed as a recommendation and not done.
 - The "Default" placeholder on tunnel and bridge may be intended as iD's visual cue; the recommendation is a judgement call.
 - `countryCoder.roadSpeedUnit` (`@rapideditor/country-coder`) was not read; only its use in `roadspeed.js:57`.
 - Maid's maxspeed unit display was not checked: another session is changing the maxspeed area.
