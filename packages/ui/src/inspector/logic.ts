@@ -141,10 +141,16 @@ export function checkValue(type: string, value: string | undefined) {
 
 /**
  * Whether an unset oneway counts as yes: oneway_yes always, oneway when a tag of the way implies
- * it (iD check.ts:59-70).
+ * it (iD check.ts:59-70). oneway:bicycle on a one-way road: a bicycle follows the road's oneway until
+ * oneway:bicycle=no says otherwise (Tobias, 2026-12-09; the field is only on road presets), so the
+ * mapper decides yes or no on purpose.
  */
 export function impliesYes(field: Field, tags: Tags) {
-  if (field.type !== 'onewayCheck' || field.key === undefined) return false
+  if (field.key === undefined) return false
+  if (field.key === 'oneway:bicycle') {
+    return tags[field.key] === undefined && checkValue('onewayCheck', tags.oneway) === 'yes'
+  }
+  if (field.type !== 'onewayCheck') return false
   if (checkValue(field.type, tags[field.key]) !== undefined) return false
   return field.id === 'oneway_yes' || (field.id === 'oneway' && impliesOneway(tags))
 }
@@ -289,10 +295,10 @@ export function checkLabel(
 ): string {
   const current = checkValue(type, value)
   if (current === undefined) {
-    if (impliedYes) return m.ui_check_default({ value: m.ui_yes() })
+    if (impliedYes) return m.ui_value_default({ value: m.ui_yes() })
     const fallback = field.id === undefined ? undefined : DEFAULT_WHEN_UNSET[field.id]
     if (fallback) {
-      return m.ui_check_default({ value: fallback === 'yes' ? m.ui_yes() : m.ui_no() })
+      return m.ui_value_default({ value: fallback === 'yes' ? m.ui_yes() : m.ui_no() })
     }
     return field.options.find((option) => isUnsetOption(option))?.label || m.ui_unknown()
   }

@@ -275,6 +275,15 @@ describe('impliesYes', () => {
       true,
     )
   })
+  it('oneway:bicycle is implied yes on a one-way road until it is set', () => {
+    const bicycle = field({ id: 'oneway/bicycle', type: 'check', key: 'oneway:bicycle' })
+    expect(impliesYes(bicycle, { highway: 'residential', oneway: 'yes' })).toBe(true)
+    expect(impliesYes(bicycle, { highway: 'residential', oneway: '-1' })).toBe(true)
+    expect(impliesYes(bicycle, { highway: 'residential', oneway: 'no' })).toBe(false)
+    expect(impliesYes(bicycle, { highway: 'residential' })).toBe(false)
+    expect(impliesYes(bicycle, { oneway: 'yes', 'oneway:bicycle': 'no' })).toBe(false)
+    expect(checkLabel(bicycle, 'check', undefined, true)).toBe('Yes (default)')
+  })
   it('other fields are never implied', () => {
     expect(impliesYes(field({ id: 'two_sided', type: 'defaultCheck', key: 'two_sided' }), {})).toBe(
       false,

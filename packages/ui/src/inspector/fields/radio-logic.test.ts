@@ -3,8 +3,10 @@ import type { Field, Tags } from '@osm-editor-kit/maid-presets'
 import {
   accessOptions,
   accessPlaceholder,
+  accessPlaceholderText,
   accessValueLabel,
   impliedAccess,
+  impliedAccessOf,
   radioChoices,
   radioChosen,
   radioOptions,
@@ -426,5 +428,43 @@ describe('accessPlaceholder', () => {
 
   test('several features that imply nothing: no placeholder', () => {
     expect(accessPlaceholder('horse', {}, [{ name: 'a' }, { name: 'b' }])).toBeUndefined()
+  })
+})
+
+describe('impliedAccessOf and accessPlaceholderText', () => {
+  test('a rule of the highway value is a default', () => {
+    expect(impliedAccessOf({ highway: 'cycleway' }, 'bicycle')).toEqual({
+      value: 'designated',
+      from: 'default',
+    })
+    expect(accessPlaceholderText('motor_vehicle', { highway: 'cycleway' })).toBe(
+      'Prohibited (default)',
+    )
+    expect(accessPlaceholderText('access', {})).toBe('Allowed (default)')
+    expect(impliedAccessOf({ motorroad: 'yes' }, 'bicycle')?.from).toBe('default')
+  })
+
+  test('a value taken from access or vehicle says so', () => {
+    expect(impliedAccessOf({ highway: 'cycleway', access: 'private' }, 'bicycle')).toEqual({
+      value: 'private',
+      from: 'tag',
+      key: 'access',
+    })
+    expect(accessPlaceholderText('bicycle', { access: 'private' })).toBe('Private (from access)')
+    expect(accessPlaceholderText('bicycle', { vehicle: 'no' })).toBe('Prohibited (from vehicle)')
+  })
+
+  test('no rule: empty; several features that differ: Multiple values', () => {
+    expect(accessPlaceholderText('horse', {})).toBe('')
+    expect(
+      accessPlaceholderText('foot', { highway: 'primary' }, [
+        { highway: 'primary' },
+        { highway: 'motorway' },
+      ]),
+    ).toBe('Multiple values')
+  })
+
+  test('a region without its own rules falls back to global', () => {
+    expect(impliedAccess({ highway: 'cycleway' }, 'bicycle', 'DE')).toBe('designated')
   })
 })

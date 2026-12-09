@@ -8,7 +8,7 @@ import { accessKeyLabel, accessRowKeys, addableAccessKeys } from './access-logic
 import { ComboField } from './Combo.tsx'
 import { ComboInput } from './ComboInput.tsx'
 import { multipleValues, mixedOf } from './mixed-logic.ts'
-import { accessOptions, accessPlaceholder, accessValueLabel } from './radio-logic.ts'
+import { accessOptions, accessPlaceholderText } from './radio-logic.ts'
 import type { CombinedTags, FieldProps } from './shared.ts'
 import { LABEL, ROW_BUTTON } from './shared.ts'
 
@@ -161,16 +161,12 @@ function AccessRow(props: {
     onFocused()
   }, [focus, id, onFocused])
 
-  // Without the features a mixed key has no implied value that can be shown: the placeholder says so
-  const implied =
+  // Without the features a mixed key has no implied value that can be shown: the placeholder says so.
+  // Else the implied value as its option's label with its source: "Allowed (default)", "Private (from access)".
+  const placeholder =
     mixedOf(combined, rowKey) !== undefined && features === undefined
       ? multipleValues()
-      : accessPlaceholder(rowKey, tags, features)
-  // the implied value as its option's label ("Allowed"), as the input shows a value
-  const placeholder =
-    implied === undefined || implied === multipleValues()
-      ? (implied ?? '')
-      : accessValueLabel(rowKey, implied)
+      : accessPlaceholderText(rowKey, tags, features)
   // A synthetic combo field: the row's key and its options. Other values can be typed (as iD's access field).
   const rowField: Field = {
     id: `access-${rowKey}`,

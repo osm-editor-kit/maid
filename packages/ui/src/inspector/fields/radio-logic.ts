@@ -1,6 +1,7 @@
 import { m } from '@osm-editor-kit/maid-i18n'
 import type { Field, Tags } from '@osm-editor-kit/maid-presets'
 import { isUnsetOption, type TagEdit } from '../logic.ts'
+import ACCESS_IMPLIED from './access-implied.json'
 import { multipleValues, mixedOf } from './mixed-logic.ts'
 import type { CombinedTags } from './shared.ts'
 
@@ -219,71 +220,94 @@ export function accessValueLabel(key: string, value: string) {
   return labelled.find((option) => option.value === value)?.label ?? value
 }
 
-/** The access a road or barrier gives by default, per tag value (access.js:115-280). */
-const PLACEHOLDERS_BY_TAG: Record<string, Record<string, Record<string, string>>> = {
-  highway: {
-    footway: { foot: 'designated', motor_vehicle: 'no' },
-    steps: { foot: 'yes', motor_vehicle: 'no', bicycle: 'no', horse: 'no' },
-    ladder: { foot: 'yes', motor_vehicle: 'no', bicycle: 'no', horse: 'no' },
-    pedestrian: { foot: 'yes', motor_vehicle: 'no' },
-    living_street: { foot: 'yes' },
-    cycleway: { motor_vehicle: 'no', bicycle: 'designated' },
-    bridleway: { motor_vehicle: 'no', horse: 'designated' },
-    path: { foot: 'yes', motor_vehicle: 'no', bicycle: 'yes', horse: 'yes' },
-    motorway: { foot: 'no', motor_vehicle: 'yes', bicycle: 'no', horse: 'no' },
-    trunk: { motor_vehicle: 'yes' },
-    primary: { foot: 'yes', motor_vehicle: 'yes', bicycle: 'yes', horse: 'yes' },
-    secondary: { foot: 'yes', motor_vehicle: 'yes', bicycle: 'yes', horse: 'yes' },
-    tertiary: { foot: 'yes', motor_vehicle: 'yes', bicycle: 'yes', horse: 'yes' },
-    residential: { foot: 'yes', motor_vehicle: 'yes', bicycle: 'yes', horse: 'yes' },
-    unclassified: { foot: 'yes', motor_vehicle: 'yes', bicycle: 'yes', horse: 'yes' },
-    service: { foot: 'yes', motor_vehicle: 'yes', bicycle: 'yes', horse: 'yes' },
-    motorway_link: { foot: 'no', motor_vehicle: 'yes', bicycle: 'no', horse: 'no' },
-    trunk_link: { motor_vehicle: 'yes' },
-    primary_link: { foot: 'yes', motor_vehicle: 'yes', bicycle: 'yes', horse: 'yes' },
-    secondary_link: { foot: 'yes', motor_vehicle: 'yes', bicycle: 'yes', horse: 'yes' },
-    tertiary_link: { foot: 'yes', motor_vehicle: 'yes', bicycle: 'yes', horse: 'yes' },
-    construction: { access: 'no' },
-    busway: { access: 'no', bus: 'designated', emergency: 'yes' },
-  },
-  barrier: {
-    bollard: { access: 'no', bicycle: 'yes', foot: 'yes' },
-    bus_trap: { motor_vehicle: 'no', psv: 'yes', foot: 'yes', bicycle: 'yes' },
-    city_wall: { access: 'no' },
-    coupure: { access: 'yes' },
-    cycle_barrier: { motor_vehicle: 'no' },
-    ditch: { access: 'no' },
-    entrance: { access: 'yes' },
-    fence: { access: 'no' },
-    hedge: { access: 'no' },
-    jersey_barrier: { access: 'no' },
-    motorcycle_barrier: { motor_vehicle: 'no' },
-    rail_guard: { access: 'no' },
-  },
+type AccessRules = Record<string, Record<string, Record<string, string>>>
+
+/**
+ * The access a way or barrier gives when the key is not tagged, per region: `global`, and later a region
+ * (ISO 3166 code) with only what differs there. Data, not code, so that it can be extracted and made
+ * country-specific: access-implied.json.
+ */
+const ACCESS_RULES: Record<string, AccessRules> = ACCESS_IMPLIED.regions
+
+/** The rule of `tagKey=value` for `key`: the region's own first, then global. */
+function accessRule(region: string | undefined, tagKey: string, value: string, key: string) {
+  const own = region === undefined ? undefined : ACCESS_RULES[region]?.[tagKey]?.[value]?.[key]
+  return own ?? ACCESS_RULES.global?.[tagKey]?.[value]?.[key]
+}
+
+/** The tag keys the rules look at, in order: global's, then any a region adds. */
+function ruleTagKeys(region: string | undefined) {
+  const keys = Object.keys(ACCESS_RULES.global ?? {})
+  const extra = region === undefined ? [] : Object.keys(ACCESS_RULES[region] ?? {})
+  return [...new Set([...keys, ...extra])]
 }
 
 /**
- * The access value a key would have from the tags (iD's getPlaceholder, access.js:318-349): its
- * own value; motorroad=yes for foot, bicycle and horse gives no; vehicle for bicycle and
- * motor_vehicle; access; then the default of the highway or barrier value. access is yes unless
- * there is a barrier. Undefined when none applies (the field's own placeholder is shown then).
+ * An access value and where it comes from: the key's own tag, another tag of the feature (`access`,
+ * `vehicle`), or a default rule (the table, motorroad, access=yes).
  */
-export function impliedAccess(tags: Tags, key: string) {
+export type ImpliedAccess =
+  | { value: string; from: 'own' }
+  | { value: string; from: 'tag'; key: string }
+  | { value: string; from: 'default' }
+
+/**
+ * The access value a key would have from the tags, and its source (iD's getPlaceholder,
+ * access.js:318-349): its own value; motorroad=yes for foot, bicycle and horse gives no; vehicle for
+ * bicycle and motor_vehicle; access; then the rule of the highway or barrier value
+ * (access-implied.json). access is yes unless there is a barrier. Undefined when none applies.
+ */
+export function impliedAccessOf(
+  tags: Tags,
+  key: string,
+  region?: string,
+): ImpliedAccess | undefined {
   const own = tags[key]
-  if (own) return own
+  if (own) return { value: own, from: 'own' }
   if (tags.motorroad === 'yes' && (key === 'foot' || key === 'bicycle' || key === 'horse')) {
-    return 'no'
+    return { value: 'no', from: 'default' }
   }
-  if (tags.vehicle && (key === 'bicycle' || key === 'motor_vehicle')) return tags.vehicle
-  if (tags.access) return tags.access
-  for (const tagKey of Object.keys(PLACEHOLDERS_BY_TAG)) {
+  if (tags.vehicle && (key === 'bicycle' || key === 'motor_vehicle')) {
+    return { value: tags.vehicle, from: 'tag', key: 'vehicle' }
+  }
+  if (tags.access) return { value: tags.access, from: 'tag', key: 'access' }
+  for (const tagKey of ruleTagKeys(region)) {
     const value = tags[tagKey]
     if (!value) continue
-    const implied = PLACEHOLDERS_BY_TAG[tagKey]?.[value]?.[key]
-    if (implied) return implied
+    const implied = accessRule(region, tagKey, value, key)
+    if (implied) return { value: implied, from: 'default' }
   }
-  if (key === 'access' && !tags.barrier) return 'yes'
+  if (key === 'access' && !tags.barrier) return { value: 'yes', from: 'default' }
   return undefined
+}
+
+/** The access value a key would have from the tags (impliedAccessOf without its source). */
+export function impliedAccess(tags: Tags, key: string, region?: string) {
+  return impliedAccessOf(tags, key, region)?.value
+}
+
+/**
+ * The text of an implied access value as the row's placeholder: "Allowed (default)" for a rule,
+ * "Private (from access)" for a value taken from another tag, the label alone for the key's own value.
+ */
+export function impliedAccessText(key: string, implied: ImpliedAccess | undefined) {
+  if (implied === undefined) return ''
+  const label = accessValueLabel(key, implied.value)
+  if (implied.from === 'default') return m.ui_value_default({ value: label })
+  if (implied.from === 'tag') return m.ui_value_from({ value: label, key: implied.key })
+  return label
+}
+
+/**
+ * The placeholder text of an access row (impliedAccessText of accessPlaceholder's value). Several
+ * features that agree: the first feature's source; that they disagree: "Multiple values".
+ */
+export function accessPlaceholderText(key: string, tags: Tags, features?: readonly Tags[]) {
+  const value = accessPlaceholder(key, tags, features)
+  if (value === undefined) return ''
+  if (value === multipleValues()) return value
+  const first = features !== undefined && features.length >= 2 ? features[0] : tags
+  return impliedAccessText(key, first === undefined ? undefined : impliedAccessOf(first, key))
 }
 
 /**
