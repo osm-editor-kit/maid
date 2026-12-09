@@ -37,5 +37,9 @@
   "legend_note": "Une sélection : ce que ce style ajoute à l’apparence d’iD. La couleur dit qui l’utilise, la forme comment c’est cartographié.",
   "field_sidepath": "Longe une route",
   "field_sidepath_yes": "Oui, le long d'une route",
-  "field_sidepath_no": "Non, indépendante"
+  "field_sidepath_no": "Non, indépendante",
+  "field_lane_kind": "Type de bande",
+  "field_lane_kind_exclusive": "Bande exclusive (ligne continue)",
+  "field_lane_kind_advisory": "Bande suggérée (ligne discontinue)",
+  "field_lane_kind_pictogram": "Pictogrammes seulement"
 }

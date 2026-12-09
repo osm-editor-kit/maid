@@ -37,5 +37,9 @@
   "legend_note": "A selection: what this style adds to iD's look. The colour says who uses it, the shape how it is mapped.",
   "field_sidepath": "Runs along a road",
   "field_sidepath_yes": "Yes, along a road",
-  "field_sidepath_no": "No, on its own"
+  "field_sidepath_no": "No, on its own",
+  "field_lane_kind": "Kind of lane",
+  "field_lane_kind_exclusive": "Exclusive lane (solid line)",
+  "field_lane_kind_advisory": "Advisory lane (dashed line)",
+  "field_lane_kind_pictogram": "Pictograms only"
 }

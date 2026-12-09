@@ -20,6 +20,23 @@ import {
 export const UNUSED_SIDE_VALUES: readonly string[] = SIDE_OFF_VALUES
 
 /**
+ * Sub fields that only some values of their parent's side open, by the parent's group and the sub field's suffix
+ * (without the colon). The kind of a cycle lane (`cycleway:right:lane`: exclusive, advisory, pictogram) is the next
+ * question for a lane or a shared lane, not for a track or a shared bus lane. A sub field that is not listed opens for
+ * every value that is not off (parking's orientation for any parking).
+ */
+const SUB_FIELD_PARENT_VALUES: Partial<Record<string, Record<string, readonly string[]>>> = {
+  cycleway: { lane: ['lane', 'shared_lane'] },
+}
+
+/** Whether a side whose parent has `value` opens the sub field with `suffix` (`:lane`) */
+function opensSubField(parentKey: string, suffix: string, value: string | undefined): boolean {
+  const group = sideGroupOfKey(parentKey)
+  const values = group === undefined ? undefined : SUB_FIELD_PARENT_VALUES[group]?.[suffix.slice(1)]
+  return values === undefined || (value !== undefined && values.includes(value))
+}
+
+/**
  * The suffix that a sub field adds to the side keys of its parent: `:orientation` for `parking:both` and
  * `parking:both:orientation`, since `parking:left` + `:orientation` is `parking:left:orientation` and the
  * right side agrees. Undefined when the field is not a sub field of the parent (the suffix is never empty,
@@ -138,7 +155,8 @@ export function sidedRowsOf(block: DirectionalBlock): SidedRow[] | undefined {
  * The sub fields that a choice of their parent opens: a field of `offered` (the preset's moreFields) that is a sub
  * field of one of the rows (isSubOf) whose side has a value that uses it (not no, none or separate: unusedSides), and
  * that is not a row yet. Parking on a side opens its orientation: the next decision is a row at once, empty, under
- * its parent, without a pick from "Add field". In the order of `offered`.
+ * its parent, without a pick from "Add field". Some sub fields open only for some values (SUB_FIELD_PARENT_VALUES:
+ * the kind of a cycle lane for a lane). In the order of `offered`.
  */
 export function openedSubFields(
   rows: readonly Field[],
@@ -148,16 +166,24 @@ export function openedSubFields(
   features?: readonly Tags[],
 ): Field[] {
   const shown = new Set(rows.map((field) => field.id))
-  const opens = (parent: Field) => {
-    if (parent.key === undefined) return false
-    const sides = sideStates(directionalKeys(parent.key), tags, combined, features)
+  const opens = (parent: Field, sub: Field) => {
+    const parentKey = parent.key
+    if (parentKey === undefined || sub.key === undefined) return false
+    const suffix = subFieldSuffix(parentKey, sub.key)
+    if (suffix === undefined) return false
+    const sides = sideStates(directionalKeys(parentKey), tags, combined, features)
     const unused = unusedSides(sides)
-    const used = (side: DirectionalSide) =>
-      (sides[side].value !== undefined || sides[side].mixed !== undefined) && !unused[side]
+    // a side that several features differ on is used; a side with one value opens the sub field when it uses it
+    const used = (side: DirectionalSide) => {
+      const { value, mixed } = sides[side]
+      if (unused[side]) return false
+      if (mixed !== undefined) return true
+      return value !== undefined && opensSubField(parentKey, suffix, value)
+    }
     return used('left') || used('right')
   }
   return offered.filter(
     (field) =>
-      !shown.has(field.id) && rows.some((parent) => isSubOf(parent, field) && opens(parent)),
+      !shown.has(field.id) && rows.some((parent) => isSubOf(parent, field) && opens(parent, field)),
   )
 }

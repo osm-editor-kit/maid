@@ -28,8 +28,37 @@ import { m } from './messages.ts'
 /** The field of `is_sidepath`, which decides `_adjoining` or `_isolated`. iD has none. */
 export const SIDEPATH_FIELD = 'bike_is_sidepath'
 
+/**
+ * The field of `cycleway:left:lane` and `cycleway:right:lane`: which kind of lane a road's side has. iD has none, so a
+ * side set to a lane (`cycleway:right=lane`) left the next decision, exclusive or advisory, to the Tags sheet, while
+ * TILDA needs it for its category (`cyclewayOnHighway_exclusive`, `_advisory`). Its keys extend those of iD's
+ * `cycleway` field, so the inspector shows it as a sub row under that field, as parking's orientation under parking,
+ * and opens it as soon as a side is a lane or a shared lane (`directional-group-logic.ts`, SUB_FIELD_PARENT_VALUES).
+ */
+export const LANE_KIND_FIELD = 'cycleway/side/lane'
+
+/** The parent field in iD's presets: the sub field goes into the more fields of every preset that has it */
+const CYCLEWAY_FIELD = 'cycleway'
+
 /** The texts are getters, read when `withChanges` runs (the page's language is set by then) */
 export const BIKE_FIELDS: Record<string, FieldDefinition> = {
+  [LANE_KIND_FIELD]: {
+    type: 'directionalCombo',
+    get label() {
+      return m.field_lane_kind()
+    },
+    key: 'cycleway:both:lane',
+    keys: ['cycleway:left:lane', 'cycleway:right:lane'],
+    get options() {
+      return [
+        { value: 'exclusive', label: m.field_lane_kind_exclusive() },
+        { value: 'advisory', label: m.field_lane_kind_advisory() },
+        { value: 'pictogram', label: m.field_lane_kind_pictogram() },
+      ]
+    },
+    customValues: false,
+    geometry: ['line'],
+  },
   [SIDEPATH_FIELD]: {
     type: 'radio',
     get label() {
@@ -293,5 +322,19 @@ export function bikePresetChanges(data: PresetData): PresetChanges {
     presets: Object.fromEntries(
       BIKE_PRESET_LIST.map((preset) => [presetId(preset), definition(preset, data)]),
     ),
+    presetEdits: laneKindEdits(data),
   }
+}
+
+/** The kind of lane after `cycleway` in the more fields of every preset of the data that offers `cycleway` */
+function laneKindEdits(data: PresetData): NonNullable<PresetChanges['presetEdits']> {
+  const edits: Record<string, NonNullable<PresetChanges['presetEdits']>[string]> = {}
+  for (const id of Object.keys(data.presets)) {
+    const { fields, moreFields } = fieldListsOf(data, id)
+    const lists = [...(fields ?? []), ...(moreFields ?? [])]
+    if (!lists.includes(CYCLEWAY_FIELD) || lists.includes(LANE_KIND_FIELD)) continue
+    const after = moreFields?.includes(CYCLEWAY_FIELD) ? CYCLEWAY_FIELD : undefined
+    edits[id] = { addMoreFields: [after ? { id: LANE_KIND_FIELD, after } : LANE_KIND_FIELD] }
+  }
+  return edits
 }

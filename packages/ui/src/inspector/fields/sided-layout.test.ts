@@ -10,6 +10,7 @@ const cycleway = field('cycleway', 'cycleway')
 const sidewalk = field('sidewalk', 'sidewalk:both')
 const parking = field('parking/side/parking', 'parking:both')
 const orientation = field('parking/side/orientation', 'parking:both:orientation')
+const laneKind = field('cycleway/side/lane', 'cycleway:both:lane')
 const laneMarkings = field('lane_markings', 'lane_markings', 'check')
 const lit = field('lit', 'lit', 'check')
 const name = field('name', 'name', 'text')
@@ -73,5 +74,18 @@ describe('openedSubFields', () => {
   test('several features: a side that differs between them is used', () => {
     const features = [{ 'parking:both': 'lane' }, { 'parking:both': 'no' }]
     expect(openedSubFields([parking], offered, {}, undefined, features)).toEqual([orientation])
+  })
+
+  test('a side that is a lane or a shared lane opens the kind of lane; a track or no lane does not', () => {
+    const lanes = [cycleway, laneKind]
+    expect(openedSubFields([cycleway], lanes, { 'cycleway:right': 'lane' })).toEqual([laneKind])
+    expect(openedSubFields([cycleway], lanes, { 'cycleway:both': 'shared_lane' })).toEqual([
+      laneKind,
+    ])
+    expect(openedSubFields([cycleway], lanes, { 'cycleway:right': 'track' })).toEqual([])
+    expect(openedSubFields([cycleway], lanes, { 'cycleway:both': 'no' })).toEqual([])
+    expect(
+      openedSubFields([cycleway], lanes, { 'cycleway:left': 'track', 'cycleway:right': 'lane' }),
+    ).toEqual([laneKind])
   })
 })

@@ -37,5 +37,9 @@
   "legend_note": "Una selección: lo que este estilo añade al aspecto de iD. El color dice quién la usa, la forma cómo está cartografiada.",
   "field_sidepath": "Va junto a una calle",
   "field_sidepath_yes": "Sí, junto a una calle",
-  "field_sidepath_no": "No, independiente"
+  "field_sidepath_no": "No, independiente",
+  "field_lane_kind": "Tipo de carril",
+  "field_lane_kind_exclusive": "Carril exclusivo (línea continua)",
+  "field_lane_kind_advisory": "Carril de advertencia (línea discontinua)",
+  "field_lane_kind_pictogram": "Solo pictogramas"
 }

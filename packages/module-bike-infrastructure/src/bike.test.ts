@@ -17,7 +17,13 @@ import {
   signLook,
 } from './layers.ts'
 import { bikeInfrastructureLens, sideReach } from './lens.ts'
-import { BIKE_PRESET_LIST, bikePresetChanges, presetId, SIDEPATH_FIELD } from './presets.ts'
+import {
+  BIKE_PRESET_LIST,
+  bikePresetChanges,
+  LANE_KIND_FIELD,
+  presetId,
+  SIDEPATH_FIELD,
+} from './presets.ts'
 import { bikeInfraShown, connectBikeInfra, showsBikeInfra } from './shown.ts'
 
 const LINE: [number, number][] = [
@@ -404,6 +410,35 @@ describe('presets', () => {
       traffic_sign: 'DE:239,1022-10',
     }
     expect(presets.match(tags, 'line').id).toBe('bicycle-infrastructure/footway/sidewalk')
+  })
+})
+
+describe('the kind of lane on a road side', () => {
+  const presets = createPresets(
+    withChanges(defaultPresetData, bikePresetChanges(defaultPresetData)),
+  )
+
+  test('every road that offers the cycleway field offers the kind of lane, right after it', () => {
+    const tags = { highway: 'secondary', 'cycleway:right': 'lane' }
+    const road = presets.match(tags, 'line')
+    const offered = presets.moreFieldsFor(road, tags, 'line').map((field) => field.id)
+    expect(offered).toContain(LANE_KIND_FIELD)
+    const more = presets.fieldsFor(road, tags, 'line').map((field) => field.id)
+    expect(more).toContain('cycleway')
+  })
+
+  test('its keys are the sides of cycleway:<side>:lane, with the kinds TILDA tells apart', () => {
+    const tags = { highway: 'residential', 'cycleway:right:lane': 'advisory' }
+    const field = presets
+      .fieldsFor(presets.match(tags, 'line'), tags, 'line')
+      .find((item) => item.id === LANE_KIND_FIELD)
+    expect(field?.type).toBe('directionalCombo')
+    expect(field?.key).toBe('cycleway:both:lane')
+    expect(field?.options.map((option) => option.value)).toEqual([
+      'exclusive',
+      'advisory',
+      'pictogram',
+    ])
   })
 })
 
