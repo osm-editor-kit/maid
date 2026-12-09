@@ -107,8 +107,9 @@ export function OpenersChoice({
     zoom: Math.max(Math.round(place.zoom ?? 0), 16),
     dateFrom: date.from,
   }
+  // under a line, apart from the photo settings above it; drawn only with links, so no empty strip stays
   return (
-    <section>
+    <section className="-mx-4 border-t border-zinc-950/10 px-4 pt-4 dark:border-white/10">
       <h3 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
         {m.openers_title()}{' '}
         <span className="font-normal">

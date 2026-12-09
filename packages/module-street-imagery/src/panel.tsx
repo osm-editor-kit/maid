@@ -429,9 +429,7 @@ export function PhotosPanel({ editor, engine }: { editor: Editor; engine: MaidEn
         />
       </section>
       {/* not a setting of the photos on the map: apart from them, at the bottom (Tobias, 2026-12-09) */}
-      <div className="-mx-4 -mb-4 border-t border-zinc-950/10 px-4 pt-4 pb-4 dark:border-white/10">
-        <OpenersChoice editor={editor} engine={engine} date={shown.date} />
-      </div>
+      <OpenersChoice editor={editor} engine={engine} date={shown.date} />
     </div>
   )
 }
