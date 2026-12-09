@@ -101,6 +101,6 @@
   "field_title": "Street-level images",
   "openers_title": "Open this place in",
   "openers_requires_account": "Only with an account of your own",
-  "openers_at_selection": "at the selected feature",
-  "openers_at_centre": "at the map's centre"
+  "openers_at_selection": "(selected feature)",
+  "openers_at_centre": "(map centre)"
 }

@@ -101,6 +101,6 @@
   "field_title": "Straßenfotos",
   "openers_title": "Ort öffnen in",
   "openers_requires_account": "Nur mit eigenem Zugang nutzbar",
-  "openers_at_selection": "am ausgewählten Objekt",
-  "openers_at_centre": "in der Kartenmitte"
+  "openers_at_selection": "(ausgewähltes Objekt)",
+  "openers_at_centre": "(Kartenmitte)"
 }

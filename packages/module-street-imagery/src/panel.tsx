@@ -402,7 +402,6 @@ export function PhotosPanel({ editor, engine }: { editor: Editor; engine: MaidEn
           ))}
         </ul>
       </section>
-      <OpenersChoice editor={editor} engine={engine} date={shown.date} />
       {/* Which photos and their colour side by side: the panel needs less height (Tobias, 2026-12-02) */}
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-x-6 gap-y-3">
@@ -429,6 +428,10 @@ export function PhotosPanel({ editor, engine }: { editor: Editor; engine: MaidEn
           onChange={shown.chooseDate}
         />
       </section>
+      {/* not a setting of the photos on the map: apart from them, at the bottom (Tobias, 2026-12-09) */}
+      <div className="-mx-4 -mb-4 border-t border-zinc-950/10 px-4 pt-4 pb-4 dark:border-white/10">
+        <OpenersChoice editor={editor} engine={engine} date={shown.date} />
+      </div>
     </div>
   )
 }

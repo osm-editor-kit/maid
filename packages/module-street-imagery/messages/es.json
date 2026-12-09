@@ -101,6 +101,6 @@
   "field_title": "Imágenes a nivel de calle",
   "openers_title": "Abrir este lugar en",
   "openers_requires_account": "Solo con una cuenta propia",
-  "openers_at_selection": "en el objeto seleccionado",
-  "openers_at_centre": "en el centro del mapa"
+  "openers_at_selection": "(objeto seleccionado)",
+  "openers_at_centre": "(centro del mapa)"
 }

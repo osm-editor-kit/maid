@@ -47,7 +47,7 @@ viewer cannot know the selection itself: the app keeps it, and the module may no
 
 ## Open this place in
 
-A row of links in the photos panel (`openers.tsx`), under the providers: one link per street-level imagery service that
+A row of links at the bottom of the photos panel (`openers.tsx`), apart from the photo settings: one link per street-level imagery service that
 has images at the place, opened in a new tab: Mapillary, Panoramax, and the infra3D projects of the option
 `infra3dProjects` (each only inside its `bbox`, with a lock: infra3D needs an account). As TILDA's street imagery
 buttons (tilda-geo `StreetImageryControls.tsx`), with the package's location openers. Google Street View and Apple
