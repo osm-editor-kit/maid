@@ -44,3 +44,34 @@ describe('selectionShape: the shadow of the selected nodes', () => {
     expect(Object.keys(shape)).toHaveLength(4)
   })
 })
+
+// a street of three nodes
+const street = dataOf([
+  { type: 'node', id: 1, lat: 0, lon: 0 },
+  { type: 'node', id: 2, lat: 0, lon: 0.001 },
+  { type: 'node', id: 3, lat: 0, lon: 0.002 },
+  { type: 'way', id: 2, nodes: [1, 2, 3], tags: { highway: 'residential' } },
+])
+
+describe('selectionShape: the outline of the selected lines', () => {
+  it('outlines a selected street along all its nodes, with the width of its casing', () => {
+    const { outlines } = selectionShape(street, ['w2'])
+    expect(outlines).toHaveLength(1)
+    const outline = outlines[0]!
+    expect(outline.properties?.state).toBe('outline')
+    expect(outline.properties?.cw).toBeGreaterThan(0)
+    expect(outline.geometry).toEqual({
+      type: 'LineString',
+      coordinates: [
+        [0, 0],
+        [0.001, 0],
+        [0.002, 0],
+      ],
+    })
+  })
+
+  it('outlines no area and not the ways of a selected vertex', () => {
+    expect(selectionShape(house, ['w1']).outlines).toHaveLength(0)
+    expect(selectionShape(street, ['n2']).outlines).toHaveLength(0)
+  })
+})

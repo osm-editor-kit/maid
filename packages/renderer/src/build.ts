@@ -1101,6 +1101,36 @@ function isJunction(data: OsmData, nodeId: string) {
   return false
 }
 
+/** Properties of a selected line's outline in the highlight source (layers.ts selectionOutlineLayers) */
+export type OutlineProps = { state: 'outline'; cw: number }
+
+/**
+ * The outline of a selected way that is drawn as a line: its geometry, with the width of its casing, so the outline
+ * runs around the road as the editor draws it. Undefined for an area and a way that is not loaded.
+ */
+export function wayOutline(
+  data: OsmData,
+  wayId: string,
+): Feature<LineString, OutlineProps> | undefined {
+  const way = data.way(wayId)
+  if (!way) return undefined
+  const { nodes } = way
+  const closed = nodes.length > 1 && nodes[0] === nodes[nodes.length - 1]
+  if (isArea(way.tags, closed)) return undefined
+  const coordinates: Position[] = []
+  for (const nodeId of nodes) {
+    const at = coordinateOf(data.node(nodeId))
+    if (at) coordinates.push(at)
+  }
+  if (coordinates.length < 2) return undefined
+  const style = resolveWayStyle(tagClasses(way.tags), 'line')
+  return {
+    type: 'Feature',
+    properties: { state: 'outline', cw: style.casing.width },
+    geometry: { type: 'LineString', coordinates },
+  }
+}
+
 /** All nodes of a way as vertex features, for showing a selected way's shape points */
 export function wayVertices(data: OsmData, wayId: string) {
   const way = data.way(wayId)

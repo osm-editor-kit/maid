@@ -1950,18 +1950,21 @@ export class MaidEngine {
     )
     this.shapeNodes = shape.nodes
     this.shapeFeatures = shape.features
+    this.outlineFeatures = shape.outlines
     // a preview was for the selection and the data as they were
     this.previewFeatures = []
     this.pushHighlight()
   }
 
   private shapeFeatures: Feature[] = []
+  private outlineFeatures: Feature[] = []
   private previewFeatures: Feature[] = []
 
   private pushHighlight() {
     void this.map?.getSource<GeoJSONSource>(SOURCES.highlight)?.setData({
       type: 'FeatureCollection',
       features: [
+        ...this.outlineFeatures,
         ...this.shapeFeatures,
         ...this.previewFeatures,
         ...this.fieldFeatures,

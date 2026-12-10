@@ -751,6 +751,15 @@ function buildMainLayers(options: LayerOptions) {
     ['boolean', ['feature-state', 'related'], false], 0.6,
     0,
   ] // prettier-ignore
+  // a selected line has its outline on top instead (selectionOutlineLayers): two reds for one selection were one too
+  // many (Tobias, 2026-12-10). Areas have no outline and keep the halo.
+  const lineOpacity: ExpressionSpecification = [
+    'case',
+    ['boolean', ['feature-state', 'selected'], false], 0,
+    ['boolean', ['feature-state', 'hover'], false], 0.4,
+    ['boolean', ['feature-state', 'related'], false], 0.6,
+    0,
+  ] // prettier-ignore
   const haloColour: ExpressionSpecification = [
     'case',
     ['boolean', ['feature-state', 'selected'], false], HOVER,
@@ -774,7 +783,7 @@ function buildMainLayers(options: LayerOptions) {
       paint: {
         'line-color': haloColour,
         'line-width': byZoom('hwl', 'hw'),
-        'line-opacity': opacity,
+        'line-opacity': lineOpacity,
       },
     },
   )
@@ -1637,6 +1646,40 @@ function buildMainLayers(options: LayerOptions) {
     },
   )
   return layers
+}
+
+/**
+ * The outline of the selected lines (build.ts wayOutline): a red ring around the way, in iD's selection colour on a
+ * white edge, drawn on top of everything (SelectionOutline.tsx), the lens and module layers included. The halo under
+ * the line (highlight-halo) is hidden where a lens draws its own lines on and beside the way, and a short way among
+ * them could not be told (Tobias, 2026-12-10). A ring and not a band: the lens's colours inside it stay readable.
+ * `line-gap-width` makes the ring, and round caps close it at the ends, so the ends of the way show too.
+ * The gap is the road's casing and 8 px on each side: wide enough for the side lines the lenses draw at the edge of
+ * the road (module-bike-infrastructure sideOffset, module-parking sideOffset up to zoom 17).
+ */
+export const SELECTION_OUTLINE_LAYER_IDS = ['selection-outline-edge', 'selection-outline'] as const
+export function selectionOutlineLayers(): LayerSpecification[] {
+  const gap: ExpressionSpecification = ['max', ['+', ['get', 'cw'], 16], 20]
+  const filter: ExpressionSpecification = ['==', ['get', 'state'], 'outline']
+  const layout = { 'line-cap': 'round', 'line-join': 'round' } as const
+  return [
+    {
+      id: SELECTION_OUTLINE_LAYER_IDS[0],
+      type: 'line',
+      source: SOURCES.highlight,
+      filter,
+      layout,
+      paint: { 'line-color': '#fff', 'line-width': 5, 'line-gap-width': gap, 'line-opacity': 0.9 },
+    },
+    {
+      id: SELECTION_OUTLINE_LAYER_IDS[1],
+      type: 'line',
+      source: SOURCES.highlight,
+      filter,
+      layout,
+      paint: { 'line-color': HOVER, 'line-width': 2.5, 'line-gap-width': ['+', gap, 1] },
+    },
+  ]
 }
 
 /** Layers a pointer can hit, in iD's picking priority: vertex, point, line, area */

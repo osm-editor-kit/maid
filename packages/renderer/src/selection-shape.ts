@@ -1,7 +1,7 @@
 // The shape points of the selected ways, for the highlight source (the engine's refreshShape()).
 // Pure over the data and the selection: the caller keeps the result and sends it.
 import type { Feature } from 'geojson'
-import { wayVertices } from './build'
+import { wayOutline, wayVertices } from './build'
 import type { OsmData } from './data'
 
 /**
@@ -42,5 +42,12 @@ export function selectionShape(
       shape.set(id, vertex)
     }
   }
-  return { nodes: new Set(shape.keys()), features: [...shape.values()] }
+  // the outline of each selected line (not of the ways of a selected vertex): above the lens and module layers, so the
+  // selection shows where they draw their own lines beside and over the way (layers.ts selectionOutlineLayers)
+  const outlines: Feature[] = []
+  for (const id of selectedIds) {
+    const outline = id.charAt(0) === 'w' ? wayOutline(data, id) : undefined
+    if (outline) outlines.push(outline)
+  }
+  return { nodes: new Set(shape.keys()), features: [...shape.values()], outlines }
 }

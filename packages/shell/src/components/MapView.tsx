@@ -9,6 +9,7 @@ import {
   interactiveLayerIds,
   modifiersOf,
   ModuleLayers,
+  SelectionOutline,
   NO_MODIFIERS,
   OsmLayers,
   type MaidEngine,
@@ -843,6 +844,7 @@ export function MapView() {
         sourceOptions={{ tolerance: config.tolerance, maxzoom: config.sourceMaxZoom }}
       />
       <ModuleLayers editor={editor} engine={engine} />
+      <SelectionOutline />
       {/* with a menu open its marker is the count: the pill is not shown twice */}
       {!menu && <StackPicker />}
       <LockedBubble />

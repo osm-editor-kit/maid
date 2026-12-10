@@ -68,6 +68,7 @@ export {
 export { GLYPH_KINDS, type GlyphKind, type GlyphShape } from './glyph'
 export { IncrementalSource } from './IncrementalSource'
 export { ModuleLayers } from './ModuleLayers'
+export { SelectionOutline } from './SelectionOutline'
 export { OsmLayers } from './OsmLayers'
 export { OsmData, type MergeResult } from './data'
 export { DrawTool, sourceWayOf, type CopiedTags, type DrawKind } from './draw'
