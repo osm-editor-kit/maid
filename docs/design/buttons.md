@@ -21,8 +21,8 @@ and the speed limit field had two different looks for the same thing, picking a 
 3. **What acts on the whole field sits in its title line**: the icon buttons `FIELD_ROW_BUTTON` (raw text toggle,
    add, info, notes, remove), revealed on hover like the other title buttons.
 4. **One primary action per box** ("Clean up", "Apply"): solid blue, white text, `font-medium`.
-5. **Values already set in a box of chips** (the Multi field, a list of signs) are `FIELD_CHIP`: values with a remove
-   button, not options.
+5. **Values already set in a box of chips** (the Multi field, a list of signs, the photos of a sign) are `FIELD_CHIP`:
+   values with a remove button, not options. The small buttons inside a chip are `FIELD_CHIP_BUTTON`.
 6. **Toolbars are not fields**: the top bar, the map controls and segmented controls use `toolButtonTone`
    (`Toolbar.tsx`), grey when pressed. Do not use it in a field.
 7. **One height in a field: 32 px, 44 px on a coarse pointer** (`h-8 touch:h-11`), for options, text inputs, the
@@ -38,15 +38,36 @@ and the speed limit field had two different looks for the same thing, picking a 
 | `module-maxspeed` rule cards (weekdays) | options, `aria-pressed` | 1, 7 |
 | `module-maxspeed` "+ Time", suggestions after "+" | actions and options | 2, 1 |
 | `module-parking` `RestrictionField.tsx` (weekdays, add, remove) | options, actions | 1, 2 |
+| `module-tilda` `TildaSection.tsx` "Change to" (kind's options, a planned tag's choices) | options, `aria-checked` in a `radiogroup` | 1, 7 |
+| `module-tilda` answers of a question, values of a missing tag, oneway with arrow | options, not chosen (a click writes the tag) | 1, 7 |
+| `module-tilda` "✓ Checked", "Verified", "No footway" | options, `aria-pressed` | 1, 7 |
+| `module-tilda` ✎ of a card ("Change the category") | title line icon button, blue while open | 3 |
+| `module-tilda` "Apply" | the box's primary action | 4, 7 |
+| `module-maxspeed` `SignPhoto.tsx` photos of the sign (show, remove) | chips, `FIELD_CHIP_BUTTON` inside | 5 |
+
+![TILDA section, light](buttons/tilda-light.png) ![TILDA section, dark](buttons/tilda-dark.png)
+![Photos of the sign as chips](buttons/sign-photo-light.png)
+
+"✓ Checked" was green before 2026-12-10; it is blue now like every chosen option. The row's state mark (✓ in green)
+still says that the row is done.
 
 Not yet following the rules, and so the next ones to change:
 
-- `module-tilda` `TildaSection.tsx`: its own `BUTTON` (22 px, `text-xs`) for choices and actions alike.
-- `module-parking` `QuickTags.tsx`: icon tiles with `aria-pressed`, 36 px; a picture choice, close to rule 1 but square.
-- `module-maxspeed` `SignPhoto.tsx`: 24 px icon buttons inside the photo chips.
+- `module-parking` `QuickTags.tsx`: icon tiles with `aria-pressed`, 36 px square, and a `mixed` state (a lighter
+  ring) for several roads that differ. A picture choice: rule 1 in look and states, but not in size and shape. Asked
+  Tobias on 2026-12-10 whether to add a picture option to rule 1 (below); unchanged until he decides.
+
+Proposed addition to rule 1 (not decided):
+
+> **A choice shown as a picture is a square option**: `FIELD_OPTION_ICON`, the option's look and states, square at
+> the option's height (`size-8 touch:size-11`, the picture 24 px), in a grid instead of a wrapping row. Several
+> features that differ: `aria-pressed="mixed"`, a lighter blue ring, for every option.
+
+The tiles would go from 36 to 32 px on a mouse (the picture from 28 to 24 px) and to 44 px on touch.
 
 ## For agents
 
 Before adding a button to a field or a section, pick the rule above and import the constant from maid-ui
-(`FIELD_OPTION`, `FIELD_OPTION_GROUP`, `FIELD_OPTION_DEFAULT`, `FIELD_OPTION_UNSET`, `FIELD_ROW_BUTTON`, `FIELD_CHIP`).
+(`FIELD_OPTION`, `FIELD_OPTION_GROUP`, `FIELD_OPTION_DEFAULT`, `FIELD_OPTION_UNSET`, `FIELD_ROW_BUTTON`, `FIELD_CHIP`,
+`FIELD_CHIP_BUTTON`).
 Do not write a new class string for an option. If none fits, ask, and add the new case here.

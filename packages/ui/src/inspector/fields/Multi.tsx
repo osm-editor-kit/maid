@@ -40,7 +40,7 @@ import {
   type ChipState,
 } from './multi-logic.ts'
 import type { FieldProps, IconRenderer } from './shared.ts'
-import { CHIP, CHIP_BOX as BOX } from './shared.ts'
+import { CHIP, CHIP_BOX as BOX, CHIP_BUTTON as CHIP_REMOVE } from './shared.ts'
 
 /** A chip that only some of several features have: a dashed outline. */
 const SOME_CHIP =
@@ -50,8 +50,6 @@ const TEXT_INPUT =
   'h-6 min-w-0 flex-1 basis-24 bg-transparent px-1 text-sm text-zinc-950 outline-none placeholder:text-zinc-400 dark:text-white dark:placeholder:text-zinc-500 dark:[color-scheme:dark]'
 const CHIP_TOGGLE =
   'flex min-w-0 items-center gap-1.5 rounded px-0.5 focus-visible:outline-2 focus-visible:outline-blue-500'
-const CHIP_REMOVE =
-  'grid size-5 shrink-0 place-items-center rounded text-zinc-500 hover:bg-zinc-950/10 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white'
 
 /**
  * semiCombo: one tag whose value is a list joined with ';'. The chosen values are chips, each

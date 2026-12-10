@@ -131,6 +131,9 @@ export const CHIP_BOX = `${SURFACE} flex min-h-8 touch:min-h-11 flex-wrap items-
 /** One value in a box of chips */
 export const CHIP =
   'flex h-6 max-w-full min-w-0 items-center gap-1 rounded-md bg-zinc-950/5 pl-1 pr-0.5 text-sm text-zinc-950 dark:bg-white/10 dark:text-white'
+/** A small icon button inside a chip (remove, show): 20 px, inside the chip's 24 px */
+export const CHIP_BUTTON =
+  'grid size-5 shrink-0 place-items-center rounded text-zinc-500 hover:bg-zinc-950/10 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white'
 /**
  * A button that picks a value: one of a few (a radio, `aria-checked`), or one of a set that can be on or off at the
  * same time (weekdays, `aria-pressed`). One look for every field and module of the inspector (docs/design/buttons.md):

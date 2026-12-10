@@ -166,6 +166,7 @@ export {
 /** The class of a single-line text input, as the inspector's fields and the modules use it */
 export {
   CHIP as FIELD_CHIP,
+  CHIP_BUTTON as FIELD_CHIP_BUTTON,
   CHIP_BOX as FIELD_CHIP_BOX,
   HINT as FIELD_HINT,
   INPUT as INPUT_CLASS,

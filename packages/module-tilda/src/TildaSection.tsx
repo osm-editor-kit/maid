@@ -2,6 +2,7 @@
 // question that makes an incomplete category exact, "Change to" with the tags to reach a chosen category, the
 // checklist of the attributes the Radnetz dataset needs, reminders, and "Verified". The UX of the TILDA box of the iD
 // Radnetz Berlin fork; the logic is in cards.ts and the @tilda-geo packages.
+import { PencilIcon } from '@heroicons/react/16/solid'
 import type { Editor } from '@osm-editor-kit/maid-core'
 import { getLocale } from '@osm-editor-kit/maid-i18n'
 import { actionChangeTags, type OsmEntity } from '@osm-editor-kit/maid-model'
@@ -9,6 +10,10 @@ import {
   DirectionIcon,
   DisclosureChevron,
   type DirectionIconShape,
+  FIELD_OPTION,
+  FIELD_OPTION_GROUP,
+  FIELD_ROW_BUTTON,
+  INPUT_CLASS,
   notify,
   TagDiff,
   type InspectorSectionProps,
@@ -93,12 +98,13 @@ const STATE_ICON: Record<RequiredAttribute['state'], string> = {
   missing: '!',
 }
 
-const BUTTON =
-  'rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-xs font-medium hover:bg-zinc-100 disabled:opacity-50 aria-pressed:border-blue-500 aria-pressed:bg-blue-50 dark:border-zinc-600 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:aria-pressed:bg-blue-500/20'
+// the buttons follow docs/design/buttons.md
+/** The card's ✎ in its title line: blue while the "Change to" box is open */
+const EDIT_BUTTON = `${FIELD_ROW_BUTTON} aria-pressed:bg-zinc-950/5 aria-pressed:text-blue-600 dark:aria-pressed:bg-white/10 dark:aria-pressed:text-blue-400`
 const PRIMARY =
-  'rounded-md bg-blue-600 px-3 py-1 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50'
-const CHECK =
-  'inline-flex items-center gap-1 rounded-md border border-zinc-300 px-2 py-0.5 text-xs hover:bg-zinc-100 disabled:opacity-50 aria-pressed:border-emerald-500 aria-pressed:bg-emerald-50 aria-pressed:text-emerald-800 dark:border-zinc-600 dark:hover:bg-zinc-700 dark:aria-pressed:bg-emerald-500/20 dark:aria-pressed:text-emerald-300'
+  'inline-flex h-8 touch:h-11 items-center rounded-md bg-blue-600 px-3 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:opacity-50'
+/** "✓ Checked", "Verified", "No footway": an answer that is on or off */
+const CHECK = `${FIELD_OPTION} gap-1`
 const QUESTION =
   'flex flex-col gap-1.5 rounded-md border border-amber-300 bg-amber-50 p-2 text-sm dark:border-amber-700 dark:bg-amber-950/40'
 const MUTED = 'text-xs text-zinc-600 dark:text-zinc-400'
@@ -477,13 +483,13 @@ function CardHeader({
         </span>
         <button
           type="button"
-          className={BUTTON}
+          className={EDIT_BUTTON}
           aria-pressed={isEditing}
           title={m.tilda_edit()}
           aria-label={m.tilda_edit()}
           onClick={onEdit}
         >
-          ✎
+          <PencilIcon aria-hidden="true" className="size-4" />
         </button>
       </div>
       <div className="flex flex-wrap items-baseline gap-x-1">
@@ -554,12 +560,12 @@ function FootwayQuestion({
     <div className={QUESTION} data-tilda-question="footway">
       <div className="font-medium">{m.tilda_foot_title()}</div>
       <div className="text-xs">{m.tilda_foot_text({ side: sideText })}</div>
-      <div className="flex flex-wrap gap-1">
+      <div className={FIELD_OPTION_GROUP}>
         {sides.map((side) => (
           <button
             key={side}
             type="button"
-            className={BUTTON}
+            className={FIELD_OPTION}
             title={
               side === 'left'
                 ? `traffic_mode:left=foot\n${m.tilda_foot_left_hint()}`
@@ -567,7 +573,9 @@ function FootwayQuestion({
             }
             onClick={() => onAnswer(side)}
           >
-            {side === 'left' ? m.tilda_foot_left() : m.tilda_foot_right()}
+            <span className="truncate">
+              {side === 'left' ? m.tilda_foot_left() : m.tilda_foot_right()}
+            </span>
           </button>
         ))}
         {noButton}
@@ -607,16 +615,18 @@ function GapQuestion({
       title={gap.reason.replace(/\s*\(transformed from [^)]*\)/, '')}
     >
       <div className="font-medium">{m.tilda_gap_title()}</div>
-      <div className="flex flex-wrap gap-1">
+      <div className={FIELD_OPTION_GROUP}>
         {gap.values.map((value, i) => (
           <button
             key={value}
             type="button"
-            className={BUTTON}
+            className={FIELD_OPTION}
             title={`${key}=${value}`}
             onClick={() => onAnswer(value)}
           >
-            {shared ? (labels[i] ?? value).slice(cut) : (labels[i] ?? value)}
+            <span className="truncate">
+              {shared ? (labels[i] ?? value).slice(cut) : (labels[i] ?? value)}
+            </span>
           </button>
         ))}
       </div>
@@ -683,7 +693,7 @@ function ChangeTo({
       <label className="flex flex-col gap-1">
         <span className="text-xs font-semibold">{m.tilda_target()}</span>
         <select
-          className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm dark:border-zinc-600 dark:bg-zinc-900"
+          className={INPUT_CLASS}
           value={choice?.kind ?? ''}
           onChange={(event) => {
             const kind = event.currentTarget.value
@@ -708,17 +718,18 @@ function ChangeTo({
         rows.map((row) => (
           <div
             key={row.axis}
-            role="group"
+            role="radiogroup"
             aria-label={row.label}
-            className="flex flex-wrap items-center gap-1"
+            className={FIELD_OPTION_GROUP}
           >
             <span className={`${MUTED} w-full`}>{row.label}</span>
             {row.values.map((value) => (
               <button
                 key={value.value ?? ''}
                 type="button"
-                className={BUTTON}
-                aria-pressed={value.value === row.current}
+                role="radio"
+                className={FIELD_OPTION}
+                aria-checked={value.value === row.current}
                 onClick={() => onChoice({ ...choice, [row.axis]: value.value })}
               >
                 {value.label}
@@ -729,17 +740,18 @@ function ChangeTo({
       {withChoices.map((entry) => (
         <div
           key={entry.key}
-          role="group"
+          role="radiogroup"
           aria-label={entry.key}
-          className="flex flex-wrap items-center gap-1"
+          className={FIELD_OPTION_GROUP}
         >
           <code className={`${MUTED} w-full`}>{entry.key}</code>
           {entry.choices?.map((value) => (
             <button
               key={value}
               type="button"
-              className={BUTTON}
-              aria-pressed={afterTags[entry.key] === value}
+              role="radio"
+              className={FIELD_OPTION}
+              aria-checked={afterTags[entry.key] === value}
               onClick={() => setPicked({ ...picked, [entry.key]: value })}
             >
               {value}
@@ -947,7 +959,7 @@ function AttributeRow({
           </span>
         )}
         {(buttons.length > 0 || oneway || freeInput || attribute.state === 'assumed') && (
-          <span className="flex flex-wrap items-center gap-1">
+          <span className={FIELD_OPTION_GROUP}>
             {attribute.state === 'assumed' && (
               <button
                 type="button"
@@ -997,7 +1009,7 @@ function AttributeRow({
               <>
                 <input
                   type="text"
-                  className="w-32 rounded-md border border-zinc-300 bg-white px-2 py-0.5 text-xs dark:border-zinc-600 dark:bg-zinc-900"
+                  className={INPUT_CLASS}
                   placeholder={m.tilda_enter_value()}
                   aria-label={attributeLabel(attribute, lang)}
                   list={attribute.options.length ? listId : undefined}
@@ -1033,14 +1045,11 @@ function OnewayButton({
   const angle = use(LineAngle)
   const shape = ONEWAY_SHAPE[value]
   return (
-    <button
-      type="button"
-      className={`${BUTTON} inline-flex items-center gap-1`}
-      title={text.hint}
-      onClick={onClick}
-    >
+    <button type="button" className={`${FIELD_OPTION} gap-1`} title={text.hint} onClick={onClick}>
       {shape && <DirectionIcon shape={shape} className="size-4 shrink-0" rotate={angle} />}
-      <code>{value}</code> · {text.label}
+      <span className="truncate">
+        <code>{value}</code> · {text.label}
+      </span>
     </button>
   )
 }
@@ -1075,11 +1084,11 @@ function ValueButton({
   return (
     <button
       type="button"
-      className={BUTTON}
+      className={FIELD_OPTION}
       title={tag ? m.tilda_move_oneway_tooltip({ tag, old: `oneway=${value}` }) : undefined}
       onClick={onClick}
     >
-      {tag ? m.tilda_move_oneway({ tag }) : value}
+      <span className="truncate">{tag ? m.tilda_move_oneway({ tag }) : value}</span>
     </button>
   )
 }
