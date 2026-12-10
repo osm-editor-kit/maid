@@ -138,10 +138,16 @@ export const CHIP_BUTTON =
  * A button that picks a value: one of a few (a radio, `aria-checked`), or one of a set that can be on or off at the
  * same time (weekdays, `aria-pressed`). One look for every field and module of the inspector (docs/design/buttons.md):
  * as high as the text input (32 px, 44 px on a coarse pointer), and when chosen a blue tint with a blue ring, which
- * reads on light and dark and stays calm when most of a row is chosen (Mo–Fr).
+ * reads on light and dark and stays calm when most of a row is chosen (Mo–Fr). Several features that differ:
+ * `aria-pressed="mixed"`, a lighter blue ring.
  */
 export const OPTION =
-  'relative inline-flex h-8 touch:h-11 min-w-0 max-w-full items-center justify-center rounded-md bg-white px-2.5 text-sm text-zinc-950 select-none inset-ring-1 inset-ring-zinc-950/10 [-webkit-tap-highlight-color:transparent] enabled:hover:bg-zinc-50 enabled:active:bg-zinc-100 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:opacity-60 aria-checked:bg-blue-50 aria-checked:text-blue-950 aria-checked:inset-ring-2 aria-checked:inset-ring-blue-500 aria-pressed:bg-blue-50 aria-pressed:text-blue-950 aria-pressed:inset-ring-2 aria-pressed:inset-ring-blue-500 dark:bg-zinc-800 dark:text-white dark:inset-ring-white/10 dark:enabled:hover:bg-zinc-700 dark:enabled:active:bg-zinc-600 dark:aria-checked:bg-blue-500/25 dark:aria-checked:text-white dark:aria-checked:inset-ring-blue-400 dark:aria-pressed:bg-blue-500/25 dark:aria-pressed:text-white dark:aria-pressed:inset-ring-blue-400'
+  'relative inline-flex h-8 touch:h-11 min-w-0 max-w-full items-center justify-center rounded-md bg-white px-2.5 text-sm text-zinc-950 select-none inset-ring-1 inset-ring-zinc-950/10 [-webkit-tap-highlight-color:transparent] enabled:hover:bg-zinc-50 enabled:active:bg-zinc-100 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:opacity-60 aria-checked:bg-blue-50 aria-checked:text-blue-950 aria-checked:inset-ring-2 aria-checked:inset-ring-blue-500 aria-pressed:bg-blue-50 aria-pressed:text-blue-950 aria-pressed:inset-ring-2 aria-pressed:inset-ring-blue-500 dark:bg-zinc-800 dark:text-white dark:inset-ring-white/10 dark:enabled:hover:bg-zinc-700 dark:enabled:active:bg-zinc-600 dark:aria-checked:bg-blue-500/25 dark:aria-checked:text-white dark:aria-checked:inset-ring-blue-400 dark:aria-pressed:bg-blue-500/25 dark:aria-pressed:text-white dark:aria-pressed:inset-ring-blue-400 aria-[pressed=mixed]:inset-ring-2 aria-[pressed=mixed]:inset-ring-blue-300 dark:aria-[pressed=mixed]:inset-ring-blue-400/50'
+/**
+ * A choice shown as a picture (parking quick tags): a square option. The picture (`size-full object-contain`) fills
+ * it up to a 2 px edge, rounded 4 px to stay inside the corners. `!`: OPTION's padding comes later in the CSS.
+ */
+export const OPTION_ICON = `${OPTION} size-8 touch:size-11 shrink-0 p-0.5! *:rounded-sm`
 /** An option that is not tagged but understood (a default, a value only some of several features have): dashed */
 export const OPTION_UNSET =
   'outline-1 -outline-offset-1 outline-dashed outline-zinc-400 dark:outline-zinc-500'

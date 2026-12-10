@@ -16,6 +16,11 @@ and the speed limit field had two different looks for the same thing, picking a 
    - Not tagged but understood (the speed a zone implies): `FIELD_OPTION_DEFAULT`, dashed blue, not chosen.
      Several features with different values: `FIELD_OPTION_UNSET`, dashed grey.
    - Choosing the chosen option again clears the value (iD's radio does not; Maid's does, `radioPick`).
+   - Several features that differ (some have it, some not): `aria-pressed="mixed"`, a lighter blue ring.
+   - **A choice shown as a picture is a square option**: `FIELD_OPTION_ICON`, the option's look and states, square at
+     the option's height (32 px, 44 px on touch), in a grid of columns as wide instead of a wrapping row. The picture
+     fills it up to a 2 px edge (`size-full object-contain`): the parking pictures are tall, every pixel counts.
+     Decided by Tobias on 2026-12-10.
 2. **A button that does something in the field is an action, without a frame**: a "+" or an icon and a short text
    (`+ Time`, `Own rule`), the field's `BUTTON` constants. It must not look like an option, since it chooses nothing.
 3. **What acts on the whole field sits in its title line**: the icon buttons `FIELD_ROW_BUTTON` (raw text toggle,
@@ -44,30 +49,20 @@ and the speed limit field had two different looks for the same thing, picking a 
 | `module-tilda` ✎ of a card ("Change the category") | title line icon button, blue while open | 3 |
 | `module-tilda` "Apply" | the box's primary action | 4, 7 |
 | `module-maxspeed` `SignPhoto.tsx` photos of the sign (show, remove) | chips, `FIELD_CHIP_BUTTON` inside | 5 |
+| `module-parking` `QuickTags.tsx` (position, orientation, … per side) | picture options, `aria-pressed`, `mixed` | 1, 7 |
 
 ![TILDA section, light](buttons/tilda-light.png) ![TILDA section, dark](buttons/tilda-dark.png)
 ![Photos of the sign as chips](buttons/sign-photo-light.png)
+![Parking quick tags, light](buttons/quicktags-light.png) ![Parking quick tags, dark](buttons/quicktags-dark.png)
 
 "✓ Checked" was green before 2026-12-10; it is blue now like every chosen option. The row's state mark (✓ in green)
 still says that the row is done.
 
-Not yet following the rules, and so the next ones to change:
-
-- `module-parking` `QuickTags.tsx`: icon tiles with `aria-pressed`, 36 px square, and a `mixed` state (a lighter
-  ring) for several roads that differ. A picture choice: rule 1 in look and states, but not in size and shape. Asked
-  Tobias on 2026-12-10 whether to add a picture option to rule 1 (below); unchanged until he decides.
-
-Proposed addition to rule 1 (not decided):
-
-> **A choice shown as a picture is a square option**: `FIELD_OPTION_ICON`, the option's look and states, square at
-> the option's height (`size-8 touch:size-11`, the picture 24 px), in a grid instead of a wrapping row. Several
-> features that differ: `aria-pressed="mixed"`, a lighter blue ring, for every option.
-
-The tiles would go from 36 to 32 px on a mouse (the picture from 28 to 24 px) and to 44 px on touch.
+All places follow the rules as of 2026-12-10.
 
 ## For agents
 
 Before adding a button to a field or a section, pick the rule above and import the constant from maid-ui
-(`FIELD_OPTION`, `FIELD_OPTION_GROUP`, `FIELD_OPTION_DEFAULT`, `FIELD_OPTION_UNSET`, `FIELD_ROW_BUTTON`, `FIELD_CHIP`,
+(`FIELD_OPTION`, `FIELD_OPTION_GROUP`, `FIELD_OPTION_DEFAULT`, `FIELD_OPTION_UNSET`, `FIELD_OPTION_ICON`, `FIELD_ROW_BUTTON`, `FIELD_CHIP`,
 `FIELD_CHIP_BUTTON`).
 Do not write a new class string for an option. If none fits, ask, and add the new case here.

@@ -2,6 +2,7 @@ import type { Editor } from '@osm-editor-kit/maid-core'
 import { device } from '@osm-editor-kit/maid-i18n'
 import { actionChangeTags } from '@osm-editor-kit/maid-model'
 import {
+  FIELD_OPTION_ICON,
   notify,
   Tooltip,
   type FieldFocus,
@@ -62,9 +63,10 @@ for (const tag of QUICK_TAGS) {
   CELLS.set(key, [...(CELLS.get(key) ?? []), tag])
 }
 
-const GRID = 'grid grid-cols-[minmax(0,1fr)_repeat(3,2.25rem)] items-center gap-x-1 gap-y-1'
-const CELL =
-  'relative grid size-9 shrink-0 place-items-center rounded-md bg-white p-0.5 inset-ring-1 inset-ring-zinc-950/10 hover:bg-zinc-50 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-default disabled:opacity-40 aria-pressed:bg-blue-50 aria-pressed:inset-ring-2 aria-pressed:inset-ring-blue-500 aria-[pressed=mixed]:inset-ring-2 aria-[pressed=mixed]:inset-ring-blue-300 dark:bg-zinc-800 dark:inset-ring-white/10 dark:hover:bg-zinc-700 dark:aria-pressed:bg-blue-500/20 dark:aria-pressed:inset-ring-blue-400'
+/** Three columns as wide as a picture option: 32 px, 44 px on touch */
+const GRID =
+  'grid grid-cols-[minmax(0,1fr)_repeat(3,2rem)] touch:grid-cols-[minmax(0,1fr)_repeat(3,2.75rem)] items-center gap-x-1 gap-y-1'
+const CELL = `${FIELD_OPTION_ICON} disabled:cursor-default`
 
 function iconUrl(name: string | undefined) {
   return name !== undefined && name in PARKING_ICONS
@@ -274,7 +276,7 @@ export function QuickTags({ roads, editor, onFieldFocus }: QuickTagsProps) {
               height={28}
               draggable={false}
               className={
-                shown ? 'size-7 object-contain' : 'size-7 object-contain opacity-40 grayscale'
+                shown ? 'size-full object-contain' : 'size-full object-contain opacity-40 grayscale'
               }
             />
           ) : null}
