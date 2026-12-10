@@ -172,9 +172,10 @@ function sideImage(kind: SideKind) {
   const el = canvas(width, height)
   const ctx = el.getContext('2d')!
   const s = RATIO * SIDE_UNIT
-  // the line runs through the middle of the canvas. MapLibre lays an icon on a line with its top on the right-hand
-  // side, so the marker is mirrored (units to the right are up)
-  ctx.setTransform(s, 0, 0, -s, (RATIO * width) / 2, (RATIO * height) / 2)
+  // the line runs through the middle of the canvas. MapLibre lays an icon on a line with its x along the way, so the
+  // image's bottom is the right-hand side: units to the right are down (checked with a line running east: the
+  // triangles of a cliff sit south of it, as in iD)
+  ctx.setTransform(s, 0, 0, s, (RATIO * width) / 2, (RATIO * height) / 2)
   ctx.fillStyle = kind.color
   ctx.strokeStyle = kind.stroke ?? 'transparent'
   ctx.lineWidth = 0.1
