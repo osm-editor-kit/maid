@@ -39,7 +39,7 @@ Repo skills live in `.agents/skills/` (linked from `.claude/skills`). `maid-task
 
 ## Stack
 
-Skill `tech-stack`; the map with skill `react-map-gl`. Imperative MapLibre calls needed for performance (for example `GeoJSONSource.updateData`) stay inside the renderer package behind a small API, with a comment saying why.
+Skill `tech-stack`; the map with skill `react-map-gl`. Rules for the look of the sidebar are in `docs/design/` (buttons, disclosures): read them before adding a button or a section that folds open. Imperative MapLibre calls needed for performance (for example `GeoJSONSource.updateData`) stay inside the renderer package behind a small API, with a comment saying why.
 
 ## Workflow
 

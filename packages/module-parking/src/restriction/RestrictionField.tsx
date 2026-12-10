@@ -1,5 +1,5 @@
 import type { FieldComponent, FieldProps } from '@osm-editor-kit/maid-ui'
-import { INPUT_CLASS, PLAIN_INPUT, writeEdits } from '@osm-editor-kit/maid-ui'
+import { FIELD_OPTION, INPUT_CLASS, PLAIN_INPUT, writeEdits } from '@osm-editor-kit/maid-ui'
 import { useState } from 'react'
 import { applyEdits, readSide, sideKey, writeSide, type RealSide, type TagEdit } from '../sides.ts'
 import {
@@ -186,10 +186,11 @@ function SidesRestriction(props: FieldProps & { suffix: string }) {
 
 const LIMIT = 255
 const HINT = 'min-w-0 text-xs text-zinc-500 dark:text-zinc-400'
-const CHIP =
-  'h-6 min-w-8 rounded border border-zinc-950/10 px-1.5 text-xs text-zinc-700 hover:bg-zinc-950/5 aria-pressed:border-blue-600 aria-pressed:bg-blue-600 aria-pressed:text-white disabled:opacity-60 dark:border-white/10 dark:text-zinc-300 dark:hover:bg-white/10'
+/** The weekday buttons: the inspector's option look (maid-ui FIELD_OPTION, docs/design/buttons.md) */
+const CHIP = FIELD_OPTION
+/** An action without a frame (add a rule, remove): it does something, it does not pick a value (docs/design/buttons.md) */
 const BUTTON =
-  'h-6 shrink-0 rounded px-2 text-xs text-zinc-700 hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:opacity-50 dark:text-zinc-300 dark:hover:bg-white/10'
+  'h-8 touch:h-11 shrink-0 rounded-md px-2 text-sm text-zinc-700 hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:opacity-50 dark:text-zinc-300 dark:hover:bg-white/10'
 
 type EditorProps = {
   /** The plain key: the map shows its side while the editor has the focus (`data-focus-key`) */

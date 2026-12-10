@@ -131,6 +131,22 @@ export const CHIP_BOX = `${SURFACE} flex min-h-8 touch:min-h-11 flex-wrap items-
 /** One value in a box of chips */
 export const CHIP =
   'flex h-6 max-w-full min-w-0 items-center gap-1 rounded-md bg-zinc-950/5 pl-1 pr-0.5 text-sm text-zinc-950 dark:bg-white/10 dark:text-white'
+/**
+ * A button that picks a value: one of a few (a radio, `aria-checked`), or one of a set that can be on or off at the
+ * same time (weekdays, `aria-pressed`). One look for every field and module of the inspector (docs/design/buttons.md):
+ * as high as the text input (32 px, 44 px on a coarse pointer), and when chosen a blue tint with a blue ring, which
+ * reads on light and dark and stays calm when most of a row is chosen (Mo–Fr).
+ */
+export const OPTION =
+  'relative inline-flex h-8 touch:h-11 min-w-0 max-w-full items-center justify-center rounded-md bg-white px-2.5 text-sm text-zinc-950 select-none inset-ring-1 inset-ring-zinc-950/10 [-webkit-tap-highlight-color:transparent] enabled:hover:bg-zinc-50 enabled:active:bg-zinc-100 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:opacity-60 aria-checked:bg-blue-50 aria-checked:text-blue-950 aria-checked:inset-ring-2 aria-checked:inset-ring-blue-500 aria-pressed:bg-blue-50 aria-pressed:text-blue-950 aria-pressed:inset-ring-2 aria-pressed:inset-ring-blue-500 dark:bg-zinc-800 dark:text-white dark:inset-ring-white/10 dark:enabled:hover:bg-zinc-700 dark:enabled:active:bg-zinc-600 dark:aria-checked:bg-blue-500/25 dark:aria-checked:text-white dark:aria-checked:inset-ring-blue-400 dark:aria-pressed:bg-blue-500/25 dark:aria-pressed:text-white dark:aria-pressed:inset-ring-blue-400'
+/** An option that is not tagged but understood (a default, a value only some of several features have): dashed */
+export const OPTION_UNSET =
+  'outline-1 -outline-offset-1 outline-dashed outline-zinc-400 dark:outline-zinc-500'
+/** An option that stands for a default the field understands (the speed a zone implies), not chosen: dashed, blue */
+export const OPTION_DEFAULT =
+  'outline-1 -outline-offset-1 outline-dashed outline-blue-500 text-blue-700 dark:outline-blue-400 dark:text-blue-300'
+/** The row of options: they wrap, 4 px apart */
+export const OPTION_GROUP = 'flex min-w-0 flex-wrap items-center gap-1'
 export const INPUT = `${FRAME} px-2 placeholder:text-zinc-400 read-only:cursor-default dark:placeholder:text-zinc-500`
 export const TEXTAREA = `${SURFACE} px-2 py-1.5 leading-5 placeholder:text-zinc-400 read-only:cursor-default dark:placeholder:text-zinc-500`
 /** Over the length limit a text control has a red border and ring. useLengthLimit sets aria-invalid. */

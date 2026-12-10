@@ -35,7 +35,7 @@ export function TimeRangeField(props: {
   return (
     <div className="grid min-w-0 gap-1">
       <div className="flex min-w-0 items-center gap-1">
-        <div className="flex h-7 w-fit min-w-0 items-center gap-0.5 rounded-md border border-zinc-950/15 bg-white py-0.5 pr-0.5 pl-2 text-sm leading-none focus-within:border-blue-600 focus-within:ring-1 focus-within:ring-blue-600 dark:border-white/15 dark:bg-zinc-950">
+        <div className="flex h-8 w-fit min-w-0 items-center gap-0.5 rounded-md border border-zinc-950/15 bg-white py-0.5 pr-0.5 pl-2 text-sm leading-none focus-within:border-blue-600 focus-within:ring-1 focus-within:ring-blue-600 dark:border-white/15 dark:bg-zinc-950 touch:h-11">
           <TimeText
             key={`from ${from}`}
             value={from}

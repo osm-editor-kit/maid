@@ -4,6 +4,7 @@
  * value is one and the text where it is not. Choosing the pressed button again clears the value. Used for the speed
  * and the reason of the maxspeed field.
  */
+import { FIELD_OPTION, FIELD_OPTION_DEFAULT, FIELD_OPTION_GROUP } from '@osm-editor-kit/maid-ui'
 import { useState } from 'react'
 import { m } from './messages.ts'
 
@@ -16,12 +17,12 @@ export type Choice = {
   isDefault?: boolean
 }
 
-export const CHIP =
-  'h-6 min-w-8 rounded border border-zinc-950/10 px-1.5 text-xs text-zinc-700 hover:bg-zinc-950/5 aria-pressed:border-blue-600 aria-pressed:bg-blue-600 aria-pressed:text-white disabled:opacity-60 dark:border-white/10 dark:text-zinc-300 dark:hover:bg-white/10'
-const DEFAULT_CHIP =
-  'border-dashed border-blue-600 text-blue-700 dark:border-blue-400 dark:text-blue-300'
+/** The look of every option button of the field (maid-ui FIELD_OPTION, docs/design/buttons.md) */
+export const CHIP = FIELD_OPTION
+const DEFAULT_CHIP = `${FIELD_OPTION} ${FIELD_OPTION_DEFAULT}`
+/** As high as the buttons */
 const TEXT =
-  'h-6 min-w-0 rounded border border-zinc-950/15 bg-white px-1.5 text-xs text-zinc-950 placeholder:text-zinc-400 focus-visible:outline-2 focus-visible:outline-blue-500 dark:border-white/15 dark:bg-zinc-950 dark:text-white'
+  'h-8 touch:h-11 min-w-0 rounded-md border border-zinc-950/15 bg-white px-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus-visible:outline-2 focus-visible:outline-blue-500 dark:border-white/15 dark:bg-zinc-950 dark:text-white'
 
 export function ChoiceChips(props: {
   value: string
@@ -39,7 +40,7 @@ export function ChoiceChips(props: {
   // opened by "Other" while a button is pressed: the field starts empty, for the other value
   const textValue = known ? '' : value
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-1">
+    <div className={FIELD_OPTION_GROUP}>
       {choices.map((choice) => (
         <button
           key={choice.value}

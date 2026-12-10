@@ -88,15 +88,16 @@ export const MAXSPEED_FIELD_TYPE = 'maxspeed'
 
 const HINT = 'min-w-0 text-xs text-zinc-500 dark:text-zinc-400'
 const LABEL = 'text-xs font-medium text-zinc-700 dark:text-zinc-300'
+/** An action without a frame ("+ Uhrzeit"): it does something, it does not pick a value (docs/design/buttons.md) */
 const BUTTON =
-  'h-6 shrink-0 rounded px-2 text-xs text-zinc-700 hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:opacity-50 dark:text-zinc-300 dark:hover:bg-white/10'
-/** A square icon button as high as the time field (h-7), the icon in its middle */
+  'h-8 touch:h-11 shrink-0 rounded-md px-2 text-sm text-zinc-700 hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:opacity-50 dark:text-zinc-300 dark:hover:bg-white/10'
+/** A square icon button as high as the time field and the options (32 px), the icon in its middle */
 const ICON_BUTTON =
-  'flex size-7 shrink-0 items-center justify-center rounded text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100'
+  'flex size-8 touch:size-11 shrink-0 items-center justify-center rounded text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100'
 
-/** A text field as high as the time field (h-7) */
+/** A text field as high as the time field and the options (32 px) */
 const SMALL_INPUT =
-  'h-7 rounded-md border border-zinc-950/15 bg-white px-2 text-sm tabular-nums text-zinc-950 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 focus:outline-none read-only:opacity-70 dark:border-white/15 dark:bg-zinc-950 dark:text-white'
+  'h-8 touch:h-11 rounded-md border border-zinc-950/15 bg-white px-2 text-sm tabular-nums text-zinc-950 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 focus:outline-none read-only:opacity-70 dark:border-white/15 dark:bg-zinc-950 dark:text-white'
 
 /**
  * A part of the field as a sub row, the way a field's sub fields are shown (parking with its orientation, SidedField):
@@ -815,7 +816,7 @@ function Findings(props: { found: readonly Finding[]; onCleanup: (() => void) | 
         {props.onCleanup ? (
           <button
             type="button"
-            className="h-6 shrink-0 rounded bg-blue-600 px-2 text-xs text-white hover:bg-blue-700"
+            className="h-8 shrink-0 rounded-md bg-blue-600 px-2.5 text-sm font-medium text-white hover:bg-blue-700 touch:h-11"
             onClick={props.onCleanup}
           >
             {m.maxspeed_cleanup()}
@@ -882,7 +883,7 @@ function DraftText(props: {
   className: string
   invalid?: boolean
   autoFocus?: boolean
-  /** As high as the day buttons and the time field (h-7), for the rule cards */
+  /** As high as the day buttons and the time field (32 px), for the rule cards */
   small?: boolean
   onCommit: ((text: string) => void) | undefined
 }) {

@@ -1,7 +1,6 @@
 import { m } from '@osm-editor-kit/maid-i18n'
 import type { Field, Tags } from '@osm-editor-kit/maid-presets'
 import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
-import { TAP, toolButtonTone } from '../../Toolbar.tsx'
 import type { TagEdit } from '../logic.ts'
 import { ComboField } from './Combo.tsx'
 import { multipleValues } from './mixed-logic.ts'
@@ -16,7 +15,7 @@ import {
   type RadioChoice,
 } from './radio-logic.ts'
 import type { FieldProps } from './shared.ts'
-import { HINT, LABEL } from './shared.ts'
+import { HINT, LABEL, OPTION, OPTION_GROUP, OPTION_UNSET } from './shared.ts'
 
 /**
  * Where the focus goes after an arrow key. A write remounts the row's control (Row keys it by its
@@ -44,12 +43,6 @@ const ARROW_STEPS = new Map([
   ['ArrowLeft', -1],
   ['ArrowUp', -1],
 ])
-
-const BUTTON = `relative inline-flex h-8 touch:h-11 min-w-0 max-w-full items-center rounded-md ${TAP} px-3 text-sm inset-ring-1 inset-ring-zinc-950/10 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:opacity-60 dark:inset-ring-white/10`
-
-/** A value that only some of several features have: a dashed outline, not chosen. */
-const SOME =
-  'outline outline-1 -outline-offset-1 outline-dashed outline-zinc-400 dark:outline-zinc-500'
 
 /** Focuses the button of `value` in the group, if there is one. */
 function focusButton(group: HTMLElement | null, value: string) {
@@ -101,12 +94,7 @@ function RadioGroup(props: {
   }
 
   return (
-    <div
-      ref={group}
-      role="radiogroup"
-      aria-label={field.label}
-      className="flex min-w-0 flex-wrap items-center gap-1"
-    >
+    <div ref={group} role="radiogroup" aria-label={field.label} className={OPTION_GROUP}>
       {choices.map((choice, index) => {
         const checked = choice.value === chosen
         return (
@@ -121,7 +109,7 @@ function RadioGroup(props: {
             title={choice.some ? m.ui_multi_some() : choice.raw ? choice.value : undefined}
             onClick={() => onClick?.(choice.value)}
             onKeyDown={(event) => move(event, index)}
-            className={`${BUTTON} ${toolButtonTone(checked ? 'selected' : 'idle')} ${choice.some ? SOME : ''}`}
+            className={`${OPTION} ${choice.some ? OPTION_UNSET : ''}`}
           >
             <span className={choice.raw ? 'truncate italic' : 'truncate'}>
               {choice.raw ? `"${choice.label}"` : choice.label}
