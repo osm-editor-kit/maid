@@ -2,15 +2,13 @@ import { useEffect } from 'react'
 import { Layer, useMap } from 'react-map-gl/maplibre'
 import { SELECTION_OUTLINE_LAYER_IDS, selectionOutlineLayers } from './layers'
 
-const LAYERS = selectionOutlineLayers()
-
 /**
  * The outline of the selected lines, on top of every other layer (layers.ts selectionOutlineLayers). Render it after
  * the module layers. Imperative on purpose: a module draws its layers when its code has loaded, and a layer added
  * later lands on top of the stack. react-map-gl has no way to keep a layer last, so the outline is moved back to the
  * top whenever the style changes and it is not there.
  */
-export function SelectionOutline() {
+export function SelectionOutline({ icons }: { icons: boolean }) {
   const { current } = useMap()
   useEffect(() => {
     const map = current?.getMap()
@@ -29,7 +27,7 @@ export function SelectionOutline() {
   }, [current])
   return (
     <>
-      {LAYERS.map((layer) => (
+      {selectionOutlineLayers({ icons }).map((layer) => (
         <Layer key={layer.id} {...layer} />
       ))}
     </>

@@ -3,7 +3,13 @@
 // Registered on `map.content` (module.ts). It only draws what the store holds; the mode (mode.ts) changes the store, and
 // the data when the resize is kept.
 import { device } from '@osm-editor-kit/maid-i18n'
-import type { MapContentProps } from '@osm-editor-kit/maid-renderer'
+import {
+  HELPER_CASING_PAD,
+  HELPER_COLOUR,
+  HELPER_FILL_OPACITY,
+  HIGHLIGHT_EDGE,
+  type MapContentProps,
+} from '@osm-editor-kit/maid-renderer'
 import { formatModifiers, isApplePlatform } from '@osm-editor-kit/maid-ui'
 import type { FeatureCollection } from 'geojson'
 import { Layer, type LayerProps, Source } from 'react-map-gl/maplibre'
@@ -29,12 +35,10 @@ import {
   RESIZE_SOURCE,
 } from './shapes.ts'
 
-const COLOUR = '#2563eb'
-
 /**
- * The features as they would be lightly filled and blue, as Cut's and Divide's pieces, under the box; the box dashed and
- * blue, as the shapes' previews; the handles white with a blue ring, corners a little larger than
- * the edge handles; the size in the rectangle's label style. The hit layer is invisible, wider than the handles, and
+ * The features as they would be lightly filled and outlined in white on a navy casing, as Cut's and Divide's pieces,
+ * under the box; the box in the guides' dashes, as the shapes' previews; the handles white with a navy ring, corners a
+ * little larger than the edge handles (docs/design/map-highlights.md); the size in the rectangle's label style. The hit layer is invisible, wider than the handles, and
  * last. Children of the source, so they take its id.
  */
 const LAYERS = [
@@ -42,26 +46,44 @@ const LAYERS = [
     id: 'resize-preview-fill',
     type: 'fill',
     filter: ['==', ['get', 'kind'], 'preview-fill'],
-    paint: { 'fill-color': '#93c5fd', 'fill-opacity': 0.3 },
+    paint: { 'fill-color': HELPER_COLOUR, 'fill-opacity': HELPER_FILL_OPACITY },
+  } satisfies LayerProps,
+  {
+    id: 'resize-preview-line-casing',
+    type: 'line',
+    filter: ['==', ['get', 'kind'], 'preview-line'],
+    layout: { 'line-join': 'miter', 'line-cap': 'round' },
+    paint: { 'line-color': HIGHLIGHT_EDGE, 'line-width': 2 + 2 * HELPER_CASING_PAD },
   } satisfies LayerProps,
   {
     id: 'resize-preview-line',
     type: 'line',
     filter: ['==', ['get', 'kind'], 'preview-line'],
-    layout: { 'line-join': 'round', 'line-cap': 'round' },
-    paint: { 'line-color': COLOUR, 'line-width': 2 },
+    layout: { 'line-join': 'miter', 'line-cap': 'round' },
+    paint: { 'line-color': HELPER_COLOUR, 'line-width': 2 },
   } satisfies LayerProps,
   {
     id: 'resize-preview-point',
     type: 'circle',
     filter: ['==', ['get', 'kind'], 'preview-point'],
-    paint: { 'circle-radius': 4, 'circle-color': COLOUR },
+    paint: {
+      'circle-radius': 4,
+      'circle-color': HELPER_COLOUR,
+      'circle-stroke-color': HIGHLIGHT_EDGE,
+      'circle-stroke-width': 1.5,
+    },
+  } satisfies LayerProps,
+  {
+    id: 'resize-outline-casing',
+    type: 'line',
+    filter: ['==', ['get', 'kind'], 'outline'],
+    paint: { 'line-color': HIGHLIGHT_EDGE, 'line-width': 1.5 + 2 * HELPER_CASING_PAD },
   } satisfies LayerProps,
   {
     id: 'resize-outline',
     type: 'line',
     filter: ['==', ['get', 'kind'], 'outline'],
-    paint: { 'line-color': COLOUR, 'line-width': 1.5, 'line-dasharray': [3, 2] },
+    paint: { 'line-color': HELPER_COLOUR, 'line-width': 1.5, 'line-dasharray': [4, 3] },
   } satisfies LayerProps,
   {
     id: 'resize-size',
@@ -74,7 +96,7 @@ const LAYERS = [
       'text-allow-overlap': true,
       'text-ignore-placement': true,
     },
-    paint: { 'text-color': '#ffffff', 'text-halo-color': COLOUR, 'text-halo-width': 2 },
+    paint: { 'text-color': HELPER_COLOUR, 'text-halo-color': HIGHLIGHT_EDGE, 'text-halo-width': 2 },
   } satisfies LayerProps,
   {
     // squares at the corners and grips on the edges, as Extrude's: round dots are nodes (shared/handle-images.ts)

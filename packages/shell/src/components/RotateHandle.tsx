@@ -1,5 +1,11 @@
 import { device, m } from '@osm-editor-kit/maid-i18n'
-import type { MaidEngine, RotationInfo } from '@osm-editor-kit/maid-renderer'
+import {
+  HELPER_CASING_PAD,
+  HELPER_COLOUR,
+  HIGHLIGHT_EDGE,
+  type MaidEngine,
+  type RotationInfo,
+} from '@osm-editor-kit/maid-renderer'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'
 import { useEngine, useShell } from '../shell-context'
@@ -11,10 +17,13 @@ const MAX_SHARE = 0.42
 
 type Point = { x: number; y: number }
 
+/** The line to the pivot, in px; its casing is wider by twice HELPER_CASING_PAD (docs/design/map-highlights.md) */
+const LINE_WIDTH = 2
+
 /**
  * Rotating on a touch screen. With a mouse R turns the selection with the pointer (transform.ts); a finger that moves
  * on the map pans it, and nothing showed what to touch. Here, while the mode is `rotate`:
- * - a round handle on a circle around the pivot, with a blue line to the pivot: dragging it around turns the
+ * - a round handle on a circle around the pivot, with a white line on a navy casing to the pivot: dragging it around turns the
  *   selection by the handle's angle, wherever on the handle the finger started
  * - two fingers that turn turn the selection too, as in Go Map!!; the map keeps its bearing (MapView turns the map's
  *   touch rotation off in this mode), and a pinch still zooms
@@ -198,11 +207,26 @@ function RotateGesture({
           y1={pivot.y}
           x2={hx}
           y2={hy}
-          stroke="#2563eb"
-          strokeWidth={2}
+          stroke={HIGHLIGHT_EDGE}
+          strokeWidth={LINE_WIDTH + 2 * HELPER_CASING_PAD}
+        />
+        <line
+          x1={pivot.x}
+          y1={pivot.y}
+          x2={hx}
+          y2={hy}
+          stroke={HELPER_COLOUR}
+          strokeWidth={LINE_WIDTH}
           strokeDasharray="6 4"
         />
-        <circle cx={pivot.x} cy={pivot.y} r={5} fill="#2563eb" stroke="#ffffff" strokeWidth={2} />
+        <circle
+          cx={pivot.x}
+          cy={pivot.y}
+          r={5}
+          fill={HELPER_COLOUR}
+          stroke={HIGHLIGHT_EDGE}
+          strokeWidth={2}
+        />
       </svg>
       <div
         ref={handleRef}

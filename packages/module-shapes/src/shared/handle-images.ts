@@ -5,6 +5,7 @@
  * when a new style asks for one (`styleimagemissing`); a symbol layer turns the grip along its side (`icon-rotate`).
  * The `addImage` call is imperative MapLibre, as the bike infrastructure's signs: react-map-gl has no image component.
  */
+import { HELPER_COLOUR, HIGHLIGHT_EDGE } from '@osm-editor-kit/maid-renderer'
 import { useEffect } from 'react'
 import { useMap } from 'react-map-gl/maplibre'
 import type { Pt } from './vector.ts'
@@ -13,21 +14,20 @@ import type { Pt } from './vector.ts'
 export const GRIP_IMAGE = 'maid-shapes-grip'
 export const CORNER_IMAGE = 'maid-shapes-corner'
 
-const COLOUR = '#2563eb'
 /** Device pixels per CSS pixel the images are drawn at: sharp on a phone */
 const RATIO = 2
 
-/** The grip: 24 by 12 CSS pixels, white with a blue rim, three blue lines across the middle */
+/** The grip: 24 by 12 CSS pixels, white with a navy rim, three navy lines across the middle */
 function drawGrip(context: CanvasRenderingContext2D) {
   const w = 24
   const h = 12
   context.scale(RATIO, RATIO)
   context.beginPath()
   context.roundRect(1, 1, w - 2, h - 2, (h - 2) / 2)
-  context.fillStyle = '#ffffff'
+  context.fillStyle = HELPER_COLOUR
   context.fill()
   context.lineWidth = 2
-  context.strokeStyle = COLOUR
+  context.strokeStyle = HIGHLIGHT_EDGE
   context.stroke()
   context.lineWidth = 1.5
   context.lineCap = 'round'
@@ -40,14 +40,14 @@ function drawGrip(context: CanvasRenderingContext2D) {
   return { width: w, height: h }
 }
 
-/** The corner: a 12 by 12 CSS pixel square, white with a blue rim, as in a graphics program */
+/** The corner: a 12 by 12 CSS pixel square, white with a navy rim, as in a graphics program */
 function drawCorner(context: CanvasRenderingContext2D) {
   const s = 12
   context.scale(RATIO, RATIO)
-  context.fillStyle = '#ffffff'
+  context.fillStyle = HELPER_COLOUR
   context.fillRect(1, 1, s - 2, s - 2)
   context.lineWidth = 2
-  context.strokeStyle = COLOUR
+  context.strokeStyle = HIGHLIGHT_EDGE
   context.strokeRect(1, 1, s - 2, s - 2)
   return { width: s, height: s }
 }

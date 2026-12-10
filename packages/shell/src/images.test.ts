@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
 import {
   ADDRESS_PLAQUE,
   buildLayers,
-  PIN_SHADOW,
+  PIN_OUTLINE,
   PLAQUE_SHADOW,
   iconImagesRequestedAt,
   type LayerOptions,
@@ -30,8 +30,8 @@ describe('parseMarkerImage', () => {
     expect(parseMarkerImage(ADDRESS_PLAQUE)).toEqual({ kind: 'plaque' })
   })
 
-  it('reads the shadows of a hovered or selected pin and plaque, which are not pins', () => {
-    expect(parseMarkerImage(PIN_SHADOW)).toEqual({ kind: 'shadow', of: 'pin' })
+  it('reads the outline of a hovered or selected pin and the plaque shadow, which are not pins', () => {
+    expect(parseMarkerImage(PIN_OUTLINE)).toEqual({ kind: 'outline', of: 'pin' })
     expect(parseMarkerImage(PLAQUE_SHADOW)).toEqual({ kind: 'shadow', of: 'plaque' })
   })
 

@@ -1,7 +1,13 @@
 // The cut on the map: the line with its points and midpoints, the pieces it would make (a GeoJSON source), and the panel at
 // the top centre, which is DOM inside the map as Divide's panel is. Registered on `map.content` (module.ts). It only draws
 // what the store holds; the mode (mode.ts) changes the store and the data.
-import type { MapContentProps } from '@osm-editor-kit/maid-renderer'
+import {
+  HELPER_CASING_PAD,
+  HELPER_COLOUR,
+  HELPER_FILL_OPACITY,
+  HIGHLIGHT_EDGE,
+  type MapContentProps,
+} from '@osm-editor-kit/maid-renderer'
 import { Layer, type LayerProps, Source } from 'react-map-gl/maplibre'
 import { m } from '../messages.ts'
 import { keepFromMap } from '../shared/keep-from-map.ts'
@@ -21,24 +27,37 @@ import { applyCut } from './mode.ts'
 import { hintText, refusalText } from './texts.ts'
 
 /**
- * The line's colours: the line solid and orange; the points white with a blue ring, as the map's active vertices; the
- * midpoints smaller and semi-transparent, so they read as the places a point can be added; the pieces blue, dashed and
- * lightly filled (as Divide's preview).
+ * The line's colours: the line solid and orange; the points white with a navy ring, as the map's active vertices; the
+ * midpoints smaller and semi-transparent, so they read as the places a point can be added; the pieces white, dashed on
+ * a navy casing and lightly filled (as Divide's preview), the helper style of docs/design/map-highlights.md.
  */
+const PIECE_WIDTH = 3
 const LAYERS = [
   {
     id: 'cut-piece-fill',
     type: 'fill',
     source: CUT_SOURCE,
     filter: ['==', ['get', 'kind'], 'piece'],
-    paint: { 'fill-color': '#93c5fd', 'fill-opacity': 0.3 },
+    paint: { 'fill-color': HELPER_COLOUR, 'fill-opacity': HELPER_FILL_OPACITY },
+  } satisfies LayerProps,
+  {
+    id: 'cut-piece-line-casing',
+    type: 'line',
+    source: CUT_SOURCE,
+    filter: ['==', ['get', 'kind'], 'piece'],
+    paint: { 'line-color': HIGHLIGHT_EDGE, 'line-width': PIECE_WIDTH + 2 * HELPER_CASING_PAD },
   } satisfies LayerProps,
   {
     id: 'cut-piece-line',
     type: 'line',
     source: CUT_SOURCE,
     filter: ['==', ['get', 'kind'], 'piece'],
-    paint: { 'line-color': '#2563eb', 'line-width': 2, 'line-dasharray': [2, 2] },
+    // MapLibre dashes are in line widths: 8 and 5 px on a 3 px line
+    paint: {
+      'line-color': HELPER_COLOUR,
+      'line-width': PIECE_WIDTH,
+      'line-dasharray': [8 / PIECE_WIDTH, 5 / PIECE_WIDTH],
+    },
   } satisfies LayerProps,
   {
     id: 'cut-line',
@@ -55,9 +74,9 @@ const LAYERS = [
     filter: ['==', ['get', 'kind'], 'midpoint'],
     paint: {
       'circle-radius': MIDPOINT_RADIUS,
-      'circle-color': '#ffffff',
+      'circle-color': HELPER_COLOUR,
       'circle-opacity': 0.6,
-      'circle-stroke-color': '#2563eb',
+      'circle-stroke-color': HIGHLIGHT_EDGE,
       'circle-stroke-opacity': 0.6,
       'circle-stroke-width': 1.5,
     },
@@ -69,8 +88,8 @@ const LAYERS = [
     filter: ['==', ['get', 'kind'], 'point'],
     paint: {
       'circle-radius': POINT_RADIUS,
-      'circle-color': '#ffffff',
-      'circle-stroke-color': '#2563eb',
+      'circle-color': HELPER_COLOUR,
+      'circle-stroke-color': HIGHLIGHT_EDGE,
       'circle-stroke-width': 2.5,
     },
   } satisfies LayerProps,

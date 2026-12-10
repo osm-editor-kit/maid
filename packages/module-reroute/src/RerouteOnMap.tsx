@@ -3,11 +3,18 @@ import { OsmRelation, type Graph } from '@osm-editor-kit/maid-model'
 // pointer while a reroute is under way, so nothing else on the map can be clicked or dragged meanwhile. Registered on
 // `map.content`; it is the only part that needs the engine, which the app passes in.
 //
-// As in a route planner (Tobias, 2026-11-13): the route is a blue line with support points where it turns. A press on
+// As in a route planner (Tobias, 2026-11-13): the route is a white line on a navy casing with support points where it turns. A press on
 // the line, or on a support point, drags the route away from there; only the stretch between the two support points
 // around it is routed again. The drop writes it as one undo step, and what left and joined the route stays marked.
 // Backspace takes out the last via point of an edit, Escape ends the mode.
-import type { MaidEngine, MapContentProps, ModuleMode } from '@osm-editor-kit/maid-renderer'
+import {
+  HELPER_CASING_PAD,
+  HELPER_COLOUR,
+  HIGHLIGHT_EDGE,
+  type MaidEngine,
+  type MapContentProps,
+  type ModuleMode,
+} from '@osm-editor-kit/maid-renderer'
 import { setRelationMemberMarks } from '@osm-editor-kit/maid-ui'
 import {
   useCallback,
@@ -49,6 +56,8 @@ const ANCHOR_LAYER = 'reroute-route-anchor'
 const LINE_LAYERS = ['reroute-new', 'reroute-same']
 const EMPTY: readonly string[] = []
 const noSubscribe = () => () => {}
+/** The chosen route's line width in px; its casing is wider by twice HELPER_CASING_PAD (docs/design/map-highlights.md) */
+const ROUTE_WIDTH = 6
 
 /** The layers as react-map-gl takes them; the filter and the colour expressions are JSON arrays of the style spec */
 function asLayer(spec: object): LayerProps {
@@ -58,7 +67,9 @@ function asLayer(spec: object): LayerProps {
 /**
  * The colours of the map's edits display (renderer layers.ts EDIT_COLOUR) where the route changes: the stretch as it is
  * orange and dashed (what the new path does not cover leaves the route), the new path on ways that join the route green
- * with a blue core, on ways that stay blue. Split points white, points to check amber.
+ * with a white core, on ways that stay white; both on a navy casing, the helper style of docs/design/map-highlights.md.
+ * Split points white, points to check amber. The new path keeps the route's width, not the dashed proposed line's: a
+ * press on it adds a via point, and the engine hit-tests at the pointer's one pixel.
  */
 const LAYERS: LayerProps[] = [
   asLayer({
@@ -75,18 +86,33 @@ const LAYERS: LayerProps[] = [
     paint: { 'line-color': '#85ff67', 'line-width': 12, 'line-opacity': 0.85 },
   }),
   asLayer({
+    id: 'reroute-same-casing',
+    type: 'line',
+    filter: ['==', ['get', 'kind'], 'same'],
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': HIGHLIGHT_EDGE, 'line-width': ROUTE_WIDTH + 2 * HELPER_CASING_PAD },
+  }),
+  // not `reroute-new-casing`: that id is the green glow above
+  asLayer({
+    id: 'reroute-new-navy-casing',
+    type: 'line',
+    filter: ['==', ['get', 'kind'], 'new'],
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': HIGHLIGHT_EDGE, 'line-width': ROUTE_WIDTH + 2 * HELPER_CASING_PAD },
+  }),
+  asLayer({
     id: 'reroute-same',
     type: 'line',
     filter: ['==', ['get', 'kind'], 'same'],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': '#2563eb', 'line-width': 6 },
+    paint: { 'line-color': HELPER_COLOUR, 'line-width': ROUTE_WIDTH },
   }),
   asLayer({
     id: 'reroute-new',
     type: 'line',
     filter: ['==', ['get', 'kind'], 'new'],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': '#2563eb', 'line-width': 6 },
+    paint: { 'line-color': HELPER_COLOUR, 'line-width': ROUTE_WIDTH },
   }),
   asLayer({
     id: 'reroute-split',
@@ -94,8 +120,8 @@ const LAYERS: LayerProps[] = [
     filter: ['==', ['get', 'kind'], 'split'],
     paint: {
       'circle-radius': 5,
-      'circle-color': '#ffffff',
-      'circle-stroke-color': '#1e293b',
+      'circle-color': HELPER_COLOUR,
+      'circle-stroke-color': HIGHLIGHT_EDGE,
       'circle-stroke-width': 2,
     },
   }),
@@ -116,15 +142,15 @@ const LAYERS: LayerProps[] = [
     filter: ['==', ['get', 'kind'], 'handle'],
     paint: {
       'circle-radius': ['case', ['in', 'via', ['get', 'handle']], 6, 8],
-      'circle-color': ['case', ['==', ['get', 'snapped'], true], '#2563eb', '#94a3b8'],
-      'circle-stroke-color': '#ffffff',
+      'circle-color': ['case', ['==', ['get', 'snapped'], true], HELPER_COLOUR, '#94a3b8'],
+      'circle-stroke-color': HIGHLIGHT_EDGE,
       'circle-stroke-width': 2,
     },
   }),
 ]
 
 /**
- * The route as the mode shows it: the whole line in blue, wide enough to be pressed, with its support points; under
+ * The route as the mode shows it: the whole line in white on a navy casing, wide enough to be pressed, with its support points; under
  * it, the last edit's change in the colours of the edits display (orange dashed: left the route; green: joined it).
  */
 const ROUTE_LAYERS: LayerProps[] = [
@@ -142,11 +168,18 @@ const ROUTE_LAYERS: LayerProps[] = [
     paint: { 'line-color': '#85ff67', 'line-width': 14, 'line-opacity': 0.85 },
   }),
   asLayer({
+    id: `${ROUTE_LINE_LAYER}-casing`,
+    type: 'line',
+    filter: ['==', ['get', 'kind'], 'route'],
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': HIGHLIGHT_EDGE, 'line-width': ROUTE_WIDTH + 2 * HELPER_CASING_PAD },
+  }),
+  asLayer({
     id: ROUTE_LINE_LAYER,
     type: 'line',
     filter: ['==', ['get', 'kind'], 'route'],
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': '#2563eb', 'line-width': 6, 'line-opacity': 0.9 },
+    paint: { 'line-color': HELPER_COLOUR, 'line-width': ROUTE_WIDTH, 'line-opacity': 0.9 },
   }),
   asLayer({
     id: ANCHOR_LAYER,
@@ -154,8 +187,8 @@ const ROUTE_LAYERS: LayerProps[] = [
     filter: ['==', ['get', 'kind'], 'anchor'],
     paint: {
       'circle-radius': ['case', ['==', ['get', 'end'], true], 5, 6],
-      'circle-color': ['case', ['==', ['get', 'end'], true], '#1e3a8a', '#ffffff'],
-      'circle-stroke-color': '#2563eb',
+      'circle-color': ['case', ['==', ['get', 'end'], true], HIGHLIGHT_EDGE, HELPER_COLOUR],
+      'circle-stroke-color': ['case', ['==', ['get', 'end'], true], HELPER_COLOUR, HIGHLIGHT_EDGE],
       'circle-stroke-width': 2.5,
     },
   }),

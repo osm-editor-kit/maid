@@ -1131,6 +1131,72 @@ export function wayOutline(
   }
 }
 
+/** Properties of a selected area's band in the highlight source (layers.ts selectionOutlineLayers) */
+export type AreaOutlineProps = { state: 'outline-area' }
+
+/**
+ * The rings of a selected area (a closed way drawn as an area, or a multipolygon) as lines for the band around it. Each
+ * ring runs as the area's own rings do (orient: outer rings counter-clockwise, inner ones clockwise), so a positive
+ * `line-offset` puts the band outside the area, and inside a hole (measured in the browser: as a line, unlike the
+ * area's polygon, the ring is not rewound by MapLibre). Empty for a line, and for a multipolygon whose rings
+ * do not close.
+ */
+export function areaOutline(data: OsmData, id: string): Feature<LineString, AreaOutlineProps>[] {
+  let polygons: Position[][][] | undefined
+  if (id.charAt(0) === 'w') {
+    const way = data.way(id)
+    if (!way) return []
+    const coords = wayCoords(data, way)
+    const closed = way.nodes.length > 1 && way.nodes[0] === way.nodes[way.nodes.length - 1]
+    if (!isArea(way.tags, closed) || coords.length < 4) return []
+    polygons = [[coords]]
+  } else if (id.charAt(0) === 'r') {
+    const relation = data.relation(id)
+    if (!relation || relation.tags.type !== 'multipolygon') return []
+    polygons = multipolygon(data, relation)
+  }
+  return (polygons ?? []).flatMap((rings) =>
+    rings.map((ring, i) => ({
+      type: 'Feature' as const,
+      properties: { state: 'outline-area' as const },
+      geometry: { type: 'LineString' as const, coordinates: fromMidEdge(orient(ring, i === 0)) },
+    })),
+  )
+}
+
+/**
+ * A closed ring that starts and ends in the middle of its first edge. A line's ends are not joined: had it started at a
+ * corner, the band's mitred corner would have a notch there. In the middle of an edge the two flat ends meet straight.
+ */
+function fromMidEdge(ring: Position[]): Position[] {
+  const [a, b] = [ring[0]!, ring[1]!]
+  const mid: Position = [(a[0]! + b[0]!) / 2, (a[1]! + b[1]!) / 2]
+  return [mid, ...ring.slice(1), mid]
+}
+
+/** Properties of a selected node's ring in the highlight source */
+export type NodeOutlineProps = { state: 'outline-node'; kind: 'vertex' | 'point' }
+
+/**
+ * The ring of a selected node: a vertex (a node of a way) or a point. None for an address, which has its plaque's
+ * shadow, and for a node that is not loaded.
+ */
+export function nodeOutline(
+  data: OsmData,
+  id: string,
+): Feature<Point, NodeOutlineProps> | undefined {
+  const node = data.node(id)
+  const at = coordinateOf(node)
+  if (!node || !at) return undefined
+  const vertex = (data.nodeWays.get(id)?.length ?? 0) > 0
+  if (!vertex && isAddressTags(node.tags)) return undefined
+  return {
+    type: 'Feature',
+    properties: { state: 'outline-node', kind: vertex ? 'vertex' : 'point' },
+    geometry: { type: 'Point', coordinates: at },
+  }
+}
+
 /** All nodes of a way as vertex features, for showing a selected way's shape points */
 export function wayVertices(data: OsmData, wayId: string) {
   const way = data.way(wayId)

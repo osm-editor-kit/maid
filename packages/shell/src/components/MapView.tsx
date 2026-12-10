@@ -844,7 +844,7 @@ export function MapView() {
         sourceOptions={{ tolerance: config.tolerance, maxzoom: config.sourceMaxZoom }}
       />
       <ModuleLayers editor={editor} engine={engine} />
-      <SelectionOutline />
+      <SelectionOutline icons={options.icons} />
       {/* with a menu open its marker is the count: the pill is not shown twice */}
       {!menu && <StackPicker />}
       <LockedBubble />

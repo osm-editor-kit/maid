@@ -344,17 +344,37 @@ function lowZoomThreshold(lat: number) {
   return 18.5 - (a / 60) * 1.5 - 1
 }
 
-const HOVER = '#f6634f'
-/** iD's colour of the hover and selection shadows, for the shadow images the app draws (PIN_SHADOW, PLAQUE_SHADOW) */
+/**
+ * The colour of hover and selection: cyan, not iD's red, which is the red of iD's buildings and close to the reds of the
+ * lenses (docs/design/map-highlights.md, docs/research/selection-style.md). Cyan is the colour least used for lines on
+ * Maid's maps, and stays clear of the violet of relations and the white of helpers for every colour vision.
+ */
+export const SELECTION_COLOUR = '#00e5ff'
+const HOVER = SELECTION_COLOUR
+/** The dark edge on both sides of the selection's outline, and the casing of helpers: it reads on light ground */
+export const HIGHLIGHT_EDGE = '#0b1f33'
+const HOVER_EDGE = HIGHLIGHT_EDGE
+/**
+ * Helper lines and marks of commands and tools (previews, guides, measurement, field sides, shape tools, rotate,
+ * reroute): white on a casing of HIGHLIGHT_EDGE (docs/design/map-highlights.md). Not blue: the bike, parking and zone
+ * lenses draw their categories in blue, and a blue helper was lost among them.
+ */
+export const HELPER_COLOUR = '#ffffff'
+/** The casing of a helper line, in px on each side of it */
+export const HELPER_CASING_PAD = 1.5
+/** The fill of a helper shape (a tool's rectangle, room or extrusion) */
+export const HELPER_FILL_OPACITY = 0.15
+/** The colour of the hover and selection marks the app draws as images (PIN_OUTLINE, PLAQUE_SHADOW) */
 export const SHADOW_COLOUR = HOVER
 /**
- * The shadow of a hovered or selected pin, as iD's: the pin's outline stroked 16 px wide (svg/points.js, `.shadow`), so
- * it rings the whole pin. The image is the pin grown by SHADOW_PAD on each side (packages/shell/src/images.ts).
+ * The outline of a hovered or selected pin: the selection's ring, following the pin's own shape at a small gap, tip
+ * included, so the place the pin stands on stays visible. The image is the pin grown by SHADOW_PAD on each side
+ * (packages/shell/src/images.ts makePinOutline).
  */
-export const PIN_SHADOW = 'shadow-pin'
+export const PIN_OUTLINE = 'outline-pin'
 /** The address plaque's shadow: a box the layer stretches around the plaque, as iD's shadow of the plaque */
 export const PLAQUE_SHADOW = 'shadow-plaque'
-/** How far a shadow reaches beyond its pin or plaque, in px: half of iD's 16 px stroke */
+/** How far the pin's outline and the plaque's shadow reach beyond the pin or plaque, in px */
 export const SHADOW_PAD = 8
 /** The opacity of a shadow on the active source, which has no feature state: its copies say whether they are selected */
 const SELECTED_SHADOW_OPACITY = 0.7
@@ -426,9 +446,10 @@ export function buildLayers(options: LayerOptions) {
     // the active source holds only the hovered and selected points: it has no edit or selection twin
     if (source === ACTIVE_SOURCE) {
       out.push(shown)
-      // Below the floor (and with selectionOnly) the selected pins and plaques are the twins on the selection source,
-      // so their shadows are drawn there too: from the point layer's selection source, where every copy is selected.
-      if (layer.id.startsWith('highlight-shadow-')) {
+      // Below the floor (and with selectionOnly) the selected plaques are the twins on the selection source, so their
+      // shadows are drawn there too: from the point layer's selection source, where every copy is selected. A selected
+      // pin has its ring on top instead (selectionOutlineLayers), so the pin's shadow has no twin.
+      if (layer.id === 'highlight-shadow-plaque') {
         const twin = selectionTwin(layer, SOURCES.points, floor, selectionOnly, twinsShown)
         out.push({
           ...twin,
@@ -743,30 +764,19 @@ function buildMainLayers(options: LayerOptions) {
   // --- Hover and selection halo, under the lines like iD's shadow paths ---
   // `related` (members of a relation, a row of the relation UI): a narrow violet halo, the colour of relation editing
   // (ui relation-tone.ts). It stays crisp over the wide, blurred focus glow of the open relation, so a hovered
-  // member still stands out there. Hover and selection keep iD's colour and win over it.
+  // member still stands out there. Hover and selection (HOVER) win over it.
+  // A hovered or selected feature has its outline on top instead (selectionOutlineLayers: a ring around a line, a node
+  // or a pin, a band outside an area), above the lens and module layers, which hide a halo under the feature. Hover and
+  // selection have one shape, at one place: a click only makes it stronger (Tobias, 2026-12-10). Related keeps the halo.
   const opacity: ExpressionSpecification = [
     'case',
-    ['boolean', ['feature-state', 'selected'], false], 0.7,
-    ['boolean', ['feature-state', 'hover'], false], 0.4,
-    ['boolean', ['feature-state', 'related'], false], 0.6,
-    0,
-  ] // prettier-ignore
-  // a selected line has its outline on top instead (selectionOutlineLayers): two reds for one selection were one too
-  // many (Tobias, 2026-12-10). Areas have no outline and keep the halo.
-  const lineOpacity: ExpressionSpecification = [
-    'case',
     ['boolean', ['feature-state', 'selected'], false], 0,
-    ['boolean', ['feature-state', 'hover'], false], 0.4,
+    ['boolean', ['feature-state', 'hover'], false], 0,
     ['boolean', ['feature-state', 'related'], false], 0.6,
     0,
   ] // prettier-ignore
-  const haloColour: ExpressionSpecification = [
-    'case',
-    ['boolean', ['feature-state', 'selected'], false], HOVER,
-    ['boolean', ['feature-state', 'hover'], false], HOVER,
-    ['boolean', ['feature-state', 'related'], false], FOCUS,
-    HOVER,
-  ] // prettier-ignore
+  // only `related` is drawn here now (opacity above), always violet
+  const haloColour = FOCUS
   layers.push(
     {
       id: 'highlight-halo-areas',
@@ -783,7 +793,7 @@ function buildMainLayers(options: LayerOptions) {
       paint: {
         'line-color': haloColour,
         'line-width': byZoom('hwl', 'hw'),
-        'line-opacity': lineOpacity,
+        'line-opacity': opacity,
       },
     },
   )
@@ -1120,18 +1130,15 @@ function buildMainLayers(options: LayerOptions) {
     16,
     r,
   ]
-  // A selected node that is only a shape point (an untagged corner of a building): iD's selection shadow under it, as
-  // highlight-halo-vertex draws it for the vertices of the data (same radius, without icon). The shape marks it `halo`.
+  // An empty layer that marks a place in the stack: modules put their layers under it (their BEFORE lists), above the
+  // lines and under the vertices. It drew the selection shadow of a shape point once; a selected node now has its ring
+  // on top (selectionOutlineLayers).
   layers.push({
     id: 'highlight-halo-shape',
     type: 'circle',
     source: SOURCES.highlight,
-    filter: ['all', ['==', ['get', 'state'], 'shape'], ['has', 'halo']],
-    paint: {
-      'circle-radius': ['step', ['zoom'], 6, 16, 8],
-      'circle-color': HOVER,
-      'circle-opacity': 0.7,
-    },
+    filter: ['==', ['get', 'state'], 'none'],
+    paint: { 'circle-opacity': 0 },
   })
 
   // the shape points of a selected way: iD shows all vertices of the selection. Under the data's vertices, so a
@@ -1153,14 +1160,14 @@ function buildMainLayers(options: LayerOptions) {
   // From OSM zoom 17 iD draws a tagged vertex with a preset icon as a larger disc with the icon in it.
   const hasIcon: ExpressionSpecification = ['has', 'icon']
   layers.push(
-    // hover and selection of a vertex: iD's shadow circle under it
+    // a related vertex: a violet circle under it (hover and selection have their ring on top)
     {
       id: 'highlight-halo-vertex',
       type: 'circle',
       source: SOURCES.vertices,
       paint: {
         'circle-radius': ['step', ['zoom'], 6, 16, ['case', hasIcon, 12, 8]],
-        'circle-color': HOVER,
+        'circle-color': FOCUS,
         'circle-opacity': opacity,
       },
     },
@@ -1241,68 +1248,56 @@ function buildMainLayers(options: LayerOptions) {
     })
   }
 
-  // what a command would do to the selection, while its button is hovered: a dashed outline
-  // in iD's selection red on a white glow, so it reads on any background
-  const isPreview: ExpressionSpecification = ['==', ['get', 'state'], 'preview']
+  // The helpers of a command, while its button is hovered (docs/design/map-highlights.md): white on a navy casing, as
+  // all helpers. `preview`: what the command makes of the selection (make round, square, move, …), dashed.
+  // `preview-mark`: the part it is about (the segment delete segment takes out), a solid band. `preview-helper`: a line
+  // it would add that is not there yet (the sidewalk extract makes), dashed like the result. The `-glow` layers are the
+  // casings; their ids stay, modules stack under them.
+  const helperLine = (
+    id: string,
+    state: string,
+    width: number,
+    dashed: boolean,
+  ): LayerSpecification[] => {
+    const filter: ExpressionSpecification = ['==', ['get', 'state'], state]
+    const layout = { 'line-cap': 'round', 'line-join': 'round' } as const
+    return [
+      {
+        id: `${id}-glow`,
+        type: 'line',
+        source: SOURCES.highlight,
+        filter,
+        layout,
+        paint: {
+          'line-color': HIGHLIGHT_EDGE,
+          'line-width': width + 2 * HELPER_CASING_PAD,
+          'line-opacity': 0.85,
+        },
+      },
+      {
+        id: `${id}-line`,
+        type: 'line',
+        source: SOURCES.highlight,
+        filter,
+        // MapLibre counts dashes in line widths: 8 px on, 5 px off for a 3 px line
+        layout: dashed ? { 'line-join': 'round' } : layout,
+        paint: {
+          'line-color': HELPER_COLOUR,
+          'line-width': width,
+          ...(dashed ? { 'line-dasharray': [8 / width, 5 / width] } : {}),
+        },
+      },
+    ]
+  }
   layers.push(
-    {
-      id: 'preview-glow',
-      type: 'line',
-      source: SOURCES.highlight,
-      filter: isPreview,
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#fff', 'line-width': 5, 'line-opacity': 0.7, 'line-blur': 2 },
-    },
-    {
-      id: 'preview-line',
-      type: 'line',
-      source: SOURCES.highlight,
-      filter: isPreview,
-      layout: { 'line-join': 'round' },
-      paint: { 'line-color': '#f6634f', 'line-width': 2, 'line-dasharray': [3, 2] },
-    },
-    // the part an operation is about (its own `preview`, for example the segment delete segment takes out): a wide
-    // line in the blue of the field marks below, on a white glow
-    {
-      id: 'preview-mark-glow',
-      type: 'line',
-      source: SOURCES.highlight,
-      filter: ['==', ['get', 'state'], 'preview-mark'],
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#fff', 'line-width': 10, 'line-opacity': 0.8, 'line-blur': 2 },
-    },
-    {
-      id: 'preview-mark-line',
-      type: 'line',
-      source: SOURCES.highlight,
-      filter: ['==', ['get', 'state'], 'preview-mark'],
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#2563eb', 'line-width': 5 },
-    },
-    // where an operation would add a line that is not there yet (its own `preview` with style `helper`, for example
-    // the sidewalk extract would make): a dotted line in the blue of the guides, on a white glow
-    {
-      id: 'preview-helper-glow',
-      type: 'line',
-      source: SOURCES.highlight,
-      filter: ['==', ['get', 'state'], 'preview-helper'],
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#fff', 'line-width': 8, 'line-opacity': 0.7, 'line-blur': 2 },
-    },
-    {
-      id: 'preview-helper-line',
-      type: 'line',
-      source: SOURCES.highlight,
-      filter: ['==', ['get', 'state'], 'preview-helper'],
-      layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#2b8ff0', 'line-width': 4, 'line-dasharray': [0, 2] },
-    },
+    ...helperLine('preview', 'preview', 3, true),
+    ...helperLine('preview-mark', 'preview-mark', 5, false),
+    ...helperLine('preview-helper', 'preview-helper', 3, true),
   )
 
-  // The field that has the focus or the pointer on it (field-overlay.ts). A side is a blue line a few
-  // pixels off the way: MapLibre's line-offset is in pixels, positive to the right of the direction.
-  // A band is a polygon in metres, so its width on the ground is right at every zoom; its label sits in its middle.
-  const FIELD_BLUE = '#2563eb'
+  // The field that has the focus or the pointer on it (field-overlay.ts), in the helpers' white on navy. A side is a
+  // row of arrows a few pixels off the way. A band is a polygon in metres, so its width on the ground is right at every
+  // zoom; its label sits in its middle.
   /** From the way's middle to the arrow's middle, in px: clear of a wide road and of the lens's side lines */
   const FIELD_SIDE_OFFSET = 16
   const isField = (state: string): ExpressionSpecification => ['==', ['get', 'state'], state]
@@ -1332,7 +1327,11 @@ function buildMainLayers(options: LayerOptions) {
       type: 'fill',
       source: SOURCES.highlight,
       filter: isField('field-band'),
-      paint: { 'fill-color': FIELD_BLUE, 'fill-opacity': 0.22 },
+      paint: {
+        'fill-color': HELPER_COLOUR,
+        'fill-opacity': 0.3,
+        'fill-outline-color': HIGHLIGHT_EDGE,
+      },
     },
     {
       id: 'field-label',
@@ -1345,12 +1344,16 @@ function buildMainLayers(options: LayerOptions) {
         'text-size': 12,
         'text-allow-overlap': true,
       },
-      paint: { 'text-color': '#1e3a8a', 'text-halo-color': '#fff', 'text-halo-width': 1.5 },
+      paint: {
+        'text-color': HELPER_COLOUR,
+        'text-halo-color': HIGHLIGHT_EDGE,
+        'text-halo-width': 2,
+      },
     },
   )
 
-  // The measuring tape (engine.ts startMeasure, measure.ts): a dashed dark line on a white casing, so it
-  // reads on dark and on light ground, and its distance as a label with a white halo.
+  // The measuring tape (engine.ts startMeasure, measure.ts): a helper, white dashed on a navy casing, so it reads on
+  // dark and on light ground and among the lenses' colours, and its distance as white text on a navy halo.
   layers.push(
     {
       id: 'measure-casing',
@@ -1358,7 +1361,7 @@ function buildMainLayers(options: LayerOptions) {
       source: SOURCES.highlight,
       filter: ['==', ['get', 'state'], 'measure-line'],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#fff', 'line-width': 5, 'line-opacity': 0.9 },
+      paint: { 'line-color': HIGHLIGHT_EDGE, 'line-width': 5, 'line-opacity': 0.85 },
     },
     {
       id: 'measure-line',
@@ -1366,7 +1369,7 @@ function buildMainLayers(options: LayerOptions) {
       source: SOURCES.highlight,
       filter: ['==', ['get', 'state'], 'measure-line'],
       layout: { 'line-cap': 'butt' },
-      paint: { 'line-color': '#111827', 'line-width': 2, 'line-dasharray': [3, 2] },
+      paint: { 'line-color': HELPER_COLOUR, 'line-width': 2, 'line-dasharray': [3, 2] },
     },
     {
       id: 'measure-label',
@@ -1382,7 +1385,11 @@ function buildMainLayers(options: LayerOptions) {
         'text-allow-overlap': true,
         'text-ignore-placement': true,
       },
-      paint: { 'text-color': '#111827', 'text-halo-color': '#fff', 'text-halo-width': 3 },
+      paint: {
+        'text-color': HELPER_COLOUR,
+        'text-halo-color': HIGHLIGHT_EDGE,
+        'text-halo-width': 3,
+      },
     },
   )
 
@@ -1415,9 +1422,8 @@ function buildMainLayers(options: LayerOptions) {
     'text-allow-overlap': true,
     'text-ignore-placement': true,
   } as const
-  // Hover and selection: a glow under the dot, as iD's shadow under a point (0.5 on hover, 0.7
-  // when selected). A hovered or selected pin (with icons) and address plaque have their own shadow
-  // (highlight-shadow-pin, highlight-shadow-plaque), so the glow is left to the other dots.
+  // A related point: a violet glow under the dot (hover and selection have their ring on top; the address plaque its
+  // shadow, highlight-shadow-plaque).
   const plaque: ExpressionSpecification = ['all', ['has', 'addr'], ['!=', ['get', 'addr'], '']]
   const noPlaque: ExpressionSpecification = ['!', plaque]
   layers.push({
@@ -1425,7 +1431,7 @@ function buildMainLayers(options: LayerOptions) {
     type: 'circle',
     source: SOURCES.points,
     filter: options.icons ? ['all', ['has', 'addr'], noPlaque] : noPlaque,
-    paint: { 'circle-radius': 9, 'circle-color': HOVER, 'circle-opacity': opacity },
+    paint: { 'circle-radius': 9, 'circle-color': FOCUS, 'circle-opacity': opacity },
   })
   layers.push({
     id: 'focus-halo-points',
@@ -1537,28 +1543,10 @@ function buildMainLayers(options: LayerOptions) {
       },
     })
     // The hovered or selected point always shows its pin, also where pins are thinned out for
-    // room, with iD's shadow around the whole pin. The pin and its shadow are drawn from the active source, which
+    // room; its outline is drawn on top (selectionOutlineLayers). The pin is drawn from the active source, which
     // holds only those points (engine.ts `syncActive`): no feature state, so MapLibre asks for the pins of a few
     // points, not of every point from the zoom where the layer starts (see docs/research/performance-2026-10-13.md).
-    // Each copy says whether it is selected (`sel`), so the shadow is stronger for the selection than for the hover.
-    layers.push({
-      id: 'highlight-shadow-pin',
-      type: 'symbol',
-      source: ACTIVE_SOURCE,
-      filter: ['!', ['has', 'addr']],
-      layout: {
-        'icon-image': PIN_SHADOW,
-        'icon-rotation-alignment': 'viewport',
-        'icon-pitch-alignment': 'viewport',
-        'icon-anchor': 'bottom',
-        // the image is the pin grown by SHADOW_PAD: moved down by as much, its tip is on the pin's tip
-        'icon-offset': [0, SHADOW_PAD],
-        'icon-allow-overlap': true,
-        'icon-ignore-placement': true,
-        'icon-padding': 0,
-      },
-      paint: { 'icon-opacity': activeShadowOpacity },
-    })
+    // Each copy says whether it is selected (`sel`), so the outline is stronger for the selection than for the hover.
     // the focus glow behind a pin's head (a point of the relation that is drawn as a pin)
     layers.push({
       id: 'focus-halo-pin',
@@ -1618,17 +1606,29 @@ function buildMainLayers(options: LayerOptions) {
       paint,
     })
   }
-  // The guide lines of a constraint (ADR 0011): dashed blue, like iD's guide. Last in the list, so they draw above
-  // the OSM data and the labels. Not in interactiveLayerIds: a guide never takes the pointer.
-  // Their labels (a length in metres, engine.setGuides) are points of the same source, in the rectangle's size label style.
+  // The guide lines of a constraint (ADR 0011): a helper, white dashed on a navy casing (docs/design/map-highlights.md).
+  // Last in the list, so they draw above the OSM data and the labels. Not in interactiveLayerIds: a guide never takes
+  // the pointer. Their labels (a length in metres, engine.setGuides) are points of the same source.
   layers.push(
+    {
+      id: 'guides-casing',
+      type: 'line',
+      source: SOURCES.guides,
+      filter: ['==', ['geometry-type'], 'LineString'],
+      layout: { 'line-cap': 'round' },
+      paint: {
+        'line-color': HIGHLIGHT_EDGE,
+        'line-width': 1.5 + 2 * HELPER_CASING_PAD,
+        'line-opacity': 0.85,
+      },
+    },
     {
       id: 'guides',
       type: 'line',
       source: SOURCES.guides,
       filter: ['==', ['geometry-type'], 'LineString'],
       layout: { 'line-cap': 'round' },
-      paint: { 'line-color': '#2b8ff0', 'line-width': 1.5, 'line-dasharray': [4, 3] },
+      paint: { 'line-color': HELPER_COLOUR, 'line-width': 1.5, 'line-dasharray': [4, 3] },
     },
     {
       id: 'guides-label',
@@ -1642,42 +1642,208 @@ function buildMainLayers(options: LayerOptions) {
         'text-allow-overlap': true,
         'text-ignore-placement': true,
       },
-      paint: { 'text-color': '#ffffff', 'text-halo-color': '#2b8ff0', 'text-halo-width': 2 },
+      paint: {
+        'text-color': HELPER_COLOUR,
+        'text-halo-color': HIGHLIGHT_EDGE,
+        'text-halo-width': 2,
+      },
     },
   )
   return layers
 }
 
 /**
- * The outline of the selected lines (build.ts wayOutline): a red ring around the way, in iD's selection colour on a
- * white edge, drawn on top of everything (SelectionOutline.tsx), the lens and module layers included. The halo under
+ * The outline of the selected lines (build.ts wayOutline): a ring around the way, in the selection's cyan between dark
+ * edges, drawn on top of everything (SelectionOutline.tsx), the lens and module layers included. The halo under
  * the line (highlight-halo) is hidden where a lens draws its own lines on and beside the way, and a short way among
  * them could not be told (Tobias, 2026-12-10). A ring and not a band: the lens's colours inside it stay readable.
  * `line-gap-width` makes the ring, and round caps close it at the ends, so the ends of the way show too.
  * The gap is the road's casing and 8 px on each side: wide enough for the side lines the lenses draw at the edge of
  * the road (module-bike-infrastructure sideOffset, module-parking sideOffset up to zoom 17).
  */
-export const SELECTION_OUTLINE_LAYER_IDS = ['selection-outline-edge', 'selection-outline'] as const
-export function selectionOutlineLayers(): LayerSpecification[] {
+export const SELECTION_OUTLINE_LAYER_IDS = [
+  'selection-outline-edge',
+  'selection-outline',
+  'selection-outline-area-edge',
+  'selection-outline-area',
+  'selection-outline-vertex-edge',
+  'selection-outline-vertex',
+  'selection-outline-dot-edge',
+  'selection-outline-dot',
+  'selection-outline-pin',
+] as const
+/** A hovered feature's outline: the selection's, at this opacity (the feature's `hover` property, engine.ts) */
+const HOVER_OUTLINE_OPACITY = 0.5
+/** The edge of a selection ring: 1.25 px on each side of the 2.5 px hue, so the edge layer is 5 px */
+const RING_EDGE_WIDTH = 5
+const RING_HUE_WIDTH = 2.5
+/** An area's band: this far outside the area's edge, so the edge itself stays visible and sharp */
+const AREA_BAND_GAP = 3
+/** The inner radius of the ring around a vertex or a dot */
+const nodeRingRadius = (plus = 0): ExpressionSpecification => [
+  'step',
+  ['zoom'],
+  7 + plus,
+  16,
+  10 + plus,
+]
+
+/**
+ * With icons, a hovered or selected point always shows its pin (active-point-pin, at every zoom), so its outline is the
+ * pin's; without icons it stays a dot, with a ring.
+ */
+export function selectionOutlineLayers(options: { icons: boolean }): LayerSpecification[] {
   const gap: ExpressionSpecification = ['max', ['+', ['get', 'cw'], 16], 20]
-  const filter: ExpressionSpecification = ['==', ['get', 'state'], 'outline']
+  const state = (value: string): ExpressionSpecification => ['==', ['get', 'state'], value]
+  // hover and selection: one shape at one place, the hover fainter
+  const strength = (selected: number): ExpressionSpecification => [
+    'case',
+    ['boolean', ['get', 'hover'], false],
+    selected * HOVER_OUTLINE_OPACITY,
+    selected,
+  ]
   const layout = { 'line-cap': 'round', 'line-join': 'round' } as const
+  // An area's band runs outside its rings (build.ts areaOutline orients them so), mitred so its corners point at the
+  // area's corners. The band is RING_EDGE_WIDTH wide, AREA_BAND_GAP off the edge. Positive is outside here, while the
+  // area layers offset inside with a positive value: MapLibre rewinds polygons for its tiles, and not lines.
+  const areaOffset = AREA_BAND_GAP + RING_EDGE_WIDTH / 2
+  const areaLayout = { 'line-join': 'miter', 'line-miter-limit': 4 } as const
+  // A node's ring: a circle stroked outside its radius, with no fill (circle-opacity is the fill only).
+  const nodeRing = (
+    id: string,
+    kind: 'vertex' | 'point',
+    radius: number | ExpressionSpecification,
+    colour: string,
+    width: number,
+    visible: boolean,
+    selected = 1,
+  ): LayerSpecification => ({
+    id,
+    type: 'circle',
+    source: SOURCES.highlight,
+    filter: ['all', state('outline-node'), ['==', ['get', 'kind'], kind]],
+    ...(visible ? {} : { layout: { visibility: 'none' } }),
+    paint: {
+      'circle-radius': radius,
+      'circle-opacity': 0,
+      'circle-stroke-color': colour,
+      'circle-stroke-width': width,
+      'circle-stroke-opacity': strength(selected),
+      'circle-pitch-alignment': 'viewport',
+    },
+  })
+  // the hue sits in the middle of the edge's band: its radius is the edge's plus the edge's own width (1.25 px)
+  const HUE_IN = (RING_EDGE_WIDTH - RING_HUE_WIDTH) / 2
   return [
     {
       id: SELECTION_OUTLINE_LAYER_IDS[0],
       type: 'line',
       source: SOURCES.highlight,
-      filter,
+      filter: state('outline'),
       layout,
-      paint: { 'line-color': '#fff', 'line-width': 5, 'line-gap-width': gap, 'line-opacity': 0.9 },
+      paint: {
+        'line-color': HOVER_EDGE,
+        'line-width': RING_EDGE_WIDTH,
+        'line-gap-width': gap,
+        'line-opacity': strength(0.9),
+      },
     },
     {
       id: SELECTION_OUTLINE_LAYER_IDS[1],
       type: 'line',
       source: SOURCES.highlight,
-      filter,
+      filter: state('outline'),
       layout,
-      paint: { 'line-color': HOVER, 'line-width': 2.5, 'line-gap-width': ['+', gap, 1] },
+      paint: {
+        'line-color': HOVER,
+        'line-width': RING_HUE_WIDTH,
+        'line-gap-width': ['+', gap, 1],
+        'line-opacity': strength(1),
+      },
+    },
+    {
+      id: SELECTION_OUTLINE_LAYER_IDS[2],
+      type: 'line',
+      source: SOURCES.highlight,
+      filter: state('outline-area'),
+      layout: areaLayout,
+      paint: {
+        'line-color': HOVER_EDGE,
+        'line-width': RING_EDGE_WIDTH,
+        'line-offset': areaOffset,
+        'line-opacity': strength(0.9),
+      },
+    },
+    {
+      id: SELECTION_OUTLINE_LAYER_IDS[3],
+      type: 'line',
+      source: SOURCES.highlight,
+      filter: state('outline-area'),
+      layout: areaLayout,
+      paint: {
+        'line-color': HOVER,
+        'line-width': RING_HUE_WIDTH,
+        'line-offset': areaOffset,
+        'line-opacity': strength(1),
+      },
+    },
+    nodeRing(
+      SELECTION_OUTLINE_LAYER_IDS[4],
+      'vertex',
+      nodeRingRadius(),
+      HOVER_EDGE,
+      RING_EDGE_WIDTH,
+      true,
+      0.9,
+    ),
+    nodeRing(
+      SELECTION_OUTLINE_LAYER_IDS[5],
+      'vertex',
+      nodeRingRadius(HUE_IN),
+      HOVER,
+      RING_HUE_WIDTH,
+      true,
+    ),
+    // points without icons: dots
+    nodeRing(
+      SELECTION_OUTLINE_LAYER_IDS[6],
+      'point',
+      nodeRingRadius(),
+      HOVER_EDGE,
+      RING_EDGE_WIDTH,
+      !options.icons,
+      0.9,
+    ),
+    nodeRing(
+      SELECTION_OUTLINE_LAYER_IDS[7],
+      'point',
+      nodeRingRadius(HUE_IN),
+      HOVER,
+      RING_HUE_WIDTH,
+      !options.icons,
+    ),
+    // points with icons: the ring follows the pin, tip included. From the active source, which holds the hovered and
+    // selected points with their pins (engine.ts syncActive), each saying whether it is selected (`sel`). As the pin,
+    // the image stands on the node; it is the pin grown by SHADOW_PAD, so it is moved down by as much.
+    {
+      id: SELECTION_OUTLINE_LAYER_IDS[8],
+      type: 'symbol',
+      source: ACTIVE_SOURCE,
+      filter: ['!', ['has', 'addr']],
+      layout: {
+        visibility: options.icons ? 'visible' : 'none',
+        'icon-image': PIN_OUTLINE,
+        'icon-rotation-alignment': 'viewport',
+        'icon-pitch-alignment': 'viewport',
+        'icon-anchor': 'bottom',
+        'icon-offset': [0, SHADOW_PAD],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+        'icon-padding': 0,
+      },
+      paint: {
+        'icon-opacity': ['case', ['boolean', ['get', 'sel'], false], 1, HOVER_OUTLINE_OPACITY],
+      },
     },
   ]
 }

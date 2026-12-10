@@ -1,6 +1,7 @@
 import {
   ADDRESS_PLAQUE,
-  PIN_SHADOW,
+  HIGHLIGHT_EDGE,
+  PIN_OUTLINE,
   PLAQUE_SHADOW,
   SHADOW_COLOUR,
   SHADOW_PAD,
@@ -13,18 +14,19 @@ export { SPRITE_OF_PREFIX, spriteOf }
 
 /**
  * A marker image as its id names it: `pin-<preset icon>` (`pin-none` is the empty pin), `icon-<preset icon>`, the plaque,
- * and the shadows of a hovered or selected pin and plaque
+ * the outline of a hovered or selected pin and the shadow of a hovered or selected plaque
  */
 export type MarkerImage =
   | { kind: 'pin'; icon: string }
   | { kind: 'icon'; icon: string }
   | { kind: 'plaque' }
-  | { kind: 'shadow'; of: 'pin' | 'plaque' }
+  | { kind: 'outline'; of: 'pin' }
+  | { kind: 'shadow'; of: 'plaque' }
 
 /** Reads a marker image id. Any other id (the direction arrows, the parking arrow) is not a marker: undefined. */
 export function parseMarkerImage(id: string): MarkerImage | undefined {
   if (id === ADDRESS_PLAQUE) return { kind: 'plaque' }
-  if (id === PIN_SHADOW) return { kind: 'shadow', of: 'pin' }
+  if (id === PIN_OUTLINE) return { kind: 'outline', of: 'pin' }
   if (id === PLAQUE_SHADOW) return { kind: 'shadow', of: 'plaque' }
   if (id.startsWith('pin-')) return { kind: 'pin', icon: id.slice(4) }
   if (id.startsWith('icon-')) return { kind: 'icon', icon: id.slice(5) }
@@ -172,22 +174,31 @@ async function makePin(icon: string, ratio: number, limitMs: number): Promise<Ma
 }
 
 /**
- * The shadow of a hovered or selected pin (PIN_SHADOW), as iD draws it: the pin's outline stroked twice SHADOW_PAD wide
- * and filled, in one colour. The layer sets its opacity. The image is the pin's, grown by SHADOW_PAD on each side.
+ * The outline of a hovered or selected pin (PIN_OUTLINE): the selection's ring (layers.ts selectionOutlineLayers) laid
+ * along the pin's own shape, tip included, 2.5 px off it: a navy edge of 1.25 px, the cyan of 2.5 px, a navy edge of
+ * 1.25 px. Each stroke is centred on the pin's path, so a wider one lies under a narrower one, and the inside is cut
+ * out. The layer sets its opacity. The image is the pin's, grown by SHADOW_PAD on each side.
  */
-function makePinShadow(ratio: number): Made {
+function makePinOutline(ratio: number): Made {
   const [w, h] = [PIN_W + 2 * SHADOW_PAD, PIN_H + 2 * SHADOW_PAD]
   const ctx = scratchContext(w * ratio, h * ratio)
   ctx.scale(ratio, ratio)
   // where makePin draws the pin, moved in by the pad
   ctx.translate(1 + SHADOW_PAD, 1.5 + SHADOW_PAD)
   const path = new Path2D(PIN)
-  ctx.fillStyle = SHADOW_COLOUR
-  ctx.strokeStyle = SHADOW_COLOUR
-  ctx.lineWidth = 2 * SHADOW_PAD
   ctx.lineJoin = 'round'
+  const stroke = (colour: string, outside: number) => {
+    ctx.strokeStyle = colour
+    ctx.lineWidth = 2 * outside
+    ctx.stroke(path)
+  }
+  stroke(HIGHLIGHT_EDGE, 7.5)
+  stroke(SHADOW_COLOUR, 6.25)
+  stroke(HIGHLIGHT_EDGE, 3.75)
+  // the gap and the pin's inside: cleared, so the pin under it shows as it is
+  ctx.globalCompositeOperation = 'destination-out'
+  stroke('#000', 2.5)
   ctx.fill(path)
-  ctx.stroke(path)
   return { data: ctx.getImageData(0, 0, w * ratio, h * ratio), pixelRatio: ratio }
 }
 
@@ -269,8 +280,8 @@ async function makeMarker(
   limitMs: number,
 ): Promise<Made | undefined> {
   if (marker.kind === 'plaque') return makePlaque(ratio)
-  if (marker.kind === 'shadow')
-    return marker.of === 'pin' ? makePinShadow(ratio) : makePlaqueShadow(ratio)
+  if (marker.kind === 'outline') return makePinOutline(ratio)
+  if (marker.kind === 'shadow') return makePlaqueShadow(ratio)
   if (marker.kind === 'pin') return makePin(marker.icon, ratio, limitMs)
   return makeBareIcon(marker.icon, ratio, limitMs)
 }

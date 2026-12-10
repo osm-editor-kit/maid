@@ -87,7 +87,7 @@ import { pickAllFeatures, pickFeature, pickLockedFeature, pickWithLockedFeature 
 import { PresetsHold } from './presets-hold'
 import { movedOf, redrawEntities } from './redraw'
 import { relatedIds } from './related'
-import { selectionShape } from './selection-shape'
+import { hoverOutline, selectionShape } from './selection-shape'
 import { Sender } from './sender'
 import type { TagsOfFeature } from './set-tags-each'
 import type { Loc, Point } from './snap'
@@ -1659,11 +1659,19 @@ export class MaidEngine {
     this.removeFeatures(remove)
     this.sendBatch(batch)
     // the shape points of the selection follow its nodes, when one of them or a selected way changed
+    let shapeRefreshed = false
     for (const id of moved.keys())
       if (this.shapeNodes.has(id) || this.selectedSet.has(id)) {
         this.refreshShape()
+        shapeRefreshed = true
         break
       }
+    // the hovered feature's outline follows it too (an undo under a resting pointer), and goes with it. `moved` names the
+    // nodes, not their ways, so it is made again on any change while something is hovered: one feature, cheap.
+    if (this.hoverId && !shapeRefreshed) {
+      if (this.data.history.staging.graph.hasEntity(this.hoverId) === undefined) this.setHover(null)
+      else this.refreshHoverOutline()
+    }
     // feature state belongs to a source: a feature that changed its source needs it again
     if (remove.some(([, featureId]) => this.selectedSet.has(featureId)))
       queueMicrotask(() => this.applyHighlight([], 'selected'))
@@ -1846,6 +1854,7 @@ export class MaidEngine {
     const previous = this.hoverId
     this.hoverId = id
     this.applyHighlight(previous ? [previous] : [], 'hover')
+    this.refreshHoverOutline()
     this.syncActive()
     for (const listener of this.hoverListeners) listener()
   }
@@ -1942,19 +1951,28 @@ export class MaidEngine {
   }
 
   private refreshShape() {
-    // a selected vertex of the data's vertex source has its shadow there; the others get it with the shape
-    const shape = selectionShape(
-      this.data,
-      this.selectedIds,
-      (id) => this.featureSource.get(id) === 'vertices',
-    )
+    const shape = selectionShape(this.data, this.selectedIds)
     this.shapeNodes = shape.nodes
     this.shapeFeatures = shape.features
     this.outlineFeatures = shape.outlines
     // a preview was for the selection and the data as they were
     this.previewFeatures = []
+    this.hoverFeatures = hoverOutline(this.data, this.hoverId, this.selectedIds)
     this.pushHighlight()
   }
+
+  /**
+   * The hovered feature's outline, the selection's in one shape at one place, fainter: a click only makes it stronger
+   * (Tobias, 2026-12-10). In the small highlight source, which is sent again on each hover change.
+   */
+  private refreshHoverOutline() {
+    const features = hoverOutline(this.data, this.hoverId, this.selectedIds)
+    if (features.length === 0 && this.hoverFeatures.length === 0) return
+    this.hoverFeatures = features
+    this.pushHighlight()
+  }
+
+  private hoverFeatures: Feature[] = []
 
   private shapeFeatures: Feature[] = []
   private outlineFeatures: Feature[] = []
@@ -1964,6 +1982,7 @@ export class MaidEngine {
     void this.map?.getSource<GeoJSONSource>(SOURCES.highlight)?.setData({
       type: 'FeatureCollection',
       features: [
+        ...this.hoverFeatures,
         ...this.outlineFeatures,
         ...this.shapeFeatures,
         ...this.previewFeatures,

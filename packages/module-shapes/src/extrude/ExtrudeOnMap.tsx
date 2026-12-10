@@ -3,7 +3,13 @@
 // Resize's panel is. Registered on `map.content` (module.ts). It only draws what the store holds; the mode (mode.ts)
 // changes the store, and the data when a pull ends.
 import { device } from '@osm-editor-kit/maid-i18n'
-import type { MapContentProps } from '@osm-editor-kit/maid-renderer'
+import {
+  HELPER_CASING_PAD,
+  HELPER_COLOUR,
+  HELPER_FILL_OPACITY,
+  HIGHLIGHT_EDGE,
+  type MapContentProps,
+} from '@osm-editor-kit/maid-renderer'
 import { formatModifiers, isApplePlatform } from '@osm-editor-kit/maid-ui'
 import { Layer, type LayerProps, Source } from 'react-map-gl/maplibre'
 import { formatMetres, m } from '../messages.ts'
@@ -24,11 +30,9 @@ import {
   HANDLE_LAYER,
 } from './shapes.ts'
 
-const COLOUR = '#2563eb'
-
 /**
- * The way as it would be lightly filled and blue, as Resize's preview; the handles white with a blue ring, as Resize's
- * edge handles; the distance in the rectangle's label style. The hit layer is invisible, wider than the handles, and
+ * The way as it would be lightly filled, outlined in white on a navy casing, as Resize's preview; the handles white with a
+ * navy ring, as Resize's edge handles; the distance in the rectangle's label style (docs/design/map-highlights.md). The hit layer is invisible, wider than the handles, and
  * last. Children of the source, so they take its id.
  */
 const LAYERS = [
@@ -36,22 +40,36 @@ const LAYERS = [
     id: 'extrude-preview-fill',
     type: 'fill',
     filter: ['==', ['get', 'kind'], 'preview-fill'],
-    paint: { 'fill-color': '#93c5fd', 'fill-opacity': 0.3 },
+    paint: { 'fill-color': HELPER_COLOUR, 'fill-opacity': HELPER_FILL_OPACITY },
+  } satisfies LayerProps,
+  {
+    id: 'extrude-preview-line-casing',
+    type: 'line',
+    filter: ['==', ['get', 'kind'], 'preview-line'],
+    layout: { 'line-join': 'miter', 'line-cap': 'round' },
+    paint: { 'line-color': HIGHLIGHT_EDGE, 'line-width': 2 + 2 * HELPER_CASING_PAD },
   } satisfies LayerProps,
   {
     id: 'extrude-preview-line',
     type: 'line',
     filter: ['==', ['get', 'kind'], 'preview-line'],
-    layout: { 'line-join': 'round', 'line-cap': 'round' },
-    paint: { 'line-color': COLOUR, 'line-width': 2 },
+    layout: { 'line-join': 'miter', 'line-cap': 'round' },
+    paint: { 'line-color': HELPER_COLOUR, 'line-width': 2 },
+  } satisfies LayerProps,
+  {
+    id: 'extrude-guide-casing',
+    type: 'line',
+    filter: ['==', ['get', 'kind'], 'guide'],
+    layout: { 'line-cap': 'round' },
+    paint: { 'line-color': HIGHLIGHT_EDGE, 'line-width': 1.5 + 2 * HELPER_CASING_PAD },
   } satisfies LayerProps,
   {
     id: 'extrude-guide',
     type: 'line',
     filter: ['==', ['get', 'kind'], 'guide'],
     layout: { 'line-cap': 'round' },
-    // the guides' look of the renderer (layers.ts, `guides`): dashed blue, as iD's
-    paint: { 'line-color': '#2b8ff0', 'line-width': 1.5, 'line-dasharray': [4, 3] },
+    // the guides' look of the renderer (layers.ts, `guides`): white dashes on a navy casing
+    paint: { 'line-color': HELPER_COLOUR, 'line-width': 1.5, 'line-dasharray': [4, 3] },
   } satisfies LayerProps,
   {
     id: 'extrude-distance',
@@ -65,7 +83,7 @@ const LAYERS = [
       'text-ignore-placement': true,
       'text-offset': [0, 1.6],
     },
-    paint: { 'text-color': '#ffffff', 'text-halo-color': COLOUR, 'text-halo-width': 2 },
+    paint: { 'text-color': HELPER_COLOUR, 'text-halo-color': HIGHLIGHT_EDGE, 'text-halo-width': 2 },
   } satisfies LayerProps,
   {
     // a grip along the side, not a round dot: dots are nodes (shared/handle-images.ts)

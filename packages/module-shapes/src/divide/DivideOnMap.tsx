@@ -4,7 +4,13 @@
 import type { Editor } from '@osm-editor-kit/maid-core'
 import { device } from '@osm-editor-kit/maid-i18n'
 import type { OperationHost } from '@osm-editor-kit/maid-operations'
-import { isTextField, type MapContentProps } from '@osm-editor-kit/maid-renderer'
+import {
+  HELPER_CASING_PAD,
+  HELPER_COLOUR,
+  HIGHLIGHT_EDGE,
+  isTextField,
+  type MapContentProps,
+} from '@osm-editor-kit/maid-renderer'
 import { autoFocusFields, INPUT_CLASS, PLAIN_INPUT } from '@osm-editor-kit/maid-ui'
 import type { Feature, FeatureCollection, LineString } from 'geojson'
 import { useEffect, useReducer, useSyncExternalStore } from 'react'
@@ -25,6 +31,8 @@ import { confirmDivision, DIVIDE_MODE_ID } from './mode.ts'
 
 const SOURCE = 'divide-preview'
 const LAYER = 'divide-preview-lines'
+/** The proposed line's width in px (docs/design/map-highlights.md, helper lines) */
+const LINE_WIDTH = 3
 /** The panel's marker attribute: the keys of the mode are the panel's only where the focus is inside it */
 const PANEL_SELECTOR = '[data-divide-panel]'
 const noSubscribe = () => () => {}
@@ -118,10 +126,24 @@ export function DivideOnMap({ editor, engine }: MapContentProps) {
         <>
           <Source id={SOURCE} type="geojson" data={previewOf(corners, division)} />
           <Layer
+            id={`${LAYER}-casing`}
+            type="line"
+            source={SOURCE}
+            paint={{
+              'line-color': HIGHLIGHT_EDGE,
+              'line-width': LINE_WIDTH + 2 * HELPER_CASING_PAD,
+            }}
+          />
+          <Layer
             id={LAYER}
             type="line"
             source={SOURCE}
-            paint={{ 'line-color': '#2563eb', 'line-width': 2, 'line-dasharray': [2, 2] }}
+            // MapLibre dashes are in line widths: 8 and 5 px on a 3 px line
+            paint={{
+              'line-color': HELPER_COLOUR,
+              'line-width': LINE_WIDTH,
+              'line-dasharray': [8 / LINE_WIDTH, 5 / LINE_WIDTH],
+            }}
           />
         </>
       )}

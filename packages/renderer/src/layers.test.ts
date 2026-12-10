@@ -11,8 +11,10 @@ import {
   interactiveLayerIds,
   type LayerOptions,
   LINE_CENTRE_SOURCES,
-  PIN_SHADOW,
+  PIN_OUTLINE,
   PIN_ZOOM,
+  SELECTION_OUTLINE_LAYER_IDS,
+  selectionOutlineLayers,
   PLAQUE_SHADOW,
   SHADOW_PAD,
   SELECT_SOURCES,
@@ -334,23 +336,6 @@ describe('the shadows of the hovered and selected pins and plaques (as iD)', () 
     }
   }
 
-  test('ring the pin from the active source, under the pin, stronger for the selection than for the hover', () => {
-    const layers = buildLayers(options)
-    const ids = layers.map((l) => l.id)
-    const shadow = byId(layers, 'highlight-shadow-pin')
-    expect(shadow.source).toBe(ACTIVE_SOURCE)
-    expect(shadow.layout['icon-image']).toBe(PIN_SHADOW)
-    expect(shadow.layout['icon-offset']).toEqual([0, SHADOW_PAD])
-    expect(shadow.paint['icon-opacity']).toEqual([
-      'case',
-      ['boolean', ['get', 'sel'], false],
-      0.7,
-      0.4,
-    ])
-    expect(JSON.stringify(shadow)).not.toContain('feature-state')
-    expect(ids.indexOf('highlight-shadow-pin')).toBeLessThan(ids.indexOf('active-point-pin'))
-  })
-
   test('the plaque shadow fits the house number, under the plaque, and takes no room', () => {
     const layers = buildLayers(options)
     const ids = layers.map((l) => l.id)
@@ -364,8 +349,9 @@ describe('the shadows of the hovered and selected pins and plaques (as iD)', () 
     expect(ids.indexOf('highlight-shadow-plaque')).toBeLessThan(ids.indexOf('point-address'))
   })
 
-  test('below the floor and in selection-only mode they are drawn on the selection source, at full strength', () => {
-    for (const id of ['highlight-shadow-pin', 'highlight-shadow-plaque']) {
+  test('below the floor and in selection-only mode the plaque shadow is drawn on the selection source, at full strength', () => {
+    expect(buildLayers(options).some((l) => l.id === 'highlight-shadow-pin--select')).toBe(false)
+    for (const id of ['highlight-shadow-plaque']) {
       const twin = byId(buildLayers(options), `${id}--select`)
       expect(twin.source).toBe(SELECT_SOURCES.points)
       expect(twin.maxzoom).toBe(DETAIL_ZOOM)
@@ -402,19 +388,49 @@ describe('the shadows of the hovered and selected pins and plaques (as iD)', () 
   })
 })
 
-describe('the shadow of a selected node that is only a shape point (a corner of a house)', () => {
-  test('is drawn from the highlight source for the marked shape points, under the shape points', () => {
-    const layers = buildLayers(options)
-    const ids = layers.map((l) => l.id)
-    const halo = layers.find((l) => l.id === 'highlight-halo-shape') as unknown as {
-      source: string
-      filter: unknown
-      paint: Record<string, unknown>
+describe('the outline of the selection, on top', () => {
+  test('rings lines, bands areas outside their edge, rings vertices, dots and pin heads', () => {
+    const layers = selectionOutlineLayers({ icons: true }).map(
+      (l) => l as unknown as View & { paint?: Record<string, unknown> },
+    )
+    expect(layers.map((l) => l.id)).toEqual([...SELECTION_OUTLINE_LAYER_IDS])
+    const area = layers.find((l) => l.id === 'selection-outline-area')!
+    expect(area.paint?.['line-offset']).toBeGreaterThan(0)
+    expect(area.layout?.['line-join']).toBe('miter')
+    // the pin's outline follows the pin, from the active source that holds the hovered and selected pins
+    const pin = layers.find((l) => l.id === 'selection-outline-pin')!
+    // with icons a hovered or selected point shows its pin at every zoom (active-point-pin): the pin's outline, no dot ring
+    expect(pin.minzoom).toBeUndefined()
+    expect(pin.layout?.visibility).toBe('visible')
+    expect(layers.find((l) => l.id === 'selection-outline-dot')!.layout?.visibility).toBe('none')
+    const plain = selectionOutlineLayers({ icons: false })
+    expect(plain.find((l) => l.id === 'selection-outline-pin')!.layout?.visibility).toBe('none')
+    expect(plain.find((l) => l.id === 'selection-outline-dot')!.layout).toBeUndefined()
+    expect(pin.source).toBe(ACTIVE_SOURCE)
+    expect(pin.layout?.['icon-image']).toBe(PIN_OUTLINE)
+    expect(pin.layout?.['icon-offset']).toEqual([0, SHADOW_PAD])
+    expect(buildLayers(options).some((l) => l.id === 'highlight-shadow-pin')).toBe(false)
+  })
+
+  test('a hover has the selection outline, fainter: one shape at one place', () => {
+    const fainter = '["case",["boolean",["get","hover"],false],'
+    for (const id of SELECTION_OUTLINE_LAYER_IDS.filter((l) => l !== 'selection-outline-pin')) {
+      const layer = selectionOutlineLayers({ icons: true }).find((l) => l.id === id)!
+      expect(JSON.stringify(layer)).toContain(fainter)
     }
-    expect(halo.source).toBe(SOURCES.highlight)
-    expect(halo.filter).toEqual(['all', ['==', ['get', 'state'], 'shape'], ['has', 'halo']])
-    expect(halo.paint['circle-opacity']).toBe(0.7)
-    expect(ids.indexOf('highlight-halo-shape')).toBeLessThan(ids.indexOf('highlight-vertex'))
+  })
+
+  test('the halos under the data show related only, not the hover or the selection', () => {
+    for (const id of [
+      'highlight-halo',
+      'highlight-halo-areas',
+      'highlight-halo-vertex',
+      'highlight-halo-points',
+    ]) {
+      const layer = buildLayers(options).find((l) => l.id === id)!
+      expect(JSON.stringify(layer)).toContain('["boolean",["feature-state","selected"],false],0,')
+      expect(JSON.stringify(layer)).toContain('["boolean",["feature-state","hover"],false],0,')
+    }
   })
 })
 
@@ -833,18 +849,12 @@ describe('the focus glow (a relation open beside the inspector)', () => {
     expect(JSON.stringify(focus.paint?.['line-opacity'])).toContain('0.55')
   })
 
-  test('the related halo is violet, hover and selection keep the hover colour', () => {
-    const halo = find(buildLayers(options), 'highlight-halo')!
-    const colour = halo.paint?.['line-color'] as unknown[]
-    expect(colour.slice(0, 7)).toEqual([
-      'case',
-      ['boolean', ['feature-state', 'selected'], false],
-      '#f6634f',
-      ['boolean', ['feature-state', 'hover'], false],
-      '#f6634f',
-      ['boolean', ['feature-state', 'related'], false],
-      '#7c3aed',
-    ])
+  test('the related halo is violet; hover and selection have their outline on top', () => {
+    for (const id of ['highlight-halo', 'highlight-halo-vertex', 'highlight-halo-points']) {
+      const halo = find(buildLayers(options), id)!
+      expect(JSON.stringify(halo.paint)).toContain('"#7c3aed"')
+      expect(JSON.stringify(halo.paint)).not.toContain('#00e5ff')
+    }
   })
 
   test('each glow layer has its edit and selection twins, so it follows a dragged node', () => {

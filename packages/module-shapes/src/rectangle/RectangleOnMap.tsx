@@ -1,6 +1,12 @@
 // The preview of the rectangle being drawn: the wall after A and B, and the rectangle once the pointer gives it a depth.
 // Registered on `map.content`; the mode (mode.ts) writes the preview to the store, this component only draws it.
-import type { MapContentProps } from '@osm-editor-kit/maid-renderer'
+import {
+  HELPER_CASING_PAD,
+  HELPER_COLOUR,
+  HELPER_FILL_OPACITY,
+  HIGHLIGHT_EDGE,
+  type MapContentProps,
+} from '@osm-editor-kit/maid-renderer'
 import type { Feature, FeatureCollection } from 'geojson'
 import { Layer, type LayerProps, Source } from 'react-map-gl/maplibre'
 import { formatMetres } from '../messages.ts'
@@ -10,7 +16,6 @@ import { useRectanglePreview } from './rectangle-store.ts'
 import type { Preview } from './state.ts'
 
 const SOURCE = 'shapes-rectangle-preview'
-const COLOUR = '#2563eb'
 
 /** The layers, each with the source it draws; the filter and the paint are JSON arrays of the style spec */
 const LAYERS = [
@@ -19,14 +24,31 @@ const LAYERS = [
     type: 'fill',
     source: SOURCE,
     filter: ['==', ['get', 'kind'], 'rectangle'],
-    paint: { 'fill-color': COLOUR, 'fill-opacity': 0.15 },
+    paint: { 'fill-color': HELPER_COLOUR, 'fill-opacity': HELPER_FILL_OPACITY },
+  } satisfies LayerProps,
+  {
+    id: 'shapes-rectangle-outline-casing',
+    type: 'line',
+    source: SOURCE,
+    filter: ['==', ['get', 'kind'], 'rectangle'],
+    layout: { 'line-join': 'miter' },
+    paint: { 'line-color': HIGHLIGHT_EDGE, 'line-width': 2 + 2 * HELPER_CASING_PAD },
   } satisfies LayerProps,
   {
     id: 'shapes-rectangle-outline',
     type: 'line',
     source: SOURCE,
     filter: ['==', ['get', 'kind'], 'rectangle'],
-    paint: { 'line-color': COLOUR, 'line-width': 2, 'line-dasharray': [2, 2] },
+    layout: { 'line-join': 'miter' },
+    paint: { 'line-color': HELPER_COLOUR, 'line-width': 2 },
+  } satisfies LayerProps,
+  {
+    id: 'shapes-rectangle-wall-casing',
+    type: 'line',
+    source: SOURCE,
+    filter: ['==', ['get', 'kind'], 'wall'],
+    layout: { 'line-cap': 'round' },
+    paint: { 'line-color': HIGHLIGHT_EDGE, 'line-width': 3 + 2 * HELPER_CASING_PAD },
   } satisfies LayerProps,
   {
     id: 'shapes-rectangle-wall',
@@ -34,7 +56,7 @@ const LAYERS = [
     source: SOURCE,
     filter: ['==', ['get', 'kind'], 'wall'],
     layout: { 'line-cap': 'round' },
-    paint: { 'line-color': COLOUR, 'line-width': 3 },
+    paint: { 'line-color': HELPER_COLOUR, 'line-width': 3 },
   } satisfies LayerProps,
   {
     // the length of the wall and the depth, in metres on the ground: the tool measures as it draws
@@ -49,7 +71,7 @@ const LAYERS = [
       'text-allow-overlap': true,
       'text-ignore-placement': true,
     },
-    paint: { 'text-color': '#ffffff', 'text-halo-color': COLOUR, 'text-halo-width': 2 },
+    paint: { 'text-color': HELPER_COLOUR, 'text-halo-color': HIGHLIGHT_EDGE, 'text-halo-width': 2 },
   } satisfies LayerProps,
 ]
 

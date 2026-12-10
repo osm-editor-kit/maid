@@ -2,7 +2,7 @@
  * The rooms of each level in 3D: the extruded polygons from extrusion.ts, drawn while the level view is in 3D
  * (view-store.ts). Off, it renders nothing and the scan of the data does not run.
  */
-import type { MaidEngine } from '@osm-editor-kit/maid-renderer'
+import { type MaidEngine, SELECTION_COLOUR } from '@osm-editor-kit/maid-renderer'
 import type { ExpressionSpecification } from 'maplibre-gl'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Layer, type LayerProps, Source } from 'react-map-gl/maplibre'
@@ -38,7 +38,7 @@ const COLOUR_BY_KIND: ExpressionSpecification = [
 ]
 
 /** The selection's colour on the map (renderer layers.ts HOVER), for the selected feature in 3D */
-const SELECTED_COLOUR = '#f6634f'
+const SELECTED_COLOUR = SELECTION_COLOUR
 
 const EMPTY: ExtrusionCollection = { type: 'FeatureCollection', features: [] }
 

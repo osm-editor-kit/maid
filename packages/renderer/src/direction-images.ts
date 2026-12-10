@@ -155,10 +155,11 @@ function fieldSideArrow() {
   ctx.lineTo(2, 7.5)
   ctx.closePath()
   ctx.lineJoin = 'round'
+  // a helper, white on navy (layers.ts HELPER_COLOUR, HIGHLIGHT_EDGE)
   ctx.lineWidth = 2
-  ctx.strokeStyle = '#ffffff'
+  ctx.strokeStyle = '#0b1f33'
   ctx.stroke()
-  ctx.fillStyle = '#2563eb'
+  ctx.fillStyle = '#ffffff'
   ctx.fill()
   return { data: ctx.getImageData(0, 0, el.width, el.height), options: { pixelRatio: RATIO } }
 }
