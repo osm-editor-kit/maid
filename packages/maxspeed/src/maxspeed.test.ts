@@ -297,3 +297,48 @@ describe('conditional without maxspeed', () => {
     expect(ids).not.toContain('conditionalWithoutSpeed')
   })
 })
+
+// review of 2026-12-10: values the cleaning must keep as written
+describe('kept as written', () => {
+  test.each([
+    ['30 @ (Mo-Fr 07:00-17:00) AND wet', '30 @ (Mo-Fr 07:00-17:00) AND wet'],
+    ['30 @ (do not pass)', '30 @ (do not pass)'],
+    ['30 @ (Mo-Fr, so lange Schule)', '30 @ (Mo-Fr, so lange Schule)'],
+    ['30 @ (week 1-12)', '30 @ (week 1-12)'],
+    ['30 @ (lanes 1-2)', '30 @ (lanes 1-2)'],
+    ['80 @ wet; 30', '80 @ wet; 30'],
+  ])('%p → %p', (input, output) => expect(normalizeConditional(input)).toBe(output))
+
+  test('a comma is no decimal point', () => {
+    expect(normalizeSpeed('30,50')).toBe('30,50')
+    expect(cleanup({ maxspeed: '30,50' }).maxspeed).toBeUndefined()
+  })
+
+  test('an edit of one key leaves the others as written', () => {
+    const tags = {
+      maxspeed: '50',
+      'maxspeed:conditional': '30 @ (Mo-Fr 07:00-17:00) "Schulweg"',
+      'maxspeed:forward:conditional': ' ; ',
+      'source:maxspeed': ' survey ',
+    }
+    const model = { ...readMaxspeed(tags), type: 'DE:urban' }
+    const changes = writeMaxspeed(model, tags)
+    expect(changes['maxspeed:conditional']).toBe(tags['maxspeed:conditional'])
+    expect(changes['maxspeed:forward:conditional']).toBe(' ; ')
+    expect(changes['source:maxspeed']).toBe(' survey ')
+    expect(changes['maxspeed:type']).toBe('DE:urban')
+  })
+})
+
+describe('a zone in maxspeed keeps its kind', () => {
+  test('with a free-text source the kind goes to maxspeed:type', () => {
+    expect(cleanup({ maxspeed: 'DE:urban', 'source:maxspeed': 'survey' })).toEqual({
+      maxspeed: '50',
+      'maxspeed:type': 'DE:urban',
+    })
+  })
+
+  test('a direction is only reported: it has no key for its kind', () => {
+    expect(cleanup({ 'maxspeed:forward': 'DE:zone30' })['maxspeed:forward']).toBeUndefined()
+  })
+})

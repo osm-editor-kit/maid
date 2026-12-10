@@ -18,6 +18,7 @@ import {
   SOURCE_KEY,
   speedKey,
   TYPE_KEY,
+  typeOf,
   type TagChanges,
   type Tags,
 } from './tags.ts'
@@ -111,16 +112,18 @@ export function findings(tags: Tags): Finding[] {
     if (value === undefined) continue
     const country = COUNTRY_SPEEDS[value.trim()]
     if (country) {
-      const typed = tags[SOURCE_KEY] !== undefined || tags[TYPE_KEY] !== undefined
+      // the zone must not get lost: written to maxspeed:type when no kind of limit is tagged (a free-text source such
+      // as `survey` is none). A direction has no key of its own for it, so its value is only reported.
+      const typed = typeOf(tags).key !== undefined
       found.push({
         id: 'countryValueInMaxspeed',
         key,
         from: value,
         to: country.speed,
-        changes: {
-          [key]: country.speed,
-          ...(typed || direction !== 'both' ? {} : { [TYPE_KEY]: country.type }),
-        },
+        changes:
+          direction !== 'both'
+            ? undefined
+            : { [key]: country.speed, ...(typed ? {} : { [TYPE_KEY]: country.type }) },
       })
       continue
     }
@@ -158,7 +161,7 @@ export function findings(tags: Tags): Finding[] {
   const reason = tags[REASON_KEY]?.trim()
   const reasonAsType = reason === undefined ? undefined : REASON_TYPES[reason.toLowerCase()]
   if (reasonAsType !== undefined) {
-    const typed = tags[TYPE_KEY] !== undefined || tags[SOURCE_KEY] !== undefined
+    const typed = typeOf(tags).key !== undefined
     found.push({
       id: 'reasonIsType',
       key: REASON_KEY,

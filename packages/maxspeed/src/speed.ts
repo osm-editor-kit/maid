@@ -11,7 +11,8 @@ export type SpeedKind = 'number' | 'none' | 'walk' | 'country' | 'unknown' | 'em
 /** km/h of walking pace, as TILDA counts it (maxspeed_values.lua) */
 export const WALK_KMH = 7
 
-const NUMBER = /^(\d+(?:[.,]\d+)?)\s*(km\/h|kmh|kph|km|mph|knots|kn)?$/i
+// a comma is no decimal point: `30,50` may as well be two speeds, it stays as written
+const NUMBER = /^(\d+(?:\.\d+)?)\s*(km\/h|kmh|kph|km|mph|knots|kn)?$/i
 const COUNTRY = /^[A-Z]{2}:[a-z_:0-9]+$/
 
 /** The value written as OSM wants it: `30 km/h` → `30`, `30mph` → `30 mph`, `None` → `none`. Unknown text is trimmed only. */
@@ -21,7 +22,7 @@ export function normalizeSpeed(text: string): string {
   if (lower === 'none' || lower === 'walk') return lower
   const match = NUMBER.exec(value)
   if (!match) return value
-  const number = match[1]!.replace(',', '.')
+  const number = match[1]!
   const unit = match[2]?.toLowerCase()
   if (unit === 'mph') return `${number} mph`
   if (unit === 'knots' || unit === 'kn') return `${number} knots`

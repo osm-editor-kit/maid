@@ -16,7 +16,7 @@ export type Edit = { key: string; value: string | undefined }
 
 /** The tag edits that turn `tags` into the model */
 export function editsOf(tags: Tags, model: MaxspeedModel): Edit[] {
-  return Object.entries(diffTags(tags, writeMaxspeed(model))).map(([key, value]) => ({
+  return Object.entries(diffTags(tags, writeMaxspeed(model, tags))).map(([key, value]) => ({
     key,
     value,
   }))
@@ -65,7 +65,8 @@ export const RULE_TEMPLATES = {
   day: { speed: '30', condition: 'Mo-Fr 06:00-18:00' },
   night: { speed: '30', condition: '22:00-06:00' },
   wet: { speed: '80', condition: 'wet' },
-  empty: { speed: '30', condition: '' },
+  // an own rule starts on weekdays: a rule without a condition is no rule (`30` alone would read as a second speed)
+  empty: { speed: '30', condition: 'Mo-Fr' },
 } as const satisfies Record<string, SpeedRule>
 export type RuleTemplate = keyof typeof RULE_TEMPLATES
 
@@ -107,7 +108,8 @@ export function setSplit(model: MaxspeedModel, split: boolean): MaxspeedModel {
     ...model,
     split: false,
     both: {
-      speed: model.forward.speed || model.backward.speed || model.both.speed,
+      // the speed forward as it applies (its own, else the common one); backward only where neither is tagged
+      speed: model.forward.speed || model.both.speed || model.backward.speed,
       rules,
     },
     forward: { speed: '', rules: [] },
@@ -166,7 +168,8 @@ export function setType(model: MaxspeedModel, type: string): MaxspeedModel {
  * never above 50). Germany's usual signs; any other value goes in the text field.
  */
 export function suggestedSpeeds(highway: string | undefined): readonly string[] {
-  switch (highway?.replace(/_link$/, '')) {
+  // a string, not undefined: the lint's exhaustive switch would add a case that throws (a feature without highway)
+  switch ((highway ?? '').replace(/_link$/, '')) {
     case 'motorway':
       return ['60', '80', '100', '120', '130', 'none']
     case 'trunk':
@@ -185,9 +188,6 @@ export function suggestedSpeeds(highway: string | undefined): readonly string[] 
     case 'service':
     case 'track':
       return ['walk', '10', '20', '30']
-    case undefined: {
-      throw new Error('Not implemented yet: undefined case')
-    }
     default:
       return ['20', '30', '50', '70', '100']
   }
@@ -231,9 +231,9 @@ export function rulesOf(model: MaxspeedModel, direction: Direction): SpeedRule[]
 }
 
 /**
- * The model with a direction's shown rules changed. With the speeds per direction, the rules both directions show
- * go to `maxspeed:conditional`, the others to the direction's own key: a common rule changed on one side becomes
- * that side's own, and the other side keeps the old one as its own.
+ * The model with a direction's shown rules changed. With the speeds per direction, the rules both directions start
+ * with go to `maxspeed:conditional`, the others to the direction's own key: a common rule changed on one side becomes
+ * that side's own, and the other side keeps the old one as its own. The order of each side stays as shown.
  */
 export function setDirectionRules(
   model: MaxspeedModel,
@@ -243,22 +243,21 @@ export function setDirectionRules(
   if (!model.split || direction === 'both') return setRules(model, direction, rules)
   const forward = direction === 'forward' ? rules : rulesOf(model, 'forward')
   const backward = direction === 'backward' ? rules : rulesOf(model, 'backward')
+  // only the rules both lists start with go together: the last matching rule wins, so a rule moved in front of
+  // another would change which applies (the common rules come first, `effective`)
   const text = (rule: SpeedRule) => formatSpeedRules([rule])
-  const backwardTexts = new Set(backward.map(text))
-  const commonTexts = new Set(forward.map(text).filter((rule) => backwardTexts.has(rule)))
-  const seen = new Set<string>()
-  const common = forward.filter((rule) => {
-    const key = text(rule)
-    if (!commonTexts.has(key) || seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
-  const own = (list: SpeedRule[]) => list.filter((rule) => !commonTexts.has(text(rule)))
+  let shared = 0
+  while (
+    shared < forward.length &&
+    shared < backward.length &&
+    text(forward[shared]!) === text(backward[shared]!)
+  )
+    shared++
   return {
     ...model,
-    both: { ...model.both, rules: common },
-    forward: { ...model.forward, rules: own(forward) },
-    backward: { ...model.backward, rules: own(backward) },
+    both: { ...model.both, rules: forward.slice(0, shared) },
+    forward: { ...model.forward, rules: forward.slice(shared) },
+    backward: { ...model.backward, rules: backward.slice(shared) },
   }
 }
 

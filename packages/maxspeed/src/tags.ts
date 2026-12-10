@@ -121,8 +121,22 @@ function orUndefined(text: string): string | undefined {
   return text.trim() === '' ? undefined : text.trim()
 }
 
-/** The tags of a model, as changes for all keys of MAXSPEED_KEYS (undefined removes a key) */
-export function writeMaxspeed(model: MaxspeedModel): TagChanges {
+/**
+ * The tags of a model, as changes for all keys of MAXSPEED_KEYS (undefined removes a key). With the tags the model was
+ * read from, a key the edit did not change keeps its value as written: the reader cleans what it understands and keeps
+ * the rest, but an edit of one key must never rewrite another (a comment in a condition, an extra space).
+ */
+export function writeMaxspeed(model: MaxspeedModel, original?: Tags): TagChanges {
+  const changes = modelTags(model)
+  if (!original) return changes
+  const before = modelTags(readMaxspeed(original))
+  for (const key of Object.keys(changes)) {
+    if (changes[key] === before[key]) changes[key] = original[key]
+  }
+  return changes
+}
+
+function modelTags(model: MaxspeedModel): TagChanges {
   const changes: TagChanges = {}
   for (const direction of DIRECTIONS) {
     const own = model[direction]
