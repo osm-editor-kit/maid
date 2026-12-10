@@ -1,0 +1,12 @@
+{
+  "name": "@osm-editor-kit/maid-conditional",
+  "version": "0.0.0",
+  "private": true,
+  "license": "ISC",
+  "type": "module",
+  "exports": {
+    "./conditional": "./src/conditional.ts",
+    "./condition": "./src/condition.ts",
+    "./condition-editor": "./src/condition-editor.ts"
+  }
+}

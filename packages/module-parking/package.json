@@ -8,6 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@osm-editor-kit/maid-conditional": "workspace:*",
     "@osm-editor-kit/maid-core": "workspace:*",
     "@osm-editor-kit/maid-i18n": "workspace:*",
     "@osm-editor-kit/maid-model": "workspace:*",
