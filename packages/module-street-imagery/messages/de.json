@@ -102,5 +102,6 @@
   "openers_title": "Ort öffnen in",
   "openers_requires_account": "Nur mit eigenem Zugang nutzbar",
   "openers_at_selection": "(ausgewähltes Objekt)",
-  "openers_at_centre": "(Kartenmitte)"
+  "openers_at_centre": "(Kartenmitte)",
+  "dock_use_for": "Als Beleg speichern: {label}"
 }

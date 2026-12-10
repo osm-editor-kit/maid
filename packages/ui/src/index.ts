@@ -6,6 +6,15 @@ export { DetailsBox, type MenuDetails } from './DetailsBox.tsx'
 export { Dock, type DockTab } from './Dock.tsx'
 export { openDockView } from './dock-request.ts'
 export {
+  clearPhotoTarget,
+  getPhotoTarget,
+  setPhotoTarget,
+  showPhotoById,
+  usePhotoShowRequest,
+  usePhotoTarget,
+  type PhotoTarget,
+} from './photo-target.ts'
+export {
   readRelationMemberMarks,
   setRelationMemberMarks,
   useRelationMemberMarks,
@@ -149,12 +158,18 @@ export {
   type SegmentedOption,
 } from './Toolbar.tsx'
 export { DraftInput, useDraft } from './inspector/fields/DraftInput.tsx'
+/** The "i" of a field's title line: the look a control's own "i" for a sub key takes */
+export {
+  ACTION_BUTTON as FIELD_ACTION_BUTTON,
+  INFO_BUTTON as FIELD_INFO_BUTTON,
+} from './inspector/fields/Row.tsx'
 /** The class of a single-line text input, as the inspector's fields and the modules use it */
 export {
   CHIP as FIELD_CHIP,
   CHIP_BOX as FIELD_CHIP_BOX,
   HINT as FIELD_HINT,
   INPUT as INPUT_CLASS,
+  LABEL as FIELD_LABEL,
   ROW_BUTTON as FIELD_ROW_BUTTON,
   tagChangeOf,
   writeEdits,

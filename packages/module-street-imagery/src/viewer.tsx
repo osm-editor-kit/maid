@@ -1,4 +1,5 @@
 import type { MapContentProps } from '@osm-editor-kit/maid-renderer'
+import { clearPhotoTarget, getPhotoTarget, usePhotoTarget } from '@osm-editor-kit/maid-ui'
 import {
   parseIsoDateStartMs,
   targetImageToPhoto,
@@ -20,7 +21,7 @@ import {
 import { StreetLevelImageryViewer } from '@osm-editor-kit/street-imagery-react/viewer'
 import { useEffect, useRef, useState } from 'react'
 import './street-imagery.css'
-import { planUse } from './image-keys.ts'
+import { planTargetUse, planUse } from './image-keys.ts'
 import { photoPageLink } from './links.ts'
 import { m } from './messages.ts'
 import { photoFailureMessage } from './photo-query.ts'
@@ -44,15 +45,19 @@ import { refOf } from './url.ts'
 function UsePhotoButton({ photo }: { photo: NormalizedPhoto }) {
   const writer = useImageWriter()
   const active = useActiveImage()
+  // a field that asked for the photo as evidence (the maxspeed field's sign) comes first
+  const target = usePhotoTarget()
   const provider =
     photo.providerId === 'mapillary' || photo.providerId === 'panoramax' ? photo.providerId : null
+  const forTarget =
+    provider === null ? null : planTargetUse({ photoId: photo.photoId, provider, target })
   const plan =
     provider === null
       ? {
           ok: false as const,
           reason: m.dock_use_not_photo(),
         }
-      : planUse({ photoId: photo.photoId, provider, active, writer })
+      : (forTarget ?? planUse({ photoId: photo.photoId, provider, active, writer }))
 
   return (
     <button
@@ -60,9 +65,20 @@ function UsePhotoButton({ photo }: { photo: NormalizedPhoto }) {
       disabled={!plan.ok}
       title={plan.ok ? m.dock_use_title({ key: plan.key }) : plan.reason}
       onClick={() => {
+        if (provider === null) return
         // read again at the click: the selection may have changed since the render
+        const asked = getPhotoTarget()
+        const toTarget = planTargetUse({ photoId: photo.photoId, provider, target: asked })
+        if (asked !== null && toTarget !== null) {
+          if (toTarget.ok) {
+            asked.onChange(toTarget.key, toTarget.value)
+            // one photo per request: the field shows it, and the next photo goes to the row again
+            clearPhotoTarget(asked.owner)
+          }
+          return
+        }
         const state = getStreetImagery()
-        if (provider === null || state.imageWriter === null) return
+        if (state.imageWriter === null) return
         const next = planUse({
           photoId: photo.photoId,
           provider,
@@ -73,7 +89,9 @@ function UsePhotoButton({ photo }: { photo: NormalizedPhoto }) {
       }}
       className="shrink-0 cursor-pointer rounded-sm font-medium text-zinc-950 hover:underline focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-default disabled:text-zinc-400 disabled:no-underline dark:text-white dark:disabled:text-zinc-500"
     >
-      {m.dock_use_photo()}
+      {forTarget !== null && target !== null
+        ? m.dock_use_for({ label: target.label })
+        : m.dock_use_photo()}
     </button>
   )
 }

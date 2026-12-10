@@ -282,3 +282,22 @@ export function planUse(input: {
   if (hasId(current, photoId)) return { ok: false, key, reason: m.dock_use_already({ key }) }
   return { ok: true, key, value: appendId(current, photoId) }
 }
+
+/**
+ * "Use this photo" for a field that asked for the photo as evidence (`setPhotoTarget` of maid-ui, the maxspeed
+ * field's sign): the field's key, when the photo is of that key's provider. Null when the photo is not for it, and
+ * the field's row target (`planUse`) applies.
+ */
+export function planTargetUse(input: {
+  photoId: string
+  provider: ImageProvider
+  target: { key: string; tags: Readonly<Record<string, string | undefined>> } | null
+}): UsePlan | null {
+  const { photoId, provider, target } = input
+  if (target === null || providerOfKey(target.key) !== provider) return null
+  const current = target.tags[target.key]
+  if (hasId(current, photoId)) {
+    return { ok: false, key: target.key, reason: m.dock_use_already({ key: target.key }) }
+  }
+  return { ok: true, key: target.key, value: appendId(current, photoId) }
+}

@@ -102,5 +102,6 @@
   "openers_title": "Ouvrir ce lieu dans",
   "openers_requires_account": "Uniquement avec votre propre compte",
   "openers_at_selection": "(objet sélectionné)",
-  "openers_at_centre": "(centre de la carte)"
+  "openers_at_centre": "(centre de la carte)",
+  "dock_use_for": "Enregistrer comme preuve : {label}"
 }

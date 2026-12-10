@@ -65,6 +65,9 @@ const PhotosPanel = lazyComponent(
 const PhotoViewerBox = lazyComponent(() =>
   inViewerLocale(import('./viewer.tsx').then((viewer) => viewer.PhotoViewerBox)),
 )
+const PhotoRequests = lazyComponent(() =>
+  import('./photo-requests.tsx').then((requests) => ({ default: requests.PhotoRequests })),
+)
 const StreetImagesField = lazyComponent(() =>
   inViewerLocale(import('./image-field.tsx').then((field) => field.StreetImagesField)),
 )
@@ -135,6 +138,8 @@ export function streetImagery(options: StreetImageryOptions = {}) {
         // the viewer floats over the map (the package's box), not in the bottom dock: there the photo did not fit
         // its height, and the map took the scroll (Tobias, 2026-11-12)
         api.register('map.content', { id: 'street-imagery-viewer', component: PhotoViewerBox })
+        // photos other fields ask for by id (maid-ui `showPhotoById`)
+        api.register('map.content', { id: 'street-imagery-requests', component: PhotoRequests })
       }
       // the labels are read when shown (getters), in the app's language at that time
       const topBar: TopBarPanel = {

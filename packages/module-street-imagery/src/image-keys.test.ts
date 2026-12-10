@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'bun:test'
+import { describe, expect, it, test } from 'bun:test'
 import {
   IMAGE_KEYS,
   OFFERED_KEYS,
@@ -9,6 +9,7 @@ import {
   isImageKey,
   joinIds,
   keyLabel,
+  planTargetUse,
   planUse,
   providerOfKey,
   removeId,
@@ -199,5 +200,26 @@ describe('targetKey and planUse', () => {
         writer: { rowId: 'r', tags },
       }),
     ).toEqual({ ok: true, key: 'mapillary:forward', value: '2;9' })
+  })
+})
+
+describe('planTargetUse', () => {
+  const target = {
+    key: 'source:traffic_sign:mapillary',
+    tags: { 'source:traffic_sign:mapillary': '1' },
+  }
+  test('a field that asked gets the Mapillary photo, appended', () => {
+    expect(planTargetUse({ photoId: '2', provider: 'mapillary', target })).toEqual({
+      ok: true,
+      key: 'source:traffic_sign:mapillary',
+      value: '1;2',
+    })
+  })
+  test('a photo already there is not added twice', () => {
+    expect(planTargetUse({ photoId: '1', provider: 'mapillary', target })?.ok).toBe(false)
+  })
+  test('a Panoramax photo or no target leaves it to the row', () => {
+    expect(planTargetUse({ photoId: '2', provider: 'panoramax', target })).toBeNull()
+    expect(planTargetUse({ photoId: '2', provider: 'mapillary', target: null })).toBeNull()
   })
 })

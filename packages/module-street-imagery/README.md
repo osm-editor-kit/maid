@@ -39,6 +39,11 @@ with `;`. The button is disabled, with the reason as its tooltip, when no featur
 The field registers its feature with the store while it is shown (`imageWriter`), and the row with `activeImage`. The
 viewer cannot know the selection itself: the app keeps it, and the module may not import the app.
 
+Another field can ask for the next photo as evidence: it sets a target with `setPhotoTarget` of maid-ui (the maxspeed
+field's camera, for `source:traffic_sign:mapillary`). While it is set, a Mapillary photo goes there, the button says
+"Save as evidence: …", and the target is cleared after one photo. `showPhotoById` of maid-ui opens a photo by its id
+from such a field (`photo-requests.tsx`, the same request as the field's eye).
+
 ## Requests
 
 - Mapillary: one Graph API request per "show" click (`graph.mapillary.com`, `/images?ids=`), with the build's token.
