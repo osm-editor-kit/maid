@@ -12,6 +12,7 @@ import {
 import { dataLayers } from '@osm-editor-kit/maid-module-data-layers'
 import { imagery } from '@osm-editor-kit/maid-module-imagery'
 import { lensChoice, lenses } from '@osm-editor-kit/maid-module-lenses'
+import { maxspeed } from '@osm-editor-kit/maid-module-maxspeed'
 import { notes } from '@osm-editor-kit/maid-module-notes'
 import { osmChange } from '@osm-editor-kit/maid-module-osmchange'
 import { reroute } from '@osm-editor-kit/maid-module-reroute'
@@ -120,6 +121,9 @@ function editorConfig(config: Config) {
     // inspector section "TILDA bike infrastructure" on highways: TILDA's category per side, the open question,
     // "Change to" with the tags to apply, and the checklist of the Radnetz Berlin dataset (@tilda-geo packages)
     tilda(),
+    // inspector field "Speed limit" on roads: every maxspeed key, the week as bars, rules with weekday buttons,
+    // reason and kind of limit, and a clean-up of old spellings (@osm-editor-kit/maid-maxspeed)
+    maxspeed(),
     // inspector field "Traffic Sign" on roads and paths (what makes this app differ from apps/maid)
     trafficSigns({ country: 'DE' }),
     // top bar and dock "Notes": OSM notes from the same API as the data, read-only, shown from zoom 12 as in iD

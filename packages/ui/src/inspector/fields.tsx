@@ -286,7 +286,8 @@ export function PresetFields(props: {
   return (
     <div
       ref={containerRef}
-      className="flex flex-col gap-3"
+      // the space between fields is larger than inside one, so a field's sub rows read as its group
+      className="flex flex-col gap-5"
       onFocus={(event) => {
         focusRef.current = focusOf(event.target, containerRef.current, tags)
         report()

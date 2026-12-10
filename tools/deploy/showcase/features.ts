@@ -239,6 +239,15 @@ export const GROUPS: FeatureGroup[] = [
         rapid: 'no',
       },
       {
+        title: 'Speed limits with times',
+        text: 'Every maxspeed key in one field: the week as bars, per direction, rules with weekday buttons and times, the reason and the kind of limit, and one click to clean old spellings.',
+        maid: { factory: 'maxspeed' },
+        pkg: 'module-maxspeed',
+        status: 'alpha',
+        iD: 'no',
+        rapid: 'no',
+      },
+      {
         title: 'Traffic sign field',
         text: 'Pick signs with their pictures, search by name or number, add the plates under them.',
         maid: { factory: 'trafficSigns' },

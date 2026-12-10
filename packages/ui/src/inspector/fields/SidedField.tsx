@@ -125,7 +125,10 @@ function SidedFieldRow(props: BlockProps & { row: SidedRow }) {
               // "Left" at the end of its column, next to "Right": the two side words face each other across the gap
               className={`${LABEL} flex min-w-0 flex-1 items-baseline justify-between gap-1.5`}
             >
-              <span className="truncate" title={field.label}>
+              <span
+                className="truncate font-medium text-zinc-800 dark:text-zinc-200"
+                title={field.label}
+              >
                 {field.label}
               </span>
               <span className={`${SIDE_WORD} ${SIDE_INSET.left}`}>{sideLabel('left')}</span>

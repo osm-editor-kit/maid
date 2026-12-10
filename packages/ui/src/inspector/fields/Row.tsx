@@ -24,7 +24,7 @@ import type {
   FieldProps,
   IconRenderer,
 } from './shared.ts'
-import { HINT, LABEL, REVEAL, ROW_BUTTON, writeEdits } from './shared.ts'
+import { HINT, REVEAL, ROW_BUTTON, TITLE, writeEdits } from './shared.ts'
 
 /**
  * The "i" among the row's buttons, in their square look. It fades in while the pointer or the
@@ -75,6 +75,7 @@ const STEADY_TYPES = new Set([
   'surfaceSmoothness',
   'trafficSign',
   'parkingRestriction',
+  'maxspeed',
 ])
 
 /**
@@ -176,6 +177,7 @@ export function FieldRow(props: {
       onChange={onChange}
       onChangeTags={onChangeTags}
       labelActions={labelActions}
+      loadReference={loadReference}
       excludedKeys={excludedKeys}
       address={field.type === 'address' ? address : undefined}
       renderIcon={renderIcon}
@@ -196,11 +198,11 @@ export function FieldRow(props: {
       >
         <div className={`flex min-w-0 items-center gap-1 ${compact ? 'shrink-0' : ''}`}>
           {key === undefined ? (
-            <span id={labelId} className={LABEL}>
+            <span id={labelId} className={TITLE}>
               {field.label}
             </span>
           ) : (
-            <label htmlFor={id} className={LABEL}>
+            <label htmlFor={id} className={TITLE}>
               {field.label}
             </label>
           )}

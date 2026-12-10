@@ -56,6 +56,7 @@
         "@osm-editor-kit/maid-module-data-layers": "workspace:*",
         "@osm-editor-kit/maid-module-imagery": "workspace:*",
         "@osm-editor-kit/maid-module-lenses": "workspace:*",
+        "@osm-editor-kit/maid-module-maxspeed": "workspace:*",
         "@osm-editor-kit/maid-module-notes": "workspace:*",
         "@osm-editor-kit/maid-module-osmchange": "workspace:*",
         "@osm-editor-kit/maid-module-reroute": "workspace:*",
@@ -346,6 +347,10 @@
         "vite": "^8.3.5",
       },
     },
+    "packages/conditional": {
+      "name": "@osm-editor-kit/maid-conditional",
+      "version": "0.0.0",
+    },
     "packages/core": {
       "name": "@osm-editor-kit/maid-core",
       "version": "0.0.0",
@@ -404,6 +409,10 @@
       "dependencies": {
         "zod": "4.6.6",
       },
+    },
+    "packages/maxspeed": {
+      "name": "@osm-editor-kit/maid-maxspeed",
+      "version": "0.0.0",
     },
     "packages/merge": {
       "name": "@osm-editor-kit/maid-merge",
@@ -641,6 +650,27 @@
         "react-dom": "^19.2.0",
       },
     },
+    "packages/module-maxspeed": {
+      "name": "@osm-editor-kit/maid-module-maxspeed",
+      "version": "0.0.0",
+      "dependencies": {
+        "@heroicons/react": "^2.2.0",
+        "@osm-editor-kit/maid-conditional": "workspace:*",
+        "@osm-editor-kit/maid-core": "workspace:*",
+        "@osm-editor-kit/maid-i18n": "workspace:*",
+        "@osm-editor-kit/maid-maxspeed": "workspace:*",
+        "@osm-editor-kit/maid-presets": "workspace:*",
+        "@osm-editor-kit/maid-ui": "workspace:*",
+        "opening_hours": "3.15.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "zustand": "^5.0.16",
+      },
+      "devDependencies": {
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.2.0",
+      },
+    },
     "packages/module-notes": {
       "name": "@osm-editor-kit/maid-module-notes",
       "version": "0.0.0",
@@ -687,6 +717,7 @@
       "name": "@osm-editor-kit/maid-module-parking",
       "version": "0.0.0",
       "dependencies": {
+        "@osm-editor-kit/maid-conditional": "workspace:*",
         "@osm-editor-kit/maid-core": "workspace:*",
         "@osm-editor-kit/maid-i18n": "workspace:*",
         "@osm-editor-kit/maid-model": "workspace:*",
@@ -1277,6 +1308,8 @@
 
     "@osm-editor-kit/maid-climbing": ["@osm-editor-kit/maid-climbing@workspace:apps/maid-climbing"],
 
+    "@osm-editor-kit/maid-conditional": ["@osm-editor-kit/maid-conditional@workspace:packages/conditional"],
+
     "@osm-editor-kit/maid-core": ["@osm-editor-kit/maid-core@workspace:packages/core"],
 
     "@osm-editor-kit/maid-filters": ["@osm-editor-kit/maid-filters@workspace:packages/filters"],
@@ -1296,6 +1329,8 @@
     "@osm-editor-kit/maid-maproulette": ["@osm-editor-kit/maid-maproulette@workspace:packages/maproulette"],
 
     "@osm-editor-kit/maid-maproulette-app": ["@osm-editor-kit/maid-maproulette-app@workspace:apps/maid-maproulette"],
+
+    "@osm-editor-kit/maid-maxspeed": ["@osm-editor-kit/maid-maxspeed@workspace:packages/maxspeed"],
 
     "@osm-editor-kit/maid-merge": ["@osm-editor-kit/maid-merge@workspace:packages/merge"],
 
@@ -1320,6 +1355,8 @@
     "@osm-editor-kit/maid-module-levels": ["@osm-editor-kit/maid-module-levels@workspace:packages/module-levels"],
 
     "@osm-editor-kit/maid-module-maproulette": ["@osm-editor-kit/maid-module-maproulette@workspace:packages/module-maproulette"],
+
+    "@osm-editor-kit/maid-module-maxspeed": ["@osm-editor-kit/maid-module-maxspeed@workspace:packages/module-maxspeed"],
 
     "@osm-editor-kit/maid-module-notes": ["@osm-editor-kit/maid-module-notes@workspace:packages/module-notes"],
 

@@ -1,0 +1,27 @@
+{
+  "name": "@osm-editor-kit/maid-module-maxspeed",
+  "version": "0.0.0",
+  "private": true,
+  "license": "ISC",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@heroicons/react": "^2.2.0",
+    "@osm-editor-kit/maid-conditional": "workspace:*",
+    "@osm-editor-kit/maid-core": "workspace:*",
+    "@osm-editor-kit/maid-i18n": "workspace:*",
+    "@osm-editor-kit/maid-maxspeed": "workspace:*",
+    "@osm-editor-kit/maid-presets": "workspace:*",
+    "@osm-editor-kit/maid-ui": "workspace:*",
+    "opening_hours": "3.15.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.0.16"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.2.0"
+  }
+}

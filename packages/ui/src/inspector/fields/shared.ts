@@ -1,5 +1,6 @@
 import type { Field, Tags } from '@osm-editor-kit/maid-presets'
 import type { ReactNode } from 'react'
+import type { ReferenceLoader } from '../../InfoPopover.tsx'
 import type { AddressCandidate, Countries } from './address-logic.ts'
 
 /**
@@ -40,6 +41,11 @@ export type FieldProps = {
    * createPortal. Null or absent: none; controls that ignore it are unaffected.
    */
   labelActions?: HTMLElement | null
+  /**
+   * Finds the wiki documentation of a key, for a control that has an "i" of its own for a sub key (the maxspeed
+   * field's `maxspeed:conditional`). The row's own "i" uses it too. Absent: the "i" shows the key and its wiki link.
+   */
+  loadReference?: ReferenceLoader
   /**
    * Keys this field must not take: the preset's own tags and the keys of the other fields of the feature (the
    * access field leaves bus=yes of a bus stop and the dog field's dog alone, and does not offer them). Absent: none.
@@ -131,6 +137,8 @@ export const TEXTAREA = `${SURFACE} px-2 py-1.5 leading-5 placeholder:text-zinc-
 export const LIMITED =
   'aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-red-500 dark:aria-[invalid=true]:border-red-400 dark:aria-[invalid=true]:ring-red-400'
 export const LABEL = 'min-w-0 truncate text-sm text-zinc-700 dark:text-zinc-300'
+/** The title of a field (a row of the list): a little heavier than the names of its sub rows and access rows, so a group reads as one under its title */
+export const TITLE = `${LABEL} font-medium text-zinc-800 dark:text-zinc-200`
 /**
  * A small icon button in a row's label bar (revert, remove, add a language). On a coarse pointer it is 44 px, not a
  * hit area: the buttons of a label bar sit 4 px apart and the input is 4 px below, so an enlarged hit area would take
