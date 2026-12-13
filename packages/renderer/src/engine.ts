@@ -35,7 +35,7 @@ import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
 import { dashPatterns, FeatureBuilder, type FeatureBatch, type SourceName } from './build'
 import { Camera } from './camera'
 import { type ChangeTagsResult, type TagChangeEach, type TagChangeRequest } from './change-tags'
-import { SOURCE_NAMES } from './channels'
+import { queueRemoval, SOURCE_NAMES } from './channels'
 import { Clipboard } from './clipboard'
 import { applyConstraints, type Neighbour } from './constraint'
 import { OsmData } from './data'
@@ -622,10 +622,7 @@ export class MaidEngine {
     const name = this.featureSource.get(id)
     if (!name) return
     const channel = this.sender.channels.select[name]
-    // a copy still waiting to be sent goes too, so the next update does not bring it back
-    channel.queue = channel.queue.filter((f) => featureId(f) !== id)
-    channel.removals.push(id)
-    channel.dirty = true
+    queueRemoval(channel, id)
     this.sender.scheduleFlush(channel)
   }
 
@@ -1541,8 +1538,7 @@ export class MaidEngine {
       this.featureSource.delete(featureId)
       for (const tier of ['base', 'live', 'select'] as const) {
         const channel = this.sender.channels[tier][name]
-        channel.removals.push(featureId)
-        channel.dirty = true
+        queueRemoval(channel, featureId)
         void this.sender.flush(channel)
       }
       this.sender.live[name].delete(featureId)
