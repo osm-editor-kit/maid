@@ -262,11 +262,18 @@ The button "Highlight changes" at the top of the table (iD's highlight edits, ke
 
 ### 4.6 Row actions
 
+> Replaced on 2026-12-13 (Tobias): no row actions and no batch bar any more, neither "Set on all" nor "Carry" (4.7). A
+> cell being edited lists the values the other ways have for its key, "asphalt übernehmen", the selected way's first,
+> then the nearest ways'; a value is turned into the target way's direction (`take.ts`). One pick writes one cell, one
+> undo step: a deliberate decision per way instead of a batch. Hovering an option highlights the ways that have it.
+
 - A button at the end of each row (the sheet's `rowActions`): "Set on all". It writes the reference's value on every other way of the chain where the value differs or is missing. One undo step. The button shows the count ("Set on 4").
 - Hovering the button shows the preview outline on the cells it would change.
 - Read-only ways refuse the whole batch (4.5).
 
 ### 4.7 Carry to the next N ways
+
+> Replaced on 2026-12-13, see 4.6.
 
 - The row action "Carry…" opens a small popover with:
   - the value (default: the reference's value; or the value of a column the user picked);

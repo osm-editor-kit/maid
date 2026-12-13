@@ -24,18 +24,15 @@ import {
 import type { Tags } from './types.ts'
 import {
   useWayTableActions,
-  useWayTableCarry,
   useWayTableChoices,
   useWayTableFolded,
   useWayTableLimit,
   useWayTableOnlyDiffering,
-  useWayTablePending,
   type WayTableStore,
 } from './way-table-store.ts'
-import { WayTableBar } from './WayTableBar.tsx'
 import { WayTableGrid } from './WayTableGrid.tsx'
 import { WayTableLegend } from './WayTableLegend.tsx'
-import { changedKeysOf, changedIds, pendingPlanOf, applyPlan } from './write.ts'
+import { applyPlan, changedKeysOf } from './write.ts'
 
 /**
  * The dock view's props, and what the module adds: the store. The dock passes `readOnly` (the features a filter makes
@@ -110,19 +107,12 @@ export function WayTableView(props: WayTableViewProps) {
   // "Highlight changes" is the map's edits display (key G, `display=edits`): the button and the map switch together
   const showChanges = display === 'edits'
   const folded = useWayTableFolded(store)
-  const pending = useWayTablePending(store)
-  const carry = useWayTableCarry(store)
   const actions = useWayTableActions(store)
   const wide = useBreakpoint('sm')
   const [status, setStatus] = useState<{
     readonly reference: string
     readonly text: string
   } | null>(null)
-
-  // a batch waits for the table it was made for: when the reference changes, it ends and does not come back with it
-  useEffect(() => {
-    actions.endPending()
-  }, [reference, actions])
 
   // the highlight is cleared when the table goes; the effect event reads the latest `highlight` without re-running it
   const clearHighlight = useEffectEvent(() => highlight(null))
@@ -185,9 +175,6 @@ export function WayTableView(props: WayTableViewProps) {
     )
   }
 
-  const plan = pendingPlanOf(table, pending, carry)
-  const waiting = pending !== null && pending.referenceId === table.referenceId
-  const preview = waiting && pending ? { rowKey: pending.key, ids: changedIds(plan) } : null
   const shownStatus = status?.reference === reference ? status.text : null
   const hasChoices = Object.keys(choices).length > 0
 
@@ -195,7 +182,6 @@ export function WayTableView(props: WayTableViewProps) {
     const outcome = applyPlan(editor.history, graph, result, annotation, selected)
     if (outcome.ok) {
       setStatus(null)
-      actions.endPending()
     } else {
       setStatus({ reference, text: m.way_table_refused({ count: outcome.ids.length }) })
     }
@@ -291,18 +277,6 @@ export function WayTableView(props: WayTableViewProps) {
           </span>
         ) : null}
       </div>
-      {waiting && pending ? (
-        <WayTableBar
-          kind={pending.kind}
-          rowKey={pending.key}
-          plan={plan}
-          limit={limit}
-          settings={carry}
-          onSettings={actions.setCarry}
-          onApply={apply}
-          onCancel={actions.endPending}
-        />
-      ) : null}
       <div data-way-table-scroll className="min-h-0 flex-1 overflow-auto overscroll-contain">
         <WayTableGrid
           table={table}
@@ -311,7 +285,6 @@ export function WayTableView(props: WayTableViewProps) {
           folded={folded}
           edited={edited}
           showChanges={showChanges}
-          preview={preview}
           limit={limit}
           actions={actions}
           onApply={apply}

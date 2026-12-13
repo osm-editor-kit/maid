@@ -90,6 +90,7 @@ export type SheetRow = {
 /** A suggestion for a cell: what is written when it is taken, and how it is shown. */
 export type SheetSuggestion = {
   value: string
+  /** What the list shows instead of the value, in the text font */
   label?: string
   hint?: string
   /** Told while the item is under the pointer or highlighted by the keys, and when that ends (a map highlight) */

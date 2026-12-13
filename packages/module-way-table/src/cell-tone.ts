@@ -64,9 +64,6 @@ export function toneOf(state: CellState): CellTone {
 export const REFERENCE_HEADER_CLASS =
   'bg-[#00e5ff]/20 dark:bg-[#0b1f33] shadow-[inset_2px_0_0_#00e5ff,inset_-2px_0_0_#00e5ff,inset_0_3px_0_#00e5ff]'
 
-/** The outline of a cell that a carry or set-on-all would change */
-export const PREVIEW_CLASS = 'outline-2 -outline-offset-2 outline-dashed outline-amber-500'
-
 /**
  * The bar at the bottom of a cell changed in this session (against the base data): the yellow of a retagged feature in
  * the map's edits display (G, renderer layers.ts EDIT_COLOUR, iD's visual diff), as a cell edit is a tag change

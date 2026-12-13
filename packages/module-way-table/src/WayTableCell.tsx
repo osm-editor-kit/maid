@@ -1,12 +1,11 @@
-import { PLAIN_INPUT } from '@osm-editor-kit/maid-ui'
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { listboxMove, PLAIN_INPUT, SuggestList } from '@osm-editor-kit/maid-ui'
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import type { Cell, CellState } from './cell-state.ts'
 import {
   AFTER_CLASS,
   BEFORE_CLASS,
   changeToneOf,
   EDITED_BAR_CLASS,
-  PREVIEW_CLASS,
   REFERENCE_EDGES_CLASS,
   REFERENCE_FILL,
   toneOf,
@@ -15,6 +14,7 @@ import type { CellChange } from './changes.ts'
 import { m } from './messages.ts'
 import { storedKeyOf } from './plan.ts'
 import type { TableColumn } from './table.ts'
+import type { TakeOption } from './take.ts'
 import { MAX_VALUE_LENGTH } from './write.ts'
 
 export type WayTableCellProps = {
@@ -32,13 +32,15 @@ export type WayTableCellProps = {
   readonly showChanges: boolean
   /** The cell's change in this session (with `showChanges`); absent: the way has the key neither before nor now */
   readonly change: CellChange | undefined
-  /** A carry or set-on-all would change this cell */
-  readonly previewing: boolean
+  /** The other ways' values the cell offers to take over while it is edited (take.ts) */
+  readonly options: readonly TakeOption[]
   /** The one cell the grid's arrow keys start from (roving focus) */
   readonly tabbable: boolean
   readonly onActivate: () => void
   /** Writes the value (undefined removes the key) */
   readonly onCommit: (value: string | undefined) => void
+  /** Highlights the ways on the map (an option under the pointer or the keys), null ends it */
+  readonly onHighlight: (ids: readonly string[] | null) => void
 }
 
 /** What a screen reader hears for a cell, by its state */
@@ -108,16 +110,22 @@ export function WayTableCell(props: WayTableCellProps) {
     edited,
     showChanges,
     change,
-    previewing,
+    options,
     tabbable,
     onActivate,
     onCommit,
+    onHighlight,
   } = props
   const [draft, setDraft] = useState<string | null>(null)
   // Set when the cell ends its edit itself, so the blur that follows does not save the draft a second time
   const skipBlur = useRef(false)
   const cellRef = useRef<HTMLTableCellElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  // the input as state too: the list hangs under it, and a ref is not read while rendering
+  const [anchor, setAnchor] = useState<HTMLInputElement | null>(null)
+  // the option the arrow keys are on, -1 for none (Enter then saves what is typed)
+  const [highlighted, setHighlighted] = useState(-1)
+  const listId = useId()
   const editing = draft !== null
   const editable = column.readOnly !== true
   const value = cell.value ?? ''
@@ -126,6 +134,12 @@ export function WayTableCell(props: WayTableCellProps) {
     showChanges && change && change.kind !== 'unchanged' ? changeToneOf(change.kind) : undefined
   const visible = cell.state === 'missing' ? '' : cell.state === 'empty' ? '—' : value
   const tooLong = draft !== null && draft.trim().length > MAX_VALUE_LENGTH
+  // all the values at first; once something is typed, those that contain it
+  const typed = draft !== null && draft !== value ? draft.trim().toLowerCase() : ''
+  const shown = editing
+    ? options.filter((option) => typed === '' || option.value.toLowerCase().includes(typed))
+    : []
+  const listShown = shown.length > 0 && anchor !== null
   const words = (
     showChanges
       ? [describeChange(change), cell.dependent ? m.way_table_cell_depends() : '']
@@ -155,6 +169,7 @@ export function WayTableCell(props: WayTableCellProps) {
   function start() {
     if (!editable) return
     skipBlur.current = false
+    setHighlighted(-1)
     setDraft(value)
   }
 
@@ -164,21 +179,32 @@ export function WayTableCell(props: WayTableCellProps) {
     if (next.length > MAX_VALUE_LENGTH) return false
     skipBlur.current = true
     setDraft(null)
+    onHighlight(null)
     if (next !== value) onCommit(next === '' ? undefined : next)
     if (refocus) cellRef.current?.focus()
     return true
   }
 
   function onInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'Enter') {
+    // up and down move through the values to take over; the other keys of the list stay with the text
+    const move =
+      event.key === 'ArrowDown' || event.key === 'ArrowUp'
+        ? listboxMove(event.key, highlighted, shown.length)
+        : undefined
+    if (move !== undefined) {
       event.preventDefault()
       event.stopPropagation()
-      commit(draft ?? '', true)
+      setHighlighted(move)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      event.stopPropagation()
+      commit(shown[highlighted]?.value ?? draft ?? '', true)
     } else if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()
       skipBlur.current = true
       setDraft(null)
+      onHighlight(null)
       cellRef.current?.focus()
     }
   }
@@ -189,6 +215,7 @@ export function WayTableCell(props: WayTableCellProps) {
       return
     }
     if (draft === null) return
+    onHighlight(null)
     // a value that is too long is not saved: the cell goes back to the stored value
     if (!commit(draft, false)) setDraft(null)
   }
@@ -209,7 +236,6 @@ export function WayTableCell(props: WayTableCellProps) {
     // the selected way's column keeps its edges in every state, its fill also on a cell without a value
     showChanges ? (changeTone?.cell ?? '') : isReference ? REFERENCE_FILL : tone.cell,
     isReference ? REFERENCE_EDGES_CLASS : '',
-    previewing ? PREVIEW_CLASS : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -245,17 +271,49 @@ export function WayTableCell(props: WayTableCellProps) {
       {editing ? (
         <input
           {...PLAIN_INPUT}
-          ref={inputRef}
+          ref={(element) => {
+            inputRef.current = element
+            setAnchor(element)
+          }}
           value={draft}
           spellCheck={false}
+          role={options.length > 0 ? 'combobox' : undefined}
+          aria-autocomplete={options.length > 0 ? 'list' : undefined}
+          aria-expanded={options.length > 0 ? listShown : undefined}
+          aria-controls={listShown ? listId : undefined}
+          aria-activedescendant={
+            listShown && highlighted >= 0 ? `${listId}-${highlighted}` : undefined
+          }
           aria-label={m.way_table_cell_input_label({ key: displayKey, way: column.label })}
           aria-invalid={tooLong || undefined}
-          onChange={(event) => setDraft(event.target.value.replace(/\r?\n/g, ' '))}
+          onChange={(event) => {
+            setHighlighted(-1)
+            setDraft(event.target.value.replace(/\r?\n/g, ' '))
+          }}
           onKeyDown={onInputKeyDown}
           onBlur={onInputBlur}
           className="block h-full min-h-9 w-full bg-white px-2 py-1.5 text-sm text-zinc-950 outline-2 -outline-offset-2 outline-blue-600 dark:bg-zinc-900 dark:text-white"
         />
-      ) : (
+      ) : null}
+      {editing && listShown && anchor ? (
+        <SuggestList
+          id={listId}
+          label={m.way_table_take_list({ key: displayKey })}
+          anchor={anchor}
+          items={shown.map((option) => ({
+            value: option.value,
+            label: m.way_table_take({ value: option.value }),
+            onHover: (on: boolean) => onHighlight(on ? option.ids : null),
+          }))}
+          highlighted={highlighted}
+          optionId={(index) => `${listId}-${index}`}
+          onPick={(index) => {
+            const option = shown[index]
+            if (option) commit(option.value, true)
+          }}
+        />
+      ) : null}
+      {editing ? null : (
         <div className="flex min-h-9 items-start gap-1 px-2 py-1.5">
           <span
             aria-hidden

@@ -1,7 +1,7 @@
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/16/solid'
 import type { Graph } from '@osm-editor-kit/maid-model'
 import { DisclosureChevron, Tooltip } from '@osm-editor-kit/maid-ui'
-import { type KeyboardEvent, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { type KeyboardEvent, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Cell } from './cell-state.ts'
 import { REFERENCE_HEADER_CLASS, REMOVED_ROW_KEY_CLASS } from './cell-tone.ts'
 import { m } from './messages.ts'
@@ -15,12 +15,13 @@ import {
   wayStepOf,
 } from './step-key.ts'
 import type { TableColumn, TableView } from './table.ts'
+import { takeOptions } from './take.ts'
 import type { Direction } from './types.ts'
 import type { WayTableActions } from './way-table-store.ts'
 import { WayTableCell } from './WayTableCell.tsx'
 import { WayTableColumnName } from './WayTableColumnName.tsx'
 import { WayTableEnd } from './WayTableEnd.tsx'
-import { cellPlan, setAllPlan } from './write.ts'
+import { cellPlan } from './write.ts'
 
 export type WayTableGridProps = {
   readonly table: TableView
@@ -31,8 +32,6 @@ export type WayTableGridProps = {
   readonly edited: ReadonlyMap<string, ReadonlySet<string>>
   /** "Highlight changes" is on: the cells show their changes (the rows carry them, buildRows with `before`) */
   readonly showChanges: boolean
-  /** The batch that waits for a confirmation: its row and the cells it would change */
-  readonly preview: { readonly rowKey: string; readonly ids: ReadonlySet<string> } | null
   readonly limit: number
   readonly actions: WayTableActions
   readonly onApply: (plan: PlanResult, annotation: string) => void
@@ -112,7 +111,6 @@ export function WayTableGrid(props: WayTableGridProps) {
     folded,
     edited,
     showChanges,
-    preview,
     limit,
     actions,
     onApply,
@@ -154,20 +152,6 @@ export function WayTableGrid(props: WayTableGridProps) {
     return () => window.removeEventListener('keydown', listener, true)
   }, [])
   const referenceId = table.referenceId
-  // "Set on all" for every row, made once per table: the grid renders again on each focus, and a plan is not free
-  const setAllByRow = useMemo(() => {
-    const plans = new Map<string, PlanResult | undefined>()
-    for (const group of groups) {
-      for (const row of group.rows) {
-        const value = row.cells[referenceId]?.value
-        plans.set(
-          row.key,
-          value !== undefined ? setAllPlan(table.columns, referenceId, row.key) : undefined,
-        )
-      }
-    }
-    return plans
-  }, [groups, table, referenceId])
 
   const slots: Slot[] = [{ kind: 'key' }]
   if (chain) slots.push({ kind: 'end', side: 'backward' })
@@ -200,10 +184,6 @@ export function WayTableGrid(props: WayTableGridProps) {
   function renderRow(row: Row) {
     const referenceCell: Cell | undefined = row.cells[referenceId]
     const referenceValue = referenceCell?.value
-    const setAll = setAllByRow.get(row.key)
-    const setAllCount = setAll?.ok ? setAll.changes.length : 0
-    // a read-only way that would change refuses the batch: the button stays, disabled, with the reason beside it
-    const setAllRefused = setAll && !setAll.ok ? setAll.ids.length : 0
     return (
       <tr key={row.key} data-row-key={row.key} className="group/row">
         {slots.map((slot) => {
@@ -240,36 +220,6 @@ export function WayTableGrid(props: WayTableGridProps) {
                     </span>
                   ) : null}
                 </div>
-                <div className="mt-1 flex flex-wrap gap-1">
-                  {setAllCount > 0 || setAllRefused > 0 ? (
-                    <button
-                      type="button"
-                      disabled={setAllRefused > 0}
-                      className="rounded-md border border-zinc-300 bg-white px-1.5 py-0.5 text-xs text-zinc-900 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-40 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
-                      onClick={() =>
-                        actions.startPending({ kind: 'set-all', referenceId, key: row.key })
-                      }
-                    >
-                      {m.way_table_set_all({ count: setAllCount || setAllRefused })}
-                    </button>
-                  ) : null}
-                  {setAllRefused > 0 ? (
-                    <span className="text-[10px] text-amber-800 dark:text-amber-300">
-                      {m.way_table_set_all_read_only({ count: setAllRefused })}
-                    </span>
-                  ) : null}
-                  {chain && referenceValue !== undefined ? (
-                    <button
-                      type="button"
-                      className="rounded-md border border-zinc-300 bg-white px-1.5 py-0.5 text-xs text-zinc-900 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
-                      onClick={() =>
-                        actions.startPending({ kind: 'carry', referenceId, key: row.key })
-                      }
-                    >
-                      {m.way_table_carry()}
-                    </button>
-                  ) : null}
-                </div>
               </th>
             )
           }
@@ -298,7 +248,8 @@ export function WayTableGrid(props: WayTableGridProps) {
               }
               showChanges={showChanges}
               change={row.changes?.[column.id]}
-              previewing={preview?.rowKey === row.key && preview.ids.has(column.id)}
+              options={takeOptions(table.columns, row, column.id, referenceId)}
+              onHighlight={onHighlight}
               tabbable={tabbable === cellKey(row.key, column.id)}
               onActivate={() => setActive(cellKey(row.key, column.id))}
               onCommit={(value) => commitCell(column, row.key, value)}

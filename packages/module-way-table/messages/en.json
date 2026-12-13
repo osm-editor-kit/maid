@@ -42,25 +42,7 @@
   "way_table_group_other": "Other",
   "way_table_group_differ": "{count} differ",
   "way_table_group_toggle": "Show or hide {group}",
-  "way_table_set_all": "Set on {count}",
-  "way_table_set_all_annotation": "Set {key} on {count} ways",
   "way_table_cell_input_label": "{key} of {way}",
-  "way_table_set_all_read_only": "{count} read-only ways would change",
-  "way_table_carry": "Carry",
-  "way_table_carry_annotation": "Carried {key} to {count} ways",
-  "way_table_carry_backward": "Back",
-  "way_table_carry_both": "Both",
-  "way_table_carry_forward": "Forward",
-  "way_table_carry_count": "{count} ways",
-  "way_table_carry_mode_fill": "Fill empty",
-  "way_table_carry_mode_overwrite": "Overwrite different",
-  "way_table_would_change": "Would change {count} ways",
-  "way_table_skipped_direction": "{count} skipped: depends on the direction of the way",
-  "way_table_skipped_other": "{count} skipped: already set or the same",
-  "way_table_nothing_to_change": "Nothing to change.",
-  "way_table_no_value": "The selected way has no value for this key.",
-  "way_table_apply": "Apply",
-  "way_table_cancel": "Cancel",
   "way_table_edit_annotation": "Changed {key} on {way}",
   "way_table_clear_annotation": "Removed {key} on {way}",
   "way_table_cell_different": "Different: {value}. Selected way: {reference}",
@@ -78,8 +60,8 @@
       "declarations": ["input input"],
       "selectors": ["input"],
       "match": {
-        "input=touch": "Tap a value to change it. Leaving the field saves it.",
-        "input=*": "Click a value to change it. Enter saves, Escape cancels, Delete removes the key."
+        "input=touch": "Tap a value to change it or to use another way's value. Leaving the field saves it.",
+        "input=*": "Click a value to change it or to use another way's value. Enter saves, Escape cancels, Delete removes the key."
       }
     }
   ],
@@ -95,5 +77,7 @@
   "way_table_cell_deleted": "Removed: {value}",
   "way_table_row_removed": "Removed in this session",
   "way_table_no_changes": "These ways have no changes in this session.",
-  "way_table_legend_label": "Legend"
+  "way_table_legend_label": "Legend",
+  "way_table_take": "Use {value}",
+  "way_table_take_list": "Values of the other ways for {key}"
 }

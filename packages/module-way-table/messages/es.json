@@ -42,25 +42,7 @@
   "way_table_group_other": "Otros",
   "way_table_group_differ": "{count} distintos",
   "way_table_group_toggle": "Mostrar u ocultar {group}",
-  "way_table_set_all": "Poner en {count}",
-  "way_table_set_all_annotation": "{key} puesto en {count} vías",
   "way_table_cell_input_label": "{key} de {way}",
-  "way_table_set_all_read_only": "{count} vías de solo lectura cambiarían",
-  "way_table_carry": "Trasladar",
-  "way_table_carry_annotation": "{key} trasladado a {count} vías",
-  "way_table_carry_backward": "Atrás",
-  "way_table_carry_both": "Ambos",
-  "way_table_carry_forward": "Adelante",
-  "way_table_carry_count": "{count} vías",
-  "way_table_carry_mode_fill": "Rellenar vacíos",
-  "way_table_carry_mode_overwrite": "Sobrescribir distintos",
-  "way_table_would_change": "Cambiaría {count} vías",
-  "way_table_skipped_direction": "{count} omitidos: depende del sentido de la vía",
-  "way_table_skipped_other": "{count} omitidos: ya puesto o igual",
-  "way_table_nothing_to_change": "Nada que cambiar.",
-  "way_table_no_value": "La vía seleccionada no tiene valor para esta clave.",
-  "way_table_apply": "Aplicar",
-  "way_table_cancel": "Cancelar",
   "way_table_edit_annotation": "{key} cambiado en {way}",
   "way_table_clear_annotation": "{key} eliminado en {way}",
   "way_table_cell_different": "Distinto: {value}. Vía seleccionada: {reference}",
@@ -78,8 +60,8 @@
       "declarations": ["input input"],
       "selectors": ["input"],
       "match": {
-        "input=touch": "Toca un valor para cambiarlo. Al salir del campo, se guarda.",
-        "input=*": "Haz clic en un valor para cambiarlo. Intro guarda, Escape cancela, Supr elimina la clave."
+        "input=touch": "Toca un valor para cambiarlo o usar el de otra vía. Al salir del campo, se guarda.",
+        "input=*": "Haz clic en un valor para cambiarlo o usar el de otra vía. Intro guarda, Escape cancela, Supr elimina la clave."
       }
     }
   ],
@@ -95,5 +77,7 @@
   "way_table_cell_deleted": "Eliminado: {value}",
   "way_table_row_removed": "Eliminada en esta sesión",
   "way_table_no_changes": "Estas vías no tienen cambios en esta sesión.",
-  "way_table_legend_label": "Leyenda"
+  "way_table_legend_label": "Leyenda",
+  "way_table_take": "Usar {value}",
+  "way_table_take_list": "Valores de las otras vías para {key}"
 }

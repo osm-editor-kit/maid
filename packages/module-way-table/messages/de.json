@@ -42,25 +42,7 @@
   "way_table_group_other": "Sonstiges",
   "way_table_group_differ": "{count} verschieden",
   "way_table_group_toggle": "{group} ein- oder ausblenden",
-  "way_table_set_all": "Auf {count} setzen",
-  "way_table_set_all_annotation": "{key} auf {count} Wegen gesetzt",
   "way_table_cell_input_label": "{key} von {way}",
-  "way_table_set_all_read_only": "{count} schreibgeschützte Wege würden sich ändern",
-  "way_table_carry": "Übertragen",
-  "way_table_carry_annotation": "{key} auf {count} Wege übertragen",
-  "way_table_carry_backward": "Zurück",
-  "way_table_carry_both": "Beide",
-  "way_table_carry_forward": "Vor",
-  "way_table_carry_count": "{count} Wege",
-  "way_table_carry_mode_fill": "Leere füllen",
-  "way_table_carry_mode_overwrite": "Verschiedene überschreiben",
-  "way_table_would_change": "Würde {count} Wege ändern",
-  "way_table_skipped_direction": "{count} übersprungen: hängt von der Richtung des Weges ab",
-  "way_table_skipped_other": "{count} übersprungen: schon gesetzt oder gleich",
-  "way_table_nothing_to_change": "Nichts zu ändern.",
-  "way_table_no_value": "Der gewählte Weg hat für diesen Schlüssel keinen Wert.",
-  "way_table_apply": "Übernehmen",
-  "way_table_cancel": "Abbrechen",
   "way_table_edit_annotation": "{key} an {way} geändert",
   "way_table_clear_annotation": "{key} an {way} entfernt",
   "way_table_cell_different": "Verschieden: {value}. Gewählter Weg: {reference}",
@@ -78,8 +60,8 @@
       "declarations": ["input input"],
       "selectors": ["input"],
       "match": {
-        "input=touch": "Tippe auf einen Wert, um ihn zu ändern. Verlässt du das Feld, wird er gespeichert.",
-        "input=*": "Klicke auf einen Wert, um ihn zu ändern. Enter speichert, Escape bricht ab, Entf entfernt den Schlüssel."
+        "input=touch": "Tippe auf einen Wert, um ihn zu ändern oder den eines anderen Wegs zu übernehmen. Verlässt du das Feld, wird er gespeichert.",
+        "input=*": "Klicke auf einen Wert, um ihn zu ändern oder den eines anderen Wegs zu übernehmen. Enter speichert, Escape bricht ab, Entf entfernt den Schlüssel."
       }
     }
   ],
@@ -95,5 +77,7 @@
   "way_table_cell_deleted": "Entfernt: {value}",
   "way_table_row_removed": "In dieser Sitzung entfernt",
   "way_table_no_changes": "An diesen Wegen gibt es in dieser Sitzung keine Änderungen.",
-  "way_table_legend_label": "Legende"
+  "way_table_legend_label": "Legende",
+  "way_table_take": "{value} übernehmen",
+  "way_table_take_list": "Werte der anderen Wege für {key}"
 }

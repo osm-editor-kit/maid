@@ -204,6 +204,7 @@ export { breakpoints, useBreakpoint, type Breakpoint } from './useBreakpoint.ts'
 export { PLAIN_INPUT } from './plain-input.ts'
 export { SuggestTextarea } from './SuggestTextarea.tsx'
 export { Sheet } from './sheet/Sheet.tsx'
+export { SuggestList } from './sheet/SuggestList.tsx'
 export {
   CopyTagsButton,
   TagSheet,

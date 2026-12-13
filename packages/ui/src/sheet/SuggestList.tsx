@@ -83,7 +83,12 @@ export function SuggestList(props: SuggestListProps) {
             onPointerLeave={() => setPointed((now) => (now === index ? null : now))}
             className={`flex min-h-7 cursor-pointer items-baseline gap-3 px-2 py-1 ${listRow({ active: index === highlighted })}`}
           >
-            <span className="min-w-0 flex-1 truncate">{item.value}</span>
+            {/* a label is words about the value ("asphalt übernehmen"): in the text font, not the font of values */}
+            <span
+              className={`min-w-0 flex-1 truncate ${item.label !== undefined ? 'font-sans' : ''}`}
+            >
+              {item.label ?? item.value}
+            </span>
             {item.hint !== undefined ? (
               <span
                 title={item.hint}

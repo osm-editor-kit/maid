@@ -1,18 +1,9 @@
 import { describe, expect, it } from 'bun:test'
 import type { Editor } from '@osm-editor-kit/maid-core'
 import { type Action, Graph } from '@osm-editor-kit/maid-model'
-import { buildWayChain } from './chain.ts'
 import { buildTable, type TableView } from './table.ts'
 import { sceneOf, type TestWay } from './test-graph.ts'
-import {
-  applyPlan,
-  changedIds,
-  changedKeysOf,
-  carryPlan,
-  setAllPlan,
-  actionsOf,
-  cellPlan,
-} from './write.ts'
+import { applyPlan, changedKeysOf, actionsOf, cellPlan } from './write.ts'
 
 type History = Editor['history']
 
@@ -38,65 +29,6 @@ function recorder() {
   }
   return { history: history as unknown as History, performed, commits }
 }
-
-describe('setAllPlan', () => {
-  it('writes the reference value where the other ways lack it', () => {
-    const graph = sceneOf(road)
-    const model = view(graph, ['w2'])
-    const plan = setAllPlan(model.columns, 'w2', 'highway')
-    expect(plan?.ok).toBe(true)
-    if (!plan?.ok) return
-    expect(plan.changes).toEqual([])
-    const surface = setAllPlan(model.columns, 'w2', 'surface')
-    expect(surface).toBeUndefined()
-  })
-
-  it('fills the other ways where the reference has a value', () => {
-    const graph = sceneOf([
-      { id: 'w1', nodes: ['n1', 'n2'], tags: { highway: 'residential' } },
-      { id: 'w2', nodes: ['n2', 'n3'], tags: { highway: 'residential', surface: 'paving_stones' } },
-      { id: 'w3', nodes: ['n3', 'n4'], tags: { highway: 'residential', surface: 'asphalt' } },
-    ])
-    const model = view(graph, ['w2'])
-    const plan = setAllPlan(model.columns, 'w2', 'surface')
-    expect(plan?.ok).toBe(true)
-    if (!plan?.ok) return
-    expect(plan.changes.map((change) => [change.id, change.set])).toEqual([
-      ['w1', { surface: 'paving_stones' }],
-      ['w3', { surface: 'paving_stones' }],
-    ])
-  })
-})
-
-describe('carryPlan', () => {
-  it('carries forward to the next way of the chain, fill-empty by default', () => {
-    const graph = sceneOf(road)
-    const model = view(graph, ['w2'])
-    expect(model.chain).toBeDefined()
-    if (!model.chain) return
-    const plan = carryPlan(model.chain, model.columns, 'w2', 'name', {
-      direction: 'forward',
-      count: 1,
-      mode: 'fill-empty',
-    })
-    // w2 has the name; w3 has none, so it gets it
-    expect(plan?.ok).toBe(true)
-    if (!plan?.ok) return
-    expect(plan.changes.map((change) => change.id)).toEqual(['w3'])
-  })
-
-  it('refuses the whole batch when a target is read-only', () => {
-    const graph = sceneOf(road)
-    const model = buildTable(graph, ['w2'], { maxPerSide: 3, isReadOnly: (id) => id === 'w3' })
-    if (model.kind !== 'table' || !model.chain) throw new Error('expected a chain')
-    const plan = carryPlan(model.chain, model.columns, 'w2', 'name', {
-      direction: 'forward',
-      count: 1,
-      mode: 'overwrite',
-    })
-    expect(plan).toEqual({ ok: false, reason: 'read-only', ids: ['w3'] })
-  })
-})
 
 describe('actionsOf and applyPlan', () => {
   it('turns a cell write into one action that changes only that key', () => {
@@ -165,15 +97,7 @@ describe('actionsOf and applyPlan', () => {
   })
 })
 
-describe('changedIds and changedKeysOf', () => {
-  it('lists the ids a plan would change, and none when refused', () => {
-    expect([
-      ...changedIds({ ok: true, changes: [{ id: 'w1', set: {}, remove: [] }], skipped: [] }),
-    ]).toEqual(['w1'])
-    expect(changedIds({ ok: false, reason: 'read-only', ids: ['w1'] }).size).toBe(0)
-    expect(changedIds(undefined).size).toBe(0)
-  })
-
+describe('changedKeysOf', () => {
   it('finds the keys that differ from the base data, removed keys included', () => {
     const base = sceneOf(road)
     const edited = sceneOf([
@@ -186,12 +110,5 @@ describe('changedIds and changedKeysOf', () => {
     const w2 = view(edited, ['w2']).columns.find((item) => item.id === 'w2')
     if (!w2) throw new Error('no column')
     expect([...changedKeysOf(base, w2)].sort()).toEqual(['name'])
-  })
-})
-
-describe('the chain used by the plans', () => {
-  it('is the same chain as the table shows', () => {
-    const chain = buildWayChain(sceneOf(road), 'w2', { maxPerSide: 3 })
-    expect(chain?.ways.map((item) => item.id)).toEqual(['w1', 'w2', 'w3'])
   })
 })

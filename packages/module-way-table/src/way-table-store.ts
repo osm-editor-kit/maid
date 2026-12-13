@@ -1,12 +1,10 @@
 /**
- * The table's UI state: how many ways each side shows, the junction choices, the rows that differ only, the folded
- * groups, the batch that waits for a confirmation, and the carry settings (docs/research/way-table.md, 4.3, 4.7, 4.11,
- * 4.12). No data here: the table reads the graph. One store per module (the module makes it in its setup).
+ * The table's UI state: how many ways each side shows, the junction choices, the rows that differ only and the folded
+ * groups (docs/research/way-table.md, 4.3, 4.7, 4.11). No data here: the table reads the graph. One store per module (the module makes it in its setup).
  *
  * The store is private: components read it with the named hooks below and act through `actions`.
  */
 import { createStore, useStore } from 'zustand'
-import type { CarryDirection, CarryMode } from './carry.ts'
 import type { GroupId } from './rows.ts'
 
 /** Ways added by "Show 3 more" */
@@ -14,19 +12,6 @@ export const SHOW_MORE_STEP = 3
 
 /** The most ways per side the table shows (the design's limit) */
 export const MAX_PER_SIDE_LIMIT = 9
-
-/** The batch that waits for a confirmation: a carry from a row, or set on all from a row */
-export type Pending = {
-  readonly kind: 'carry' | 'set-all'
-  readonly referenceId: string
-  readonly key: string
-}
-
-export type CarrySettings = {
-  readonly direction: CarryDirection
-  readonly count: number
-  readonly mode: CarryMode
-}
 
 /** Junction node id to the way id chosen to continue through it */
 export type Choices = Readonly<Record<string, string>>
@@ -38,9 +23,6 @@ export type WayTableActions = {
   readonly forgetChoices: (referenceId: string) => void
   readonly toggleOnlyDiffering: () => void
   readonly toggleGroup: (group: GroupId) => void
-  readonly startPending: (pending: Pending) => void
-  readonly endPending: () => void
-  readonly setCarry: (patch: Partial<CarrySettings>) => void
 }
 
 export type WayTableState = {
@@ -52,12 +34,8 @@ export type WayTableState = {
   readonly onlyDiffering: boolean
   /** True for a group the person folded */
   readonly folded: Readonly<Partial<Record<GroupId, boolean>>>
-  readonly pending: Pending | null
-  readonly carry: CarrySettings
   readonly actions: WayTableActions
 }
-
-export const DEFAULT_CARRY: CarrySettings = { direction: 'forward', count: 1, mode: 'fill-empty' }
 
 export function createWayTableStore(defaultLimit: number) {
   return createStore<WayTableState>()((set, get) => ({
@@ -66,8 +44,6 @@ export function createWayTableStore(defaultLimit: number) {
     choices: {},
     onlyDiffering: false,
     folded: {},
-    pending: null,
-    carry: DEFAULT_CARRY,
     actions: {
       showMore: (referenceId) => {
         const { limits, defaultLimit: fallback } = get()
@@ -91,9 +67,6 @@ export function createWayTableStore(defaultLimit: number) {
         const { folded } = get()
         set({ folded: { ...folded, [group]: !folded[group] } })
       },
-      startPending: (pending) => set({ pending }),
-      endPending: () => set({ pending: null }),
-      setCarry: (patch) => set({ carry: { ...get().carry, ...patch } }),
     },
   }))
 }
@@ -115,14 +88,6 @@ export function useWayTableOnlyDiffering(store: WayTableStore): boolean {
 
 export function useWayTableFolded(store: WayTableStore): WayTableState['folded'] {
   return useStore(store, (state) => state.folded)
-}
-
-export function useWayTablePending(store: WayTableStore): Pending | null {
-  return useStore(store, (state) => state.pending)
-}
-
-export function useWayTableCarry(store: WayTableStore): CarrySettings {
-  return useStore(store, (state) => state.carry)
 }
 
 export function useWayTableActions(store: WayTableStore): WayTableActions {

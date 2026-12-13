@@ -42,25 +42,7 @@
   "way_table_group_other": "Autres",
   "way_table_group_differ": "{count} diffèrent",
   "way_table_group_toggle": "Afficher ou masquer {group}",
-  "way_table_set_all": "Définir sur {count}",
-  "way_table_set_all_annotation": "{key} défini sur {count} voies",
   "way_table_cell_input_label": "{key} de {way}",
-  "way_table_set_all_read_only": "{count} voies en lecture seule changeraient",
-  "way_table_carry": "Reporter",
-  "way_table_carry_annotation": "{key} reporté sur {count} voies",
-  "way_table_carry_backward": "Arrière",
-  "way_table_carry_both": "Les deux",
-  "way_table_carry_forward": "Avant",
-  "way_table_carry_count": "{count} voies",
-  "way_table_carry_mode_fill": "Remplir les vides",
-  "way_table_carry_mode_overwrite": "Remplacer les différents",
-  "way_table_would_change": "Modifierait {count} voies",
-  "way_table_skipped_direction": "{count} ignorés : dépend du sens de la voie",
-  "way_table_skipped_other": "{count} ignorés : déjà défini ou identique",
-  "way_table_nothing_to_change": "Rien à modifier.",
-  "way_table_no_value": "La voie sélectionnée n'a pas de valeur pour cette clé.",
-  "way_table_apply": "Appliquer",
-  "way_table_cancel": "Annuler",
   "way_table_edit_annotation": "{key} modifié sur {way}",
   "way_table_clear_annotation": "{key} supprimé sur {way}",
   "way_table_cell_different": "Différent : {value}. Voie sélectionnée : {reference}",
@@ -78,8 +60,8 @@
       "declarations": ["input input"],
       "selectors": ["input"],
       "match": {
-        "input=touch": "Touchez une valeur pour la modifier. En quittant le champ, elle est enregistrée.",
-        "input=*": "Cliquez sur une valeur pour la modifier. Entrée enregistre, Échap annule, Suppr retire la clé."
+        "input=touch": "Touchez une valeur pour la modifier ou reprendre celle d'une autre voie. En quittant le champ, elle est enregistrée.",
+        "input=*": "Cliquez sur une valeur pour la modifier ou reprendre celle d'une autre voie. Entrée enregistre, Échap annule, Suppr retire la clé."
       }
     }
   ],
@@ -95,5 +77,7 @@
   "way_table_cell_deleted": "Supprimé : {value}",
   "way_table_row_removed": "Supprimé dans cette session",
   "way_table_no_changes": "Ces voies n’ont aucune modification dans cette session.",
-  "way_table_legend_label": "Légende"
+  "way_table_legend_label": "Légende",
+  "way_table_take": "Reprendre {value}",
+  "way_table_take_list": "Valeurs des autres voies pour {key}"
 }

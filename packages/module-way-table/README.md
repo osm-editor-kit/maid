@@ -9,10 +9,11 @@ The way table: a dock tab that puts the selected way next to the ways before and
 - Rows grouped by kind (Name, Road, Lanes, Parking, Cycling, Footway, Water and rail, Building, Other). A group can be folded, and "Only rows that differ" hides the rest.
 - Cell colours against the reference: same, different, only here, missing, not set, and "depends on the direction of the way". Directional keys and values are mirrored for a way that points the other way, and the header says so.
 - Click a value to change it: Enter saves, Escape cancels, Delete removes the key. Each change is one undo step.
-- "Carry" on a row: write the value to the next N ways forward, back or both, with "Fill empty" or "Overwrite different". "Set on N" sets it on every other way of the chain.
+- The cell being edited lists the values the other ways have for the key ("asphalt übernehmen"), the selected way's first: one pick writes that cell, turned into the way's direction. Hovering a value highlights the ways that have it.
+- Ctrl+← and Ctrl+→ select the previous and the next way of the chain.
 - Junctions: where the chain branches, "Which way continues here?" asks.
 - "Highlight changes" (key G): what changed in this session, before → after, removed keys as rows.
-- A read-only way (a filter keeps it from changing) refuses a plan as a whole. Nothing is written.
+- A read-only way (a filter keeps it from changing) refuses the edit. Nothing is written.
 
 ## Using it in an editor's config
 
@@ -33,16 +34,17 @@ wayTable(),
 | `src/order.ts`, `src/table.ts` | The column order of several features, and the model of what the grid shows |
 | `src/rows.ts` | The rows and their groups: patterns of keys, in the preset's order |
 | `src/mirror.ts`, `src/cell-state.ts`, `src/cell-tone.ts` | Mirrored keys and values; the state of a cell; its colours and cues |
-| `src/plan.ts`, `src/carry.ts`, `src/write.ts` | Writes as plans (one edit, carry, set on all), each applied as one undo step |
+| `src/plan.ts`, `src/write.ts` | A cell write as a plan, applied as one undo step |
+| `src/take.ts` | The values a cell offers to take over from the other ways |
 | `src/changes.ts` | "Highlight changes": the session's changes against the base data |
-| `src/way-table-store.ts` | The table's UI state (a Zustand store): ways shown, junction choices, folded groups, carry settings |
+| `src/way-table-store.ts` | The table's UI state (a Zustand store): ways shown, junction choices, folded groups |
 | `src/WayTableView.tsx`, `WayTableGrid.tsx`, `WayTableCell.tsx`, `WayTableBar.tsx`, `WayTableEnd.tsx`, `WayTableLegend.tsx` | The React parts |
 | `src/types.ts`, `src/test-graph.ts` | The shared shapes; a graph builder for the tests |
 | `messages/`, `src/messages.ts` | The module's texts in en, de, fr and es |
 
 ## Tests
 
-`bun test packages/module-way-table`: the chains, the areas, the column order, the mirror, the cell states, the plans, the carry, the changes, the writes and the store.
+`bun test packages/module-way-table`: the chains, the areas, the column order, the mirror, the cell states, the plans, the values to take over, the changes, the writes and the store.
 
 ## More
 

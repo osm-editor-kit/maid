@@ -1,8 +1,8 @@
 /**
  * Way table check for Maid: the dock tab "Way table" on a selected way (way 61231309 on Müggelheimer Straße, the
  * relations scene). It checks the columns and their "Selected" mark, the state words and the ≠ mark of a differing
- * cell, "Show 3 more", a cell edit of a neighbour (one undo step), and "Set on N" for a row with its confirm bar (one
- * undo step), and "Highlight changes" (before → after in a cell, a removed tag as its own row). A read-only case is skipped: the table's read-only columns need a filter, which the check does not set.
+ * cell, "Show 3 more", a cell edit of a neighbour (one undo step), taking over the selected way's value from a
+ * cell's list (one undo step), and "Highlight changes" (before → after in a cell, a removed tag as its own row). A read-only case is skipped: the table's read-only columns need a filter, which the check does not set.
  *
  *   bun tools/bench/way-table-check.ts [scene] --app bicycle
  *
@@ -168,52 +168,49 @@ process.exit(
         report('one undo restores the neighbour exactly', tagsBefore, await tagsOf(col))
       }
 
-      // --- "Set on N" for a row: the confirm bar, Apply writes every neighbour, one undo step ---
-      const setAll = panel.getByRole('button', { name: /^Set on \d+$/ })
-      if ((await setAll.count()) === 0) {
-        report('a row with "Set on N"', 'found', null)
-      } else {
-        const row = setAll.first().locator('xpath=ancestor::tr[1]')
-        const rowKey = (await row.getAttribute('data-row-key')) ?? ''
-        const count = Number((await setAll.first().textContent())?.replace(/\D+/g, '') ?? '0')
-        // the columns as they are now: "Show more" may have added some since the start
-        const ids = (await table()).columns.map((column) => column.id)
-        const before = await snapshot(ids)
-        const reference = before[WAY]?.[rowKey]
-        await setAll.first().click()
-        await settle()
-        const bar = panel.getByRole('group', { name: /^Set on \d+$/ })
-        report('the confirm bar opens for the row', 1, await bar.count())
-        await bar.getByRole('button', { name: 'Apply', exact: true }).click()
-        await settle()
-        report(
-          'the batch is one named undo step',
-          true,
-          ((await undoLabel()) ?? '').startsWith('Set '),
+      // --- taking over: a differing neighbour cell offers the selected way's value, one undo step ---
+      {
+        const current = await table()
+        const target = current.states.find(
+          (state) =>
+            state.col !== WAY &&
+            !state.dependent &&
+            !current.columns.find((column) => column.id === state.col)?.reversed &&
+            state.words.startsWith('Different') &&
+            // the chain follows these keys: a change to one can drop the column from the table
+            !['name', 'ref', 'highway', 'railway', 'waterway', 'building'].includes(state.key),
         )
-        // the bar closes when the batch is applied; the table is read after React has drawn the new state
-        await bar.waitFor({ state: 'detached', timeout: 5000 }).catch(() => undefined)
-        await settle()
-        const after = await table()
-        const plain = after.states
-          .filter((state) => state.key === rowKey && state.col !== WAY && !state.dependent)
-          .map((state) => state.col)
-        // the data is the ground truth: every plain neighbour holds the reference value for the key
-        const now = await snapshot(ids)
-        const left = plain
-          .filter((id) => now[id]?.[rowKey] !== reference)
-          .map(
-            (id) =>
-              `${id}: ${before[id]?.[rowKey] ?? '(no key)'} -> ${now[id]?.[rowKey] ?? '(no key)'}`,
+        if (!target) {
+          report('a differing neighbour cell to take a value into', 'found', null)
+        } else {
+          const { key, col } = target
+          const reference = (await tagsOf(WAY))[key]
+          const tagsBefore = await tagsOf(col)
+          const cell = page.locator(`td[data-cell][data-row-key="${key}"][data-col-id="${col}"]`)
+          await cell.click()
+          const option = page.getByRole('option', { name: `Use ${reference}`, exact: true })
+          report(
+            `the cell offers "Use ${reference}" from the selected way`,
+            1,
+            await option.count(),
           )
-        report(
-          `"Set on ${count}": every plain neighbour holds the reference value for ${rowKey} in the data`,
-          { left: [] },
-          { left },
-        )
-        await page.evaluate(() => window.__maid.engine.undo())
-        await settle()
-        report('one undo restores every neighbour of the batch', before, await snapshot(ids))
+          await option.click()
+          await settle()
+          report(
+            'taking over writes the value on the neighbour',
+            reference,
+            (await tagsOf(col))[key],
+          )
+          const label = (await undoLabel()) ?? ''
+          report(
+            'taking over is one named undo step',
+            true,
+            label.startsWith('Changed ') && label.includes(key),
+          )
+          await page.evaluate(() => window.__maid.engine.undo())
+          await settle()
+          report('one undo restores the neighbour exactly', tagsBefore, await tagsOf(col))
+        }
       }
 
       // --- "Highlight changes": a changed value shows before → after, a removed tag stays as its own row ---
