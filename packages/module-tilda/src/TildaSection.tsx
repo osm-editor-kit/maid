@@ -352,7 +352,8 @@ function TildaBox({ entity, editor, readOnly, onFieldFocus, profile }: TildaSect
                   )}
                   {card.gaps.map((gap) => (
                     <GapQuestion
-                      key={gap.key}
+                      // one key can be missing for several categories (segregated=yes and =no)
+                      key={`${gap.key}=${gap.values.join('|')}>${gap.unlocksCategory ?? ''}`}
                       gap={gap}
                       card={card}
                       tags={tags}
