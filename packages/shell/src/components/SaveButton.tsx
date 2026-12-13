@@ -9,6 +9,7 @@ import {
   toolButtonClass,
   Tooltip,
 } from '@osm-editor-kit/maid-ui'
+import { osmcha2ChangesetUrl, osmchaChangesetUrl } from '@osm-editor-kit/osm-editor-links'
 import { useQueryStates } from 'nuqs'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from '../auth'
@@ -53,8 +54,8 @@ const linkParams = {
 
 /** Where to look at an uploaded changeset again, beside its page on OpenStreetMap (Tobias, 2026-11-26) */
 const REVIEW_LINKS: readonly { label: string; url: (id: number | string) => string }[] = [
-  { label: 'OSMCha', url: (id) => `https://osmcha.org/changesets/${id}` },
-  { label: 'OSMCha2', url: (id) => `https://tordans.github.io/osmcha2/changesets/${id}` },
+  { label: 'OSMCha', url: osmchaChangesetUrl },
+  { label: 'OSMCha2', url: osmcha2ChangesetUrl },
 ]
 
 /** The look of the changeset's text fields */

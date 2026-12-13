@@ -73,6 +73,18 @@ describe('changesetRowLinks and userRowLinks', () => {
     expect(userRowLinks('w1', 'Anna', PROD)[0]?.id).toBe('osm-user')
   })
 
+  test('OSMCha2 right after OSMCha on production, not on the development server', () => {
+    const ids = changesetRowLinks('w1', '42', PROD).map((link) => link.id)
+    expect(ids.slice(ids.indexOf('osmcha'), ids.indexOf('osmcha') + 2)).toEqual([
+      'osmcha',
+      'osmcha2',
+    ])
+    expect(changesetRowLinks('w1', '42', PROD).find((link) => link.id === 'osmcha2')?.url).toBe(
+      'https://tordans.github.io/osmcha2/changesets/42',
+    )
+    expect(changesetRowLinks('w1', '42', DEV_API).map((link) => link.id)).not.toContain('osmcha2')
+  })
+
   test('no changeset or user, or a new entity: no links', () => {
     expect(changesetRowLinks('w1', undefined, PROD)).toEqual([])
     expect(changesetRowLinks('w1', '', PROD)).toEqual([])

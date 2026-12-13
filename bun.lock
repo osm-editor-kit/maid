@@ -1087,7 +1087,7 @@
         "@osm-editor-kit/maid-style": "workspace:*",
         "@osm-editor-kit/maid-ui": "workspace:*",
         "@osm-editor-kit/maid-validation": "workspace:*",
-        "@osm-editor-kit/osm-editor-links": "1.0.1",
+        "@osm-editor-kit/osm-editor-links": "1.1.0",
         "@tanstack/react-hotkeys": "^0.17.0",
         "@tanstack/react-query": "^5.105.0",
         "dexie": "^4.4.7",
@@ -1424,7 +1424,7 @@
 
     "@osm-editor-kit/osm-data": ["@osm-editor-kit/osm-data@1.0.1", "", {}, "sha512-NZgAZLI7kLust1VCdjt2cOogEaBljvfy5n3biIY9nEjM0WNijNIjpXzon5+2eYUodQF+joL043QGFEtH/RXGiw=="],
 
-    "@osm-editor-kit/osm-editor-links": ["@osm-editor-kit/osm-editor-links@1.0.1", "", {}, "sha512-qZGjoHLAhSfpVXW9C9RJ6eAGnBLQH4q+vvnujmUuxdBXkBXaHnZcvbIRuSFwKRa672jW9JSvgeCbgBmCiTabZw=="],
+    "@osm-editor-kit/osm-editor-links": ["@osm-editor-kit/osm-editor-links@1.1.0", "", {}, "sha512-MHxsp/wO4NziFV7RQMW8YT025EjyaExjeDAwjdapP6QV5tPoPXEyOyBFIBEMkgI/DLM7B5BHaYB4vAot9xcDOQ=="],
 
     "@osm-editor-kit/osm-lane-diagram": ["@osm-editor-kit/osm-lane-diagram@workspace:packages/osm-lane-diagram"],
 
