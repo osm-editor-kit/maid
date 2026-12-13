@@ -278,6 +278,27 @@ export function PresetFields(props: {
     if (field.key !== undefined && value !== undefined) onChange?.(field.key, value)
   }
 
+  // a field from the search that is a row already: its row comes into view, takes the focus and flashes
+  const reveal = (field: Field) => {
+    const rows = containerRef.current?.querySelectorAll<HTMLElement>('[data-field-id]') ?? []
+    const row = [...rows].find((element) => element.dataset.fieldId === field.id)
+    if (!row) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    row.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' })
+    // a text input first; a field of buttons only (a radio) gets its first button
+    const control =
+      row.querySelector<HTMLElement>('input, textarea, select') ??
+      row.querySelector<HTMLElement>('button')
+    control?.focus({ preventScroll: true })
+    // two short pulses of a blue ring; a still ring for a person who asked for less motion
+    const ring = '0 0 0 2px rgb(59 130 246 / 0.9), 0 0 0 6px rgb(59 130 246 / 0.25)'
+    row.animate([{ boxShadow: ring }, { boxShadow: '0 0 0 0 rgb(59 130 246 / 0)' }], {
+      duration: still ? 1600 : 700,
+      iterations: still ? 1 : 2,
+      easing: 'ease-out',
+    })
+  }
+
   // a field with a left and a right side is one block at its place, its sub fields (parking:both:orientation) as rows
   // under it
   const blocks = groupDirectionalFields(rows)
@@ -334,7 +355,8 @@ export function PresetFields(props: {
             data-field-id={single.id}
             // the row's own key, for the map; a directional side inside it has its own and is the innermost
             data-focus-key={single.key}
-            className="empty:hidden"
+            // rounded for the ring that marks a row found from the search
+            className="rounded-md empty:hidden"
           >
             <FieldRow
               field={single}
@@ -355,7 +377,9 @@ export function PresetFields(props: {
           </div>
         )
       })}
-      {offer.length > 0 ? <AddField fields={offer} onPick={pick} /> : null}
+      {onChange && (offer.length > 0 || rows.length > 0) ? (
+        <AddField fields={offer} shown={rows} onPick={pick} onReveal={reveal} />
+      ) : null}
     </div>
   )
 }

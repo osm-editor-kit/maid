@@ -1179,6 +1179,7 @@
   "shell_multi_title": "{count} Objekte",
   "shell_multi_read_only_notice": "{readOnly} von {count} ausgewählten Objekten sind schreibgeschützt: Eine Änderung wird für alle abgelehnt. Ändere die Filter unter „Filter“ in der oberen Leiste.",
   "ui_field_general": "allgemein",
+  "ui_field_shown": "schon da",
   "shell_changes_toast_title": "{label}: Tags geändert",
   "shell_locked_reason": "Schreibgeschützt durch den Filter „{filter}“",
   "shell_locked_edit_once": "Einmal bearbeiten",

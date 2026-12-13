@@ -1179,6 +1179,7 @@
   "shell_multi_title": "{count} éléments",
   "shell_multi_read_only_notice": "{readOnly} des {count} éléments sélectionnés sont en lecture seule : une modification est refusée pour tous. Modifiez les filtres sous « Filtres » dans la barre du haut.",
   "ui_field_general": "général",
+  "ui_field_shown": "déjà affiché",
   "shell_changes_toast_title": "{label} : tags modifiés",
   "shell_locked_reason": "En lecture seule par le filtre « {filter} »",
   "shell_locked_edit_once": "Modifier une fois",

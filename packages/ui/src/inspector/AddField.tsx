@@ -1,4 +1,4 @@
-import { PlusIcon } from '@heroicons/react/16/solid'
+import { CheckIcon, PlusIcon } from '@heroicons/react/16/solid'
 import { m } from '@osm-editor-kit/maid-i18n'
 import type { Field } from '@osm-editor-kit/maid-presets'
 import { useId, useState, type KeyboardEvent } from 'react'
@@ -13,13 +13,21 @@ import { SearchField } from './SearchField.tsx'
 
 /**
  * The "Add field" button: it opens a flyout with a search field over the fields that are not rows
- * yet. The search field has the focus when the flyout opens. Typing filters the fields (label, id
+ * yet. A search also lists the fields that are rows already, after the others and marked "already
+ * shown": picking one goes to its row (`onReveal`), so a field is found even where it is not
+ * expected. The search field has the focus when the flyout opens. Typing filters the fields (label, id
  * and keys). Up and Down move the highlighted row, Enter or a click picks it, Escape closes the
  * flyout and gives the focus back to the button. A pick is reported through `onPick`; the parent
  * shows the row and gives it the focus.
  */
-export function AddField(props: { fields: readonly Field[]; onPick: (field: Field) => void }) {
-  const { fields, onPick } = props
+export function AddField(props: {
+  fields: readonly Field[]
+  /** The fields that are rows already */
+  shown: readonly Field[]
+  onPick: (field: Field) => void
+  onReveal: (field: Field) => void
+}) {
+  const { fields, shown, onPick, onReveal } = props
   const baseId = useId()
   const listId = `${baseId}-list`
   const optionId = (index: number) => `${baseId}-option-${index}`
@@ -29,7 +37,12 @@ export function AddField(props: { fields: readonly Field[]; onPick: (field: Fiel
   // the highlighted row; the first one until the user moves
   const [activeIndex, setActiveIndex] = useState(0)
 
-  const results = searchFields(fields, query)
+  // the rows only come up in a search: the list without a query stays the fields to add
+  const results =
+    query.trim() === ''
+      ? [...fields]
+      : [...searchFields(fields, query), ...searchFields(shown, query)]
+  const shownIds = new Set(shown.map((field) => field.id))
   const active = results.length === 0 ? -1 : Math.min(activeIndex, results.length - 1)
   // the labels that two of the offered fields share: their rows also show the key
   const sharedLabels = sharedLabelIds(fields)
@@ -50,7 +63,8 @@ export function AddField(props: { fields: readonly Field[]; onPick: (field: Fiel
 
   function pick(field: Field) {
     setOpen(false)
-    onPick(field)
+    if (shownIds.has(field.id)) onReveal(field)
+    else onPick(field)
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -145,11 +159,20 @@ export function AddField(props: { fields: readonly Field[]; onPick: (field: Fiel
                 onClick={() => pick(field)}
                 className={`flex h-8 cursor-pointer items-center gap-2 px-2 ${listRow({ active: index === active })}`}
               >
-                <span className="min-w-0 flex-1 truncate">{field.label}</span>
+                <span
+                  className={`min-w-0 flex-1 truncate ${shownIds.has(field.id) ? 'text-zinc-500 dark:text-zinc-400' : ''}`}
+                >
+                  {field.label}
+                </span>
                 {sharedLabels.has(field.id) ? (
                   <span className={`${HINT} max-w-[45%] shrink font-mono`}>{rowKey(field)}</span>
                 ) : null}
-                {field.universal ? (
+                {shownIds.has(field.id) ? (
+                  <span className={`${HINT} flex shrink-0 items-center gap-1`}>
+                    <CheckIcon aria-hidden="true" className="size-4" />
+                    {m.ui_field_shown()}
+                  </span>
+                ) : field.universal ? (
                   <span className={`${HINT} shrink-0`}>{m.ui_field_general()}</span>
                 ) : null}
               </div>

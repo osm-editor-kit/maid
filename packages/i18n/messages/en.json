@@ -1179,6 +1179,7 @@
   "shell_multi_title": "{count} features",
   "shell_multi_read_only_notice": "{readOnly} of {count} selected features are read-only: a change is refused for all of them. Change the filters under “Filters” in the top bar.",
   "ui_field_general": "general",
+  "ui_field_shown": "already shown",
   "shell_changes_toast_title": "{label}: tags changed",
   "shell_locked_reason": "Read-only through the filter “{filter}”",
   "shell_locked_edit_once": "Edit this once",
