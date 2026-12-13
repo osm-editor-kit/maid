@@ -21,7 +21,14 @@ import {
   SOURCES,
   VERTEX_ZOOM,
 } from './layers'
-import { CONE_IMAGE, CONE_IMAGE_WIDE, CONE_ZOOM, PIN_HEAD_ABOVE } from './viewfield'
+import {
+  CONE_IMAGE,
+  CONE_IMAGE_WIDE,
+  CONE_PREVIEW_IMAGE,
+  CONE_PREVIEW_IMAGE_WIDE,
+  CONE_ZOOM,
+  PIN_HEAD_ABOVE,
+} from './viewfield'
 
 /** The data layers whose selection copies keep their own minzoom */
 const DIRECTION = new Set([
@@ -625,6 +632,76 @@ describe('the viewfield cones', () => {
     expect(at('cone-v0')).toBeGreaterThan(at('area-stroke'))
     expect(at('cone-v0')).toBeLessThan(at('vertex'))
     expect(at('cone-p0')).toBeLessThan(at('point-dot'))
+  })
+})
+
+describe('the cone preview of a field button', () => {
+  type Cone = {
+    source?: string
+    minzoom?: number
+    filter: unknown
+    layout: Record<string, unknown>
+    paint?: Record<string, unknown>
+  }
+  const cone = (opts: LayerOptions, id: string) =>
+    buildLayers(opts).find((l) => l.id === id) as unknown as Cone
+
+  test('one layer per slot for a vertex and a point, on the highlight source, from every zoom, above the real cones', () => {
+    const layers = buildLayers(options)
+    const ids = layers.map((l) => l.id)
+    const previews = ids.filter((id) => id.startsWith('field-cone-'))
+    expect(previews.sort()).toEqual([
+      'field-cone-p0',
+      'field-cone-p1',
+      'field-cone-v0',
+      'field-cone-v1',
+    ])
+    for (const id of previews) {
+      expect(cone(options, id).source).toBe(SOURCES.highlight)
+      expect(cone(options, id).minzoom).toBeUndefined()
+      expect(ids.indexOf(id)).toBeGreaterThan(ids.indexOf('cone-v0'))
+    }
+    expect(interactiveLayerIds(layers).some((id) => id.startsWith('field-cone-'))).toBe(false)
+  })
+
+  test('each layer turns the preview image by the bearing of its slot', () => {
+    const layer = cone(options, 'field-cone-v1')
+    expect(layer.filter).toEqual([
+      'all',
+      ['==', ['get', 'state'], 'field-cone'],
+      ['==', ['get', 'kind'], 'vertex'],
+      ['has', 'd1'],
+    ])
+    expect(layer.layout['icon-rotate']).toEqual(['get', 'd1'])
+    expect(layer.layout['icon-rotation-alignment']).toBe('map')
+  })
+
+  test('a preview comes out from under its node as the real cone does', () => {
+    expect(cone(options, 'field-cone-v0').layout['icon-image']).toBe(CONE_PREVIEW_IMAGE_WIDE)
+    expect(cone({ ...options, icons: false }, 'field-cone-v0').layout['icon-image']).toBe(
+      CONE_PREVIEW_IMAGE,
+    )
+    const point = cone(options, 'field-cone-p0')
+    expect(point.layout['icon-image']).toEqual([
+      'step',
+      ['zoom'],
+      CONE_PREVIEW_IMAGE,
+      PIN_ZOOM,
+      CONE_PREVIEW_IMAGE_WIDE,
+    ])
+    expect(point.paint?.['icon-translate']).toEqual([
+      'step',
+      ['zoom'],
+      ['literal', [0, 0]],
+      PIN_ZOOM,
+      ['literal', [0, -PIN_HEAD_ABOVE]],
+    ])
+    expect(cone({ ...options, pins: 'all' }, 'field-cone-p0').layout['icon-image']).toBe(
+      CONE_PREVIEW_IMAGE_WIDE,
+    )
+    const noIcons = cone({ ...options, icons: false }, 'field-cone-p0')
+    expect(noIcons.layout['icon-image']).toBe(CONE_PREVIEW_IMAGE)
+    expect(noIcons.paint?.['icon-translate']).toBeUndefined()
   })
 })
 

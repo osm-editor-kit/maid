@@ -94,6 +94,7 @@ import type { Loc, Point } from './snap'
 import { TagEdits } from './tag-edits'
 import { TileLoader } from './tile-loader'
 import { TransformTool } from './transform'
+import { conePreviewFeatures, previewBearings } from './viewfield'
 import { visibleHeading } from './way-heading'
 
 export type EngineOptions = {
@@ -2034,6 +2035,23 @@ export class MaidEngine {
     // the field's overlay is kept as it is; while a measure runs it is not drawn (drawnFieldOverlay)
     const overlay = drawnFieldOverlay(this.fieldOverlay, this.measuring)
     const id = this.selectedIds.length === 1 ? this.selectedIds[0] : undefined
+    if (overlay?.kind === 'cones') {
+      // the cones the selected node would have with this value: a preview on top of its real ones
+      const node = id?.[0] === 'n' ? this.data.node(id) : undefined
+      const graph = this.data.history.staging.graph
+      const features =
+        node?.loc && this.map
+          ? conePreviewFeatures(
+              previewBearings(node, graph, overlay.key, overlay.value),
+              [node.loc[0], node.loc[1]],
+              node.geometry(graph) === 'vertex' ? 'vertex' : 'point',
+            )
+          : []
+      if (features.length === 0 && this.fieldFeatures.length === 0) return
+      this.fieldFeatures = features
+      this.pushHighlight()
+      return
+    }
     const way = overlay && id?.[0] === 'w' ? this.data.way(id) : undefined
     const map = this.map
     const line: LonLat[] = []

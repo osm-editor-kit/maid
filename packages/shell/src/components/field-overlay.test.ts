@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import { fieldOverlayFor, parseWidthMetres, roadWidthMetres, widthKeyTarget } from './field-overlay'
+import {
+  fieldOverlayFor,
+  isDirectionKey,
+  parseWidthMetres,
+  roadWidthMetres,
+  widthKeyTarget,
+} from './field-overlay'
 
 const focus = (key: string, value: string | undefined, side?: 'left' | 'right' | 'both') => ({
   fieldId: 'f',
@@ -129,5 +135,39 @@ describe('fieldOverlayFor: parking keys', () => {
     expect(fieldOverlayFor(focus('parking:condition', 'free'), undefined)).toBeNull()
     expect(fieldOverlayFor(focus('parking:lane:left', 'x'), undefined)).toBeNull()
     expect(fieldOverlayFor(focus('amenity', 'parking'), undefined)).toBeNull()
+  })
+})
+
+describe('fieldOverlayFor: direction keys', () => {
+  test('a direction key with a value is a cone preview of that value', () => {
+    expect(fieldOverlayFor(focus('traffic_sign:direction', 'backward'), undefined)).toEqual({
+      kind: 'cones',
+      key: 'traffic_sign:direction',
+      value: 'backward',
+    })
+    expect(fieldOverlayFor(focus('direction', '90'), undefined)).toEqual({
+      kind: 'cones',
+      key: 'direction',
+      value: '90',
+    })
+    expect(fieldOverlayFor(focus('camera:direction', 'both'), undefined)).toEqual({
+      kind: 'cones',
+      key: 'camera:direction',
+      value: 'both',
+    })
+  })
+
+  test('no preview without a value, and for keys that only look like a direction', () => {
+    expect(fieldOverlayFor(focus('traffic_sign:direction', ''), undefined)).toBeNull()
+    expect(fieldOverlayFor(focus('traffic_sign:direction', undefined), undefined)).toBeNull()
+    expect(fieldOverlayFor(focus('direction_x', '90'), undefined)).toBeNull()
+    expect(fieldOverlayFor(focus('oneway', 'yes'), undefined)).toBeNull()
+  })
+
+  test('isDirectionKey: the plain key and any suffix key', () => {
+    expect(isDirectionKey('direction')).toBe(true)
+    expect(isDirectionKey('traffic_signals:direction')).toBe(true)
+    expect(isDirectionKey('directions')).toBe(false)
+    expect(isDirectionKey('cycleway:left:direction_x')).toBe(false)
   })
 })

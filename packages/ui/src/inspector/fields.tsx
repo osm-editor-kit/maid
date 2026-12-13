@@ -211,7 +211,9 @@ export function PresetFields(props: {
   const hoverRef = useRef<FieldFocus | null>(null)
   const shownRef = useRef<FieldFocus | null>(null)
   const report = () => {
-    const next = focusRef.current ?? hoverRef.current
+    // an option button under the pointer shows its own value, also while another button of the row has the focus
+    const hovered = hoverRef.current
+    const next = hovered?.option ? hovered : (focusRef.current ?? hovered)
     if (sameFocus(shownRef.current, next)) return
     shownRef.current = next
     onFieldFocus?.(next)
@@ -400,15 +402,25 @@ function focusOf(
   const row = element.closest<HTMLElement>('[data-field-id]')
   const input = element.querySelector<HTMLInputElement>('input')
   const side = element.dataset.focusSide
+  // an option button's own value comes before the control's (a radio has no input, but its row may hold one)
+  const option = target.closest<HTMLElement>('[data-focus-value]')
+  const optionValue = option && element.contains(option) ? option.dataset.focusValue : undefined
   return {
     fieldId: row?.dataset.fieldId ?? '',
     key,
-    value: input ? input.value : tags[key],
+    value: optionValue ?? (input ? input.value : tags[key]),
+    ...(optionValue !== undefined ? { option: true } : {}),
     side: side === 'left' || side === 'right' || side === 'both' ? side : undefined,
   }
 }
 
 function sameFocus(a: FieldFocus | null, b: FieldFocus | null) {
   if (a === null || b === null) return a === b
-  return a.fieldId === b.fieldId && a.key === b.key && a.side === b.side && a.value === b.value
+  return (
+    a.fieldId === b.fieldId &&
+    a.key === b.key &&
+    a.side === b.side &&
+    a.value === b.value &&
+    a.option === b.option
+  )
 }

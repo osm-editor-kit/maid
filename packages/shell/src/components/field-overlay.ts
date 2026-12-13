@@ -3,12 +3,19 @@ import type { Tags } from '@osm-editor-kit/maid-style'
 /**
  * What the map shows for the field that has the focus or the pointer on it: a side line for a
  * directional field's side (cycleway:left, sidewalk:right, parking:both:orientation, ...) and a width band for a width field
- * (width, est_width, cycleway:left:width, sidewalk:both:width, ...). This module is pure. The Inspector hands the
+ * (width, est_width, cycleway:left:width, sidewalk:both:width, ...), and for a direction key (direction,
+ * traffic_sign:direction, ...) the cones the selected node would have with the value of the button or text under the
+ * pointer (`cones`; the engine draws them only for a selected node). This module is pure. The Inspector hands the
  * result to the engine. Rules from the iD fork (WORKDOC.md features 7 and 10; modules/width/
  * width_tags.ts and width_indicator.ts): the band of a side starts at the road's edge, half the
  * road width out, and the road width is the way's width tag or a default by highway type.
  */
 import type { FieldFocus } from '@osm-editor-kit/maid-ui'
+
+/** A direction key of a node: `direction`, `traffic_sign:direction`, `camera:direction`. Its value gives the cones. */
+export function isDirectionKey(key: string) {
+  return key === 'direction' || key.endsWith(':direction')
+}
 
 /** A parking key of a side: `parking:left`, `parking:right:orientation`, `parking:both:fee:conditional` */
 const PARKING_SIDE_KEY = /^parking:(left|right|both)(?::|$)/
@@ -90,8 +97,8 @@ function sideChoiceOf(text: string | undefined) {
 }
 
 /**
- * The overlay for a focused field: `side` for a directional side, `width` for a width key with a
- * width in metres, else nothing. A side band starts at the road's edge. `tags` are the selected
+ * The overlay for a focused field: `side` for a directional side, `cones` for a direction key with a value, `width`
+ * for a width key with a width in metres, else nothing. A side band starts at the road's edge. `tags` are the selected
  * way's; without them the default width is used.
  */
 export function fieldOverlayFor(
@@ -103,6 +110,9 @@ export function fieldOverlayFor(
   const parkingSide = PARKING_SIDE_KEY.exec(focus.key)?.[1]
   if (parkingSide === 'left' || parkingSide === 'right' || parkingSide === 'both') {
     return { kind: 'side', side: parkingSide }
+  }
+  if (isDirectionKey(focus.key)) {
+    return focus.value ? { kind: 'cones', key: focus.key, value: focus.value } : null
   }
   const target = widthKeyTarget(focus.key)
   if (!target) return null

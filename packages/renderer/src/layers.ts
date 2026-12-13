@@ -25,7 +25,16 @@ import {
   squarePadding,
 } from './direction'
 import { GLYPH_HEIGHT } from './glyph'
-import { CONE_IMAGE, CONE_IMAGE_WIDE, CONE_SLOTS, CONE_ZOOM, PIN_HEAD_ABOVE } from './viewfield'
+import {
+  CONE_IMAGE,
+  CONE_IMAGE_WIDE,
+  CONE_PREVIEW_IMAGE,
+  CONE_PREVIEW_IMAGE_WIDE,
+  CONE_PREVIEW_STATE,
+  CONE_SLOTS,
+  CONE_ZOOM,
+  PIN_HEAD_ABOVE,
+} from './viewfield'
 
 export const SOURCES = {
   areas: 'osm-areas',
@@ -472,6 +481,64 @@ export function buildLayers(options: LayerOptions) {
     // Nor has the hint dot of a vertex: a selected vertex is drawn whole by the twin of `vertex`.
     if (!layer.id.startsWith('cone-') && layer.id !== 'vertex-hint')
       out.push(selectionTwin(layer, source, floor, selectionOnly, twinsShown))
+  }
+  return out
+}
+
+/**
+ * The cones a node would have with the value of the field button that is hovered or focused (field-overlay.ts `cones`,
+ * viewfield.ts conePreviewFeatures): the wedge of the real cones, as a helper (white on navy), on the highlight source,
+ * above the real cones. One layer per slot for a vertex and one for a standalone point, which can be a pin: its cone
+ * then comes out of the pin's head, as the real one (coneLayers). From every zoom: the preview answers a hover, so it is
+ * not left out where the real cones are.
+ */
+function conePreviewLayers(options: LayerOptions): LayerSpecification[] {
+  const pinFrom = !options.icons ? undefined : options.pins === 'all' ? 0 : PIN_ZOOM
+  // a vertex with an icon is a disc, a point is a dot or (from the pin zoom) a pin: the gaps of the real cones
+  const vertexImage = options.icons ? CONE_PREVIEW_IMAGE_WIDE : CONE_PREVIEW_IMAGE
+  const pointImage: string | ExpressionSpecification =
+    pinFrom === undefined
+      ? CONE_PREVIEW_IMAGE
+      : pinFrom === 0
+        ? CONE_PREVIEW_IMAGE_WIDE
+        : ['step', ['zoom'], CONE_PREVIEW_IMAGE, pinFrom, CONE_PREVIEW_IMAGE_WIDE]
+  const head = ['literal', [0, -PIN_HEAD_ABOVE]]
+  const out: LayerSpecification[] = []
+  for (let slot = 0; slot < CONE_SLOTS; slot++) {
+    const prop = `d${slot}`
+    for (const [kind, letter] of [
+      ['vertex', 'v'],
+      ['point', 'p'],
+    ] as const) {
+      out.push({
+        id: `field-cone-${letter}${slot}`,
+        type: 'symbol',
+        source: SOURCES.highlight,
+        filter: [
+          'all',
+          ['==', ['get', 'state'], CONE_PREVIEW_STATE],
+          ['==', ['get', 'kind'], kind],
+          ['has', prop],
+        ],
+        layout: {
+          'icon-image': kind === 'vertex' ? vertexImage : pointImage,
+          'icon-rotate': ['get', prop],
+          'icon-rotation-alignment': 'map',
+          'icon-anchor': 'bottom',
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+        },
+        ...(kind === 'point' && pinFrom !== undefined
+          ? {
+              paint: {
+                'icon-translate':
+                  pinFrom === 0 ? head : ['step', ['zoom'], ['literal', [0, 0]], pinFrom, head],
+                'icon-translate-anchor': 'viewport',
+              },
+            }
+          : {}),
+      } as LayerSpecification)
+    }
   }
   return out
 }
@@ -1351,6 +1418,8 @@ function buildMainLayers(options: LayerOptions) {
       },
     },
   )
+
+  layers.push(...conePreviewLayers(options))
 
   // The measuring tape (engine.ts startMeasure, measure.ts): a helper, white dashed on a navy casing, so it reads on
   // dark and on light ground and among the lenses' colours, and its distance as white text on a navy halo.

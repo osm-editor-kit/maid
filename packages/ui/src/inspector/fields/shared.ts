@@ -101,8 +101,13 @@ export function tagChangeOf(edits: readonly FieldTagEdit[]) {
 export type FieldFocus = {
   fieldId: string
   key: string
-  /** The control's text (its draft while it is edited), else the tag's value */
+  /**
+   * The control's text (its draft while it is edited), else the tag's value. An option button of the control (a
+   * radio's) that says `data-focus-value` gives its own value: the one it would write, whether or not it is chosen.
+   */
   value: string | undefined
+  /** True when `value` is an option button's own: a preview of a choice, which the pointer shows over the focus */
+  option?: boolean
   /**
    * The side of the road the control is about. A module's own field sets it with `data-focus-side` on an element
    * (with `data-focus-key`) around its control; `both` is for a control that covers both sides. A `parking:<side>:*`

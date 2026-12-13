@@ -103,6 +103,8 @@ function RadioGroup(props: {
             type="button"
             role="radio"
             data-value={choice.value}
+            // what the map shows for this button while it is hovered or focused (PresetFields focusOf)
+            data-focus-value={choice.value}
             aria-checked={checked}
             tabIndex={choice.value === tabStop ? 0 : -1}
             disabled={!onClick}

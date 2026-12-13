@@ -275,3 +275,20 @@ describe('drawnFieldOverlay', () => {
     expect(drawnFieldOverlay(null, true)).toBeNull()
   })
 })
+
+describe('fieldOverlayFeatures: cones', () => {
+  test('the cones of a node are not on a way: no features from the way builder', () => {
+    const line: LonLat[] = [
+      [0, 0],
+      [0.001, 0],
+    ]
+    const options = {
+      closed: false,
+      viewport: { width: 800, height: 600 },
+      project: () => [0, 0] as [number, number],
+    }
+    expect(
+      fieldOverlayFeatures({ kind: 'cones', key: 'direction', value: 'forward' }, line, options),
+    ).toEqual([])
+  })
+})

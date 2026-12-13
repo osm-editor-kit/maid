@@ -8,6 +8,9 @@
  *   it keeps its real width at every zoom and latitude: MapLibre's line-width is in pixels, and a
  *   pixel expression would need the zoom inside a data-driven expression.
  *
+ * - `cones`: the viewfield cones a selected node would have with a direction value, while a button of that value is
+ *   hovered or focused (a sign's "Forward" / "Backward" / "Both"), drawn as a preview (viewfield.ts).
+ *
  * The fork's features 7 and 10 (WORKDOC.md) are the source of the rules. Pure: no MapLibre here.
  * The engine (engine.ts setFieldOverlay) puts the features into the highlight source.
  */
@@ -19,6 +22,13 @@ export type SideChoice = Side | 'both'
 
 export type FieldOverlay =
   | { kind: 'side'; side: SideChoice }
+  | {
+      kind: 'cones'
+      /** A direction key of the selected node: `direction`, `traffic_sign:direction`, `camera:direction`, ... */
+      key: string
+      /** The value the node would have: a bearing, a cardinal, `forward`, `backward` or `both` */
+      value: string
+    }
   | {
       kind: 'width'
       /** The width on the ground, in metres */
@@ -239,6 +249,7 @@ export function fieldOverlayFeatures(
   line: LonLat[],
   options: { closed: boolean; viewport: Viewport; project: (p: LonLat) => Point2 },
 ): Feature[] {
+  if (overlay.kind === 'cones') return []
   if (line.length < 2) return []
   if (overlay.kind === 'side') {
     const screen = line.map(options.project)

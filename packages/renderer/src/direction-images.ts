@@ -40,7 +40,14 @@ import {
   type GlyphState,
   type GlyphTone,
 } from './glyph'
-import { CONE_GAP, CONE_GAP_WIDE, CONE_IMAGE, CONE_IMAGE_WIDE } from './viewfield'
+import {
+  CONE_GAP,
+  CONE_GAP_WIDE,
+  CONE_IMAGE,
+  CONE_IMAGE_WIDE,
+  CONE_PREVIEW_IMAGE,
+  CONE_PREVIEW_IMAGE_WIDE,
+} from './viewfield'
 
 type Built = { data: ImageData; options: { pixelRatio: number } }
 
@@ -202,15 +209,17 @@ function sideImage(kind: SideKind) {
  * more for a disc with an icon or a pin's head (viewfield.ts). iD's colours: fill #333 and white stroke, both at
  * 0.75. iD has no other colours for viewfields, so the same image is used in the light and the dark map.
  */
-function coneImage(gap: number) {
+function coneImage(gap: number, preview = false) {
   const height = CONE_TIP * CONE_UNIT + gap
   const el = canvas(CONE_WIDTH * CONE_UNIT, height)
   const ctx = el.getContext('2d')!
   const s = RATIO * CONE_UNIT
   ctx.setTransform(s, 0, 0, s, 0, 0)
-  ctx.fillStyle = 'rgba(51, 51, 51, 0.75)'
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)'
-  ctx.lineWidth = 0.5
+  // the preview of a field's button is a helper: white on the navy edge (docs/design/map-highlights.md), nearly opaque
+  // so it covers the node's real cones under it
+  ctx.fillStyle = preview ? 'rgba(255, 255, 255, 0.9)' : 'rgba(51, 51, 51, 0.75)'
+  ctx.strokeStyle = preview ? '#0b1f33' : 'rgba(255, 255, 255, 0.75)'
+  ctx.lineWidth = preview ? 1 : 0.5
   const path = new Path2D(CONE_D)
   ctx.fill(path)
   ctx.stroke(path)
@@ -244,6 +253,10 @@ function imageFor(id: string) {
     image = coneImage(CONE_GAP)
   } else if (id === CONE_IMAGE_WIDE) {
     image = coneImage(CONE_GAP_WIDE)
+  } else if (id === CONE_PREVIEW_IMAGE) {
+    image = coneImage(CONE_GAP, true)
+  } else if (id === CONE_PREVIEW_IMAGE_WIDE) {
+    image = coneImage(CONE_GAP_WIDE, true)
   }
   if (image) built.set(id, image)
   return image
@@ -254,7 +267,13 @@ function preloadIds() {
   const ids: string[] = [SELECTED_ARROW_PATTERN, KEEPOUT_IMAGE, ...glyphImageIds()]
   for (const kind of LINE_GLYPH_KINDS) ids.push(lineGlyphImageId(kind))
   for (const kind of Object.keys(SIDE_KINDS)) ids.push(`${SIDE_IMAGE_PREFIX}${kind}`)
-  ids.push(CONE_IMAGE, CONE_IMAGE_WIDE, FIELD_SIDE_ARROW)
+  ids.push(
+    CONE_IMAGE,
+    CONE_IMAGE_WIDE,
+    CONE_PREVIEW_IMAGE,
+    CONE_PREVIEW_IMAGE_WIDE,
+    FIELD_SIDE_ARROW,
+  )
   return ids
 }
 

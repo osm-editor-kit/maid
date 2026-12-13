@@ -9,6 +9,8 @@
  */
 import type { Graph, OsmNode } from '@osm-editor-kit/maid-model'
 import type { Tags } from '@osm-editor-kit/maid-style'
+import type { Feature, Point } from 'geojson'
+import type { LonLat } from './field-overlay'
 
 /**
  * MapLibre zoom from which cones are drawn. iD draws viewfields from OSM zoom 18 (iD's `zoom >= 18` in
@@ -66,4 +68,54 @@ export function addViewfields(props: ConeProps, node: OsmNode, graph: Graph): vo
   const angles = node.directions(graph)
   if (angles.length > 0) props.d0 = angles[0]
   if (angles.length > 1) props.d1 = angles[1]
+}
+
+/**
+ * The preview cones of a field's button (field-overlay.ts `cones`): the same wedge as the real cones, drawn in the
+ * helpers' white on navy (direction-images.ts), on the highlight source. `-wide` has the larger gap, for a disc with an
+ * icon and a pin's head.
+ */
+export const CONE_PREVIEW_IMAGE = 'viewfield-preview'
+export const CONE_PREVIEW_IMAGE_WIDE = 'viewfield-preview-wide'
+/** The `state` of a preview cone feature in the highlight source */
+export const CONE_PREVIEW_STATE = 'field-cone'
+
+/**
+ * The bearings `node` would have with `key` set to `value` (an empty value takes the key away), as `directions()` gives
+ * them: numbers, cardinals, `forward` and `backward` along the node's way. The node itself is not changed.
+ */
+export function previewBearings(node: OsmNode, graph: Graph, key: string, value: string): number[] {
+  const tags: Tags = { ...node.tags }
+  if (value === '') delete tags[key]
+  else tags[key] = value
+  return node.update({ tags }).directions(graph)
+}
+
+/**
+ * The feature that draws preview cones: a point with the first CONE_SLOTS bearings as `d0`, `d1` (as the real cones
+ * have them), `kind` saying whether its node is a vertex or a standalone point (a point can be a pin, and its cone then
+ * comes out of the pin's head). No bearing gives no feature.
+ */
+export function conePreviewFeatures(
+  bearings: readonly number[],
+  at: LonLat,
+  kind: 'vertex' | 'point',
+): Feature[] {
+  if (bearings.length === 0) return []
+  const properties: Record<string, string | number> = {
+    id: 'field-cone',
+    state: CONE_PREVIEW_STATE,
+    kind,
+  }
+  const props: ConeProps = {}
+  if (bearings[0] !== undefined) props.d0 = bearings[0]
+  if (bearings[1] !== undefined) props.d1 = bearings[1]
+  Object.assign(properties, props)
+  return [
+    {
+      type: 'Feature',
+      properties,
+      geometry: { type: 'Point', coordinates: at } satisfies Point,
+    },
+  ]
 }
