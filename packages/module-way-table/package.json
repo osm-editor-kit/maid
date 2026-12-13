@@ -19,6 +19,8 @@
     "zustand": "^5.0.16"
   },
   "devDependencies": {
-    "@types/react": "^19.3.0"
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.2.0",
+    "react-dom": "^19.3.1"
   }
 }

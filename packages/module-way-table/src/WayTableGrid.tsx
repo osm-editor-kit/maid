@@ -11,6 +11,7 @@ import type { TableColumn, TableView } from './table.ts'
 import type { Direction } from './types.ts'
 import type { WayTableActions } from './way-table-store.ts'
 import { WayTableCell } from './WayTableCell.tsx'
+import { WayTableColumnName } from './WayTableColumnName.tsx'
 import { WayTableEnd } from './WayTableEnd.tsx'
 import { cellPlan, setAllPlan } from './write.ts'
 
@@ -359,22 +360,16 @@ export function WayTableGrid(props: WayTableGridProps) {
                 key={column.id}
                 scope="col"
                 ref={isReference ? referenceHeader : undefined}
+                aria-current={isReference ? 'true' : undefined}
                 className={`w-36 border-r border-b border-zinc-950/10 px-2 py-1.5 text-left align-top font-normal sm:w-44 dark:border-white/10 ${isReference ? REFERENCE_HEADER_CLASS : 'bg-white dark:bg-zinc-900'}`}
               >
                 <div className="flex min-w-0 items-center gap-1">
-                  <button
-                    type="button"
-                    title={column.id}
-                    aria-label={m.way_table_select_way({ way: column.label })}
-                    className="min-w-0 truncate text-left font-medium text-zinc-950 hover:underline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-white"
-                    onClick={() => onSelect(column.id)}
-                    onMouseEnter={() => onHighlight([column.id])}
-                    onMouseLeave={() => onHighlight(null)}
-                    onFocus={() => onHighlight([column.id])}
-                    onBlur={() => onHighlight(null)}
-                  >
-                    {column.label}
-                  </button>
+                  <WayTableColumnName
+                    column={column}
+                    isReference={isReference}
+                    onSelect={onSelect}
+                    onHighlight={onHighlight}
+                  />
                   {column.reversed ? (
                     <span
                       className="shrink-0 text-zinc-500 dark:text-zinc-400"

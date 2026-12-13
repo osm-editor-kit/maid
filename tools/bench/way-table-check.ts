@@ -51,11 +51,12 @@ process.exit(
           const dock = document.querySelector('[role="tabpanel"]')!
           const headers = Array.from(dock.querySelectorAll('thead th[scope="col"]'))
           const columns = headers.flatMap((th) => {
-            const id = th.querySelector('button[title]')?.getAttribute('title') ?? ''
+            // the name is a link, the selected way's a plain text: both carry the id as their title
+            const id = th.querySelector('[title]')?.getAttribute('title') ?? ''
             if (!/^[wnr]\d+$/.test(id)) return []
             return [{ id, reversed: (th.textContent ?? '').includes('⇄') }]
           })
-          const referenceHeader = headers.find((th) => th.querySelector(`button[title="${ref}"]`))
+          const referenceHeader = headers.find((th) => th.querySelector(`[title="${ref}"]`))
           const referenceMarked = (referenceHeader?.textContent ?? '').includes('Selected')
           const states = Array.from(dock.querySelectorAll('td[data-cell]')).map((td) => ({
             key: td.getAttribute('data-row-key') ?? '',
