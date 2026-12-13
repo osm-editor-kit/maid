@@ -160,10 +160,13 @@ export function attributeDone(attribute: RequiredAttribute, checkOf: CheckOf) {
   )
 }
 
-/** What is still open on a side: the category question, checklist rows, reminders nobody checked */
+/**
+ * What is still open on a side: the category question (one, however many tags could answer it), checklist rows,
+ * reminders nobody checked
+ */
 export function openCount(card: SideCard, checkOf: CheckOf) {
   return (
-    card.gaps.length +
+    (card.gaps.length > 0 ? 1 : 0) +
     (card.footway && !card.footway.answered ? 1 : 0) +
     [...card.attributes, ...card.roadAttributes].filter(
       (attribute) => !attributeDone(attribute, checkOf),

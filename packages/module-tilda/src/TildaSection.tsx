@@ -19,6 +19,7 @@ import {
   type InspectorSectionProps,
   useBearing,
 } from '@osm-editor-kit/maid-ui'
+import { loadSvgUrl, SignImage } from '@osm-editor-kit/osm-traffic-sign-field'
 import { isIncompleteCategoryId, type CategoryGap } from '@tilda-geo/bicycle-infrastructure'
 import {
   ATTRIBUTE_STATE_TEXTS,
@@ -54,8 +55,6 @@ import {
   bothSidesKey,
   buildCards,
   confirmed,
-  gapAnswerCategory,
-  gapKey,
   gapUpdate,
   mergeSides,
   onewayToMove,
@@ -75,12 +74,17 @@ import {
 import { checkIn, tildaChecksActions, useTildaChecks } from './checks-store.ts'
 import { footwayNextTo } from './footway.ts'
 import { m } from './messages.ts'
+import { gapQuestions, type GapQuestion } from './questions.ts'
 import { lineRelationOf } from './side-road.ts'
 import {
+  answerSignPart,
+  answerText,
   categoryName,
+  shortCategoryName,
   normalizeWidthInput,
   packageLanguage,
   planTextOptions,
+  questionText,
   tildaValueLabel,
 } from './texts.ts'
 
@@ -350,16 +354,11 @@ function TildaBox({ entity, editor, readOnly, onFieldFocus, profile }: TildaSect
                       onNo={() => toggleCheck(TRAFFIC_MODE_FOOT_CHECK, 'no')}
                     />
                   )}
-                  {card.gaps.map((gap) => (
-                    <GapQuestion
-                      // one key can be missing for several categories (segregated=yes and =no)
-                      key={`${gap.key}=${gap.values.join('|')}>${gap.unlocksCategory ?? ''}`}
-                      gap={gap}
-                      card={card}
-                      tags={tags}
-                      onAnswer={(value) => change(gapUpdate(gap, card, value))}
-                    />
-                  ))}
+                  <GapQuestions
+                    card={card}
+                    tags={tags}
+                    onAnswer={(gap, value) => change(gapUpdate(gap, card, value))}
+                  />
                   {isEditing && (
                     <ChangeTo
                       card={card}
@@ -586,54 +585,107 @@ function FootwayQuestion({
   )
 }
 
-/** The open question that makes an incomplete category exact: one button per answer, named by its category */
-function GapQuestion({
-  gap,
+/**
+ * The open question that makes an incomplete category exact. The tags that would settle it are grouped per key into
+ * questions in plain words; the answers are buttons named by the category they lead to, as in the TILDA box of the
+ * Radnetz editor, where this is in use. Below them, small, what each answer means and the tag it sets. Several
+ * questions are alternatives: one answer is enough.
+ */
+function GapQuestions({
   card,
   tags,
   onAnswer,
 }: {
-  gap: CategoryGap
   card: SideCard
   tags: Tags
-  onAnswer: (value: string) => void
+  onAnswer: (gap: CategoryGap, value: string) => void
 }) {
-  const labels = gap.values.map((value) => {
-    const category = gapAnswerCategory(tags, gap, card, value)
-    return category ? categoryName(category) : value
-  })
-  // a start all answers share (`Getrennter Rad- und Gehweg, `) is left out
+  if (card.gaps.length === 0) return null
+  const questions = gapQuestions(tags, card)
+  const many = questions.length > 1
+  return (
+    <div className={QUESTION} data-tilda-question="gap">
+      {many && (
+        <div>
+          <div className="font-medium">{m.tilda_q_title_many()}</div>
+          <div className={MUTED}>{m.tilda_q_title_many_hint()}</div>
+        </div>
+      )}
+      {questions.length === 0 && <div className="text-xs">{m.tilda_q_none()}</div>}
+      {questions.map((question) => {
+        const labels = answerLabels(question)
+        return (
+          <div
+            key={question.key}
+            className="flex flex-col gap-1"
+            data-tilda-gap-key={question.key}
+            role="group"
+            aria-label={questionText(question.key)}
+          >
+            <div className={many ? 'text-xs font-medium' : 'font-medium'}>
+              {questionText(question.key)}
+            </div>
+            <div className={FIELD_OPTION_GROUP}>
+              {question.answers.map((answer, i) => {
+                const sign = answerSignPart(question.key, answer.value)
+                return (
+                  <button
+                    key={answer.value}
+                    type="button"
+                    className={`${FIELD_OPTION} gap-1.5 ${sign ? 'pl-1' : ''}`}
+                    title={`${answerText(question.key, answer.value)}\n${question.writeKey}=${answer.value}`}
+                    onClick={() => onAnswer(answer.gap, answer.value)}
+                  >
+                    {sign && <SignImage load={loadSvgUrl} country="DE" part={sign} size="size-6" />}
+                    <span className="truncate">{labels[i]?.button}</span>
+                  </button>
+                )
+              })}
+            </div>
+            <ul className="flex flex-col gap-0.5 px-1 text-xs leading-snug text-zinc-600 dark:text-zinc-400">
+              {question.answers.map((answer, i) => (
+                <li key={answer.value}>
+                  {m.tilda_q_answer_hint({
+                    category: labels[i]?.category ?? '',
+                    answer: answerText(question.key, answer.value),
+                  })}{' '}
+                  <span className="font-mono break-words text-zinc-500">
+                    {m.tilda_q_sets({ tag: `${question.writeKey}=${answer.value}` })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/**
+ * The button names of a question: the category each answer leads to (an incomplete one without its note in brackets,
+ * the next question says what is open), without a start all of them share (`Getrennter Rad- und Gehweg, `). Two
+ * answers with the same category (sign 237 and no sign: both a cycleway) get the answer added.
+ */
+function answerLabels(question: GapQuestion) {
+  const labels = question.answers.map((answer) =>
+    isIncompleteCategoryId(answer.category)
+      ? shortCategoryName(answer.category)
+      : categoryName(answer.category),
+  )
   const first = labels[0] ?? ''
   const cut = first.lastIndexOf(', ') + 2
   const shared =
     cut > 1 && labels.length > 1 && labels.every((label) => label.startsWith(first.slice(0, cut)))
-  const key = gapKey(gap, card)
-  return (
-    <div
-      className={QUESTION}
-      data-tilda-question="gap"
-      // the package adds a note about its internal key names; not useful here
-      title={gap.reason.replace(/\s*\(transformed from [^)]*\)/, '')}
-    >
-      <div className="font-medium">{m.tilda_gap_title()}</div>
-      <div className={FIELD_OPTION_GROUP}>
-        {gap.values.map((value, i) => (
-          <button
-            key={value}
-            type="button"
-            className={FIELD_OPTION}
-            title={`${key}=${value}`}
-            onClick={() => onAnswer(value)}
-          >
-            <span className="truncate">
-              {shared ? (labels[i] ?? value).slice(cut) : (labels[i] ?? value)}
-            </span>
-          </button>
-        ))}
-      </div>
-      <div className={MUTED}>{m.tilda_gap_key({ key })}</div>
-    </div>
-  )
+  const short = shared ? labels.map((label) => label.slice(cut)) : labels
+  return short.map((category, i) => {
+    const answer = question.answers[i]
+    const button =
+      answer && short.indexOf(category) !== short.lastIndexOf(category)
+        ? `${category} – ${answerText(question.key, answer.value)}`
+        : category
+    return { category, button }
+  })
 }
 
 /** "Change to": the kind of infrastructure, its options as buttons, and the tags that reach it */

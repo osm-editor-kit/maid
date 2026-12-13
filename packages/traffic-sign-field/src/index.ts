@@ -5,3 +5,4 @@ export { formatSignValue, parseSignValue, resolveCountry, type SignEntry } from 
 export { searchCatalogue } from './search-catalogue.ts'
 export { isExcludedByCompatibility } from './compatibility.ts'
 export type { LoadSvg } from './use-sign-image.ts'
+export { SignImage } from './SignImage.tsx'

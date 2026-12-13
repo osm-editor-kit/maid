@@ -6,7 +6,7 @@ The TILDA bike infrastructure section for highways. It shows how TILDA (tilda-ge
 
 - An inspector section "TILDA bike infrastructure" on every highway, open by default.
 - One card per result: this way, the left side and the right side, each with its TILDA category.
-- An open question where the category is incomplete (for example "cycle track, along a road or separate?"). Choosing an answer sets the key it names.
+- An open question where the category is incomplete, in plain words (for example "Are people on foot and on bikes separated here?"). The tags that would settle it are grouped per key into one question each. The answers are buttons named by the category they lead to, as in the TILDA box of the Radnetz editor, where this is in use; a traffic sign answer shows the sign. Below, small, what each answer means and the tag it sets. Answers that would not change this way's category are left out (`src/questions.ts`; the package draft is [docs/upstream/tilda-gap-questions.md](../../docs/upstream/tilda-gap-questions.md)).
 - A question for a footway next to a cycleway: does it belong to this cycleway (`traffic_mode:right=foot`)?
 - "Change to": choose a kind and see the tags to reach it as a tag diff. "Apply these tags" writes them as one undo step.
 - The attributes that the Radnetz Berlin dataset needs, as a checklist with the value fields, and reminders for things to look at on the ground.
@@ -33,6 +33,7 @@ tilda(),
 | `src/index.ts` | `tilda(options)`: registers the `inspector.section` on highways; exports the card helpers and the footway helpers |
 | `src/TildaSection.tsx` | The section as React: cards, open questions, "Change to", checklist, checks |
 | `src/cards.ts` | Without React: the cards per side, the open questions, the planner and the checklist |
+| `src/questions.ts` | Without React: the open question of a card as questions per key, with the answers that change the category |
 | `src/footway.ts` | Finds the footway that runs right next to a cycleway (plain geometry on lon/lat) |
 | `src/checks-store.ts` | "Checked", "Verified" and the footway answers, in the browser (a Zustand store persisted in `localStorage`) |
 | `src/texts.ts` | The package's texts: German and English from the package, the other languages from the module |
