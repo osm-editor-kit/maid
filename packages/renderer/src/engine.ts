@@ -96,6 +96,7 @@ import { TileLoader } from './tile-loader'
 import { TransformTool } from './transform'
 import { conePreviewFeatures, previewBearings } from './viewfield'
 import { visibleHeading } from './way-heading'
+import { withHulls } from './way-hull'
 
 export type EngineOptions = {
   /** The editor that owns the OSM data and the edit history. The engine reads and changes them there. */
@@ -166,6 +167,9 @@ export type EntityInfo = {
  * returns to `browse`; `draw-line` and `draw-area` add a node per click until the way is finished;
  * in `move` and `rotate` the selection follows the pointer until a click.
  */
+/** How far the zoom moves before a shown hull is made again during a zoom (way-hull.ts) */
+const HULL_ZOOM_STEP = 0.25
+
 export type Mode = 'browse' | 'add-point' | 'draw-line' | 'draw-area' | 'move' | 'rotate'
 
 export class MaidEngine {
@@ -379,6 +383,12 @@ export class MaidEngine {
     map.on('render', () => {
       this.sender.renderedSeq = this.sender.dataSeq
     })
+    // a hull keeps its size on the ground while the zoom changes, the gap ring its size on the screen: during a zoom
+    // the hull is made again every quarter level, so that it does not drift away from the way until the zoom ends
+    map.on('zoom', () => {
+      if (!this.hullShown || this.outlineZoom === undefined) return
+      if (Math.abs(map.getZoom() - this.outlineZoom) >= HULL_ZOOM_STEP) this.pushHighlight()
+    })
     this.flushActive()
     // before the first tile is pushed: an image that arrives later does not show in that tile
     installDirectionImages(map)
@@ -391,6 +401,10 @@ export class MaidEngine {
    */
   refreshForView() {
     this.refreshFieldOverlay()
+    // a sharply bent way's hull is made for one zoom: after a zoom it is made again
+    const zoom = this.map?.getZoom()
+    const outlined = this.outlineFeatures.length > 0 || this.hoverFeatures.length > 0
+    if (outlined && zoom !== undefined && zoom !== this.outlineZoom) this.pushHighlight()
   }
 
   osmZoom() {
@@ -1979,12 +1993,25 @@ export class MaidEngine {
   private outlineFeatures: Feature[] = []
   private previewFeatures: Feature[] = []
 
+  /** The zoom the outlines were last sent at: a way's hull is made for one zoom (way-hull.ts) */
+  private outlineZoom: number | undefined
+  /** Whether a hull was sent: while one is shown, a zoom makes it again on the way (attach) */
+  private hullShown = false
+
   private pushHighlight() {
-    void this.map?.getSource<GeoJSONSource>(SOURCES.highlight)?.setData({
+    const map = this.map
+    if (!map) return
+    const zoom = map.getZoom()
+    this.outlineZoom = zoom
+    const outlines = [
+      ...withHulls(this.hoverFeatures, zoom),
+      ...withHulls(this.outlineFeatures, zoom),
+    ]
+    this.hullShown = outlines.some((feature) => feature.properties?.state === 'outline-hull')
+    void map.getSource<GeoJSONSource>(SOURCES.highlight)?.setData({
       type: 'FeatureCollection',
       features: [
-        ...this.hoverFeatures,
-        ...this.outlineFeatures,
+        ...outlines,
         ...this.shapeFeatures,
         ...this.previewFeatures,
         ...this.fieldFeatures,

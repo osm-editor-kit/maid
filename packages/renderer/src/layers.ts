@@ -35,6 +35,7 @@ import {
   CONE_ZOOM,
   PIN_HEAD_ABOVE,
 } from './viewfield'
+import { RING_EDGE_WIDTH, RING_HUE_WIDTH } from './way-hull'
 
 export const SOURCES = {
   areas: 'osm-areas',
@@ -1740,12 +1741,12 @@ export const SELECTION_OUTLINE_LAYER_IDS = [
   'selection-outline-dot-edge',
   'selection-outline-dot',
   'selection-outline-pin',
+  // one way's hull, where its gap ring would cross itself (way-hull.ts)
+  'selection-outline-hull-edge',
+  'selection-outline-hull',
 ] as const
 /** A hovered feature's outline: the selection's, at this opacity (the feature's `hover` property, engine.ts) */
 const HOVER_OUTLINE_OPACITY = 0.5
-/** The edge of a selection ring: 1.25 px on each side of the 2.5 px hue, so the edge layer is 5 px */
-const RING_EDGE_WIDTH = 5
-const RING_HUE_WIDTH = 2.5
 /** An area's band: this far outside the area's edge, so the edge itself stays visible and sharp */
 const AREA_BAND_GAP = 3
 /** The inner radius of the ring around a vertex or a dot */
@@ -1762,6 +1763,7 @@ const nodeRingRadius = (plus = 0): ExpressionSpecification => [
  * pin's; without icons it stays a dot, with a ring.
  */
 export function selectionOutlineLayers(options: { icons: boolean }): LayerSpecification[] {
+  // as way-hull.ts outlineGap, which the hull of a sharply bent way is made with
   const gap: ExpressionSpecification = ['max', ['+', ['get', 'cw'], 16], 20]
   const state = (value: string): ExpressionSpecification => ['==', ['get', 'state'], value]
   // hover and selection: one shape at one place, the hover fainter
@@ -1912,6 +1914,32 @@ export function selectionOutlineLayers(options: { icons: boolean }): LayerSpecif
       },
       paint: {
         'icon-opacity': ['case', ['boolean', ['get', 'sel'], false], 1, HOVER_OUTLINE_OPACITY],
+      },
+    },
+    // A way whose gap ring would cross itself gets its hull instead, as lines at the ring's distances (way-hull.ts):
+    // one way, one ring. Two ways that meet still cross, each its own ring.
+    {
+      id: SELECTION_OUTLINE_LAYER_IDS[9],
+      type: 'line',
+      source: SOURCES.highlight,
+      filter: state('outline-hull-edge'),
+      layout,
+      paint: {
+        'line-color': HOVER_EDGE,
+        'line-width': RING_EDGE_WIDTH,
+        'line-opacity': strength(0.9),
+      },
+    },
+    {
+      id: SELECTION_OUTLINE_LAYER_IDS[10],
+      type: 'line',
+      source: SOURCES.highlight,
+      filter: state('outline-hull'),
+      layout,
+      paint: {
+        'line-color': HOVER,
+        'line-width': RING_HUE_WIDTH,
+        'line-opacity': strength(1),
       },
     },
   ]
