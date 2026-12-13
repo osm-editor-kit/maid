@@ -158,6 +158,7 @@ export {
   type SegmentedOption,
 } from './Toolbar.tsx'
 export { DraftInput, useDraft } from './inspector/fields/DraftInput.tsx'
+export { FieldSubRow } from './inspector/fields/SubRow.tsx'
 /** The "i" of a field's title line: the look a control's own "i" for a sub key takes */
 export {
   ACTION_BUTTON as FIELD_ACTION_BUTTON,

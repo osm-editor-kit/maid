@@ -51,10 +51,8 @@ import {
 } from '@osm-editor-kit/maid-maxspeed'
 import type { FieldComponent, FieldProps, ReferenceLoader } from '@osm-editor-kit/maid-ui'
 import {
-  FIELD_INFO_BUTTON,
-  FIELD_LABEL,
   FIELD_ROW_BUTTON,
-  InfoPopover,
+  FieldSubRow,
   INPUT_CLASS,
   PLAIN_INPUT,
   Tooltip,
@@ -98,44 +96,6 @@ const ICON_BUTTON =
 /** A text field as high as the time field and the options (32 px) */
 const SMALL_INPUT =
   'h-8 touch:h-11 rounded-md border border-zinc-950/15 bg-white px-2 text-sm tabular-nums text-zinc-950 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 focus:outline-none read-only:opacity-70 dark:border-white/15 dark:bg-zinc-950 dark:text-white'
-
-/**
- * A part of the field as a sub row, the way a field's sub fields are shown (parking with its orientation, SidedField):
- * `↳` and the name, the part's buttons and its "i" on the right, the part below. No key on the line: as in every
- * field, the "i" names the key. `hint` goes into the "i".
- */
-function SubRow(props: {
-  label: string
-  tagKey: string
-  load: ReferenceLoader | undefined
-  hint?: string
-  actions?: ReactNode
-  children?: ReactNode
-}) {
-  return (
-    <div role="group" aria-label={props.label} className="grid min-w-0 gap-1">
-      <div className="flex min-w-0 items-center gap-1.5">
-        <span aria-hidden="true" className="shrink-0 text-zinc-400 dark:text-zinc-500">
-          ↳
-        </span>
-        <span className={FIELD_LABEL} title={props.label}>
-          {props.label}
-        </span>
-        <span className="ml-auto flex shrink-0 items-center gap-1">
-          {props.actions}
-          <InfoPopover
-            label={props.label}
-            reference={{ key: props.tagKey }}
-            load={props.load}
-            buttonClassName={FIELD_INFO_BUTTON}
-            hint={props.hint}
-          />
-        </span>
-      </div>
-      {props.children}
-    </div>
-  )
-}
 
 type Write = ((model: MaxspeedModel) => void) | undefined
 
@@ -322,7 +282,7 @@ function DirectionEditor(props: {
   return (
     <>
       {model.split ? (
-        <SubRow
+        <FieldSubRow
           label={m.maxspeed_speed_of({ direction: directionTitle(direction) })}
           tagKey={speedKey(direction)}
           load={props.load}
@@ -330,7 +290,7 @@ function DirectionEditor(props: {
         >
           {speed}
           {photo.line}
-        </SubRow>
+        </FieldSubRow>
       ) : (
         <>
           {props.labelActions && photo.button
@@ -372,7 +332,7 @@ function RulesRow(props: {
   }
   const textLabel = asText ? m.maxspeed_as_buttons() : m.maxspeed_as_text()
   return (
-    <SubRow
+    <FieldSubRow
       label={label}
       tagKey={conditionalKey(direction)}
       load={props.load}
@@ -463,7 +423,7 @@ function RulesRow(props: {
           />
         ))
       )}
-    </SubRow>
+    </FieldSubRow>
   )
 }
 
@@ -719,7 +679,7 @@ function ReasonEditor({
   load: ReferenceLoader | undefined
 }) {
   return (
-    <SubRow label={m.maxspeed_reason()} tagKey={REASON_KEY} load={load}>
+    <FieldSubRow label={m.maxspeed_reason()} tagKey={REASON_KEY} load={load}>
       <ChoiceChips
         value={model.reason}
         choices={REASONS.map((reason) => ({ value: reason, label: reason }))}
@@ -728,7 +688,7 @@ function ReasonEditor({
         textWidth="w-40"
         onChange={write ? (reason) => write({ ...model, reason }) : undefined}
       />
-    </SubRow>
+    </FieldSubRow>
   )
 }
 
@@ -757,7 +717,7 @@ function TypeEditor({
         ? m.maxspeed_type_and_source({ source: model.source })
         : undefined
   return (
-    <SubRow label={m.maxspeed_type()} tagKey={TYPE_KEY} load={load} hint={info}>
+    <FieldSubRow label={m.maxspeed_type()} tagKey={TYPE_KEY} load={load} hint={info}>
       <div className="relative min-w-0">
         <select
           aria-label={m.maxspeed_type()}
@@ -779,7 +739,7 @@ function TypeEditor({
           className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-zinc-500 dark:text-zinc-400"
         />
       </div>
-    </SubRow>
+    </FieldSubRow>
   )
 }
 
