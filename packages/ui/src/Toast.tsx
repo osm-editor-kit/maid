@@ -74,7 +74,7 @@ export type NotifyOptions = {
   id?: string
   /** One button on the toast, e.g. "Load the map again" */
   action?: { label: string; onClick: () => void }
-  /** Stays two minutes and has a ×: a result with links, such as an upload's. Sonner's × does nothing on a toast that is not `dismissible`, so a swipe closes it too */
+  /** Stays two minutes and has a ×: a result with links, such as an upload's, or a notice with more to read. Sonner's × does nothing on a toast that is not `dismissible`, so a swipe closes it too */
   lasting?: boolean
   /** A standing notice only: it has a × and can be swiped away; it stays away until `clear` */
   dismissible?: boolean
@@ -118,7 +118,12 @@ export const notify = {
   },
   /** Something that happened and is worth a glance. Goes away by itself. */
   info(text: ReactNode, options: NotifyOptions = {}): void {
-    toast.info(text, { id: options.id, action: options.action, duration: DONE_MS })
+    toast.info(text, {
+      id: options.id,
+      action: options.action,
+      duration: options.lasting ? LASTING_MS : DONE_MS,
+      ...(options.lasting ? { closeButton: true } : {}),
+    })
   },
   /**
    * A failure that is not about a form: the text, or the message of an error (see `errorText`).

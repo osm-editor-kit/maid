@@ -100,14 +100,22 @@ function waysOf(graph: Graph) {
  * The sign that the person wants to see the issues of existing data: a fix of one, or an edit of a feature one names.
  * The setting goes to This session (not when it is Always or already This session), with a notice that says so and
  * one button to keep them quiet. The notice is a toast with an action: it needs no room in the inspector, and it stays
- * when the fix has taken the issue away and the section with it.
+ * when the fix has taken the issue away and the section with it. It names the issue that set it off, says what
+ * changed and where the setting is: the person did not ask for it (Tobias, 2026-12-13).
  */
-export function signalExisting() {
+export function signalExisting(issue: Issue) {
   if (!existingActions.signal()) return
-  notify.info(m.issues_session_notice(), {
-    id: 'validation-existing',
-    action: { label: m.issues_keep_quiet(), onClick: () => existingActions.setMode('quiet') },
-  })
+  notify.info(
+    <div>
+      <p className="font-medium">{m.issues_session_notice({ issue: issue.message })}</p>
+      <p className="mt-1 font-normal">{m.issues_session_notice_detail()}</p>
+    </div>,
+    {
+      id: 'validation-existing',
+      lasting: true,
+      action: { label: m.issues_keep_quiet(), onClick: () => existingActions.setMode('quiet') },
+    },
+  )
 }
 
 function createStore(
@@ -185,12 +193,10 @@ function createStore(
     // the edit's update makes the boxes it needs: the rest of the warm-up is not needed (the validator checks either way)
     stopWarming()
     // an edit of a feature that an issue of existing data names: the person wants to see those (before the update)
-    if (
-      validator
-        .existingIssues()
-        .some((issue) => issue.entityIds.some((id) => difference.changes.has(id)))
-    )
-      signalExisting()
+    const edited = validator
+      .existingIssues()
+      .find((issue) => issue.entityIds.some((id) => difference.changes.has(id)))
+    if (edited) signalExisting(edited)
     if (ways) {
       for (const id of difference.changes.keys()) {
         const entity = head.hasEntity(id)
@@ -393,7 +399,7 @@ export function IssueRow(props: {
                 type="button"
                 onClick={() => {
                   applyFix(editor, issue, fix)
-                  if (existing) signalExisting()
+                  if (existing) signalExisting(issue)
                 }}
                 className="h-6 cursor-pointer rounded-md bg-white px-2 font-medium inset-ring-1 inset-ring-zinc-950/10 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-blue-500 dark:bg-zinc-800 dark:inset-ring-white/10 dark:hover:bg-zinc-700"
               >
