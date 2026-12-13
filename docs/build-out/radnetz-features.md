@@ -34,7 +34,7 @@ The Radnetz Berlin editor is an iD fork (branch `radnetz-berlin` of `tordans/iD`
 | --- | --- | --- | --- | --- |
 | 18 | Mapillary layer: age colours, own users highlighted, the selected way's images | `maid-module-street-imagery` config | nothing | yes |
 | 19 | Mapillary image fields for all image keys, several images, show in the viewer | field type plus the viewer | partly: a field for the image keys (0ef2a8b); several images and the viewer not checked (2026-10-13) | yes |
-| 20 | "Set photo from viewer" for every image key | viewer bar buttons | partly: "Use this photo" in the viewer (0ef2a8b, 2026-10-13) | yes |
+| 20 | "Set photo from viewer" for every image key | viewer bar buttons | partly: "Use this photo" in the viewer (0ef2a8b, 2026-10-13); since 2026-12-12 the header's "Use" menu: copy the id or add it to any offered key of the selected feature, one undo step | yes |
 | 26 | Mapillary traffic signs: filter, see the sign, map it | module layer plus traffic sign field | nothing | later |
 | 36 | infra3D links (sidebar and viewer bar) | link helper of `street-imagery` | nothing | yes, small |
 | 24 | Surface and smoothness chosen by photo (`@osm-editor-kit/surface-smoothness-data`) | a field type in its own module | partly: module built, not switched on; surface and smoothness chosen by photo (4c9f6b8, 2026-10-13) | later |

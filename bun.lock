@@ -814,6 +814,7 @@
       },
       "devDependencies": {
         "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.2.0",
       },
     },
     "packages/module-surface": {

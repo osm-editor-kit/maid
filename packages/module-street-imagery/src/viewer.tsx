@@ -1,9 +1,12 @@
+import { ArrowTopRightOnSquareIcon } from '@heroicons/react/16/solid'
 import type { MapContentProps } from '@osm-editor-kit/maid-renderer'
-import { clearPhotoTarget, getPhotoTarget, usePhotoTarget } from '@osm-editor-kit/maid-ui'
+import { Tooltip } from '@osm-editor-kit/maid-ui'
 import {
+  formatRelativeDate,
   parseIsoDateStartMs,
   targetImageToPhoto,
   type NormalizedPhoto,
+  type PhotoView,
 } from '@osm-editor-kit/street-imagery'
 import {
   FloatingPhotoViewer,
@@ -14,91 +17,24 @@ import {
   useSelectedMapillaryFeature,
   useStreetImageryI18n,
 } from '@osm-editor-kit/street-imagery-react'
-import {
-  PHOTO_DETAILS_LABELS,
-  PhotoDetailsDialog,
-} from '@osm-editor-kit/street-imagery-react/photo-details'
+import { PHOTO_DETAILS_LABELS } from '@osm-editor-kit/street-imagery-react/photo-details'
 import { StreetLevelImageryViewer } from '@osm-editor-kit/street-imagery-react/viewer'
 import { useEffect, useRef, useState } from 'react'
 import './street-imagery.css'
-import { planTargetUse, planUse } from './image-keys.ts'
-import { photoPageLink } from './links.ts'
+import { photoPageLink, sequencePageLink } from './links.ts'
 import { m } from './messages.ts'
+import { PhotoDetails } from './photo-details.tsx'
 import { photoFailureMessage } from './photo-query.ts'
 import { useOpenPhoto, useShownPhotos } from './shown.ts'
 import { PROVIDER_LABELS, type ImageryProviderId } from './state.ts'
 import {
   AUTOMATED,
-  getStreetImagery,
-  useActiveImage,
   useEaseTo,
-  useImageWriter,
   useSelectedSign,
   useStreetImageryActions,
 } from './street-imagery-store.ts'
 import { refOf } from './url.ts'
-
-/**
- * Writes the open photo to the target key of the selected feature: the row last focused in its "Street-level
- * images" field, or the provider's default key. Disabled, with the reason as its tooltip, when that is not possible.
- */
-function UsePhotoButton({ photo }: { photo: NormalizedPhoto }) {
-  const writer = useImageWriter()
-  const active = useActiveImage()
-  // a field that asked for the photo as evidence (the maxspeed field's sign) comes first
-  const target = usePhotoTarget()
-  const provider =
-    photo.providerId === 'mapillary' || photo.providerId === 'panoramax' ? photo.providerId : null
-  const forTarget =
-    provider === null ? null : planTargetUse({ photoId: photo.photoId, provider, target })
-  const plan =
-    provider === null
-      ? {
-          ok: false as const,
-          reason: m.dock_use_not_photo(),
-        }
-      : (forTarget ?? planUse({ photoId: photo.photoId, provider, active, writer }))
-
-  return (
-    <button
-      type="button"
-      disabled={!plan.ok}
-      title={plan.ok ? m.dock_use_title({ key: plan.key }) : plan.reason}
-      onClick={() => {
-        if (provider === null) return
-        // read again at the click: the selection may have changed since the render
-        const asked = getPhotoTarget()
-        const toTarget = planTargetUse({ photoId: photo.photoId, provider, target: asked })
-        if (asked !== null && toTarget !== null) {
-          if (toTarget.ok) {
-            asked.onChange(toTarget.key, toTarget.value)
-            // one photo per request: the field shows it, and the next photo goes to the row again
-            clearPhotoTarget(asked.owner)
-          }
-          return
-        }
-        const state = getStreetImagery()
-        if (state.imageWriter === null) return
-        const next = planUse({
-          photoId: photo.photoId,
-          provider,
-          active: state.activeImage,
-          writer: state.imageWriter,
-        })
-        if (next.ok) state.imageWriter.onChange(next.key, next.value)
-      }}
-      className="shrink-0 cursor-pointer rounded-sm font-medium text-zinc-950 hover:underline focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-default disabled:text-zinc-400 disabled:no-underline dark:text-white dark:disabled:text-zinc-500"
-    >
-      {forTarget !== null && target !== null
-        ? m.dock_use_for({ label: target.label })
-        : m.dock_use_photo()}
-    </button>
-  )
-}
-
-/** The classes of the viewer's text buttons and links */
-const TEXT_BUTTON =
-  'cursor-pointer rounded-sm font-medium text-zinc-950 hover:underline focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-white'
+import { UsePhotoMenu } from './use-photo-menu.tsx'
 
 /** A newly selected sign opens the best photo of its newest day (within the date filter), once per sign */
 function useOpenBestPhotoOfSign(
@@ -125,23 +61,61 @@ function useOpenBestPhotoOfSign(
   )
 }
 
-/** Date, type and author of the shown photo, and its page at the provider */
-function PhotoFooter({ photo, shown }: { photo: NormalizedPhoto; shown: NormalizedPhoto | null }) {
-  const link = photoPageLink(photo)
+/**
+ * Date (also relative), type and author of the shown photo. The viewer's own attribution in the image is hidden
+ * (`hideAttribution`), so this line is the attribution: the author, and for Mapillary its logo linking to the photo's
+ * page, as Mapillary's terms ask. Grey while the pointer is elsewhere, dark while it is over the viewer. The box is
+ * white in both themes (the package's look), so these colours have no dark variant.
+ */
+function PhotoFooter({
+  photo,
+  shown,
+  href,
+}: {
+  photo: NormalizedPhoto
+  shown: NormalizedPhoto | null
+  href: string
+}) {
+  const { locale } = useStreetImageryI18n()
   const type =
     photo.isPano === true ? m.viewer_pano() : photo.isPano === false ? m.viewer_flat() : null
+  const creator = shown?.creatorName ?? photo.creatorName
   return (
-    <div className="flex items-center gap-3 text-[11px]">
-      <p className="min-w-0 flex-1 truncate text-zinc-600 dark:text-zinc-300">
+    <div className="flex items-center gap-3 text-[11px] text-zinc-500 transition-colors group-hover/viewer:text-zinc-900">
+      <p className="min-w-0 flex-1 truncate">
         <PhotoDate localDateTime={shown?.details?.capturedAtLocal} timestamp={photo.capturedAt} />
+        {photo.capturedAt != null && <> · {formatRelativeDate(photo.capturedAt, locale)}</>}
         {type && <> · {type}</>}
-        {shown?.creatorName && <> · {shown.creatorName}</>}
+        {creator && <> · {creator}</>}
       </p>
-      <UsePhotoButton photo={photo} />
-      <a href={link.href} target="_blank" rel="noreferrer" className={`shrink-0 ${TEXT_BUTTON}`}>
-        {link.label}
-      </a>
+      {photo.providerId === 'mapillary' && (
+        <a
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={m.link_open_on({ site: 'Mapillary' })}
+          title={m.link_open_on({ site: 'Mapillary' })}
+          className="maid-mapillary-logo shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-blue-500"
+        />
+      )}
     </div>
+  )
+}
+
+/** The header's link to the photo on the provider's site, in the look of the header's info button */
+function OpenOnSiteLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Tooltip label={label}>
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={label}
+        className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-500"
+      >
+        <ArrowTopRightOnSquareIcon aria-hidden className="size-4" />
+      </a>
+    </Tooltip>
   )
 }
 
@@ -150,7 +124,7 @@ function PhotoFooter({ photo, shown }: { photo: NormalizedPhoto; shown: Normaliz
  * the browser), with the open photo, the selected traffic sign and its photos by day, and the photo's details. It is
  * there while a photo is open (the URL's `photo`) or a sign is selected. A child of the map, so the box moves in it.
  */
-export function PhotoViewerBox(_props: MapContentProps) {
+export function PhotoViewerBox({ engine }: MapContentProps) {
   const shown = useShownPhotos(false)
   const open = useOpenPhoto(shown.providers)
   const signId = useSelectedSign()
@@ -160,6 +134,8 @@ export function PhotoViewerBox(_props: MapContentProps) {
   const [detailsOpen, setDetailsOpen] = useState(false)
   // the photo as the viewer loaded it (author, details), while it is the open one
   const [viewed, setViewed] = useState<NormalizedPhoto | null>(null)
+  // where the viewer looks in the photo (a 360° photo turned, any photo zoomed), for the link to the provider's site
+  const [view, setView] = useState<PhotoView | null>(null)
   const sign = useSelectedMapillaryFeature({
     featureId: signId,
     shownPhotoId: open.ref?.providerId === 'mapillary' ? open.ref.photoId : null,
@@ -171,6 +147,8 @@ export function PhotoViewerBox(_props: MapContentProps) {
 
   const photo = open.photo
   const shownPhoto = photo !== null && viewed?.photoId === photo.photoId ? viewed : null
+  // a view of another photo is ignored by the link itself
+  const page = photo ? photoPageLink(photo, view) : { href: '', label: '' }
   const close = () => {
     selectSign(null)
     closePhoto()
@@ -206,24 +184,31 @@ export function PhotoViewerBox(_props: MapContentProps) {
 
   // the wrapper that the dark-mode rules of street-imagery.css are scoped to
   return (
-    <div className="maid-street-imagery contents">
+    <div className="maid-street-imagery maid-photo-viewer contents">
       {shownPhoto && (
-        <PhotoDetailsDialog
+        <PhotoDetails
           photo={shownPhoto}
           open={detailsOpen}
           onClose={() => setDetailsOpen(false)}
-          externalUrl={photoPageLink(shownPhoto).href}
+          photoUrl={photoPageLink(shownPhoto, view).href}
+          sequenceUrl={sequencePageLink(shownPhoto)}
         />
       )}
       <FloatingPhotoViewer
         storageKey="maid:photo-viewer"
         title={title}
         titleActions={
-          shownPhoto ? (
-            <FloatingViewerInfoButton
-              label={PHOTO_DETAILS_LABELS[locale].open}
-              onClick={() => setDetailsOpen(true)}
-            />
+          photo ? (
+            <>
+              {shownPhoto && (
+                <FloatingViewerInfoButton
+                  label={PHOTO_DETAILS_LABELS[locale].open}
+                  onClick={() => setDetailsOpen(true)}
+                />
+              )}
+              <OpenOnSiteLink href={page.href} label={page.label} />
+              <UsePhotoMenu photo={photo} engine={engine} />
+            </>
           ) : undefined
         }
         onClose={close}
@@ -241,7 +226,9 @@ export function PhotoViewerBox(_props: MapContentProps) {
             />
           ) : undefined
         }
-        footer={photo ? <PhotoFooter photo={photo} shown={shownPhoto} /> : undefined}
+        footer={
+          photo ? <PhotoFooter photo={photo} shown={shownPhoto} href={page.href} /> : undefined
+        }
       >
         {photo && (
           <div className="px-2">
@@ -251,6 +238,8 @@ export function PhotoViewerBox(_props: MapContentProps) {
               onPhotoSelected={() => {}}
               onEaseMapToPoint={(lng, lat) => easeTo?.(lng, lat)}
               lookAt={lookAt}
+              hideAttribution={photo.providerId === 'mapillary'}
+              onViewerView={setView}
               onViewerPhoto={(loaded) => {
                 // the viewer reports the photo it loaded (its position, date and author): the photo the URL shows now
                 setViewed(loaded)

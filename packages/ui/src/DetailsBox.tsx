@@ -1,4 +1,5 @@
 import { m } from '@osm-editor-kit/maid-i18n'
+import type { ReactNode } from 'react'
 /**
  * A small table beside the edit menu that says more than a row's label or tooltip: what blocks a Merge (the tags of the
  * features side by side, the conflicting ones first and marked), or which tags Copy tags copies. The tones are the way
@@ -7,8 +8,8 @@ import { m } from '@osm-editor-kit/maid-i18n'
 
 /** What the box shows; an operation's `OperationDetails` (maid-operations) fits this type */
 export type MenuDetails = {
-  /** The heading: why the item cannot be chosen, or what it does */
-  title: string
+  /** The heading: why the item cannot be chosen, or what it does; a tag in it may be set in `<code>` */
+  title: ReactNode
   /** One column per feature; with one column there is no header row. No rows: the box says only the title. */
   columns: readonly { label: string; id?: string; note?: string }[]
   /** One row per key (or relation), the cells in the order of `columns`; `conflict` rows are marked */

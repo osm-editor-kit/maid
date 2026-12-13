@@ -1,7 +1,7 @@
 # Street-level images field (`@osm-editor-kit/maid-module-street-imagery`)
 
 The photos module's part for image tags: a "Street-level images" field for `mapillary`, `panoramax` and their keys
-(`cycleway:right:mapillary`, `source:traffic_sign:mapillary`, `mapillary:forward`…), and "Use this photo" in the viewer.
+(`cycleway:right:mapillary`, `source:traffic_sign:mapillary`, `mapillary:forward`…), and "Use" in the viewer's header.
 The field follows the Radnetz fork (WORKDOC features 19 and 20), without infra3D.
 
 ## Using it in an editor's config
@@ -28,20 +28,24 @@ presets show after the previous one.
 - The input under a row adds an id or a link (`https://www.mapillary.com/app/?pKey=…`, `…/map/im/…`; Panoramax
   `#pic=…`). Enter or leaving the input adds it; an id already there is not added twice.
 - The select at the bottom adds a row for a key without a value.
-- The focused or clicked row is the target of "Use this photo".
+- The focused or clicked row is the suggested key of the viewer's "Use" menu.
 
-## Use this photo
+## Use (the viewer's header)
 
-The viewer bar's button adds the open photo to the target key of the selected feature: the row last focused in its field,
-if it is a key of the photo's provider; otherwise the provider's default key (`mapillary`, `panoramax`). The id is appended
-with `;`. The button is disabled, with the reason as its tooltip, when no feature shows the field or the id is already there.
+"Use" in the viewer's header (`use-photo-menu.tsx`, choices in `use-photo.ts`) opens a flyout (Tobias, 2026-12-12: the
+footer's "Use this photo" wrote through the field and so did nothing while the field was not on screen):
 
-The field registers its feature with the store while it is shown (`imageWriter`), and the row with `activeImage`. The
-viewer cannot know the selection itself: the app keeps it, and the module may not import the app.
+- **Copy photo id**: to the clipboard (`copyText` of maid-ui).
+- **Add as a tag to the selected feature**: a row per key of the photo's provider: the field's offered keys (`mapillary`,
+  `:forward`, `:backward`, the bike lane sides, the `source:…traffic_sign…` keys, as the Radnetz fork's image buttons),
+  then any other image key the feature has. Choosing a key appends the id with `;`; on a key that has it (✓) it removes it again.
+  One undo step each (`engine.changeTags`, annotated), written to the one selected feature, so the field need not be
+  shown. Each row's tooltip says what the photo stands for there and what choosing it does. The row last focused in the
+  field is outlined as the suggestion. With no, several or a read-only selection the menu says why and offers only the copy.
 
 Another field can ask for the next photo as evidence: it sets a target with `setPhotoTarget` of maid-ui (the maxspeed
-field's camera, for `source:traffic_sign:mapillary`). While it is set, a Mapillary photo goes there, the button says
-"Save as evidence: …", and the target is cleared after one photo. `showPhotoById` of maid-ui opens a photo by its id
+field's camera, for `source:traffic_sign:mapillary`). While it is set, the menu's first row says
+"Save as evidence: …" and writes there, and the target is cleared after one photo. `showPhotoById` of maid-ui opens a photo by its id
 from such a field (`photo-requests.tsx`, the same request as the field's eye).
 
 ## Requests
@@ -70,8 +74,16 @@ Look Around are left out on purpose: their images may not be used for mapping (T
 - **Viewer:** the package's `FloatingPhotoViewer` over the map (`viewer.tsx`, a `map.content` item), not the bottom dock
   any more (Tobias, 2026-11-12: the photo did not fit the dock's height and the map took the scroll). It is moved by its
   header, sized at its left edge, minimised, and remembers its place in the browser (`maid:photo-viewer`). Title: the
-  provider or "Traffic sign"; the info button opens the package's details dialog; the footer has the date, type and
-  author, "Use this photo" and the provider's page.
+  provider or "Traffic sign"; then the info button (the details dialog, `photo-details.tsx`: the package's sections, with
+  the photo id as a link to the provider plus a copy button, `CopyButton` of maid-ui), the link to the photo on the
+  provider's site (with the viewer's view: a turned 360° photo opens turned the same way) and "Use".
+- **Footer and attribution:** the viewer's own attribution in the image is hidden for Mapillary (`hideAttribution`); the
+  footer is the attribution instead: date, how long ago, type, author, and Mapillary's logo linking to the photo, as
+  Mapillary's terms ask for the logo and a link (mapillary.com/terms, section 11; checked 2026-12-12). Grey while the
+  pointer is elsewhere, dark while it is over the viewer. The box is white in both themes; `street-imagery.css` keeps the
+  dark-mode colours of the panel out of it (`.maid-photo-viewer`).
+- **Sequence link:** the details show the sequence id without a link: no documented address of a whole sequence on
+  mapillary.com was found (`sequencePageLink` in `links.ts` is the one place to add it).
 - **Traffic signs:** iD's layer `mapillary-signs` (in `photo_overlay`), switched under Mapillary in the photos panel and
   independent of the photo layer. Dots from the package (`mapillarySignsAdapter`, vector tiles from zoom 14) with the
   sign's icon above them (`sign-icons.ts`: the SVGs of `@rapideditor/mapillary_sprite_source` from jsDelivr, loaded on
@@ -110,9 +122,8 @@ that open or close a photo, or switch a provider off, write the URL in the same 
   only.
 - **Sign tagging:** the fork's buttons that write `traffic_sign`, `maxspeed` and `source:traffic_sign:mapillary` from a
   sign are not here yet (research: `docs/research/traffic-signs-mapillary.md`).
-- **Selection and undo:** "Use this photo" writes through the field's `onChange`, so the field must be on screen. A feature
-  without the field cannot be a target. An `Editor` (or dock props) with the selection and an annotated tag write would make
-  this direct, and give the write its own undo annotation.
+- **Key suggestion:** the menu lists every offered key; the fork offers the side keys only where the way has a bike lane or
+  sidewalk on that side, and suggests by the photo's direction against the way. Here only the field's focused row is suggested.
 - **Panoramax by id:** the package reads a Panoramax photo from its sequence; an id alone does not give it. "Show" is off.
 - **Numbered keys:** the listed keys are the grammar without numbers (`mapillary:1` etc. are listed only as tags, and show
   when tagged). Years (`mapillary:2019`) and `mapillary:image` are not image keys here.
@@ -122,6 +133,6 @@ that open or close a photo, or switch a provider off, write the URL in the same 
 
 ## Tests
 
-`bun test packages/module-street-imagery`: the key grammar and labels, the id lists, the link parsing, the target rule and the
-plan of "Use this photo", and the photo that "show" builds. The field and the viewer button were rendered on the server only; they
-were not seen in a browser.
+`bun test packages/module-street-imagery`: the key grammar and labels, the id lists, the link parsing, the target rule, the
+choices of "Use" (`use-photo.test.ts`), the links with a view, and the photo that "show" builds. The viewer's header, menu,
+footer and details were checked in the dev server against the mock (2026-12-12); the clipboard there only with a stub.
