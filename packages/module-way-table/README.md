@@ -6,7 +6,7 @@ The way table: a dock tab that puts the selected way next to the ways before and
 
 - A dock tab "Way table" that appears while a way is selected. The dock computes nothing while the tab is closed.
 - Columns: the selected way (the reference), then the connected ways of the same kind on each side, up to 3 per side ("Show 3 more" adds 3, up to 9). A building's neighbours are its adjoining buildings. Several selected ways are ordered along the road, along their line or by selection.
-- Rows grouped by kind (Name, Road, Lanes, Parking, Cycling, Footway, Water and rail, Building, Other). A group can be folded, and "Only rows that differ" hides the rest.
+- Rows in the groups of the Tags sheet's sides view: the plain keys first without a heading, then `sidewalk`, `cycleway` and `parking`, each foldable. "Only rows that differ" hides the rest.
 - Cell colours against the reference: same, different, only here, missing, not set, and "depends on the direction of the way". Directional keys and values are mirrored for a way that points the other way, and the header says so.
 - Click a value to change it: Enter saves, Escape cancels, Delete removes the key. Each change is one undo step.
 - The cell being edited lists the values the other ways have for the key ("asphalt übernehmen"), the selected way's first: one pick writes that cell, turned into the way's direction. Hovering a value highlights the ways that have it.
@@ -32,13 +32,13 @@ wayTable(),
 | `src/module.tsx` | `wayTable()`: the `dock.view` "Way table", available while a way is selected |
 | `src/chain.ts`, `src/area-chain.ts` | The ways (and the adjoining buildings) around the reference, pure, from the loaded graph |
 | `src/order.ts`, `src/table.ts` | The column order of several features, and the model of what the grid shows |
-| `src/rows.ts` | The rows and their groups: patterns of keys, in the preset's order |
+| `src/rows.ts` | The rows and their groups, from maid-ui's `sidePlaceOf` and `compareSideKeys` |
 | `src/mirror.ts`, `src/cell-state.ts`, `src/cell-tone.ts` | Mirrored keys and values; the state of a cell; its colours and cues |
 | `src/plan.ts`, `src/write.ts` | A cell write as a plan, applied as one undo step |
 | `src/take.ts` | The values a cell offers to take over from the other ways |
 | `src/changes.ts` | "Highlight changes": the session's changes against the base data |
 | `src/way-table-store.ts` | The table's UI state (a Zustand store): ways shown, junction choices, folded groups |
-| `src/WayTableView.tsx`, `WayTableGrid.tsx`, `WayTableCell.tsx`, `WayTableBar.tsx`, `WayTableEnd.tsx`, `WayTableLegend.tsx` | The React parts |
+| `src/WayTableView.tsx`, `WayTableGrid.tsx`, `WayTableCell.tsx`, `WayTableEnd.tsx`, `WayTableLegend.tsx` | The React parts |
 | `src/types.ts`, `src/test-graph.ts` | The shared shapes; a graph builder for the tests |
 | `messages/`, `src/messages.ts` | The module's texts in en, de, fr and es |
 

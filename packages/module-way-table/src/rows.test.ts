@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { buildRows, groupOf, GROUPS, globToRegExp, type RowGroup } from './rows.ts'
+import { buildRows, groupOf, type RowGroup } from './rows.ts'
 import type { Column, Tags } from './types.ts'
 
 const reference: Column = {
@@ -34,99 +34,66 @@ function keysOf(groups: RowGroup[]): string[] {
 }
 
 describe('groupOf', () => {
-  test('sorts keys into the groups of the design', () => {
+  test('the groups of the Tags sheet: the side groups, a meta prefix included, and plain for the rest', () => {
     const expected: [string, string][] = [
-      ['name', 'name'],
-      ['source:name', 'name'],
-      ['highway', 'road'],
-      ['maxspeed:forward', 'road'],
-      ['oneway:bicycle', 'road'],
-      ['lanes:forward', 'lanes'],
-      ['turn:lanes:forward', 'lanes'],
-      ['placement', 'lanes'],
-      ['parking:lane:left', 'parking'],
-      ['cycleway:left', 'cycling'],
-      ['bicycle_road', 'cycling'],
-      ['sidewalk:left', 'footway'],
-      ['footway', 'footway'],
-      ['waterway', 'water-rail'],
-      ['railway:track_ref', 'water-rail'],
-      ['building:levels', 'building'],
-      ['roof:shape', 'building'],
-      ['addr:street', 'building'],
-      ['note', 'other'],
-      ['name:en', 'other'],
+      ['name', 'plain'],
+      ['highway', 'plain'],
+      ['maxspeed:forward', 'plain'],
+      ['bicycle_road', 'plain'],
+      ['sidewalk:left', 'sidewalk'],
+      ['cycleway:left', 'cycleway'],
+      ['source:cycleway:both:width', 'cycleway'],
+      ['parking:left', 'parking'],
+      ['note', 'plain'],
     ]
     for (const [key, group] of expected) {
       expect([key, groupOf(key)]).toEqual([key, group])
     }
   })
-
-  test('the Other group catches every key', () => {
-    expect(GROUPS.at(-1)?.id).toBe('other')
-    expect(groupOf('anything_at_all')).toBe('other')
-  })
-
-  test('globs match the whole key, with * as any text', () => {
-    expect(globToRegExp('maxspeed*').test('maxspeed:hgv')).toBe(true)
-    expect(globToRegExp('maxspeed*').test('xmaxspeed')).toBe(false)
-    expect(globToRegExp('*:cycleway').test('source:cycleway')).toBe(true)
-    expect(globToRegExp('*:cycleway').test('cycleway:left')).toBe(false)
-    expect(globToRegExp('a.b').test('axb')).toBe(false)
-  })
 })
 
 describe('buildRows', () => {
-  test('the union of the keys, in groups in the design order, with the empty groups hidden', () => {
+  test('the union of the keys: the plain keys first, then the side groups, the empty ones hidden', () => {
     const groups = buildRows([reference, second], { referenceId: 'R' })
-    expect(groups.map((group) => group.id)).toEqual(['name', 'road', 'parking', 'cycling'])
+    expect(groups.map((group) => group.id)).toEqual(['plain', 'cycleway', 'parking'])
     expect(keysOf(groups)).toEqual([
-      'name',
       'highway',
       'lit',
       'maxspeed',
+      'name',
       'surface',
-      'parking:left',
       'cycleway:left',
+      'parking:left',
     ])
-  })
-
-  test('preset keys come first inside a group, then A to Z', () => {
-    const groups = buildRows([reference, second], {
-      referenceId: 'R',
-      keyOrder: ['surface', 'highway'],
-    })
-    const road = groups.find((group) => group.id === 'road')
-    expect(road?.rows.map((row) => row.key)).toEqual(['surface', 'highway', 'lit', 'maxspeed'])
   })
 
   test('a row differs when a column is different, added or missing; the group counts them', () => {
     const groups = buildRows([reference, second], { referenceId: 'R' })
-    const road = groups.find((group) => group.id === 'road')
-    const byKey = new Map(road?.rows.map((row) => [row.key, row]))
+    const plain = groups.find((group) => group.id === 'plain')
+    const byKey = new Map(plain?.rows.map((row) => [row.key, row]))
     expect(byKey.get('highway')?.differs).toBe(false)
     expect(byKey.get('surface')?.differs).toBe(true)
     expect(byKey.get('lit')?.differs).toBe(true)
     expect(byKey.get('maxspeed')?.differs).toBe(true)
-    expect(road?.differing).toBe(3)
+    expect(plain?.differing).toBe(4)
   })
 
   test('onlyDiffering keeps the rows that differ, and the count stays', () => {
     const groups = buildRows([reference, second], { referenceId: 'R', onlyDiffering: true })
     expect(keysOf(groups)).toEqual([
-      'name',
       'lit',
       'maxspeed',
+      'name',
       'surface',
-      'parking:left',
       'cycleway:left',
+      'parking:left',
     ])
-    expect(groups.find((group) => group.id === 'road')?.differing).toBe(3)
+    expect(groups.find((group) => group.id === 'plain')?.differing).toBe(4)
   })
 
   test('every cell carries its state: the reference, same, missing, added', () => {
     const groups = buildRows([reference, second], { referenceId: 'R' })
-    const road = groups.find((group) => group.id === 'road')
+    const road = groups.find((group) => group.id === 'plain')
     const surface = road?.rows.find((row) => row.key === 'surface')
     expect(surface?.cells.R?.state).toBe('reference')
     expect(surface?.cells.S?.state).toBe('different')
@@ -140,7 +107,7 @@ describe('buildRows', () => {
 
   test('a reversed column shows its directional keys mirrored, with the dependent marker', () => {
     const groups = buildRows([reference, reversed], { referenceId: 'R' })
-    const cycling = groups.find((group) => group.id === 'cycling')
+    const cycling = groups.find((group) => group.id === 'cycleway')
     expect(cycling?.rows.map((row) => row.key)).toEqual(['cycleway:left'])
     const row = cycling?.rows[0]
     expect(row?.cells.T).toEqual({ state: 'same', dependent: true, value: 'lane' })
@@ -149,17 +116,8 @@ describe('buildRows', () => {
 
   test('the reference is an id of the columns; without it, the rows still come out', () => {
     const groups = buildRows([reference, second], { referenceId: 'nope' })
-    const road = groups.find((group) => group.id === 'road')
+    const road = groups.find((group) => group.id === 'plain')
     expect(road?.rows.find((row) => row.key === 'highway')?.cells.R?.state).toBe('added')
-  })
-
-  test('a custom group list replaces the design groups', () => {
-    const groups = buildRows([reference, second], {
-      referenceId: 'R',
-      groups: [{ id: 'other', patterns: ['*'] }],
-    })
-    expect(groups.map((group) => group.id)).toEqual(['other'])
-    expect(groups[0]?.rows.length).toBe(7)
   })
 })
 
@@ -200,7 +158,7 @@ describe('buildRows with before: highlight changes', () => {
 
   test('the group counts the changed rows, and only changed rows filters by them', () => {
     const all = buildRows([now, other], { referenceId: 'A', before })
-    expect(all.find((group) => group.id === 'road')?.changed).toBe(3)
+    expect(all.find((group) => group.id === 'plain')?.changed).toBe(3)
     const only = buildRows([now, other], { referenceId: 'A', before, onlyDiffering: true })
     expect(keysOf(only).sort()).toEqual(['lit', 'maxspeed', 'surface'])
   })

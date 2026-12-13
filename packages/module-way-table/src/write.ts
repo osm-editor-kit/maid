@@ -16,17 +16,6 @@ export function targetOf(column: TableColumn): PlanTarget {
   return { id: column.id, tags: column.tags, reversed: column.reversed, readOnly: column.readOnly }
 }
 
-/**
- * The stored keys of a column whose tags differ from the base data (the edits of this session). The keys of both
- * sides count, so a removed key is a change too.
- */
-export function changedKeysOf(base: Graph, column: TableColumn): ReadonlySet<string> {
-  const before = base.hasEntity(column.id)
-  if (!before) return new Set()
-  const keys = new Set([...Object.keys(before.tags), ...Object.keys(column.tags)])
-  return new Set([...keys].filter((key) => (before.tags[key] ?? '') !== (column.tags[key] ?? '')))
-}
-
 /** The history actions of a plan's changes: each way gets its tags after the change, one action per way */
 export function actionsOf(graph: Graph, changes: readonly PlanChange[]): Action[] {
   const actions: Action[] = []

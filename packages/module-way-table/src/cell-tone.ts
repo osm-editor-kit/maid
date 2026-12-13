@@ -64,12 +64,6 @@ export function toneOf(state: CellState): CellTone {
 export const REFERENCE_HEADER_CLASS =
   'bg-[#00e5ff]/20 dark:bg-[#0b1f33] shadow-[inset_2px_0_0_#00e5ff,inset_-2px_0_0_#00e5ff,inset_0_3px_0_#00e5ff]'
 
-/**
- * The bar at the bottom of a cell changed in this session (against the base data): the yellow of a retagged feature in
- * the map's edits display (G, renderer layers.ts EDIT_COLOUR, iD's visual diff), as a cell edit is a tag change
- */
-export const EDITED_BAR_CLASS = 'bg-[#fcde5a]'
-
 /** The legend chips, in the order they are shown */
 export const LEGEND_STATES: readonly CellState[] = [
   'reference',

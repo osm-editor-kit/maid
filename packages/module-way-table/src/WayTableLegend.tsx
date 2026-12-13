@@ -1,11 +1,5 @@
 import type { CellState } from './cell-state.ts'
-import {
-  changeToneOf,
-  EDITED_BAR_CLASS,
-  LEGEND_STATES,
-  REFERENCE_CHIP_CLASS,
-  toneOf,
-} from './cell-tone.ts'
+import { changeToneOf, LEGEND_STATES, REFERENCE_CHIP_CLASS, toneOf } from './cell-tone.ts'
 import { m } from './messages.ts'
 
 function legendLabel(state: CellState): string {
@@ -37,13 +31,7 @@ function changeLabel(kind: (typeof CHANGE_KINDS)[number]): string {
  * One line of chips: each state with its fill, mark or border, as the cells show them. With `showChanges` the chips of
  * the changes instead (changed, added, removed).
  */
-export function WayTableLegend({
-  edited,
-  showChanges = false,
-}: {
-  readonly edited: boolean
-  readonly showChanges?: boolean
-}) {
+export function WayTableLegend({ showChanges = false }: { readonly showChanges?: boolean }) {
   if (showChanges) {
     return (
       <ul
@@ -93,12 +81,6 @@ export function WayTableLegend({
           </li>
         )
       })}
-      {edited ? (
-        <li className="relative inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-zinc-900 dark:text-zinc-100">
-          <span aria-hidden className={`absolute inset-x-1 bottom-0 h-[3px] ${EDITED_BAR_CLASS}`} />
-          {m.way_table_legend_edited()}
-        </li>
-      ) : null}
     </ul>
   )
 }

@@ -5,7 +5,7 @@ import { type KeyboardEvent, useEffect, useEffectEvent, useRef, useState } from 
 import type { Cell } from './cell-state.ts'
 import { REFERENCE_HEADER_CLASS, REMOVED_ROW_KEY_CLASS } from './cell-tone.ts'
 import { m } from './messages.ts'
-import { type PlanResult, storedKeyOf } from './plan.ts'
+import type { PlanResult } from './plan.ts'
 import type { GroupId, Row, RowGroup } from './rows.ts'
 import {
   NEXT_WAY_ARIA_KEYS,
@@ -28,8 +28,6 @@ export type WayTableGridProps = {
   readonly graph: Graph
   readonly groups: readonly RowGroup[]
   readonly folded: Readonly<Partial<Record<GroupId, boolean>>>
-  /** The stored keys changed in this session, per column id */
-  readonly edited: ReadonlyMap<string, ReadonlySet<string>>
   /** "Highlight changes" is on: the cells show their changes (the rows carry them, buildRows with `before`) */
   readonly showChanges: boolean
   readonly limit: number
@@ -49,18 +47,6 @@ const STEPS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowDown: [1, 0],
   ArrowLeft: [0, -1],
   ArrowRight: [0, 1],
-}
-
-const GROUP_NAME: Readonly<Record<GroupId, () => string>> = {
-  name: () => m.way_table_group_name(),
-  road: () => m.way_table_group_road(),
-  lanes: () => m.way_table_group_lanes(),
-  parking: () => m.way_table_group_parking(),
-  cycling: () => m.way_table_group_cycling(),
-  footway: () => m.way_table_group_footway(),
-  'water-rail': () => m.way_table_group_water_rail(),
-  building: () => m.way_table_group_building(),
-  other: () => m.way_table_group_other(),
 }
 
 /** The cell key of the first cell on screen: where the Tab key lands when no cell was used yet */
@@ -109,7 +95,6 @@ export function WayTableGrid(props: WayTableGridProps) {
     graph,
     groups,
     folded,
-    edited,
     showChanges,
     limit,
     actions,
@@ -208,17 +193,6 @@ export function WayTableGrid(props: WayTableGridProps) {
                   {showChanges && row.removed ? (
                     <span className="sr-only">{m.way_table_row_removed()}</span>
                   ) : null}
-                  {showChanges ? (
-                    row.changed ? (
-                      <span aria-hidden className="text-amber-600 dark:text-amber-400">
-                        •
-                      </span>
-                    ) : null
-                  ) : row.differs ? (
-                    <span aria-hidden className="text-amber-600 dark:text-amber-400">
-                      •
-                    </span>
-                  ) : null}
                 </div>
               </th>
             )
@@ -242,10 +216,6 @@ export function WayTableGrid(props: WayTableGridProps) {
               cell={cell}
               isReference={column.id === referenceId}
               referenceValue={referenceValue}
-              edited={
-                edited.get(column.id)?.has(storedKeyOf(row.key, column.reversed, column.tags)) ??
-                false
-              }
               showChanges={showChanges}
               change={row.changes?.[column.id]}
               options={takeOptions(table.columns, row, column.id, referenceId)}
@@ -366,6 +336,10 @@ export function WayTableGrid(props: WayTableGridProps) {
         </tr>
       </thead>
       {groups.map((group) => {
+        // the keys of no side group come first, with no heading, as in the Tags sheet's sides view
+        if (group.id === 'plain') {
+          return <tbody key={group.id}>{group.rows.map((row) => renderRow(row))}</tbody>
+        }
         const isFolded = folded[group.id] === true
         return (
           <tbody key={group.id}>
@@ -379,11 +353,12 @@ export function WayTableGrid(props: WayTableGridProps) {
                 <button
                   type="button"
                   aria-expanded={!isFolded}
-                  aria-label={m.way_table_group_toggle({ group: GROUP_NAME[group.id]() })}
+                  aria-label={m.way_table_group_toggle({ group: group.id })}
                   className="sticky left-2 flex items-center gap-1 text-xs font-semibold text-zinc-800 focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-zinc-100"
                   onClick={() => actions.toggleGroup(group.id)}
                 >
-                  <span>{GROUP_NAME[group.id]()}</span>
+                  {/* the group's key, as the Tags sheet's sides view heads its groups */}
+                  <span className="font-mono tracking-wide uppercase">{group.id}</span>
                   <span className="font-normal text-zinc-500 dark:text-zinc-400">
                     {showChanges
                       ? group.changed > 0

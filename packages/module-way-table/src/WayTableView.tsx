@@ -32,7 +32,7 @@ import {
 } from './way-table-store.ts'
 import { WayTableGrid } from './WayTableGrid.tsx'
 import { WayTableLegend } from './WayTableLegend.tsx'
-import { applyPlan, changedKeysOf } from './write.ts'
+import { applyPlan } from './write.ts'
 
 /**
  * The dock view's props, and what the module adds: the store. The dock passes `readOnly` (the features a filter makes
@@ -158,14 +158,6 @@ export function WayTableView(props: WayTableViewProps) {
         : [],
     [table, onlyDiffering, before],
   )
-  const edited = useMemo(() => {
-    const result = new Map<string, ReadonlySet<string>>()
-    if (table.kind === 'table') {
-      for (const column of table.columns) result.set(column.id, changedKeysOf(base, column))
-    }
-    return result
-  }, [table, base])
-  const anyEdited = [...edited.values()].some((keys) => keys.size > 0)
 
   if (table.kind === 'hint') {
     return (
@@ -234,7 +226,7 @@ export function WayTableView(props: WayTableViewProps) {
       {wide ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {showChangesButton}
-          <WayTableLegend edited={anyEdited} showChanges={showChanges} />
+          <WayTableLegend showChanges={showChanges} />
           {onlyDifferingBox}
           {editHint}
           {forgetChoices}
@@ -250,7 +242,7 @@ export function WayTableView(props: WayTableViewProps) {
               {m.way_table_legend_toggle()}
             </summary>
             <div className="flex flex-col gap-1.5 pt-1">
-              <WayTableLegend edited={anyEdited} showChanges={showChanges} />
+              <WayTableLegend showChanges={showChanges} />
               {editHint}
             </div>
           </details>
@@ -283,7 +275,6 @@ export function WayTableView(props: WayTableViewProps) {
           graph={graph}
           groups={groups}
           folded={folded}
-          edited={edited}
           showChanges={showChanges}
           limit={limit}
           actions={actions}

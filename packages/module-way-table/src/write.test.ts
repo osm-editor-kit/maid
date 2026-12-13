@@ -3,7 +3,7 @@ import type { Editor } from '@osm-editor-kit/maid-core'
 import { type Action, Graph } from '@osm-editor-kit/maid-model'
 import { buildTable, type TableView } from './table.ts'
 import { sceneOf, type TestWay } from './test-graph.ts'
-import { applyPlan, changedKeysOf, actionsOf, cellPlan } from './write.ts'
+import { applyPlan, actionsOf, cellPlan } from './write.ts'
 
 type History = Editor['history']
 
@@ -94,21 +94,5 @@ describe('actionsOf and applyPlan', () => {
     const result = applyPlan(history, graph, cellPlan(column, 'name', 'Mitte'), 'x', ['w2'])
     expect(result).toEqual({ ok: true, changed: 0 })
     expect(commits).toHaveLength(0)
-  })
-})
-
-describe('changedKeysOf', () => {
-  it('finds the keys that differ from the base data, removed keys included', () => {
-    const base = sceneOf(road)
-    const edited = sceneOf([
-      { id: 'w1', nodes: ['n1', 'n2'], tags: { highway: 'residential', surface: 'gravel' } },
-      { id: 'w2', nodes: ['n2', 'n3'], tags: { highway: 'residential' } },
-    ])
-    const column = view(edited, ['w2']).columns.find((item) => item.id === 'w1')
-    if (!column) throw new Error('no column')
-    expect([...changedKeysOf(base, column)].sort()).toEqual(['surface'])
-    const w2 = view(edited, ['w2']).columns.find((item) => item.id === 'w2')
-    if (!w2) throw new Error('no column')
-    expect([...changedKeysOf(base, w2)].sort()).toEqual(['name'])
   })
 })

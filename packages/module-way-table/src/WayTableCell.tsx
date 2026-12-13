@@ -5,7 +5,6 @@ import {
   AFTER_CLASS,
   BEFORE_CLASS,
   changeToneOf,
-  EDITED_BAR_CLASS,
   REFERENCE_EDGES_CLASS,
   REFERENCE_FILL,
   toneOf,
@@ -26,8 +25,6 @@ export type WayTableCellProps = {
   readonly isReference: boolean
   /** The reference's value for the key, for the words of the cell */
   readonly referenceValue: string | undefined
-  /** Changed in this session against the base data */
-  readonly edited: boolean
   /** "Highlight changes" is on: the cell shows its change instead of the comparison with the selected way */
   readonly showChanges: boolean
   /** The cell's change in this session (with `showChanges`); absent: the way has the key neither before nor now */
@@ -107,7 +104,6 @@ export function WayTableCell(props: WayTableCellProps) {
     cell,
     isReference,
     referenceValue,
-    edited,
     showChanges,
     change,
     options,
@@ -146,7 +142,6 @@ export function WayTableCell(props: WayTableCellProps) {
       : [
           describe(cell.state, value, referenceValue ?? ''),
           cell.dependent ? m.way_table_cell_depends() : '',
-          edited ? m.way_table_cell_edited() : '',
         ]
   )
     .filter(Boolean)
@@ -260,12 +255,6 @@ export function WayTableCell(props: WayTableCellProps) {
         <span
           aria-hidden
           className="pointer-events-none absolute inset-1 border border-dashed border-red-400 dark:border-red-700"
-        />
-      ) : null}
-      {edited && !showChanges ? (
-        <span
-          aria-hidden
-          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[3px] ${EDITED_BAR_CLASS}`}
         />
       ) : null}
       {editing ? (

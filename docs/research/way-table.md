@@ -199,25 +199,10 @@ Terms: the reference is the selected way (or the first selected feature). A stat
 
 ### 4.3 Rows and groups
 
-Groups, in this order. A group with no key present is hidden. Each group folds, and shows how many rows differ.
+Replaced 2026-12-13 (Tobias: the module has no grouping of its own): the rows take the groups of the Tags sheet's sides view (maid-ui `sidePlaceOf`, `compareSideKeys`). First every key of no side group, with no heading; then `sidewalk`, `cycleway` and `parking`, a meta prefix included (`source:cycleway:left`), each under its key as heading. The keys sort as the Tags sheet sorts them. A side group folds and shows how many rows differ. The earlier groups (Name, Road, Lanes, Parking, Cycling, Footway, Water and rail, Building, Other) and the preset keys first are gone.
 
-| Group | Keys (prefix, or exact) |
-| --- | --- |
-| Name | `name`, `ref`, `alt_name`, `official_name`, `old_name`, `int_name`, `source:name` |
-| Road | `highway`, `surface`, `smoothness`, `maxspeed*`, `lit`, `oneway*`, `access*`, `bridge`, `tunnel`, `layer`, `width`, `incline`, `junction` |
-| Lanes | `lanes*`, `*:lanes*`, `turn:lanes*`, `change:lanes*`, `placement*` |
-| Parking | `parking*` |
-| Cycling | `cycleway*`, `bicycle*`, `*:cycleway`, `cyclestreet`, `bicycle_road` |
-| Footway | `sidewalk*`, `foot*`, `footway` |
-| Water and rail | `waterway*`, `intermittent`, `railway*`, `electrified`, `gauge`, `usage`, `tracks` |
-| Building | `building*`, `roof:*`, `height`, `min_height`, `addr:*` (areas only) |
-| Other | Everything else |
-
-(inferred: the groups follow the street space editor's three groups, split further for rivers, rails and buildings.)
-
-- Inside a group: the reference's preset keys first, then A to Z.
 - Key cell: the OSM key in monospace. The preset field label is the tooltip.
-- A row with any difference has a dot in its header.
+- No dot in the key cell: the cells show which ones differ (removed 2026-12-13).
 - A toggle "Only rows that differ" at the top. Default off (section 6, question 13).
 
 ### 4.4 Colour states
@@ -233,11 +218,10 @@ Each state has a fill for light and dark mode, and a second cue. The cue keeps t
 | Missing | The reference has the key; this way lacks it | `bg-red-50`, dashed inset border `border-red-400` | `dark:bg-red-950/30`, `dark:border-red-700` | "−" and no value text | "Missing here; reference has Y" |
 | Empty | Neither has the key | No fill | No fill | Grey "—" | "Not set" |
 | Conflict (optional, question 6) | A rule says this value does not fit the others | Inset 2 px ring `ring-red-500` | `dark:ring-red-400` | "!" | "Conflict: reason" |
-| Edited | Changed in this session, against the saved base | 3 px bar at the bottom, `bg-violet-500` | `dark:bg-violet-400` | Bar | "Changed in this session" |
 | Preview | A carry or fill would write here | Dashed outline `outline-amber-500` | Same colour | Dashed line | "Would change" |
 | Direction-dependent | The key or value depends on the way's direction | None | None | "⇄" after the value | "Depends on direction" |
 
-Legend: one row of chips under the table, with the same classes: Reference, Different, Added, Missing, Empty. Conflict and Edited appear only when they are in use.
+Legend: one row of chips under the table, with the same classes: Reference, Different, Added, Missing, Empty. Conflict appears only when it is in use. A cell changed in this session has no mark of its own: "Highlight changes" shows the changes (the yellow bar was removed 2026-12-13).
 
 Notes:
 
