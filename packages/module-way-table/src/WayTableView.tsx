@@ -1,7 +1,7 @@
 import type { Editor } from '@osm-editor-kit/maid-core'
 import { device } from '@osm-editor-kit/maid-i18n'
 import type { Graph } from '@osm-editor-kit/maid-model'
-import { useBreakpoint, type DockViewProps } from '@osm-editor-kit/maid-ui'
+import { SegmentedControl, useBreakpoint, type DockViewProps } from '@osm-editor-kit/maid-ui'
 import {
   useCallback,
   useEffect,
@@ -97,7 +97,8 @@ function orderText(order: TableView['order']): string | undefined {
  * staging graph and writes through the history, one undo step per change.
  */
 export function WayTableView(props: WayTableViewProps) {
-  const { editor, select, selected, highlight, store, readOnly, display, setDisplay } = props
+  const { editor, select, selected, highlight, store, readOnly, display, setDisplay, tagSuggest } =
+    props
   const graph = useTableGraph(editor, selected)
   // the reference is the table's own: the first selected way, whatever is selected before it
   const reference = referenceOf(graph, selected) ?? ''
@@ -180,20 +181,33 @@ export function WayTableView(props: WayTableViewProps) {
   }
 
   const order = orderText(table.order)
+  // the map's display (normal or edits) as a choice of two, named as the map's display panel names them
   const showChangesButton = (
-    <button
-      type="button"
-      aria-pressed={showChanges}
-      title={m.way_table_show_changes_hint()}
-      onClick={() => setDisplay(showChanges ? 'normal' : 'edits')}
-      className={`rounded-md border px-2 py-0.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-blue-600 touch:py-1 ${
-        showChanges
-          ? 'border-blue-600 bg-blue-600 text-white dark:border-blue-500'
-          : 'border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700'
-      }`}
-    >
-      {m.way_table_show_changes()}
-    </button>
+    <div className="flex items-center gap-1.5">
+      <span aria-hidden className="text-xs text-zinc-600 dark:text-zinc-300">
+        {m.way_table_display()}
+      </span>
+      <SegmentedControl
+        label={m.way_table_display()}
+        textSize="xs"
+        className="[&>button]:h-6 [&>button]:px-2"
+        value={showChanges ? 'edits' : 'normal'}
+        onSelect={(value) => setDisplay(value)}
+        options={[
+          {
+            value: 'normal',
+            label: m.way_table_display_normal(),
+            hint: m.way_table_display_normal_hint(),
+          },
+          {
+            value: 'edits',
+            label: m.way_table_show_changes(),
+            hint: m.way_table_show_changes_hint(),
+            shortcut: 'G',
+          },
+        ]}
+      />
+    </div>
   )
   const anyChanged = groups.some((group) => group.changed > 0)
   const onlyDifferingBox = (
@@ -281,6 +295,7 @@ export function WayTableView(props: WayTableViewProps) {
           onApply={apply}
           onSelect={(id) => select(id)}
           onHighlight={highlight}
+          suggest={tagSuggest?.(table.mode === 'area' ? 'area' : 'line')}
         />
       </div>
     </div>

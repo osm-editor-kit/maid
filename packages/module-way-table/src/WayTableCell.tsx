@@ -1,4 +1,12 @@
-import { listboxMove, PLAIN_INPUT, SuggestList } from '@osm-editor-kit/maid-ui'
+import {
+  listboxMove,
+  PLAIN_INPUT,
+  sourceValueSuggestions,
+  SuggestList,
+  TAG_SUGGEST_DELAY_MS,
+  type SheetSuggestion,
+  type TagSuggestSource,
+} from '@osm-editor-kit/maid-ui'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import type { Cell, CellState } from './cell-state.ts'
 import {
@@ -16,6 +24,13 @@ import type { TableColumn } from './table.ts'
 import type { TakeOption } from './take.ts'
 import { MAX_VALUE_LENGTH } from './write.ts'
 
+/** One entry of the cell's list: a value to take over (with the ways that have it) or a suggestion (with its hint) */
+type ListItem = {
+  readonly value: string
+  readonly ids?: readonly string[]
+  readonly hint?: string
+}
+
 export type WayTableCellProps = {
   /** The display key of the row (mirrored on a reversed column) */
   readonly displayKey: string
@@ -29,8 +44,10 @@ export type WayTableCellProps = {
   readonly showChanges: boolean
   /** The cell's change in this session (with `showChanges`); absent: the way has the key neither before nor now */
   readonly change: CellChange | undefined
-  /** The other ways' values the cell offers to take over while it is edited (take.ts) */
+  /** The other ways' values the cell offers to take over while it is edited (take.ts): first in its list */
   readonly options: readonly TakeOption[]
+  /** The Tags sheet's value suggestions (presets, then taginfo), listed after the values to take over; absent: none */
+  readonly suggest: TagSuggestSource | undefined
   /** The one cell the grid's arrow keys start from (roving focus) */
   readonly tabbable: boolean
   readonly onActivate: () => void
@@ -107,6 +124,7 @@ export function WayTableCell(props: WayTableCellProps) {
     showChanges,
     change,
     options,
+    suggest,
     tabbable,
     onActivate,
     onCommit,
@@ -131,10 +149,30 @@ export function WayTableCell(props: WayTableCellProps) {
   const visible = cell.state === 'missing' ? '' : cell.state === 'empty' ? '—' : value
   const tooLong = draft !== null && draft.trim().length > MAX_VALUE_LENGTH
   // all the values at first; once something is typed, those that contain it
-  const typed = draft !== null && draft !== value ? draft.trim().toLowerCase() : ''
-  const shown = editing
-    ? options.filter((option) => typed === '' || option.value.toLowerCase().includes(typed))
+  const query = draft !== null && draft !== value ? draft.trim() : ''
+  const typed = query.toLowerCase()
+  // the source's answer, and the text it was asked for: an answer to older text is not shown
+  const [fetched, setFetched] = useState<{
+    readonly query: string
+    readonly items: readonly SheetSuggestion[]
+  }>({ query: '', items: [] })
+  const storedKey = storedKeyOf(displayKey, column.reversed, column.tags)
+  const take: readonly ListItem[] = editing
+    ? options
+        .filter((option) => typed === '' || option.value.toLowerCase().includes(typed))
+        .map((option) => ({ value: option.value, ids: option.ids }))
     : []
+  // the values to take over first, then the Tags sheet's suggestions, each value once, the cell's own value left out
+  const taken = new Set(take.map((item) => item.value))
+  const shown: readonly ListItem[] =
+    editing && fetched.query === query
+      ? [
+          ...take,
+          ...fetched.items
+            .filter((item) => !taken.has(item.value) && item.value !== value)
+            .map((item) => ({ value: item.value, hint: item.hint })),
+        ]
+      : take
   const listShown = shown.length > 0 && anchor !== null
   const words = (
     showChanges
@@ -152,7 +190,7 @@ export function WayTableCell(props: WayTableCellProps) {
     : column.readOnly
       ? m.way_table_read_only()
       : cell.dependent
-        ? m.way_table_stored_as({ key: storedKeyOf(displayKey, column.reversed, column.tags) })
+        ? m.way_table_stored_as({ key: storedKey })
         : undefined
 
   useEffect(() => {
@@ -160,6 +198,25 @@ export function WayTableCell(props: WayTableCellProps) {
     inputRef.current?.focus()
     inputRef.current?.select()
   }, [editing])
+
+  // the Tags sheet's suggestions for the stored key, as its value cells ask for them: after a pause in the typing, the
+  // request before aborted
+  useEffect(() => {
+    if (!editing || suggest === undefined) return
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      void sourceValueSuggestions(suggest, storedKey, query, controller.signal).then(
+        (items) => {
+          if (!controller.signal.aborted) setFetched({ query, items })
+        },
+        () => {},
+      )
+    }, TAG_SUGGEST_DELAY_MS)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [editing, suggest, storedKey, query])
 
   function start() {
     if (!editable) return
@@ -251,12 +308,6 @@ export function WayTableCell(props: WayTableCellProps) {
       }}
       onKeyDown={onCellKeyDown}
     >
-      {tone.dashed && !showChanges ? (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-1 border border-dashed border-red-400 dark:border-red-700"
-        />
-      ) : null}
       {editing ? (
         <input
           {...PLAIN_INPUT}
@@ -266,9 +317,9 @@ export function WayTableCell(props: WayTableCellProps) {
           }}
           value={draft}
           spellCheck={false}
-          role={options.length > 0 ? 'combobox' : undefined}
-          aria-autocomplete={options.length > 0 ? 'list' : undefined}
-          aria-expanded={options.length > 0 ? listShown : undefined}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={listShown}
           aria-controls={listShown ? listId : undefined}
           aria-activedescendant={
             listShown && highlighted >= 0 ? `${listId}-${highlighted}` : undefined
@@ -289,16 +340,22 @@ export function WayTableCell(props: WayTableCellProps) {
           id={listId}
           label={m.way_table_take_list({ key: displayKey })}
           anchor={anchor}
-          items={shown.map((option) => ({
-            value: option.value,
-            label: m.way_table_take({ value: option.value }),
-            onHover: (on: boolean) => onHighlight(on ? option.ids : null),
-          }))}
+          items={shown.map((item) =>
+            item.ids === undefined
+              ? item.hint === undefined
+                ? { value: item.value }
+                : { value: item.value, hint: item.hint }
+              : {
+                  value: item.value,
+                  label: m.way_table_take({ value: item.value }),
+                  onHover: (on: boolean) => onHighlight(on ? (item.ids ?? null) : null),
+                },
+          )}
           highlighted={highlighted}
           optionId={(index) => `${listId}-${index}`}
           onPick={(index) => {
-            const option = shown[index]
-            if (option) commit(option.value, true)
+            const item = shown[index]
+            if (item) commit(item.value, true)
           }}
         />
       ) : null}

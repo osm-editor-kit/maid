@@ -1,6 +1,6 @@
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/16/solid'
 import type { Graph } from '@osm-editor-kit/maid-model'
-import { DisclosureChevron, Tooltip } from '@osm-editor-kit/maid-ui'
+import { DisclosureChevron, type TagSuggestSource, Tooltip } from '@osm-editor-kit/maid-ui'
 import { type KeyboardEvent, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Cell } from './cell-state.ts'
 import { REFERENCE_HEADER_CLASS, REMOVED_ROW_KEY_CLASS } from './cell-tone.ts'
@@ -35,6 +35,8 @@ export type WayTableGridProps = {
   readonly onApply: (plan: PlanResult, annotation: string) => void
   readonly onSelect: (id: string) => void
   readonly onHighlight: (ids: readonly string[] | null) => void
+  /** The Tags sheet's value suggestions for the cells; absent: none */
+  readonly suggest?: TagSuggestSource
 }
 
 type Slot =
@@ -94,6 +96,7 @@ export function WayTableGrid(props: WayTableGridProps) {
     table,
     graph,
     groups,
+    suggest,
     folded,
     showChanges,
     limit,
@@ -219,6 +222,7 @@ export function WayTableGrid(props: WayTableGridProps) {
               showChanges={showChanges}
               change={row.changes?.[column.id]}
               options={takeOptions(table.columns, row, column.id, referenceId)}
+              suggest={suggest}
               onHighlight={onHighlight}
               tabbable={tabbable === cellKey(row.key, column.id)}
               onActivate={() => setActive(cellKey(row.key, column.id))}

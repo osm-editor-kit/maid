@@ -68,5 +68,8 @@
   "way_table_no_changes": "Ces voies n’ont aucune modification dans cette session.",
   "way_table_legend_label": "Légende",
   "way_table_take": "Reprendre {value}",
-  "way_table_take_list": "Valeurs des autres voies pour {key}"
+  "way_table_take_list": "Valeurs pour {key}",
+  "way_table_display": "Affichage",
+  "way_table_display_normal": "Normal",
+  "way_table_display_normal_hint": "Compare chaque voie avec celle sélectionnée."
 }

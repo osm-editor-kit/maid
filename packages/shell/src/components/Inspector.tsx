@@ -1,13 +1,6 @@
 import { StarIcon as StarSolidIcon } from '@heroicons/react/16/solid'
 import { StarIcon as StarOutlineIcon } from '@heroicons/react/24/outline'
-import {
-  createTaginfo,
-  createTaginfoStore,
-  isAutomated,
-  moduleStorage,
-  type Editor,
-  type TaginfoGeometry,
-} from '@osm-editor-kit/maid-core'
+import { isAutomated, moduleStorage, type Editor } from '@osm-editor-kit/maid-core'
 import { useExtensionPoint } from '@osm-editor-kit/maid-core/react'
 import { device, m } from '@osm-editor-kit/maid-i18n'
 import {
@@ -31,7 +24,6 @@ import {
   SidebarDisclosure,
   tagChangeOf,
   TagSheet,
-  type TagSuggestSource,
   WikiContext,
   createWikiSource,
   CopyTagsButton,
@@ -53,39 +45,13 @@ import { MultiInspector } from './MultiInspector'
 import { Operations } from './Operations'
 import { PresetIcon } from './PresetIcon'
 import { createReferenceLoader } from './reference'
+import { tagSuggestSourcesOf } from './tag-suggest-sources'
 import { useTagView } from './tag-view'
 
 /** iD's MAXRESULTS: how many presets the type picker's search lists */
 const SEARCH_LIMIT = 50
 /** How many presets a search on a vertex asks for before the expected ones are lifted to the top */
 const SEARCH_FOR_BOOST = 400
-
-/**
- * The taginfo suggestions of the tags sheet, one source per geometry, as iD's taginfo.js: one client on the
- * editor's fetch and query cache. The Inspector keeps them in a memo, so that the sheet gets the same objects.
- */
-function tagSuggestSourcesOf(editor: Editor): Record<TaginfoGeometry, TagSuggestSource> {
-  // taginfo's answers are kept a week in the browser (none under automation, moduleStorage)
-  const taginfo = createTaginfo({
-    fetch: editor.fetch,
-    queries: editor.queries,
-    store: createTaginfoStore(moduleStorage()),
-  })
-  const sourceOf = (kind: TaginfoGeometry): TagSuggestSource => ({
-    keys: (query, signal) => taginfo.keys(query, kind, signal),
-    values: (key, query, signal) => taginfo.values(key, query, kind, signal),
-    // the presets' values come first, at once: read when asked, as the presets may load after the editor
-    options: (key) => editor.presets?.valueOptions(key) ?? [],
-    fieldKeys: () => editor.presets?.fieldKeys() ?? [],
-  })
-  return {
-    point: sourceOf('point'),
-    vertex: sourceOf('vertex'),
-    line: sourceOf('line'),
-    area: sourceOf('area'),
-    relation: sourceOf('relation'),
-  }
-}
 
 /** The OSM Wiki's answers for the "i" buttons: one loader per editor, on its fetch and query cache */
 const referenceLoaders = new WeakMap<Editor, ReturnType<typeof createReferenceLoader>>()
@@ -157,7 +123,7 @@ export function Inspector() {
     () => (isAutomated() ? undefined : createWikiSource({ fetch: editor.fetch })),
     [editor],
   )
-  const suggestSources = useMemo(() => tagSuggestSourcesOf(editor), [editor])
+  const suggestSources = tagSuggestSourcesOf(editor)
   // the view of the Tags sheet the person chose: raw, or by sides (the default)
   const [tagView, setTagView] = useTagView()
   const { id, ids, select } = useSelection()

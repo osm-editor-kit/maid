@@ -68,5 +68,8 @@
   "way_table_no_changes": "These ways have no changes in this session.",
   "way_table_legend_label": "Legend",
   "way_table_take": "Use {value}",
-  "way_table_take_list": "Values of the other ways for {key}"
+  "way_table_take_list": "Values for {key}",
+  "way_table_display": "Display",
+  "way_table_display_normal": "Normal",
+  "way_table_display_normal_hint": "Compares each way with the selected one."
 }

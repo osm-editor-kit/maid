@@ -9,7 +9,6 @@ describe('toneOf', () => {
     expect(toneOf('different').mark).toBe('≠')
     expect(toneOf('added').mark).toBe('+')
     expect(toneOf('missing').mark).toBe('−')
-    expect(toneOf('missing').dashed).toBe(true)
     expect(toneOf('empty').cell).toBe('')
     expect(toneOf('same').cell).toBe('')
   })

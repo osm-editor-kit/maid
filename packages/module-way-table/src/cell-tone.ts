@@ -1,6 +1,6 @@
 /**
  * How a cell looks for its state (docs/research/way-table.md, 4.4): the fill and text colour per state, in light and
- * dark mode, and a second cue besides the colour (a mark, a dashed border, or the cyan edges of the reference column). Pure: classes
+ * dark mode, and a second cue besides the colour (a mark, or the cyan edges of the reference column). Pure: classes
  * as literal strings, so Tailwind finds them (the module's source is in the shell's @source list).
  */
 import type { CellState } from './cell-state.ts'
@@ -12,8 +12,6 @@ export type CellTone = {
   readonly text: string
   /** The mark at the top left ('' for none): ≠ different, + added, − missing */
   readonly mark: string
-  /** A dashed inset border (missing) */
-  readonly dashed: boolean
 }
 
 /**
@@ -32,28 +30,24 @@ const TONES: Readonly<Record<CellState, CellTone>> = {
     cell: REFERENCE_FILL,
     text: 'text-zinc-950 dark:text-white',
     mark: '',
-    dashed: false,
   },
-  same: { cell: '', text: 'text-zinc-950 dark:text-white', mark: '', dashed: false },
+  same: { cell: '', text: 'text-zinc-950 dark:text-white', mark: '' },
   different: {
     cell: 'bg-amber-100 dark:bg-amber-950/40',
     text: 'text-amber-900 dark:text-amber-200',
     mark: '≠',
-    dashed: false,
   },
   added: {
     cell: 'bg-emerald-100 dark:bg-emerald-950/40',
     text: 'text-emerald-900 dark:text-emerald-200',
     mark: '+',
-    dashed: false,
   },
   missing: {
     cell: 'bg-red-50 dark:bg-red-950/30',
     text: 'text-red-800 dark:text-red-300',
     mark: '−',
-    dashed: true,
   },
-  empty: { cell: '', text: 'text-zinc-400 dark:text-zinc-500', mark: '', dashed: false },
+  empty: { cell: '', text: 'text-zinc-400 dark:text-zinc-500', mark: '' },
 }
 
 export function toneOf(state: CellState): CellTone {

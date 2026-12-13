@@ -56,6 +56,10 @@ export type SegmentedOption<T extends string> = {
   label: string
   /** An icon-only button shows this instead of the label text */
   icon?: ReactNode
+  /** The tooltip's text under the label (a text button gets a tooltip when it has a hint or a shortcut) */
+  hint?: string
+  /** The key that chooses this option, shown in the tooltip */
+  shortcut?: string
 }
 
 const SEGMENT = `relative inline-flex items-center ${TAP} inset-ring-1 inset-ring-zinc-950/10 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-blue-500 dark:inset-ring-white/10`
@@ -131,9 +135,15 @@ export function SegmentedControl<T extends string>(props: {
             {hasIcon ? option.icon : option.label}
           </button>
         )
-        // an icon alone needs its name: the editor's own tooltip, not the browser's slow one
-        return hasIcon ? (
-          <Tooltip key={option.value} label={option.label}>
+        // an icon alone needs its name: the editor's own tooltip, not the browser's slow one; a text button gets one
+        // for its hint or shortcut
+        return hasIcon || option.hint !== undefined || option.shortcut !== undefined ? (
+          <Tooltip
+            key={option.value}
+            label={option.label}
+            description={option.hint}
+            shortcut={option.shortcut}
+          >
             {button}
           </Tooltip>
         ) : (

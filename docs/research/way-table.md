@@ -215,7 +215,7 @@ Each state has a fill for light and dark mode, and a second cue. The cue keeps t
 | Same | Both have the key and the value is equal | No fill | No fill | None | The value |
 | Different | Both have the key; values differ | `bg-amber-100`, text `text-amber-900` | `dark:bg-amber-950/40`, `dark:text-amber-200` | "≠" at the top left | "Different: X; reference Y" |
 | Added | This way has the key; the reference lacks it | `bg-emerald-100` | `dark:bg-emerald-950/40` | "+" at the top left | "Only here: X" |
-| Missing | The reference has the key; this way lacks it | `bg-red-50`, dashed inset border `border-red-400` | `dark:bg-red-950/30`, `dark:border-red-700` | "−" and no value text | "Missing here; reference has Y" |
+| Missing | The reference has the key; this way lacks it | `bg-red-50` (no dashed border since 2026-12-13) | `dark:bg-red-950/30` | "−" and no value text | "Missing here; reference has Y" |
 | Empty | Neither has the key | No fill | No fill | Grey "—" | "Not set" |
 | Conflict (optional, question 6) | A rule says this value does not fit the others | Inset 2 px ring `ring-red-500` | `dark:ring-red-400` | "!" | "Conflict: reason" |
 | Preview | A carry or fill would write here | Dashed outline `outline-amber-500` | Same colour | Dashed line | "Would change" |

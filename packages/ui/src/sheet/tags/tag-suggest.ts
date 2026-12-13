@@ -118,14 +118,9 @@ export function withTagSuggestions(
     if (ctx.text === '' && mixed.length > 0) return withOwners(mixed, key, owners)
     const offered = valueSuggestions(ctx.text, mixed)
     if (source === undefined) return offered
-    const fromPresets = valueSuggestions(ctx.text, presetSuggestions(key, source))
-    // the presets' values do not wait long for taginfo: a slow answer is left out this time (its query cache keeps
-    // it for the next edit)
-    const items = await withinTime(source.values(key, ctx.text, signal), TAGINFO_WAIT_MS)
     return uniqueValues([
       ...offered,
-      ...fromPresets,
-      ...valueSuggestions(ctx.text, toSheetSuggestions(items)),
+      ...(await sourceValueSuggestions(source, key, ctx.text, signal)),
     ])
   }
   const delay = source === undefined ? 0 : TAG_SUGGEST_DELAY_MS
@@ -138,6 +133,22 @@ export function withTagSuggestions(
     }
     return column
   })
+}
+
+/**
+ * The values a source offers for a key, as the Tags sheet lists them: the presets' values first, then taginfo's, each
+ * containing the typed text, prefix first, each value once. The presets' values do not wait long for taginfo: a slow
+ * answer is left out this time (its query cache keeps it for the next edit). Also the way table's cells (module-way-table).
+ */
+export async function sourceValueSuggestions(
+  source: TagSuggestSource,
+  key: string,
+  text: string,
+  signal: AbortSignal,
+): Promise<SheetSuggestion[]> {
+  const fromPresets = valueSuggestions(text, presetSuggestions(key, source))
+  const items = await withinTime(source.values(key, text, signal), TAGINFO_WAIT_MS)
+  return uniqueValues([...fromPresets, ...valueSuggestions(text, toSheetSuggestions(items))])
 }
 
 /**

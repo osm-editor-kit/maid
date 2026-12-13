@@ -65,7 +65,7 @@ export function WayTableLegend({ showChanges = false }: { readonly showChanges?:
         return (
           <li
             key={state}
-            className={`relative inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-zinc-900 dark:text-zinc-100 ${tone.cell} ${tone.dashed ? 'border border-dashed border-red-400 dark:border-red-700' : ''} ${state === 'reference' ? REFERENCE_CHIP_CLASS : ''}`}
+            className={`relative inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-zinc-900 dark:text-zinc-100 ${tone.cell} ${state === 'reference' ? REFERENCE_CHIP_CLASS : ''}`}
           >
             {tone.mark ? (
               <span aria-hidden className="font-bold">

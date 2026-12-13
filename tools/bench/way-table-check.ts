@@ -260,11 +260,12 @@ process.exit(
           await removeCell.focus()
           await removeCell.press('Delete')
           await settle()
-          const toggle = panel.getByRole('button', { name: 'Highlight changes' })
+          const toggle = panel.getByRole('radio', { name: 'Highlight changes' })
+          const normal = panel.getByRole('radio', { name: 'Normal' })
           report(
             'the "Highlight changes" toggle is off at first',
             'false',
-            await toggle.getAttribute('aria-pressed'),
+            await toggle.getAttribute('aria-checked'),
           )
           const rowGoneBefore = (await table()).states.every(
             (state) => state.key !== removeTarget.key,
@@ -273,7 +274,7 @@ process.exit(
           await toggle.click()
           await settle()
           await openGroups()
-          report('the toggle is pressed', 'true', await toggle.getAttribute('aria-pressed'))
+          report('"Highlight changes" is chosen', 'true', await toggle.getAttribute('aria-checked'))
           report(
             'the toggle switches the map to its edits display too (G)',
             'edits',
@@ -309,13 +310,9 @@ process.exit(
             { del: oldValue, ins: TEST_VALUE },
             marks,
           )
-          await toggle.click()
+          await normal.click()
           await settle()
-          report(
-            'the toggle turns it off again',
-            'false',
-            await toggle.getAttribute('aria-pressed'),
-          )
+          report('"Normal" turns it off again', 'false', await toggle.getAttribute('aria-checked'))
           report(
             'and the map back to its normal look',
             'normal',
@@ -326,13 +323,17 @@ process.exit(
           await page.keyboard.press('g')
           await settle()
           report(
-            "the key G presses the table's toggle",
+            'the key G chooses the table\'s "Highlight changes"',
             'true',
-            await toggle.getAttribute('aria-pressed'),
+            await toggle.getAttribute('aria-checked'),
           )
           await page.keyboard.press('g')
           await settle()
-          report('a second G releases it', 'false', await toggle.getAttribute('aria-pressed'))
+          report(
+            'a second G goes back to "Normal"',
+            'false',
+            await toggle.getAttribute('aria-checked'),
+          )
           await page.evaluate(() => window.__maid.engine.undo())
           await page.evaluate(() => window.__maid.engine.undo())
           await settle()

@@ -5,6 +5,7 @@ import type { DockView } from '@osm-editor-kit/maid-ui'
 import { useCallback, useSyncExternalStore } from 'react'
 import { useSelection } from '../selection'
 import { useShell } from '../shell-context'
+import { tagSuggestSourcesOf } from './tag-suggest-sources'
 
 /**
  * The ids of the views that have something to show now (`DockView.available`), as one string, so it compares by value.
@@ -65,6 +66,11 @@ export function BottomDock() {
   // what the map shows: a view can follow and set it (the way table's "Highlight changes" is the map's G)
   const display = useSyncExternalStore(engine.subscribe, () => engine.display)
   const setDisplay = useCallback((next: MapDisplay) => chooseDisplay(engine, next), [engine])
+  // the Tags sheet's value suggestions, for a view that edits tags (the way table's cells)
+  const tagSuggest = useCallback(
+    (geometry: 'line' | 'area') => tagSuggestSourcesOf(editor)[geometry],
+    [editor],
+  )
   return (
     <Dock
       tabs={views.map((view) => ({
@@ -80,6 +86,7 @@ export function BottomDock() {
             readOnly={readOnly}
             display={display}
             setDisplay={setDisplay}
+            tagSuggest={tagSuggest}
           />
         ),
       }))}

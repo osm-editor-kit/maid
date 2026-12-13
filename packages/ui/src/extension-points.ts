@@ -6,6 +6,7 @@ import type { Editor } from '@osm-editor-kit/maid-core'
 import type { EntityInfo, MaidEngine, MapDisplay } from '@osm-editor-kit/maid-renderer'
 import type { ComponentType, ReactNode } from 'react'
 import type { FieldComponent, FieldFocus } from './inspector/fields/shared.ts'
+import type { TagSuggestSource } from './sheet/tags/tag-suggest.ts'
 
 /** What a section is given. It edits through `editor.history`; the map follows every change. */
 export type InspectorSectionProps = {
@@ -81,6 +82,8 @@ export type DockViewProps = {
   display: MapDisplay
   /** Sets what the map shows, as the keys W and G do (chooseDisplay: remembered in the settings) */
   setDisplay: (display: MapDisplay) => void
+  /** The value suggestions of the Tags sheet (presets, then taginfo) for features of a geometry; absent: none */
+  tagSuggest?: (geometry: 'line' | 'area') => TagSuggestSource
 }
 
 /** A view in the dock under the map, with its own tab */

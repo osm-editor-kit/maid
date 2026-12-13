@@ -68,5 +68,8 @@
   "way_table_no_changes": "An diesen Wegen gibt es in dieser Sitzung keine Änderungen.",
   "way_table_legend_label": "Legende",
   "way_table_take": "{value} übernehmen",
-  "way_table_take_list": "Werte der anderen Wege für {key}"
+  "way_table_take_list": "Werte für {key}",
+  "way_table_display": "Darstellung",
+  "way_table_display_normal": "Normal",
+  "way_table_display_normal_hint": "Vergleicht jeden Weg mit dem gewählten."
 }

@@ -9,7 +9,7 @@ The way table: a dock tab that puts the selected way next to the ways before and
 - Rows in the groups of the Tags sheet's sides view: the plain keys first without a heading, then `sidewalk`, `cycleway` and `parking`, each foldable. "Only rows that differ" hides the rest.
 - Cell colours against the reference: same, different, only here, missing, not set, and "depends on the direction of the way". Directional keys and values are mirrored for a way that points the other way, and the header says so.
 - Click a value to change it: Enter saves, Escape cancels, Delete removes the key. Each change is one undo step.
-- The cell being edited lists the values the other ways have for the key ("asphalt übernehmen"), the selected way's first: one pick writes that cell, turned into the way's direction. Hovering a value highlights the ways that have it.
+- The cell being edited lists the values the other ways have for the key ("asphalt übernehmen"), the selected way's first: one pick writes that cell, turned into the way's direction. Hovering a value highlights the ways that have it. After them come the Tags sheet's value suggestions (presets, then taginfo).
 - Ctrl+← and Ctrl+→ select the previous and the next way of the chain.
 - Junctions: where the chain branches, "Which way continues here?" asks.
 - "Highlight changes" (key G): what changed in this session, before → after, removed keys as rows.
