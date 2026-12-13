@@ -1,12 +1,19 @@
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/16/solid'
 import type { Graph } from '@osm-editor-kit/maid-model'
-import { DisclosureChevron } from '@osm-editor-kit/maid-ui'
-import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { DisclosureChevron, Tooltip } from '@osm-editor-kit/maid-ui'
+import { type KeyboardEvent, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import type { Cell } from './cell-state.ts'
 import { REFERENCE_HEADER_CLASS, REMOVED_ROW_KEY_CLASS } from './cell-tone.ts'
 import { m } from './messages.ts'
 import { type PlanResult, storedKeyOf } from './plan.ts'
 import type { GroupId, Row, RowGroup } from './rows.ts'
+import {
+  NEXT_WAY_ARIA_KEYS,
+  NEXT_WAY_SHORTCUT,
+  PREVIOUS_WAY_ARIA_KEYS,
+  PREVIOUS_WAY_SHORTCUT,
+  wayStepOf,
+} from './step-key.ts'
 import type { TableColumn, TableView } from './table.ts'
 import type { Direction } from './types.ts'
 import type { WayTableActions } from './way-table-store.ts'
@@ -128,6 +135,24 @@ export function WayTableGrid(props: WayTableGridProps) {
     }
   }, [table.referenceId, table.columns.length])
   const chain = table.chain
+  // the previous or the next way of the chain: the arrow buttons and Ctrl+← / Ctrl+→ while the table is shown
+  const step = (by: -1 | 1) => {
+    const way = chain?.ways[chain.centerIndex + by]
+    if (way) onSelect(way.id)
+  }
+  const onStepKey = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    const by = wayStepOf(event)
+    if (by === undefined || !chain?.ways[chain.centerIndex + by]) return
+    event.preventDefault()
+    event.stopPropagation()
+    step(by)
+  })
+  useEffect(function listenForStepKeys() {
+    // captures, so it runs before the shell's keys on `document` (module-tasks use-task-key.ts)
+    const listener = (event: globalThis.KeyboardEvent) => onStepKey(event)
+    window.addEventListener('keydown', listener, true)
+    return () => window.removeEventListener('keydown', listener, true)
+  }, [])
   const referenceId = table.referenceId
   // "Set on all" for every row, made once per table: the grid renders again on each focus, and a plan is not free
   const setAllByRow = useMemo(() => {
@@ -301,32 +326,30 @@ export function WayTableGrid(props: WayTableGridProps) {
                 >
                   {chain ? (
                     <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        aria-label={m.way_table_previous_way()}
-                        title={m.way_table_previous_way()}
-                        disabled={chain.centerIndex === 0}
-                        className="rounded-md p-0.5 text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                        onClick={() => {
-                          const previous = chain.ways[chain.centerIndex - 1]
-                          if (previous) onSelect(previous.id)
-                        }}
-                      >
-                        <ChevronLeftIcon className="size-4" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={m.way_table_next_way()}
-                        title={m.way_table_next_way()}
-                        disabled={chain.centerIndex >= chain.ways.length - 1}
-                        className="rounded-md p-0.5 text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                        onClick={() => {
-                          const next = chain.ways[chain.centerIndex + 1]
-                          if (next) onSelect(next.id)
-                        }}
-                      >
-                        <ChevronRightIcon className="size-4" />
-                      </button>
+                      <Tooltip label={m.way_table_previous_way()} shortcut={PREVIOUS_WAY_SHORTCUT}>
+                        <button
+                          type="button"
+                          aria-label={m.way_table_previous_way()}
+                          aria-keyshortcuts={PREVIOUS_WAY_ARIA_KEYS}
+                          disabled={chain.centerIndex === 0}
+                          className="rounded-md p-0.5 text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                          onClick={() => step(-1)}
+                        >
+                          <ChevronLeftIcon className="size-4" />
+                        </button>
+                      </Tooltip>
+                      <Tooltip label={m.way_table_next_way()} shortcut={NEXT_WAY_SHORTCUT}>
+                        <button
+                          type="button"
+                          aria-label={m.way_table_next_way()}
+                          aria-keyshortcuts={NEXT_WAY_ARIA_KEYS}
+                          disabled={chain.centerIndex >= chain.ways.length - 1}
+                          className="rounded-md p-0.5 text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-40 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                          onClick={() => step(1)}
+                        >
+                          <ChevronRightIcon className="size-4" />
+                        </button>
+                      </Tooltip>
                     </div>
                   ) : null}
                 </th>
