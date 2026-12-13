@@ -39,11 +39,13 @@ describe('trafficSignPresetChanges', () => {
     expect(fieldIds({ highway: 'footway' })).toContain('traffic_sign_way')
   })
 
-  it('shows the direction and side fields only once they have a value', () => {
-    expect(fieldIds({ highway: 'residential' })).not.toContain('traffic_sign_forward')
-    expect(fieldIds({ highway: 'residential', 'traffic_sign:forward': 'DE:274' })).toContain(
-      'traffic_sign_forward',
-    )
+  it('has no fields of their own for the directions: the way sign holds them', () => {
+    const ids = fieldIds({ highway: 'residential', 'traffic_sign:forward': 'DE:274' })
+    expect(ids).toContain('traffic_sign_way')
+    expect(ids).not.toContain('traffic_sign_forward')
+  })
+
+  it('shows the side fields only once they have a value', () => {
     expect(fieldIds({ highway: 'residential', 'cycleway:right:traffic_sign': 'DE:237' })).toContain(
       'cycleway_right_traffic_sign',
     )
@@ -52,9 +54,9 @@ describe('trafficSignPresetChanges', () => {
     )
   })
 
-  it('shows the direction fields on paths but no side fields', () => {
+  it('shows the way sign on paths but no side fields', () => {
     const ids = fieldIds({ highway: 'footway', 'traffic_sign:backward': 'DE:239' })
-    expect(ids).toContain('traffic_sign_backward')
+    expect(ids).toContain('traffic_sign_way')
     expect(ids).not.toContain('cycleway_right_traffic_sign')
   })
 

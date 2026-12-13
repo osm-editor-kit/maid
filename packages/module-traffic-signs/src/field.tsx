@@ -1,4 +1,11 @@
-import { PLAIN_INPUT } from '@osm-editor-kit/maid-ui'
+import { ArrowsRightLeftIcon } from '@heroicons/react/16/solid'
+import {
+  FIELD_ROW_BUTTON,
+  FieldSubRow,
+  PLAIN_INPUT,
+  Tooltip,
+  writeEdits,
+} from '@osm-editor-kit/maid-ui'
 /**
  * The sidebar field for `traffic_sign*` keys.
  *
@@ -9,7 +16,18 @@ import { PLAIN_INPUT } from '@osm-editor-kit/maid-ui'
  */
 import type { InspectorFieldType } from '@osm-editor-kit/maid-ui'
 import type { Country } from '@osm-editor-kit/osm-traffic-sign-field'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
+import { createPortal } from 'react-dom'
+import {
+  directionEdits,
+  directionValue,
+  isFolded,
+  isSplit,
+  signKey,
+  splitEdits,
+  WAY_SIGN_KEYS,
+  type SignDirection,
+} from './directions.ts'
 import { m } from './messages.ts'
 import { applySignTagChanges } from './tag-changes.ts'
 import { trafficSignTexts } from './texts.ts'
@@ -28,12 +46,114 @@ const SignPicker = lazy(async () => {
 })
 
 /**
- * The value is committed on blur or Enter, like Maid's text fields. The row keys this control by its tag value
- * (the type is not in STEADY_TYPES), so the input is new whenever the value changes from outside.
+ * The field. The way's field holds its directions too (its `keys` name `traffic_sign:forward`): a button in its title
+ * line splits it into one sign per direction, as the maxspeed field does, and joins them again (directions.ts).
  */
 export function TrafficSignField(props: SignFieldProps) {
-  const { field, tags, id, onChange, combined, country } = props
-  const key = field.key ?? field.id
+  const key = props.field.key ?? props.field.id
+  if (!props.field.keys?.includes(signKey('forward'))) return <SignInput {...props} signKey={key} />
+  return <DirectionalSignField {...props} />
+}
+
+function DirectionalSignField(props: SignFieldProps) {
+  const { tags } = props
+  const writable = props.onChange !== undefined || props.onChangeTags !== undefined
+  // split without a sign yet: nothing in the tags says so, the field remembers it while it is shown
+  const [opened, setOpened] = useState(false)
+  const split = opened || isSplit(tags)
+  // several features that differ in a sign key: the field cannot join, split or fold their values, which would write
+  // one feature's value to all of them; it only sets the key that is edited
+  const mixed = WAY_SIGN_KEYS.some((key) => props.combined?.[key]?.kind === 'mixed')
+  const toggle = () => {
+    writeEdits(props, splitEdits(tags, !split))
+    setOpened(!split)
+  }
+  const row = (direction: SignDirection, id?: string) => (
+    <FieldSubRow
+      key={direction}
+      // the field's name is the title above: the sub row names only the direction, so it is not cut off
+      label={directionTitle(direction)}
+      tagKey={signKey(direction)}
+      load={props.loadReference}
+    >
+      {direction === 'both' ? (
+        <SignInput {...props} id={id ?? `${props.id}-${direction}`} signKey={signKey(direction)} />
+      ) : (
+        <SignInput
+          {...props}
+          id={id ?? `${props.id}-${direction}`}
+          signKey={signKey(direction)}
+          // a folded field shows the way's one sign in each direction (directions.ts directionValue)
+          tags={withValue(tags, signKey(direction), directionValue(tags, direction))}
+          onChange={
+            props.onChange
+              ? (_key, value) => {
+                  // the field stays split while it is shown, also when the edit folds both directions into one sign
+                  setOpened(true)
+                  writeEdits(
+                    props,
+                    mixed
+                      ? [{ key: signKey(direction), value }]
+                      : directionEdits(tags, direction, value),
+                  )
+                }
+              : undefined
+          }
+        />
+      )}
+    </FieldSubRow>
+  )
+  return (
+    <div className="grid min-w-0 gap-3">
+      {props.labelActions && writable
+        ? createPortal(
+            <Tooltip label={m.traffic_sign_per_direction()}>
+              <button
+                type="button"
+                aria-label={m.traffic_sign_per_direction()}
+                aria-pressed={split}
+                disabled={mixed}
+                className={`${FIELD_ROW_BUTTON} aria-pressed:text-blue-600 dark:aria-pressed:text-blue-400`}
+                onClick={toggle}
+              >
+                <ArrowsRightLeftIcon aria-hidden="true" className="size-4" />
+              </button>
+            </Tooltip>,
+            props.labelActions,
+          )
+        : null}
+      {split ? (
+        <>
+          {row('forward', props.id)}
+          {row('backward')}
+          {/* a sign for both directions next to the split ones stays visible, so that it can be moved or removed */}
+          {tags[signKey('both')] && !isFolded(tags) ? row('both') : null}
+        </>
+      ) : (
+        <SignInput {...props} signKey={signKey('both')} />
+      )}
+    </div>
+  )
+}
+
+/** The tags with one key's value replaced, or left out */
+function withValue(tags: SignFieldProps['tags'], key: string, value: string | undefined) {
+  const { [key]: _, ...rest } = tags
+  return value ? { ...rest, [key]: value } : rest
+}
+
+function directionTitle(direction: SignDirection): string {
+  if (direction === 'forward') return `→ ${m.traffic_sign_forward()}`
+  if (direction === 'backward') return `← ${m.traffic_sign_backward()}`
+  return m.traffic_sign_both()
+}
+
+/**
+ * The picker for one key. The value is committed on blur or Enter, like Maid's text fields. The row keeps this control
+ * while the value changes (`trafficSign` is in Row.tsx's STEADY_TYPES): the picker follows its `value` prop.
+ */
+function SignInput(props: SignFieldProps & { signKey: string }) {
+  const { tags, id, onChange, combined, country, signKey: key } = props
   const mixed = combined?.[key]?.kind === 'mixed'
   return (
     <Suspense fallback={<PlainSignInput {...props} />}>
@@ -52,8 +172,12 @@ export function TrafficSignField(props: SignFieldProps) {
 }
 
 /** The text input of the value: the stand-in while the picker loads */
-function PlainSignInput({ field, tags, id, onChange }: SignFieldProps) {
-  const key = field.key ?? field.id
+function PlainSignInput({
+  tags,
+  id,
+  onChange,
+  signKey: key,
+}: SignFieldProps & { signKey: string }) {
   const current = tags[key] ?? ''
 
   return (

@@ -4,10 +4,12 @@
  * picker with the sign images as a way. The field ids are new (`traffic_sign_*`): the base `traffic_sign` field stays
  * in the data, the sign presets get `traffic_sign_node` in its place.
  *
- * The way's sign is a field; the directions and the side keys of bike lanes and sidewalks are "more fields": they
- * show once they have a value, or when they are added under "Add field" (`fieldsFor` in maid-presets).
+ * The way's sign is a field; it holds the directions too (`traffic_sign:forward`, `:backward`), split with a button
+ * as in the maxspeed field (directions.ts). The side keys of bike lanes and sidewalks are "more fields": they show
+ * once they have a value, or when they are added under "Add field" (`fieldsFor` in maid-presets).
  */
 import type { PresetChanges } from '@osm-editor-kit/maid-presets'
+import { WAY_SIGN_KEYS } from './directions.ts'
 import { m } from './messages.ts'
 
 /** The field type the module registers. Not an id-tagging-schema type: this module brings the field. */
@@ -17,8 +19,14 @@ type SignField = NonNullable<PresetChanges['fields']>[string]
 type SignPresetEdit = NonNullable<PresetChanges['presetEdits']>[string]
 
 /** The label is a function: it is read when `withChanges` runs, after the page's language is set (a getter) */
-function signField(key: string, label: () => string, geometry: SignField['geometry'] = ['line']) {
+function signField(
+  key: string,
+  label: () => string,
+  geometry: SignField['geometry'] = ['line'],
+  keys?: readonly string[],
+) {
   return {
+    ...(keys ? { keys } : {}),
     type: TRAFFIC_SIGN_FIELD_TYPE,
     get label() {
       return label()
@@ -32,10 +40,9 @@ function signField(key: string, label: () => string, geometry: SignField['geomet
 
 /** Field id → definition. The ids are ours, the keys are OSM's. */
 export const TRAFFIC_SIGN_FIELDS = {
-  traffic_sign_way: signField('traffic_sign', m.traffic_sign_field_way),
+  // the directions are part of the way's field: `keys` makes them its own, so they are no stray tags under it
+  traffic_sign_way: signField('traffic_sign', m.traffic_sign_field_way, ['line'], WAY_SIGN_KEYS),
   traffic_sign_node: signField('traffic_sign', m.traffic_sign_field_way, ['point', 'vertex']),
-  traffic_sign_forward: signField('traffic_sign:forward', m.traffic_sign_field_forward),
-  traffic_sign_backward: signField('traffic_sign:backward', m.traffic_sign_field_backward),
   cycleway_left_traffic_sign: signField(
     'cycleway:left:traffic_sign',
     m.traffic_sign_field_cycleway_left,
@@ -81,7 +88,6 @@ export const ROAD_PRESETS = [
 /** Ways that are signed on their own: a bike path, a foot and cycle path, a footway */
 export const PATH_PRESETS = ['highway/cycleway', 'highway/path', 'highway/footway'] as const
 
-const DIRECTION_FIELDS = ['traffic_sign_forward', 'traffic_sign_backward'] as const
 const SIDE_FIELDS = [
   'cycleway_left_traffic_sign',
   'cycleway_right_traffic_sign',
@@ -91,10 +97,10 @@ const SIDE_FIELDS = [
   'sidewalk_both_traffic_sign',
 ] as const
 
-/** A road: the way's sign, and its directions and the signs of its bike lanes and sidewalks */
+/** A road: the way's sign (with its directions), and the signs of its bike lanes and sidewalks */
 const roadEdit: SignPresetEdit = {
   addFields: ['traffic_sign_way'],
-  addMoreFields: [...DIRECTION_FIELDS, ...SIDE_FIELDS],
+  addMoreFields: [...SIDE_FIELDS],
 }
 
 /** The presets of a sign as a point: the picker in place of the base field's text input, at the same place */
@@ -105,10 +111,9 @@ const signEdit: SignPresetEdit = {
   setFields: ['traffic_sign_node', 'traffic_sign/direction', 'direction_point'],
 }
 
-/** A path: the way's sign, and its directions */
+/** A path: the way's sign, with its directions */
 const pathEdit: SignPresetEdit = {
   addFields: ['traffic_sign_way'],
-  addMoreFields: [...DIRECTION_FIELDS],
 }
 
 /**

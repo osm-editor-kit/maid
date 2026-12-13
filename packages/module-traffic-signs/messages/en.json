@@ -24,12 +24,14 @@
   "traffic_sign_mixed": "Multiple values",
   "traffic_sign_placeholder_example": "e.g. {example}",
   "traffic_sign_field_way": "Traffic Sign",
-  "traffic_sign_field_forward": "Traffic Sign (Forward)",
-  "traffic_sign_field_backward": "Traffic Sign (Backward)",
   "traffic_sign_field_cycleway_left": "Traffic Sign (Left Bike Lane)",
   "traffic_sign_field_cycleway_right": "Traffic Sign (Right Bike Lane)",
   "traffic_sign_field_cycleway_both": "Traffic Sign (Both Sides Bike Lane)",
   "traffic_sign_field_sidewalk_left": "Traffic Sign (Left Sidewalk)",
   "traffic_sign_field_sidewalk_right": "Traffic Sign (Right Sidewalk)",
-  "traffic_sign_field_sidewalk_both": "Traffic Sign (Both Sides Sidewalk)"
+  "traffic_sign_field_sidewalk_both": "Traffic Sign (Both Sides Sidewalk)",
+  "traffic_sign_per_direction": "Different per direction",
+  "traffic_sign_forward": "In the way's direction",
+  "traffic_sign_backward": "Against the way's direction",
+  "traffic_sign_both": "Both directions"
 }

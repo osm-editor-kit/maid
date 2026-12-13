@@ -24,12 +24,14 @@
   "traffic_sign_mixed": "Mehrere Werte",
   "traffic_sign_placeholder_example": "z. B. {example}",
   "traffic_sign_field_way": "Verkehrszeichen",
-  "traffic_sign_field_forward": "Verkehrszeichen (vorwärts)",
-  "traffic_sign_field_backward": "Verkehrszeichen (rückwärts)",
   "traffic_sign_field_cycleway_left": "Verkehrszeichen (Radweg links)",
   "traffic_sign_field_cycleway_right": "Verkehrszeichen (Radweg rechts)",
   "traffic_sign_field_cycleway_both": "Verkehrszeichen (Radweg beidseitig)",
   "traffic_sign_field_sidewalk_left": "Verkehrszeichen (Gehweg links)",
   "traffic_sign_field_sidewalk_right": "Verkehrszeichen (Gehweg rechts)",
-  "traffic_sign_field_sidewalk_both": "Verkehrszeichen (Gehweg beidseitig)"
+  "traffic_sign_field_sidewalk_both": "Verkehrszeichen (Gehweg beidseitig)",
+  "traffic_sign_per_direction": "Je Richtung verschieden",
+  "traffic_sign_forward": "In Wegrichtung",
+  "traffic_sign_backward": "Gegen die Wegrichtung",
+  "traffic_sign_both": "Beide Richtungen"
 }
