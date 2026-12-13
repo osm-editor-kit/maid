@@ -46,7 +46,21 @@ export function BottomDock() {
     .map((entry) => entry.split('\u0000')[0])
   const views = all.filter((view) => availableIds.includes(view.id))
   // stable for as long as the engine is: a view memoises on these props
-  const highlight = useCallback((ids: readonly string[] | null) => engine.setRelated(ids), [engine])
+  // one feature gets the map's own hover, as in the sidebar's rows (relations-hover.ts, docs/design/map-highlights.md);
+  // a relation or several features the violet `related` halo
+  const highlight = useCallback(
+    (ids: readonly string[] | null) => {
+      const [only] = ids ?? []
+      if (ids?.length === 1 && only !== undefined && only[0] !== 'r') {
+        engine.setRelated(null)
+        engine.setHover(only)
+        return
+      }
+      engine.setHover(null)
+      engine.setRelated(ids)
+    },
+    [engine],
+  )
   const readOnly = useCallback((id: string) => engine.isReadOnly(id), [engine])
   // what the map shows: a view can follow and set it (the way table's "Highlight changes" is the map's G)
   const display = useSyncExternalStore(engine.subscribe, () => engine.display)
