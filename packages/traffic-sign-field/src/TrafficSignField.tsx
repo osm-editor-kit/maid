@@ -6,7 +6,7 @@ import {
   parseSignValue,
   resolveCountry,
   type SignEntry,
-  withoutNone,
+  withoutPlaceholders,
 } from './sign-value.ts'
 import { SignRow } from './SignRow.tsx'
 import { SignSearch } from './SignSearch.tsx'
@@ -96,7 +96,7 @@ export function TrafficSignField({
   const editable = !readOnly && !mixed && !loading && onChange !== undefined
 
   function commit(next: SignEntry[]) {
-    const written = formatSignValue(withoutNone(next), country)
+    const written = formatSignValue(withoutPlaceholders(next), country)
     if (written !== value) onChange?.(written)
   }
 

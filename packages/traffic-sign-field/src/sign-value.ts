@@ -183,11 +183,15 @@ export function signTitle(sign: SignType): string {
   return sign.descriptiveName || sign.name || sign.osmValuePart
 }
 
+/** Values that only say "a sign" or "no sign": once a real sign is in the value, they go */
+const PLACEHOLDERS: readonly string[] = ['none', 'yes']
+
 /**
- * `none` ("no sign") next to a sign contradicts it: once a sign is added to `traffic_sign=none`, `none` goes
- * (iD-Radnetz, 2026-11-12)
+ * `none` ("no sign") next to a sign contradicts it, and `yes` ("some sign") says less than the sign beside it: once a
+ * sign is added to `traffic_sign=none` or `traffic_sign=yes`, the placeholder goes (iD-Radnetz, 2026-11-12; `yes`:
+ * Tobias, 2026-12-12). Alone, a placeholder stays.
  */
-export function withoutNone(entries: readonly SignEntry[]): SignEntry[] {
-  const signs = entries.filter((entry) => entry.part.trim() !== 'none')
+export function withoutPlaceholders(entries: readonly SignEntry[]): SignEntry[] {
+  const signs = entries.filter((entry) => !PLACEHOLDERS.includes(entry.part.trim()))
   return signs.length > 0 ? signs : [...entries]
 }

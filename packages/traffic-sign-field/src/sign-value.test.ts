@@ -7,7 +7,7 @@ import {
   resolveCountry,
   splitSignIdSignValue,
   type SignEntry,
-  withoutNone,
+  withoutPlaceholders,
 } from './sign-value.ts'
 
 const parse = (value: string) => parseSignValue(value, 'DE', trafficSignData)
@@ -106,9 +106,13 @@ describe('splitSignIdSignValue', () => {
   })
 })
 
-describe('withoutNone', () => {
+describe('withoutPlaceholders', () => {
   it('drops none once a sign is added, keeps none alone', () => {
-    expect(formatSignValue(withoutNone(parse('none;DE:240')), 'DE')).toBe('DE:240')
-    expect(formatSignValue(withoutNone(parse('none')), 'DE')).toBe('none')
+    expect(formatSignValue(withoutPlaceholders(parse('none;DE:240')), 'DE')).toBe('DE:240')
+    expect(formatSignValue(withoutPlaceholders(parse('none')), 'DE')).toBe('none')
+  })
+  it('drops yes once a sign is added, keeps yes alone', () => {
+    expect(formatSignValue(withoutPlaceholders(parse('yes;DE:240')), 'DE')).toBe('DE:240')
+    expect(formatSignValue(withoutPlaceholders(parse('yes')), 'DE')).toBe('yes')
   })
 })
