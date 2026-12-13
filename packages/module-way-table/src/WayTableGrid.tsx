@@ -265,6 +265,7 @@ export function WayTableGrid(props: WayTableGridProps) {
               displayKey={row.key}
               column={column}
               cell={cell}
+              isReference={column.id === referenceId}
               referenceValue={referenceValue}
               edited={
                 edited.get(column.id)?.has(storedKeyOf(row.key, column.reversed, column.tags)) ??
@@ -380,11 +381,8 @@ export function WayTableGrid(props: WayTableGridProps) {
                   ) : null}
                 </div>
                 <div className="flex items-center gap-2 text-[10px] text-zinc-500 dark:text-zinc-400">
-                  {isReference ? (
-                    <span className="font-medium text-blue-700 dark:text-blue-300">
-                      {m.way_table_reference()}
-                    </span>
-                  ) : null}
+                  {/* the column's cyan frame shows it; the word is for screen readers */}
+                  {isReference ? <span className="sr-only">{m.way_table_reference()}</span> : null}
                   {column.readOnly ? <span>{m.way_table_read_only_short()}</span> : null}
                   <span className="truncate font-mono">{column.id}</span>
                 </div>

@@ -1,5 +1,11 @@
 import type { CellState } from './cell-state.ts'
-import { changeToneOf, EDITED_BAR_CLASS, LEGEND_STATES, toneOf } from './cell-tone.ts'
+import {
+  changeToneOf,
+  EDITED_BAR_CLASS,
+  LEGEND_STATES,
+  REFERENCE_CHIP_CLASS,
+  toneOf,
+} from './cell-tone.ts'
 import { m } from './messages.ts'
 
 function legendLabel(state: CellState): string {
@@ -71,7 +77,7 @@ export function WayTableLegend({
         return (
           <li
             key={state}
-            className={`relative inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-zinc-900 dark:text-zinc-100 ${tone.cell} ${tone.dashed ? 'border border-dashed border-red-400 dark:border-red-700' : ''}`}
+            className={`relative inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-zinc-900 dark:text-zinc-100 ${tone.cell} ${tone.dashed ? 'border border-dashed border-red-400 dark:border-red-700' : ''} ${state === 'reference' ? REFERENCE_CHIP_CLASS : ''}`}
           >
             {tone.mark ? (
               <span aria-hidden className="font-bold">

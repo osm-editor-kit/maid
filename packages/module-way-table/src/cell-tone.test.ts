@@ -14,8 +14,9 @@ describe('toneOf', () => {
     expect(toneOf('same').cell).toBe('')
   })
 
-  it('fills the reference blue and the differences amber, emerald and red', () => {
-    expect(toneOf('reference').cell).toContain('bg-blue-50')
+  it('fills the reference like the map selection and the differences amber, emerald and red', () => {
+    expect(toneOf('reference').cell).toContain('bg-[#00e5ff]/10')
+    expect(toneOf('reference').cell).toContain('dark:bg-[#0b1f33]')
     expect(toneOf('different').cell).toContain('bg-amber-100')
     expect(toneOf('added').cell).toContain('bg-emerald-100')
     expect(toneOf('missing').cell).toContain('bg-red-50')

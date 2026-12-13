@@ -1,6 +1,6 @@
 /**
  * How a cell looks for its state (docs/research/way-table.md, 4.4): the fill and text colour per state, in light and
- * dark mode, and a second cue besides the colour (a mark, a dashed border, or the header's "Selected"). Pure: classes
+ * dark mode, and a second cue besides the colour (a mark, a dashed border, or the cyan edges of the reference column). Pure: classes
  * as literal strings, so Tailwind finds them (the module's source is in the shell's @source list).
  */
 import type { CellState } from './cell-state.ts'
@@ -16,9 +16,20 @@ export type CellTone = {
   readonly dashed: boolean
 }
 
+/**
+ * The selected way's column looks like the selection on the map (docs/design/map-highlights.md): cyan `#00e5ff`
+ * edges, a navy `#0b1f33` fill in dark mode and a light cyan one in light mode. The edges are the cue besides the
+ * colour: they frame the column from the header down, on every cell, also on one without a value.
+ */
+export const REFERENCE_FILL = 'bg-[#00e5ff]/10 dark:bg-[#0b1f33]'
+/** The cyan edges of every cell of the reference column */
+export const REFERENCE_EDGES_CLASS = 'shadow-[inset_2px_0_0_#00e5ff,inset_-2px_0_0_#00e5ff]'
+/** The legend's chip of the selected way: its fill in a cyan ring */
+export const REFERENCE_CHIP_CLASS = 'ring-2 ring-inset ring-[#00e5ff]'
+
 const TONES: Readonly<Record<CellState, CellTone>> = {
   reference: {
-    cell: 'bg-blue-50 dark:bg-blue-950/40',
+    cell: REFERENCE_FILL,
     text: 'text-zinc-950 dark:text-white',
     mark: '',
     dashed: false,
@@ -49,8 +60,9 @@ export function toneOf(state: CellState): CellTone {
   return TONES[state]
 }
 
-/** The header of the reference column: a stronger blue than its cells */
-export const REFERENCE_HEADER_CLASS = 'bg-blue-100 dark:bg-blue-900/50'
+/** The header of the reference column: the fill of its cells, its cyan edges and a cyan cap on top */
+export const REFERENCE_HEADER_CLASS =
+  'bg-[#00e5ff]/20 dark:bg-[#0b1f33] shadow-[inset_2px_0_0_#00e5ff,inset_-2px_0_0_#00e5ff,inset_0_3px_0_#00e5ff]'
 
 /** The outline of a cell that a carry or set-on-all would change */
 export const PREVIEW_CLASS = 'outline-2 -outline-offset-2 outline-dashed outline-amber-500'

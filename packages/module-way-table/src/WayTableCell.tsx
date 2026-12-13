@@ -7,6 +7,8 @@ import {
   changeToneOf,
   EDITED_BAR_CLASS,
   PREVIEW_CLASS,
+  REFERENCE_EDGES_CLASS,
+  REFERENCE_FILL,
   toneOf,
 } from './cell-tone.ts'
 import type { CellChange } from './changes.ts'
@@ -20,6 +22,8 @@ export type WayTableCellProps = {
   readonly displayKey: string
   readonly column: TableColumn
   readonly cell: Cell
+  /** The cell is in the selected way's column */
+  readonly isReference: boolean
   /** The reference's value for the key, for the words of the cell */
   readonly referenceValue: string | undefined
   /** Changed in this session against the base data */
@@ -99,6 +103,7 @@ export function WayTableCell(props: WayTableCellProps) {
     displayKey,
     column,
     cell,
+    isReference,
     referenceValue,
     edited,
     showChanges,
@@ -201,7 +206,9 @@ export function WayTableCell(props: WayTableCellProps) {
   const classes = [
     'relative min-w-40 max-w-72 border-r border-b border-zinc-950/10 p-0 align-top outline-none',
     'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 dark:border-white/10',
-    showChanges ? (changeTone?.cell ?? '') : tone.cell,
+    // the selected way's column keeps its edges in every state, its fill also on a cell without a value
+    showChanges ? (changeTone?.cell ?? '') : isReference ? REFERENCE_FILL : tone.cell,
+    isReference ? REFERENCE_EDGES_CLASS : '',
     previewing ? PREVIEW_CLASS : '',
   ]
     .filter(Boolean)
