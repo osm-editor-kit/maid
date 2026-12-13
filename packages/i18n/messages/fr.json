@@ -1264,5 +1264,7 @@
   "ui_key_home": "Début",
   "ui_key_end": "Fin",
   "ui_key_page_up": "Pg préc",
-  "ui_key_page_down": "Pg suiv"
+  "ui_key_page_down": "Pg suiv",
+  "ui_copy_done": "Copié",
+  "ui_copy_failed": "Impossible de copier dans le presse-papiers"
 }

@@ -1264,5 +1264,7 @@
   "ui_key_home": "Inicio",
   "ui_key_end": "Fin",
   "ui_key_page_up": "RePág",
-  "ui_key_page_down": "AvPág"
+  "ui_key_page_down": "AvPág",
+  "ui_copy_done": "Copiado",
+  "ui_copy_failed": "No se pudo copiar al portapapeles"
 }

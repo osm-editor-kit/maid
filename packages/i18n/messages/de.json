@@ -1264,5 +1264,7 @@
   "ui_key_home": "Pos1",
   "ui_key_end": "Ende",
   "ui_key_page_up": "Bild ↑",
-  "ui_key_page_down": "Bild ↓"
+  "ui_key_page_down": "Bild ↓",
+  "ui_copy_done": "Kopiert",
+  "ui_copy_failed": "Konnte nicht in die Zwischenablage kopieren"
 }

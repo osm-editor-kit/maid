@@ -22,6 +22,7 @@ export {
   type RemovedMemberMark,
 } from './member-marks.ts'
 export { Flyout } from './Flyout.tsx'
+export { CopyButton, copyText } from './CopyButton.tsx'
 export { PencilSlashIcon } from './PencilSlashIcon.tsx'
 export { autoFocusFields } from './auto-focus.ts'
 export { Dialog } from './Dialog.tsx'

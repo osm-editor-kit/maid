@@ -1264,5 +1264,7 @@
   "ui_key_home": "Home",
   "ui_key_end": "End",
   "ui_key_page_up": "PgUp",
-  "ui_key_page_down": "PgDn"
+  "ui_key_page_down": "PgDn",
+  "ui_copy_done": "Copied",
+  "ui_copy_failed": "Could not copy to the clipboard"
 }
