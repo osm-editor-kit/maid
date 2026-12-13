@@ -211,17 +211,17 @@ Each state has a fill for light and dark mode, and a second cue. The cue keeps t
 
 | State | Exact meaning | Light | Dark | Second cue | Accessible name |
 | --- | --- | --- | --- | --- | --- |
-| Reference | The selected way's column | Column `bg-blue-50`; header `bg-blue-100` | `dark:bg-blue-950/40`; header `dark:bg-blue-900/50` | "Selected" in the header | "Selected way" |
+| Reference | The selected way's column | No fill; a cyan `#00e5ff` ring with round corners around the column, as the selection on the map (since 2026-12-13) | Same | The ring | "Selected way" |
 | Same | Both have the key and the value is equal | No fill | No fill | None | The value |
-| Different | Both have the key; values differ | `bg-amber-100`, text `text-amber-900` | `dark:bg-amber-950/40`, `dark:text-amber-200` | "≠" at the top left | "Different: X; reference Y" |
-| Added | This way has the key; the reference lacks it | `bg-emerald-100` | `dark:bg-emerald-950/40` | "+" at the top left | "Only here: X" |
+| Different | Both have the key; values differ | The map's yellow for a changed tag, `bg-[#fcde5a]/45`, text `text-yellow-900` (amber until 2026-12-13: too close to the red of Missing) | `dark:bg-[#fcde5a]/15`, `dark:text-yellow-100` | "≠" at the top left | "Different: X; reference Y" |
+| Added | This way has the key; the reference lacks it | No fill since 2026-12-13: the "—" of the other cells shows it, and green read as "added" or "confirmed" | No fill | None | The value |
 | Missing | The reference has the key; this way lacks it | `bg-red-50` (no dashed border since 2026-12-13) | `dark:bg-red-950/30` | "−" and no value text | "Missing here; reference has Y" |
 | Empty | Neither has the key | No fill | No fill | Grey "—" | "Not set" |
 | Conflict (optional, question 6) | A rule says this value does not fit the others | Inset 2 px ring `ring-red-500` | `dark:ring-red-400` | "!" | "Conflict: reason" |
 | Preview | A carry or fill would write here | Dashed outline `outline-amber-500` | Same colour | Dashed line | "Would change" |
 | Direction-dependent | The key or value depends on the way's direction | None | None | "⇄" after the value | "Depends on direction" |
 
-Legend: one row of chips under the table, with the same classes: Reference, Different, Added, Missing, Empty. Conflict appears only when it is in use. A cell changed in this session has no mark of its own: "Highlight changes" shows the changes (the yellow bar was removed 2026-12-13).
+Legend: one row of chips above the table, with the same classes: Different, Missing, Empty (Reference and Added left it on 2026-12-13). With "Highlight changes" the chips Changed, Added, Removed, with their fill only: the cells show no marks then, the value shows the change. Cells are as compact as a row of the Tags sheet (monospace `text-xs/5`, `py-1`). The box above the table reads "Hide n rows that are the same" ("Hide n unchanged rows" with the changes highlighted); the edit hint is behind an "i". Conflict appears only when it is in use. A cell changed in this session has no mark of its own: "Highlight changes" shows the changes (the yellow bar was removed 2026-12-13).
 
 Notes:
 

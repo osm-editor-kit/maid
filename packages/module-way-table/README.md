@@ -6,7 +6,7 @@ The way table: a dock tab that puts the selected way next to the ways before and
 
 - A dock tab "Way table" that appears while a way is selected. The dock computes nothing while the tab is closed.
 - Columns: the selected way (the reference), then the connected ways of the same kind on each side, up to 3 per side ("Show 3 more" adds 3, up to 9). A building's neighbours are its adjoining buildings. Several selected ways are ordered along the road, along their line or by selection.
-- Rows in the groups of the Tags sheet's sides view: the plain keys first without a heading, then `sidewalk`, `cycleway` and `parking`, each foldable. "Only rows that differ" hides the rest.
+- Rows in the groups of the Tags sheet's sides view: the plain keys first without a heading, then `sidewalk`, `cycleway` and `parking`, each foldable. "Hide n rows that are the same" hides the rest ("Hide n unchanged rows" with the changes highlighted).
 - Cell colours against the reference: same, different, only here, missing, not set, and "depends on the direction of the way". Directional keys and values are mirrored for a way that points the other way, and the header says so.
 - Click a value to change it: Enter saves, Escape cancels, Delete removes the key. Each change is one undo step.
 - The cell being edited lists the values the other ways have for the key ("asphalt übernehmen"), the selected way's first: one pick writes that cell, turned into the way's direction. Hovering a value highlights the ways that have it. After them come the Tags sheet's value suggestions (presets, then taginfo).

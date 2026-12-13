@@ -9,14 +9,7 @@ import {
 } from '@osm-editor-kit/maid-ui'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import type { Cell, CellState } from './cell-state.ts'
-import {
-  AFTER_CLASS,
-  BEFORE_CLASS,
-  changeToneOf,
-  REFERENCE_EDGES_CLASS,
-  REFERENCE_FILL,
-  toneOf,
-} from './cell-tone.ts'
+import { AFTER_CLASS, BEFORE_CLASS, changeToneOf, toneOf } from './cell-tone.ts'
 import type { CellChange } from './changes.ts'
 import { m } from './messages.ts'
 import { storedKeyOf } from './plan.ts'
@@ -62,13 +55,12 @@ function describe(state: CellState, value: string, reference: string): string {
   switch (state) {
     case 'different':
       return m.way_table_cell_different({ value, reference })
-    case 'added':
-      return m.way_table_cell_added({ value })
     case 'missing':
       return m.way_table_cell_missing({ reference })
     case 'empty':
       return m.way_table_cell_not_set()
     case 'reference':
+    case 'added':
     case 'same':
       return value
   }
@@ -119,7 +111,6 @@ export function WayTableCell(props: WayTableCellProps) {
     displayKey,
     column,
     cell,
-    isReference,
     referenceValue,
     showChanges,
     change,
@@ -285,9 +276,8 @@ export function WayTableCell(props: WayTableCellProps) {
   const classes = [
     'relative min-w-40 max-w-72 border-r border-b border-zinc-950/10 p-0 align-top outline-none',
     'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 dark:border-white/10',
-    // the selected way's column keeps its edges in every state, its fill also on a cell without a value
-    showChanges ? (changeTone?.cell ?? '') : isReference ? REFERENCE_FILL : tone.cell,
-    isReference ? REFERENCE_EDGES_CLASS : '',
+    // the selected way's column has its ring over the table (WayTableGrid), its cells the fill of their state
+    showChanges ? (changeTone?.cell ?? '') : tone.cell,
   ]
     .filter(Boolean)
     .join(' ')
@@ -332,7 +322,7 @@ export function WayTableCell(props: WayTableCellProps) {
           }}
           onKeyDown={onInputKeyDown}
           onBlur={onInputBlur}
-          className="block h-full min-h-9 w-full bg-white px-2 py-1.5 text-sm text-zinc-950 outline-2 -outline-offset-2 outline-blue-600 dark:bg-zinc-900 dark:text-white"
+          className="block h-full min-h-7 w-full bg-white px-2 py-1 font-mono text-xs/5 text-zinc-950 outline-2 -outline-offset-2 outline-blue-600 dark:bg-zinc-900 dark:text-white"
         />
       ) : null}
       {editing && listShown && anchor ? (
@@ -360,28 +350,28 @@ export function WayTableCell(props: WayTableCellProps) {
         />
       ) : null}
       {editing ? null : (
-        <div className="flex min-h-9 items-start gap-1 px-2 py-1.5">
-          <span
-            aria-hidden
-            className="w-3 shrink-0 text-xs font-bold text-amber-700 dark:text-amber-300"
-          >
-            {showChanges ? (changeTone?.mark ?? '') : tone.mark}
-          </span>
+        // as compact as a row of the Tags sheet: one line of `text-xs/5` in `py-1`, monospace as its values
+        <div className="flex min-h-7 items-start gap-1 px-2 py-1 font-mono text-xs/5">
+          {showChanges ? null : (
+            <span aria-hidden className={`w-3 shrink-0 font-bold ${tone.text}`}>
+              {tone.mark}
+            </span>
+          )}
           {showChanges ? (
-            <span aria-hidden className="min-w-0 flex-1 text-sm [overflow-wrap:anywhere]">
+            <span aria-hidden className="min-w-0 flex-1 [overflow-wrap:anywhere]">
               <ChangeText change={change} />
             </span>
           ) : (
             <span
               aria-hidden
               title={value === '' ? undefined : value}
-              className={`min-w-0 flex-1 text-sm [overflow-wrap:anywhere] ${tone.text}`}
+              className={`min-w-0 flex-1 [overflow-wrap:anywhere] ${tone.text}`}
             >
               {visible}
             </span>
           )}
           {cell.dependent ? (
-            <span aria-hidden className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400">
+            <span aria-hidden className="shrink-0 text-zinc-500 dark:text-zinc-400">
               ⇄
             </span>
           ) : null}

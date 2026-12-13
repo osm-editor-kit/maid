@@ -1,19 +1,17 @@
 import type { CellState } from './cell-state.ts'
-import { changeToneOf, LEGEND_STATES, REFERENCE_CHIP_CLASS, toneOf } from './cell-tone.ts'
+import { changeToneOf, LEGEND_STATES, toneOf } from './cell-tone.ts'
 import { m } from './messages.ts'
 
 function legendLabel(state: CellState): string {
   switch (state) {
-    case 'reference':
-      return m.way_table_legend_reference()
     case 'different':
       return m.way_table_legend_different()
-    case 'added':
-      return m.way_table_legend_added()
     case 'missing':
       return m.way_table_legend_missing()
     case 'empty':
       return m.way_table_legend_empty()
+    case 'reference':
+    case 'added':
     case 'same':
       return ''
   }
@@ -28,8 +26,8 @@ function changeLabel(kind: (typeof CHANGE_KINDS)[number]): string {
 }
 
 /**
- * One line of chips: each state with its fill, mark or border, as the cells show them. With `showChanges` the chips of
- * the changes instead (changed, added, removed).
+ * One line of chips: each state with its fill and mark, as the cells show them. With `showChanges` the chips of the
+ * changes instead (changed, added, removed), with their fill only, as the cells.
  */
 export function WayTableLegend({ showChanges = false }: { readonly showChanges?: boolean }) {
   if (showChanges) {
@@ -45,9 +43,6 @@ export function WayTableLegend({ showChanges = false }: { readonly showChanges?:
               key={kind}
               className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-zinc-900 dark:text-zinc-100 ${tone.cell}`}
             >
-              <span aria-hidden className="font-bold">
-                {tone.mark}
-              </span>
               <span>{changeLabel(kind)}</span>
             </li>
           )
@@ -65,7 +60,7 @@ export function WayTableLegend({ showChanges = false }: { readonly showChanges?:
         return (
           <li
             key={state}
-            className={`relative inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-zinc-900 dark:text-zinc-100 ${tone.cell} ${state === 'reference' ? REFERENCE_CHIP_CLASS : ''}`}
+            className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-zinc-900 dark:text-zinc-100 ${tone.cell}`}
           >
             {tone.mark ? (
               <span aria-hidden className="font-bold">

@@ -1,6 +1,6 @@
 /**
  * How a cell looks for its state (docs/research/way-table.md, 4.4): the fill and text colour per state, in light and
- * dark mode, and a second cue besides the colour (a mark, or the cyan edges of the reference column). Pure: classes
+ * dark mode, and a second cue besides the colour (a mark; the reference column has its cyan ring). Pure: classes
  * as literal strings, so Tailwind finds them (the module's source is in the shell's @source list).
  */
 import type { CellState } from './cell-state.ts'
@@ -10,38 +10,32 @@ export type CellTone = {
   readonly cell: string
   /** The colour of the value's text */
   readonly text: string
-  /** The mark at the top left ('' for none): ≠ different, + added, − missing */
+  /** The mark at the top left ('' for none): ≠ different, − missing */
   readonly mark: string
 }
 
 /**
- * The selected way's column looks like the selection on the map (docs/design/map-highlights.md): cyan `#00e5ff`
- * edges, a navy `#0b1f33` fill in dark mode and a light cyan one in light mode. The edges are the cue besides the
- * colour: they frame the column from the header down, on every cell, also on one without a value.
+ * The selected way's column looks like the selection on the map (docs/design/map-highlights.md): a cyan `#00e5ff` ring
+ * with round corners around the whole column, drawn over the table (WayTableGrid) in two parts: its top in the header
+ * cell, the rest over the body. No fill: blue is the selection's colour only, and the cells keep the fill of their
+ * state.
  */
-export const REFERENCE_FILL = 'bg-[#00e5ff]/10 dark:bg-[#0b1f33]'
-/** The cyan edges of every cell of the reference column */
-export const REFERENCE_EDGES_CLASS = 'shadow-[inset_2px_0_0_#00e5ff,inset_-2px_0_0_#00e5ff]'
-/** The legend's chip of the selected way: its fill in a cyan ring */
-export const REFERENCE_CHIP_CLASS = 'ring-2 ring-inset ring-[#00e5ff]'
+export const REFERENCE_RING_TOP_CLASS = 'rounded-t-md border-2 border-b-0 border-[#00e5ff]'
+export const REFERENCE_RING_BODY_CLASS = 'rounded-b-md border-2 border-t-0 border-[#00e5ff]'
+
+/**
+ * The colour of a value that differs from the selected way: the yellow of a changed tag on the map (renderer layers.ts
+ * EDIT_COLOUR `#fcde5a`), so "other than" looks the same in every diff, and apart from the red of a missing tag.
+ */
+export const DIFFERENT_CELL_CLASS = 'bg-[#fcde5a]/45 dark:bg-[#fcde5a]/15'
+export const DIFFERENT_TEXT_CLASS = 'text-yellow-900 dark:text-yellow-100'
 
 const TONES: Readonly<Record<CellState, CellTone>> = {
-  reference: {
-    cell: REFERENCE_FILL,
-    text: 'text-zinc-950 dark:text-white',
-    mark: '',
-  },
+  reference: { cell: '', text: 'text-zinc-950 dark:text-white', mark: '' },
   same: { cell: '', text: 'text-zinc-950 dark:text-white', mark: '' },
-  different: {
-    cell: 'bg-amber-100 dark:bg-amber-950/40',
-    text: 'text-amber-900 dark:text-amber-200',
-    mark: '≠',
-  },
-  added: {
-    cell: 'bg-emerald-100 dark:bg-emerald-950/40',
-    text: 'text-emerald-900 dark:text-emerald-200',
-    mark: '+',
-  },
+  different: { cell: DIFFERENT_CELL_CLASS, text: DIFFERENT_TEXT_CLASS, mark: '≠' },
+  // a value only this way has: no highlight, the "—" of the other cells shows it (Tobias, 2026-12-13)
+  added: { cell: '', text: 'text-zinc-950 dark:text-white', mark: '' },
   missing: {
     cell: 'bg-red-50 dark:bg-red-950/30',
     text: 'text-red-800 dark:text-red-300',
@@ -54,30 +48,21 @@ export function toneOf(state: CellState): CellTone {
   return TONES[state]
 }
 
-/** The header of the reference column: the fill of its cells, its cyan edges and a cyan cap on top */
-export const REFERENCE_HEADER_CLASS =
-  'bg-[#00e5ff]/20 dark:bg-[#0b1f33] shadow-[inset_2px_0_0_#00e5ff,inset_-2px_0_0_#00e5ff,inset_0_3px_0_#00e5ff]'
-
 /** The legend chips, in the order they are shown */
-export const LEGEND_STATES: readonly CellState[] = [
-  'reference',
-  'different',
-  'added',
-  'missing',
-  'empty',
-]
+export const LEGEND_STATES: readonly CellState[] = ['different', 'missing', 'empty']
 
 /**
  * How a cell looks with "Highlight changes" on: the colours of the map's edits display (renderer layers.ts EDIT_COLOUR,
- * iD's visual diff): green added, yellow changed, orange removed, each with a mark as the second cue. A cell without a
- * change has no fill, so the changes stand out; the comparison with the selected way is not shown meanwhile.
+ * iD's visual diff): green added, yellow changed, orange removed. No marks: the value shows the change (struck
+ * through, before → after). A cell without a change has no fill, so the changes stand out; the comparison with the
+ * selected way is not shown meanwhile.
  */
-export type ChangeTone = { readonly cell: string; readonly mark: string }
+export type ChangeTone = { readonly cell: string }
 
 const CHANGE_TONES: Readonly<Record<'created' | 'modified' | 'deleted', ChangeTone>> = {
-  created: { cell: 'bg-[#85ff67]/35 dark:bg-[#85ff67]/15', mark: '+' },
-  modified: { cell: 'bg-[#fcde5a]/45 dark:bg-[#fcde5a]/15', mark: '~' },
-  deleted: { cell: 'bg-[#ff7e2e]/25 dark:bg-[#ff7e2e]/15', mark: '−' },
+  created: { cell: 'bg-[#85ff67]/35 dark:bg-[#85ff67]/15' },
+  modified: { cell: DIFFERENT_CELL_CLASS },
+  deleted: { cell: 'bg-[#ff7e2e]/25 dark:bg-[#ff7e2e]/15' },
 }
 
 export function changeToneOf(kind: 'created' | 'modified' | 'deleted'): ChangeTone {

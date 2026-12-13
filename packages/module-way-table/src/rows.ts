@@ -112,10 +112,26 @@ export function buildRows(columns: readonly Column[], options: RowOptions): RowG
     rows.sort((a, b) => compareSideKeys(a.key, b.key))
     const differing = rows.filter((row) => row.differs).length
     const changed = rows.filter((row) => row.changed).length
-    const filter = options.before ? (row: Row) => row.changed : (row: Row) => row.differs
-    const shown = options.onlyDiffering ? rows.filter(filter) : rows
-    if (shown.length === 0) continue
-    result.push({ id, rows: shown, differing, changed })
+    result.push({ id, rows, differing, changed })
   }
-  return result
+  return options.onlyDiffering ? hideAlike(result, options.before !== undefined) : result
+}
+
+/** Whether a row counts as alike: the same in every way, or with `changes`, unchanged in this session */
+function isAlike(row: Row, changes: boolean): boolean {
+  return changes ? !row.changed : !row.differs
+}
+
+/** The groups without their alike rows (see `isAlike`); a group with none left goes */
+export function hideAlike(groups: readonly RowGroup[], changes: boolean): RowGroup[] {
+  return groups
+    .map((group) => ({ ...group, rows: group.rows.filter((row) => !isAlike(row, changes)) }))
+    .filter((group) => group.rows.length > 0)
+}
+
+/** How many rows are alike (see `isAlike`): what "Hide n alike rows" hides */
+export function alikeCount(groups: readonly RowGroup[], changes: boolean): number {
+  let count = 0
+  for (const group of groups) for (const row of group.rows) if (isAlike(row, changes)) count++
+  return count
 }

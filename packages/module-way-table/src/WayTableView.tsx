@@ -1,7 +1,12 @@
 import type { Editor } from '@osm-editor-kit/maid-core'
 import { device } from '@osm-editor-kit/maid-i18n'
 import type { Graph } from '@osm-editor-kit/maid-model'
-import { SegmentedControl, useBreakpoint, type DockViewProps } from '@osm-editor-kit/maid-ui'
+import {
+  InfoTip,
+  SegmentedControl,
+  useBreakpoint,
+  type DockViewProps,
+} from '@osm-editor-kit/maid-ui'
 import {
   useCallback,
   useEffect,
@@ -13,7 +18,7 @@ import {
 } from 'react'
 import { m } from './messages.ts'
 import type { PlanResult } from './plan.ts'
-import { buildRows } from './rows.ts'
+import { alikeCount, buildRows, hideAlike } from './rows.ts'
 import {
   buildTable,
   changeKeepsTable,
@@ -152,13 +157,19 @@ export function WayTableView(props: WayTableViewProps) {
       result.set(column.id, base.hasEntity(column.id)?.tags ?? null)
     return result
   }, [showChanges, table, base])
-  const groups = useMemo(
+  // every row; the box hides the alike ones (their count is in its label)
+  const allGroups = useMemo(
     () =>
       table.kind === 'table'
-        ? buildRows(table.columns, { referenceId: table.referenceId, onlyDiffering, before })
+        ? buildRows(table.columns, { referenceId: table.referenceId, before })
         : [],
-    [table, onlyDiffering, before],
+    [table, before],
   )
+  const groups = useMemo(
+    () => (onlyDiffering ? hideAlike(allGroups, before !== undefined) : allGroups),
+    [allGroups, onlyDiffering, before],
+  )
+  const alike = alikeCount(allGroups, before !== undefined)
 
   if (table.kind === 'hint') {
     return (
@@ -209,7 +220,7 @@ export function WayTableView(props: WayTableViewProps) {
       />
     </div>
   )
-  const anyChanged = groups.some((group) => group.changed > 0)
+  const anyChanged = allGroups.some((group) => group.changed > 0)
   const onlyDifferingBox = (
     <label className="flex items-center gap-1.5 text-xs touch:py-1">
       <input
@@ -218,14 +229,13 @@ export function WayTableView(props: WayTableViewProps) {
         onChange={actions.toggleOnlyDiffering}
         className="size-3.5 accent-blue-600 touch:size-4"
       />
-      {showChanges ? m.way_table_only_changed() : m.way_table_only_differing()}
+      {showChanges
+        ? m.way_table_hide_unchanged({ count: alike })
+        : m.way_table_hide_same({ count: alike })}
     </label>
   )
-  const editHint = (
-    <span className="text-xs text-zinc-500 dark:text-zinc-400">
-      {m.way_table_edit_hint({ ...device() })}
-    </span>
-  )
+  // how to edit, as in the Tags sheet: behind an "i", so the table keeps the line
+  const editHint = <InfoTip text={m.way_table_edit_hint({ ...device() })} />
   const forgetChoices = hasChoices ? (
     <button
       type="button"

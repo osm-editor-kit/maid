@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { buildRows, groupOf, type RowGroup } from './rows.ts'
+import { alikeCount, buildRows, groupOf, hideAlike, type RowGroup } from './rows.ts'
 import type { Column, Tags } from './types.ts'
 
 const reference: Column = {
@@ -89,6 +89,15 @@ describe('buildRows', () => {
       'parking:left',
     ])
     expect(groups.find((group) => group.id === 'plain')?.differing).toBe(4)
+  })
+
+  test('alikeCount counts what hideAlike hides', () => {
+    const all = buildRows([reference, second], { referenceId: 'R' })
+    const shown = hideAlike(all, false)
+    const rowsOf = (groups: readonly RowGroup[]) =>
+      groups.reduce((sum, group) => sum + group.rows.length, 0)
+    expect(alikeCount(all, false)).toBe(rowsOf(all) - rowsOf(shown))
+    expect(alikeCount(all, false)).toBeGreaterThan(0)
   })
 
   test('every cell carries its state: the reference, same, missing, added', () => {
