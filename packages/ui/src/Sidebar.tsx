@@ -225,7 +225,7 @@ export function SidebarBody(props: { children: ReactNode }) {
       ref={scroller}
       layoutScroll
       data-stack-scroll
-      className="min-h-0 flex-1 overflow-y-auto px-3 pb-3"
+      className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3 pb-3"
     >
       {props.children}
     </motion.div>

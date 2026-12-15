@@ -84,7 +84,7 @@ function SidedFieldRow(props: BlockProps & { row: SidedRow }) {
   const ids = { left: useId(), right: useId() }
   // the side piece while a side has the focus, and the field's buttons, at the end of the title line
   const buttons = (
-    <span className="ml-auto flex shrink-0 items-center gap-1 self-center">
+    <span className="ml-auto flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1 self-center">
       {focused ? <SidePiece side={focused} /> : null}
       <RowActions {...props} field={field} />
     </span>
