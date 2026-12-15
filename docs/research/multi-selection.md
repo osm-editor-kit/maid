@@ -22,6 +22,20 @@ Built:
 - The issues of all selected features (d0d7c6d), in iD's order.
 - `bun run check-multi` (d0d7c6d): 11 steps in a browser.
 
+Added on 2026-12-15, the fields of modules (`inspector.field`) for several features:
+
+- Both inspectors take the module fields, value icons and wiki texts from one hook (`packages/shell/src/components/field-wiring.tsx`). Before, the inspector for several had none of them, so each module field was a plain text input.
+- A field is listed when any of the features has a value for it (and every type has the field), as iD does; before, only the first feature's tags counted.
+- A field writes each feature's own edits with `onChangeTagsEach` and highlights the features of a value with `onHighlight` (`FieldProps`); it never sees ids.
+
+| Field | Values differ |
+| --- | --- |
+| Traffic signs | A row per distinct value with its pictures and count, the features without one last. A click, or a new sign from the search, goes to all. The way's three keys are read and written together |
+| Surface and smoothness | The tile shows the pictures of the values; its picker starts with the values in use and their counts |
+| Parking restriction | Per side and apart for the value and the rules: "Multiple values". A change of one side keeps each road's own other side |
+| Speed limit | A plain row per key, on purpose: the editor reads all keys of one way together. Equal values have the full editor; no camera when the photos differ |
+| Street-level images | A plain row per key, on purpose: a photo belongs to one feature. Equal values have the full field |
+
 Open:
 
 - Relation membership for several: one row per relation, add to all (iD). Not built (D8 above).

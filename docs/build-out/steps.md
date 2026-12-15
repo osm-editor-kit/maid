@@ -987,3 +987,13 @@ Decision: [ADR 0017](../adr/0017-line-direction-glyphs.md), overview: [docs/desi
       module sections of the inspector have no hints yet. `bun run check`; `check-display` 20 ok in every app.
       **Test for Tobias:** `bun run dev`, open <http://localhost:5173/?scene=small>, select a street, change its name,
       add a tag, remove one, press G: the hints show in the fields and the tags; G again and they are gone.
+
+### The fields of modules with several features (2026-12-15)
+
+- [x] 2026-12-15: with several ways selected the inspector keeps the fields that modules bring. Different traffic signs
+      are listed with their pictures and how many ways have each, "No traffic sign" too; a click or a new sign goes to
+      all in one undo step, a hovered value highlights its ways. Surface shows the pictures of the values; the parking
+      restriction keeps each road's other side; speed limit and photos are plain rows per key while the ways differ
+      ([table](../research/multi-selection.md)). `check-multi-fields --app bicycle` 27 ok, `check-parking` 32 ok.
+      **Test for Tobias:** `bun run dev`, <http://localhost:5176/?scene=small>, give two streets different traffic
+      signs, Shift-click both and a third one: click a sign in the list, then Ctrl+Z.

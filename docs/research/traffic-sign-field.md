@@ -444,8 +444,9 @@ when the converter fails. Leave out, with the step that adds it:
 - Tag plan panel and its tests: step 2 (`tag-plan.ts` is pure, a port of `signTagPlan.ts`).
 - Directions and sides as groups, the merge of direction signs, the arrows on the map heading: step 3, in the module, not the
   package. The map heading would need a prop from the module (`FieldProps` has no geometry).
-- Several features ("Multiple values"): step 1 shows the mixed state read-only, as text, with `texts.mixed`. Editing a mixed
-  value is not supported (iD asks for a choice of one value; not done here).
+- Several features ("Multiple values"): step 1 shows the mixed state read-only, as text, with `texts.mixed`.
+  Since 2026-12-15 `mixed` holds the distinct values: a row each, a click gives it to all, the search sets a new one
+  ([multi-selection.md](multi-selection.md)).
 - Optional tags, applicability, comments, questions (section 1.5), reverse suggestions (`tagsToSigns`).
 - Catalogue focus views (the iD tabs for the catalogue focus). Search over all signs is enough for step 1.
 - Bundle size: the main converter entry pulls in all nine catalogues (section 1.3). Measure with a Vite build of the

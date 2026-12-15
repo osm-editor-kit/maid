@@ -12,7 +12,8 @@ Which button a control in the inspector uses, and how it looks: one look per pur
    - Some of a set that can be on together (weekdays, "Checked"): `aria-pressed`.
    - Chosen: a blue tint with a 2 px blue ring, not a solid fill, so a row with Mo–Fr chosen stays calm.
    - Not tagged but understood (the speed a zone implies): `FIELD_OPTION_DEFAULT`, dashed blue. Several features
-     with different values: `FIELD_OPTION_UNSET`, dashed grey, or `aria-pressed="mixed"`, a lighter ring.
+     with different values: `FIELD_OPTION_UNSET`, dashed grey, or `aria-pressed="mixed"`, a lighter ring. The list of
+     traffic signs of several ways (`MixedSigns.tsx`) has whole rows with the same dashed edge: a click sets the value on all.
    - Choosing the chosen option again clears the value (`radioPick`; iD's radio does not).
    - A choice shown as a picture: `FIELD_OPTION_ICON`, square, in a grid. The picture fills it up to a 2 px edge,
      since the pictures are tall (Tobias, 2026-12-10).

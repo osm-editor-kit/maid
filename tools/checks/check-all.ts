@@ -34,6 +34,7 @@ const CHECKS = [
   'filters',
   'tags',
   'multi',
+  'multi-fields',
   'access',
   'parking',
   'lanes',
@@ -73,6 +74,7 @@ type CheckName = (typeof CHECKS)[number]
 
 /** Checks of a module: they run only for the apps that switch it on (`only` in RUNS) */
 const MODULE_CHECKS = new Set<CheckName>([
+  'multi-fields',
   'parking',
   'lanes',
   'way-table',
@@ -119,6 +121,8 @@ const RUNS: Run[] = [
   { name: 'relations-scene', check: 'relations', scene: 'relations' },
   { name: 'relation-column', check: 'relation-column', scene: 'relations' },
   { name: 'route-overview', check: 'route-overview', scene: 'relations' },
+  // the fields of module-traffic-signs, module-surface and module-maxspeed with several roads, all on in the bicycle app
+  { name: 'multi-fields', check: 'multi-fields', only: ['bicycle'] },
   { name: 'parking', check: 'parking', only: ['parking'] },
   { name: 'lanes', check: 'lanes', only: ['lanes'] },
   { name: 'way-table', check: 'way-table', scene: 'relations', only: ['bicycle', 'lanes'] },
@@ -310,6 +314,18 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     maproulette: 11,
     zones: 11,
   },
+  'multi-fields': {
+    maid: 0,
+    bicycle: 27,
+    parking: 0,
+    indoor: 0,
+    lanes: 0,
+    golf: 0,
+    climbing: 0,
+    buildings: 0,
+    maproulette: 0,
+    zones: 0,
+  },
   access: {
     maid: 14,
     bicycle: 14,
@@ -362,7 +378,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
   parking: {
     maid: 0,
     bicycle: 0,
-    parking: 29,
+    parking: 32,
     indoor: 0,
     lanes: 0,
     golf: 0,

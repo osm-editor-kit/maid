@@ -8,7 +8,7 @@ A React field for `traffic_sign` values: the list of signs of a value, with thei
 - A sign with a value prompt (such as `274[47]`) has its input in the row. A part the catalogue does not know stays as an "Unknown sign" row and is written back as it was. A named value such as `none` keeps its own row.
 - Search under the rows by name, sign id or code. Modifiers (Zusatzzeichen) come through the same search and join the sign before them with a comma. "Never use with this sign" hides signs that the catalogue lists as incompatible. Enter with text that matches nothing adds it as an unknown sign.
 - Every change calls `onChange` once with the whole value, `undefined` when no sign is left. One change is one undo step.
-- Read-only (no `onChange`, or the feature is read-only): rows only, no search. Several features with different values show "Multiple values".
+- Read-only (no `onChange`, or the feature is read-only): rows only, no search. Several features with different values (`mixed`): a row per distinct value with its pictures and how many features have it; a click gives it to all, and the search sets a new one for all.
 - The catalogue of one country and the SVG loaders are imported per country, so only the country in use is loaded.
 
 ## What the host gives it
@@ -22,6 +22,7 @@ Used by `packages/module-traffic-signs` (`src/field.tsx`), which loads the field
 | `src/index.ts` | The exports: the field, the texts, the country helpers, the value helpers, the search |
 | `src/TrafficSignField.tsx` | The field: the value's rows, the search, the state and the status line |
 | `src/SignRow.tsx`, `src/SignImage.tsx`, `src/use-sign-image.ts` | One sign's row and its picture |
+| `src/MixedSigns.tsx` | The values of several features that differ |
 | `src/SignSearch.tsx`, `src/search-catalogue.ts` | The search and its ranking, the ranking of the d3 field |
 | `src/sign-value.ts` | Parse and format a `traffic_sign` value over one country's catalogue, without the converter's main entry |
 | `src/catalogue.ts` | Lazy loading of one country's data (`@osm-traffic-signs/converter/data/<CC>`) |

@@ -23,8 +23,16 @@ export type TrafficSignTexts = {
   removeSign: (v: { sign: string }) => string
   /** The catalogue is still loading: rows cannot be changed yet */
   loading: string
-  /** Several features with different values: shown, not edited */
+  /** Several features with different values: the name of the list of their values */
   mixed: string
+  /** The row of the features that have no value */
+  untagged: string
+  /** How many of the features have a row's value: "2 of 3" */
+  countOf: (v: { count: number; total: number }) => string
+  /** The line above the rows: a choice goes to all features */
+  takeOverHint: (v: { total: number }) => string
+  /** Tooltip of a row */
+  takeOver: (v: { total: number }) => string
 }
 
 /** English defaults, for tests and hosts that do not translate */
@@ -42,4 +50,8 @@ export const DEFAULT_TEXTS: TrafficSignTexts = {
   removeSign: ({ sign }) => `Remove ${sign}`,
   loading: 'Loading signs…',
   mixed: 'Multiple values',
+  untagged: 'No traffic sign',
+  countOf: ({ count, total }) => `${count} of ${total}`,
+  takeOverHint: ({ total }) => `Choose a value to set it on all ${total}:`,
+  takeOver: ({ total }) => `Set on all ${total}`,
 }

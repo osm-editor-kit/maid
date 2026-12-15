@@ -21,5 +21,9 @@ export function trafficSignTexts(): TrafficSignTexts {
     removeSign: (v) => m.traffic_sign_remove_sign(v),
     loading: m.traffic_sign_loading(),
     mixed: m.traffic_sign_mixed(),
+    untagged: m.traffic_sign_untagged(),
+    countOf: (v) => m.traffic_sign_count_of(v),
+    takeOverHint: (v) => m.traffic_sign_take_over_hint(v),
+    takeOver: (v) => m.traffic_sign_take_over(v),
   }
 }

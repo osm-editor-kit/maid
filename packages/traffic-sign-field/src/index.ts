@@ -1,4 +1,5 @@
 export { TrafficSignField, type TrafficSignFieldProps } from './TrafficSignField.tsx'
+export type { SignVariant } from './MixedSigns.tsx'
 export { DEFAULT_TEXTS, type TrafficSignTexts } from './texts.ts'
 export { COUNTRIES, isCountry, loadCatalogue, loadSvgUrl, type Country } from './catalogue.ts'
 export { formatSignValue, parseSignValue, resolveCountry, type SignEntry } from './sign-value.ts'

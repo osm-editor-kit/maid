@@ -1,6 +1,6 @@
-import type { SignType } from '@osm-traffic-signs/converter'
 import { useEffect, useRef, useState } from 'react'
-import { isCountry, loadCatalogue, loadedCatalogue, type Country } from './catalogue.ts'
+import { isCountry, type Country } from './catalogue.ts'
+import { MixedSigns, type SignVariant } from './MixedSigns.tsx'
 import {
   formatSignValue,
   parseSignValue,
@@ -11,6 +11,7 @@ import {
 import { SignRow } from './SignRow.tsx'
 import { SignSearch } from './SignSearch.tsx'
 import { DEFAULT_TEXTS, type TrafficSignTexts } from './texts.ts'
+import { useCatalogue } from './use-catalogue.ts'
 import { DEFAULT_LOAD_SVG, type LoadSvg } from './use-sign-image.ts'
 
 export type TrafficSignFieldProps = {
@@ -22,16 +23,22 @@ export type TrafficSignFieldProps = {
   country: Country
   /** No change possible: rows only, no search and no buttons */
   readOnly?: boolean
-  /** Several features with different values: shown as text, not edited */
-  mixed?: boolean
+  /**
+   * Several features with different values: what each of them has, instead of `value`. The search stays and sets a new
+   * value for all (`onChange`); a click on a row gives its value to all (`onTake`, the row's index).
+   */
+  mixed?: {
+    variants: readonly SignVariant[]
+    onTake: (index: number) => void
+    /** The row under the pointer or with the focus, for a highlight of the features that have its value */
+    onHighlight?: (index: number | null) => void
+  }
   /** Called once per change with the new value; undefined removes the key */
   onChange?: (value: string | undefined) => void
   texts?: TrafficSignTexts
   /** The URL of a sign's SVG. Default: the converter's bundled SVGs, loaded lazily per sign. */
   loadSvg?: LoadSvg
 }
-
-type CatalogueState = { country: Country; catalogue: readonly SignType[] | null }
 
 /**
  * The field for one `traffic_sign` key: a row per sign (picture, name, code, move, remove), and a search that adds
@@ -43,37 +50,17 @@ export function TrafficSignField({
   value,
   country: defaultCountry,
   readOnly = false,
-  mixed = false,
+  mixed,
   onChange,
   texts = DEFAULT_TEXTS,
   loadSvg = DEFAULT_LOAD_SVG,
 }: TrafficSignFieldProps) {
-  const country = resolveCountry(value, isCountry(defaultCountry) ? defaultCountry : 'DE')
-  const [state, setState] = useState<CatalogueState | undefined>(() => {
-    const catalogue = loadedCatalogue(country)
-    return catalogue ? { country, catalogue } : undefined
-  })
+  const ownCountry = isCountry(defaultCountry) ? defaultCountry : 'DE'
+  const country = mixed ? ownCountry : resolveCountry(value, ownCountry)
+  const catalogue = useCatalogue(country)
   const [announcement, setAnnouncement] = useState('')
   const listRef = useRef<HTMLOListElement>(null)
   const pendingFocus = useRef<{ index: number; direction: -1 | 1 } | undefined>(undefined)
-
-  useEffect(
-    function loadCountryCatalogue() {
-      let cancelled = false
-      loadCatalogue(country).then(
-        (catalogue) => {
-          if (!cancelled) setState({ country, catalogue })
-        },
-        () => {
-          if (!cancelled) setState({ country, catalogue: null })
-        },
-      )
-      return () => {
-        cancelled = true
-      }
-    },
-    [country],
-  )
 
   // After a move the host re-renders with the new value: put the focus back on the button that was used
   useEffect(function restoreFocusAfterMove() {
@@ -90,14 +77,19 @@ export function TrafficSignField({
     )?.focus()
   })
 
-  const catalogue = state && state.country === country ? state.catalogue : undefined
   const loading = catalogue === undefined
-  const entries = parseSignValue(value, country, catalogue ?? [])
-  const editable = !readOnly && !mixed && !loading && onChange !== undefined
+  const entries = mixed ? [] : parseSignValue(value, country, catalogue ?? [])
+  const editable = !readOnly && !loading && onChange !== undefined
 
   function commit(next: SignEntry[]) {
     const written = formatSignValue(withoutPlaceholders(next), country)
     if (written !== value) onChange?.(written)
+  }
+
+  function take(index: number) {
+    // the list of values goes with the choice: the focus moves to the first sign that comes in its place
+    pendingFocus.current = { index: 0, direction: 1 }
+    mixed?.onTake(index)
   }
 
   function move(index: number, direction: -1 | 1) {
@@ -115,7 +107,14 @@ export function TrafficSignField({
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       {mixed ? (
-        <p className="text-sm text-zinc-500 italic dark:text-zinc-400">{texts.mixed}</p>
+        <MixedSigns
+          variants={mixed.variants}
+          country={country}
+          load={loadSvg}
+          texts={texts}
+          onTake={readOnly || onChange === undefined ? undefined : take}
+          onHighlight={mixed.onHighlight}
+        />
       ) : entries.length === 0 ? (
         // no line for an empty field: the search below says what to do (Tobias, 2026-11-27)
         loading ? (

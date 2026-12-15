@@ -2,7 +2,10 @@ import { ArrowsRightLeftIcon } from '@heroicons/react/16/solid'
 import {
   FIELD_ROW_BUTTON,
   FieldSubRow,
+  hasVariant,
+  mixedOf,
   PLAIN_INPUT,
+  tagVariants,
   Tooltip,
   writeEdits,
 } from '@osm-editor-kit/maid-ui'
@@ -23,12 +26,14 @@ import {
   directionValue,
   isFolded,
   isSplit,
+  SIGN_DIRECTIONS,
   signKey,
   splitEdits,
   WAY_SIGN_KEYS,
   type SignDirection,
 } from './directions.ts'
 import { m } from './messages.ts'
+import { shownValues, takeOverEdits } from './mixed.ts'
 import { applySignTagChanges } from './tag-changes.ts'
 import { trafficSignTexts } from './texts.ts'
 
@@ -51,7 +56,12 @@ const SignPicker = lazy(async () => {
  */
 export function TrafficSignField(props: SignFieldProps) {
   const key = props.field.key ?? props.field.id
-  if (!props.field.keys?.includes(signKey('forward'))) return <SignInput {...props} signKey={key} />
+  const directional = props.field.keys?.includes(signKey('forward')) ?? false
+  const keys = directional ? WAY_SIGN_KEYS : [key]
+  // several ways that differ: the list of what they have. The directions are set again once they all have the same.
+  if (props.features && keys.some((each) => mixedOf(props.combined, each)))
+    return <MixedSignInput {...props} features={props.features} keys={keys} signKey={key} />
+  if (!directional) return <SignInput {...props} signKey={key} />
   return <DirectionalSignField {...props} />
 }
 
@@ -61,9 +71,6 @@ function DirectionalSignField(props: SignFieldProps) {
   // split without a sign yet: nothing in the tags says so, the field remembers it while it is shown
   const [opened, setOpened] = useState(false)
   const split = opened || isSplit(tags)
-  // several features that differ in a sign key: the field cannot join, split or fold their values, which would write
-  // one feature's value to all of them; it only sets the key that is edited
-  const mixed = WAY_SIGN_KEYS.some((key) => props.combined?.[key]?.kind === 'mixed')
   const toggle = () => {
     writeEdits(props, splitEdits(tags, !split))
     setOpened(!split)
@@ -90,12 +97,7 @@ function DirectionalSignField(props: SignFieldProps) {
               ? (_key, value) => {
                   // the field stays split while it is shown, also when the edit folds both directions into one sign
                   setOpened(true)
-                  writeEdits(
-                    props,
-                    mixed
-                      ? [{ key: signKey(direction), value }]
-                      : directionEdits(tags, direction, value),
-                  )
+                  writeEdits(props, directionEdits(tags, direction, value))
                 }
               : undefined
           }
@@ -112,7 +114,6 @@ function DirectionalSignField(props: SignFieldProps) {
                 type="button"
                 aria-label={m.traffic_sign_per_direction()}
                 aria-pressed={split}
-                disabled={mixed}
                 className={`${FIELD_ROW_BUTTON} aria-pressed:text-blue-600 dark:aria-pressed:text-blue-400`}
                 onClick={toggle}
               >
@@ -153,8 +154,7 @@ function directionTitle(direction: SignDirection): string {
  * while the value changes (`trafficSign` is in Row.tsx's STEADY_TYPES): the picker follows its `value` prop.
  */
 function SignInput(props: SignFieldProps & { signKey: string }) {
-  const { tags, id, onChange, combined, country, signKey: key } = props
-  const mixed = combined?.[key]?.kind === 'mixed'
+  const { tags, id, onChange, country, signKey: key } = props
   return (
     <Suspense fallback={<PlainSignInput {...props} />}>
       <SignPicker
@@ -163,11 +163,74 @@ function SignInput(props: SignFieldProps & { signKey: string }) {
         // the module option is any string; the picker falls back to DE for a country it has no data for
         country={country as Country}
         readOnly={!onChange}
-        mixed={mixed}
         texts={trafficSignTexts()}
         onChange={onChange ? (value) => applySignTagChanges({ [key]: value }, onChange) : undefined}
       />
     </Suspense>
+  )
+}
+
+/**
+ * Several ways that differ in a key of the field: each distinct value with its signs and how many ways have it, and the
+ * search for a new one. A choice is written to all of them as one undo step: the keys of the field then are the same on
+ * every way (mixed.ts). Nothing is written before.
+ */
+function MixedSignInput(
+  props: SignFieldProps & {
+    features: NonNullable<SignFieldProps['features']>
+    keys: readonly string[]
+    signKey: string
+  },
+) {
+  const { id, features, keys, signKey: key, onHighlight } = props
+  const variants = tagVariants(features, keys)
+  const total = features.length
+  const set = (values: Readonly<Record<string, string>>) => {
+    onHighlight?.(null)
+    writeEdits(props, takeOverEdits(values, keys))
+  }
+  return (
+    <Suspense fallback={<PlainMixedInput {...props} />}>
+      <SignPicker
+        id={id}
+        value={undefined}
+        country={props.country as Country}
+        readOnly={!props.onChange}
+        mixed={{
+          variants: variants.map((variant) => ({
+            count: variant.count,
+            parts: shownValues(variant, keys).map(({ key: own, value }) => ({
+              value,
+              // named only where a way has a sign per direction
+              label: isSplit(variant.values) ? directionTitle(directionOf(own)) : undefined,
+            })),
+          })),
+          onTake: (index) => {
+            const variant = variants[index]
+            if (variant) set(variant.values)
+          },
+          onHighlight: onHighlight
+            ? (index) => {
+                const variant = index === null ? undefined : variants[index]
+                onHighlight(variant ? (tags) => hasVariant(tags, keys, variant.values) : null)
+              }
+            : undefined,
+        }}
+        texts={{ ...trafficSignTexts(), addPlaceholder: m.traffic_sign_add_for_all({ total }) }}
+        onChange={props.onChange ? (value) => value && set({ [key]: value }) : undefined}
+      />
+    </Suspense>
+  )
+}
+
+function directionOf(key: string): SignDirection {
+  return SIGN_DIRECTIONS.find((direction) => signKey(direction) === key) ?? 'both'
+}
+
+/** The stand-in while the picker loads: that the ways differ, with nothing to type into */
+function PlainMixedInput({ id }: SignFieldProps) {
+  return (
+    <input id={id} readOnly className={INPUT_CLASS} value="" placeholder={m.traffic_sign_mixed()} />
   )
 }
 
