@@ -241,7 +241,7 @@ export function FieldRow(props: {
               type="button"
               aria-label={m.ui_measure_named({ label: field.label })}
               aria-pressed={measure.active === key}
-              title={m.ui_measure_on_map()}
+              title={m.ui_measure_on_map_hint()}
               className={MEASURE_BUTTON}
               onClick={() => measure?.start(key)}
             >

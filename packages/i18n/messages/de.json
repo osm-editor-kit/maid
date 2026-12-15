@@ -514,6 +514,7 @@
   "ui_feature_types": "Objekttypen",
   "ui_language_code": "Sprachcode",
   "ui_measure_on_map": "Auf der Karte messen",
+  "ui_measure_on_map_hint": "Auf der Karte messen. Die Karte zeigt dabei das Drahtmodell, damit Linien und Flächen nicht verdecken, wo du misst; danach wieder die Ansicht von vorher.",
   "ui_close": "Schließen",
   "ui_remove": "Entfernen",
   "ui_unknown": "Unbekannt",

@@ -514,6 +514,7 @@
   "ui_feature_types": "Types d’éléments",
   "ui_language_code": "Code de langue",
   "ui_measure_on_map": "Mesurer sur la carte",
+  "ui_measure_on_map_hint": "Mesurer sur la carte. Pendant ce temps la carte montre le mode filaire, pour que lignes et surfaces ne cachent pas l’endroit mesuré ; ensuite la vue d’avant.",
   "ui_close": "Fermer",
   "ui_remove": "Supprimer",
   "ui_unknown": "Inconnu",

@@ -183,6 +183,7 @@ export function Inspector() {
     engine.cancelMeasure()
     if (again) return
     setMeasureKey(key)
+    // the map shows the wireframe while measuring (MapView), without changing the display
     engine.startMeasure((metres) => {
       setMeasureKey(undefined)
       if (metres === undefined || !onChange) return

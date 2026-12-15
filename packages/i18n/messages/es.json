@@ -514,6 +514,7 @@
   "ui_feature_types": "Tipos de elementos",
   "ui_language_code": "Código de idioma",
   "ui_measure_on_map": "Medir en el mapa",
+  "ui_measure_on_map_hint": "Medir en el mapa. Mientras tanto el mapa muestra el modelo de alambre, para que líneas y áreas no tapen dónde mides; después, la vista de antes.",
   "ui_close": "Cerrar",
   "ui_remove": "Eliminar",
   "ui_unknown": "Desconocido",

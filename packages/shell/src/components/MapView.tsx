@@ -204,7 +204,9 @@ export function MapView() {
   )
 
   const options: LayerOptions = {
-    display: useEngine((e) => e.display),
+    // a measure shows the wireframe, so lines and areas do not hide the ground (Tobias, 2026-12-15); the display itself
+    // (URL, settings, W) stays, and comes back when the measure ends however it ends
+    display: useEngine((e) => (e.measuring ? 'wireframe' : e.display)),
     labels: config.labels,
     icons: config.icons,
     pins: config.pins,

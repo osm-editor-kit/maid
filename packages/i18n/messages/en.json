@@ -514,6 +514,7 @@
   "ui_feature_types": "Feature types",
   "ui_language_code": "Language code",
   "ui_measure_on_map": "Measure on the map",
+  "ui_measure_on_map_hint": "Measure on the map. Meanwhile the map shows the wireframe, so lines and areas do not hide where you measure; afterwards the view from before.",
   "ui_close": "Close",
   "ui_remove": "Remove",
   "ui_unknown": "Unknown",
