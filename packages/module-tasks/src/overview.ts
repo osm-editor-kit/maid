@@ -4,14 +4,15 @@
  */
 import { parseTaskFileText } from '@osm-editor-kit/maid-tasks'
 import { createStore, useStore } from 'zustand'
+import { takeOverLegacy } from './legacy-2026-12/index.ts'
 import { countStatuses } from './list.ts'
-import { type CachedFile, mergeLegacy, readStatuses } from './local.ts'
+import { type CachedFile, readStatuses } from './local.ts'
 import type { OpenDeps } from './open.ts'
 
 /** How far a list is: `handled` tasks are no longer open (done, ignored or skipped), as in the list's head */
-export type KeptProgress = { handled: number; total: number }
+export type KeptListProgress = { handled: number; total: number }
 
-export type KeptList = Omit<CachedFile, 'text'> & { progress?: KeptProgress }
+export type KeptList = Omit<CachedFile, 'text'> & { progress?: KeptListProgress }
 
 type OverviewState = {
   kept: KeptList[]
@@ -29,14 +30,14 @@ export function useOverview<T>(pick: (state: OverviewState) => T): T {
 async function keptProgress(
   deps: Pick<OpenDeps, 'cache' | 'storage'>,
   listKey: string,
-): Promise<KeptProgress | undefined> {
+): Promise<KeptListProgress | undefined> {
   const cached = await deps.cache.load(listKey)
   if (!cached) return undefined
   const parsed = parseTaskFileText(cached.text)
   if (!parsed.ok) return undefined
   const total = parsed.file.features.length
-  // the one-time take-over of what earlier versions kept by place, for every kept list (idempotent)
-  await mergeLegacy(deps.storage, listKey, parsed.file)
+  // legacy-2026-12: at start, what versions before 2026-12 kept by place, for every kept list (once)
+  await takeOverLegacy(deps.storage, listKey, [parsed.file])
   const saved = readStatuses(deps.storage, listKey, parsed.file)
   const counts = countStatuses(saved.statuses)
   return { handled: counts.total - counts.open, total }

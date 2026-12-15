@@ -21,8 +21,8 @@ import { goToTask } from './navigate.ts'
 import { nextNearIndex, taskShape } from './next.ts'
 import { forgetList, type OpenDeps } from './open.ts'
 import { refreshKept, setBrowsing, useOverview } from './overview.ts'
-import type { TaskStatus } from './progress-codec.ts'
 import { type Shared, useSharedEngine } from './shared.ts'
+import type { TaskStatus } from './status.ts'
 import { type TasksStore, useTasks } from './store.ts'
 import {
   nextKeyHint,

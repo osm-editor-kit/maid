@@ -13,7 +13,7 @@ import {
 } from '@osm-editor-kit/maid-tasks'
 import { createStore, useStore } from 'zustand'
 import { buildRefIndex, mapData, nextOpenIndex, type RefIndex, type TasksFilter } from './list.ts'
-import { listKeyOf, type TaskStatus } from './progress-codec.ts'
+import { listKeyOf, type TaskStatus } from './status.ts'
 
 /**
  * A task set to done by Apply: undo takes the status back with the edit, redo sets it again. `change` says how to

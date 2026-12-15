@@ -3,7 +3,7 @@
  * and the map data. No React, no store, no network.
  */
 import { type Task, type TaskFile } from '@osm-editor-kit/maid-tasks'
-import { TASK_STATUSES, type TaskStatus } from './progress-codec.ts'
+import { TASK_STATUSES, type TaskStatus } from './status.ts'
 
 /** Which tasks the list shows: all, or those with one status */
 export type TasksFilter = 'all' | TaskStatus

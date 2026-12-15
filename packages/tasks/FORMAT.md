@@ -27,7 +27,7 @@ Other top-level members are allowed and kept.
 | Field         | Type   | Rule                                                                              |
 | ------------- | ------ | --------------------------------------------------------------------------------- |
 | `version`     | number | must be `1` (the number one, not the string)                                      |
-| `list_id`     | string | 1 to 64 characters: letters, digits, `.` `_` `:` `-`. Example: `berlin-cycleways-2026-10` |
+| `list_id`     | string | 1 to 64 characters: letters, digits, `.` `_` `:` `-`. Example: `berlin-cycleways-2026-10`. Unique per list: Maid keeps the statuses by `list_id` and `task_id`, so a new version of a list keeps its `list_id`, and another list needs another one |
 | `title`       | string | 1 to 200 characters                                                               |
 | `description` | string | Markdown, at most 10 000 characters. May be empty, but give it.                   |
 

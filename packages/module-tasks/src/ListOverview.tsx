@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { countStatuses } from './list.ts'
 import { m } from './messages.ts'
 import { forgetList, openCachedList, openTaskText, type OpenDeps } from './open.ts'
-import { type KeptProgress, refreshKept, setBrowsing, useOverview } from './overview.ts'
+import { type KeptListProgress, refreshKept, setBrowsing, useOverview } from './overview.ts'
 import { useTasks } from './store.ts'
 
 const BUTTON =
@@ -141,13 +141,13 @@ export function ListOverview({ deps }: { deps: OpenDeps }) {
   )
 }
 
-function progressOf(statuses: Parameters<typeof countStatuses>[0]): KeptProgress {
+function progressOf(statuses: Parameters<typeof countStatuses>[0]): KeptListProgress {
   const counts = countStatuses(statuses)
   return { handled: counts.total - counts.open, total: counts.total }
 }
 
 /** "· 7 von 10 erledigt", in green with a check when every task is handled: which lists are finished, at a glance */
-function ListProgress({ progress }: { progress: KeptProgress | undefined }) {
+function ListProgress({ progress }: { progress: KeptListProgress | undefined }) {
   if (!progress || progress.total === 0) return null
   const complete = progress.handled === progress.total
   return (

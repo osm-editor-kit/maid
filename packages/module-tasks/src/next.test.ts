@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { nextNearIndex, type TaskShape } from './next.ts'
-import type { TaskStatus } from './progress-codec.ts'
+import type { TaskStatus } from './status.ts'
 
 // about 70 m per 0.001° of longitude at 52° north
 const line = (...points: [number, number][]): TaskShape => ({ points, line: true })

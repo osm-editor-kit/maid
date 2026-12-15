@@ -1,21 +1,12 @@
-/**
- * What the open list does when the edit history changes, apart from React (TasksController calls these in effects,
- * the tests call them on a bare EditHistory).
- */
-import type { ModuleStorage } from '@osm-editor-kit/maid-core'
+/** What the open list does when the edit history changes, apart from React (TasksController calls it in an effect) */
 import type { EditHistory } from '@osm-editor-kit/maid-model'
 import { isApplied } from '@osm-editor-kit/maid-tasks'
-import { tasksOfEntity } from './list.ts'
-import { readProgress } from './local.ts'
-import { tasksDoneInData } from './recover.ts'
-import type { LoadedList, TasksStore } from './store.ts'
+import type { TasksStore } from './store.ts'
 
 /**
- * Undo and redo: a task Apply set to done follows its edit (`followApplied`). A history that started again (`reset`
- * after an upload, a new base edit) is not an undo: the edits were saved, so the statuses stay and the applied tasks
- * are settled. Before 2026-12 the reset was followed like an undo: the graph is empty until the map loads again, so
- * every task Apply had made done fell back to open, and that was written to the browser's storage. Returns the
- * unsubscribe.
+ * Undo and redo: a task Apply set to done follows its edit (`followApplied`). A new base edit is not an undo: the
+ * history started again after an upload, the edits were saved, so the statuses stay and the applied tasks are
+ * settled (ADR 0021). Returns the unsubscribe.
  */
 export function followHistory(store: TasksStore, history: EditHistory): () => void {
   let base = history.base
@@ -40,40 +31,4 @@ export function followHistory(store: TasksStore, history: EditHistory): () => vo
       })
     })
   })
-}
-
-/**
- * For a list whose progress was taken over from a version before 2026-12, for as long as `recoverUntil` says: sets
- * open tasks to done whose change is in the downloaded data (recover.ts), now and whenever data is merged in. Reads
- * the base graph, what the server sent, not the edits of this session. `told` gets the count of each batch. Returns
- * the unsubscribe.
- */
-export function recoverFromData(
-  store: TasksStore,
-  storage: ModuleStorage,
-  history: EditHistory,
-  list: LoadedList,
-  told: (count: number) => void,
-  now: () => number = Date.now,
-): () => void {
-  const recover = (seen?: ReadonlySet<string>) => {
-    const { recoverUntil } = readProgress(storage, list.listKey)
-    if (recoverUntil === undefined || now() > recoverUntil) return
-    const state = store.getState()
-    if (state.list !== list) return
-    const candidates = seen
-      ? new Set([...seen].flatMap((id) => tasksOfEntity(list.refs, id)))
-      : undefined
-    const graph = history.base.graph
-    const found = tasksDoneInData(
-      list.file,
-      state.statuses,
-      (id) => graph?.hasEntity(id)?.tags,
-      candidates,
-    )
-    for (const index of found) state.actions.setStatus(index, 'done')
-    if (found.length > 0) told(found.length)
-  }
-  recover()
-  return history.on('merge', (seen) => recover(seen))
 }

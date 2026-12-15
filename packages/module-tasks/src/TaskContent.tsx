@@ -35,7 +35,7 @@ import { TASK_KEYS } from './keys.ts'
 import { type LinkKind, linkKind } from './links.ts'
 import { entityIdOfRef } from './list.ts'
 import { m } from './messages.ts'
-import type { TaskStatus } from './progress-codec.ts'
+import type { TaskStatus } from './status.ts'
 import { type AppliedTask, type TasksStore, useTasks } from './store.ts'
 import { useApplyKey } from './use-task-key.ts'
 

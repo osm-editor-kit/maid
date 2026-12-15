@@ -1,10 +1,11 @@
 import type { UrlParamHandle } from '@osm-editor-kit/maid-core'
 import { useUrlParam } from '@osm-editor-kit/maid-core/react'
 import type { MapContentProps } from '@osm-editor-kit/maid-renderer'
-import { notify, openDockView } from '@osm-editor-kit/maid-ui'
+import { openDockView } from '@osm-editor-kit/maid-ui'
 import { useEffect, useRef } from 'react'
 import { DOCK_VIEW } from './dock-view.ts'
-import { followHistory, recoverFromData } from './history.ts'
+import { followHistory } from './history.ts'
+import { recoverLegacy } from './legacy-2026-12/index.ts'
 import { m } from './messages.ts'
 import { openTaskText, type OpenDeps, restoreLastList } from './open.ts'
 import { type Shared, setSharedEngine } from './shared.ts'
@@ -13,9 +14,8 @@ import { fileNameOfUrl } from './url.ts'
 
 /**
  * The part of the module that lives as long as the map: it opens the list of the last visit, fetches the file of the
- * `tasks` URL parameter (after mount, through `editor.fetch`), lets a task Apply set to done follow undo and redo
- * (not an upload: its statuses stay) and, for lists of earlier versions, sets open tasks whose change is already in
- * the data to done (recover.ts). It draws nothing.
+ * `tasks` URL parameter (after mount, through `editor.fetch`) and lets a task Apply set to done follow undo and redo
+ * (not an upload: its statuses stay). It draws nothing.
  */
 export function createTasksController(
   store: TasksStore,
@@ -76,13 +76,11 @@ export function createTasksController(
     // undo and redo: a task Apply set to done follows its edit; an upload keeps the statuses
     useEffect(() => followHistory(store, editor.history), [editor])
 
-    // statuses an upload of an earlier version reset: an open task whose change is in the loaded data was done
-    useEffect(() => {
-      if (!list) return
-      return recoverFromData(store, deps.storage, editor.history, list, (count) =>
-        notify.info(m.tasks_recovered({ count })),
-      )
-    }, [list, editor])
+    // legacy-2026-12: offers to mark tasks done that an upload of an earlier version reopened
+    useEffect(
+      () => (list ? recoverLegacy(store, deps.storage, editor.history, list) : undefined),
+      [list, editor],
+    )
 
     return null
   }

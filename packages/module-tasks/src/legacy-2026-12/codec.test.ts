@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import { deflateSync } from 'node:zlib'
-import {
-  decodeStatuses,
-  encodeStatuses,
-  listKeyOf,
-  TASK_STATUSES,
-  type TaskStatus,
-} from './progress-codec.ts'
+import { TASK_STATUSES, type TaskStatus } from '../status.ts'
+import { decodeStatuses, encodeStatuses } from './codec.ts'
 
 type StatusPattern = 'all-open' | 'ten-percent-done' | 'random'
 const STATUS_PATTERNS: readonly StatusPattern[] = ['all-open', 'ten-percent-done', 'random']
@@ -140,23 +135,5 @@ describe('codec decoding refuses bad data', () => {
   it('refuses deflated data that expands beyond the task count', async () => {
     const bomb = `z${Buffer.from(deflateSync(Buffer.alloc(100_000))).toString('base64url')}`
     expect(await messageOf(decodeStatuses(bomb, 4))).toContain('expand')
-  })
-})
-
-describe('listKeyOf', () => {
-  it('gives 8 characters of base 36, the same every time', () => {
-    for (const text of ['a', 'changeset-list-1', '', 'ü']) {
-      expect(listKeyOf(text)).toMatch(/^[0-9a-z]{8}$/)
-      expect(listKeyOf(text)).toBe(listKeyOf(text))
-    }
-    expect(listKeyOf('list-1')).not.toBe(listKeyOf('list-2'))
-  })
-
-  it('keeps the keys of entries this browser already holds', () => {
-    // values of the first version: a change here would orphan the progress people saved
-    expect(listKeyOf('a')).toBe('01r9wi7g')
-    expect(listKeyOf('changeset-list-1')).toBe('01to9ons')
-    expect(listKeyOf('')).toBe('00ztntfp')
-    expect(listKeyOf('ü')).toBe('00xl30zf')
   })
 })

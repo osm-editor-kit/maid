@@ -958,3 +958,16 @@ Decision: [ADR 0017](../adr/0017-line-direction-glyphs.md), overview: [docs/desi
       the flyout lists the toilets' `fee` and the footway's `surface` as merged by itself and asks about `wheelchair`
       and the bench (deleted on the server). Answer, "Merge and upload": the edits are saved.
 
+### Task statuses survive a save (2026-12-15)
+
+- [x] 2026-12-15: an upload no longer reopens the tasks Apply set to done, and the statuses are kept by list and task
+      id (`maid:task-progress:<listKey>`), written only for the tasks that changed
+      ([ADR 0021](../adr/0021-task-statuses-by-task-id.md)). The old entries by place are taken over once; for 30 days a
+      toast offers to mark tasks done whose change is already in the server's data. `bun run check`;
+      `check-tasks-save` 6 ok, `check-tasks` 20 ok.
+      **Test for Tobias:** on the development server open a list, Apply one task, ignore another, save: both stay,
+      also after the map loaded again, after Ctrl+Z and after a reload.
+- [ ] **On or after 2027-01-15: delete the migration** `packages/module-tasks/src/legacy-2026-12/` (the take-over
+      of the old entries and the recovery toast), the three calls marked `legacy-2026-12` in `open.ts`,
+      `overview.ts` and `TasksController.tsx`, and the messages `tasks_recovered` and `tasks_recovered_mark`. Then
+      `bun run check`.

@@ -4,15 +4,9 @@
  */
 import type { ModuleStorage } from '@osm-editor-kit/maid-core'
 import { orderHash, parseTaskFileText } from '@osm-editor-kit/maid-tasks'
-import {
-  type FileCache,
-  LAST_LIST_KEY,
-  mergeLegacy,
-  mirrorKey,
-  progressKey,
-  readStatuses,
-} from './local.ts'
-import { listKeyOf } from './progress-codec.ts'
+import { forgetLegacy, takeOverLegacy } from './legacy-2026-12/index.ts'
+import { type FileCache, LAST_LIST_KEY, progressKey, readStatuses } from './local.ts'
+import { listKeyOf } from './status.ts'
 import type { TasksStore } from './store.ts'
 
 export type OpenDeps = {
@@ -51,9 +45,8 @@ export async function openTaskText(
   const cached = await cache.load(listKey)
   const before = cached ? parseTaskFileText(cached.text) : undefined
   const beforeFile = before?.ok && orderHash(before.file) !== hash ? before.file : undefined
-  // progress that earlier versions of Maid kept by place: of this file, and of the version before
-  await mergeLegacy(storage, listKey, file, now)
-  if (beforeFile) await mergeLegacy(storage, listKey, beforeFile, now)
+  // legacy-2026-12: what versions before 2026-12 kept by place, for this file and the version before
+  await takeOverLegacy(storage, listKey, [file, beforeFile], now)
   if (stale()) return false
   // by task id: a new version of the list keeps what was done, ignored or skipped, new tasks start open
   const saved = readStatuses(storage, listKey, file)
@@ -87,7 +80,7 @@ export async function openCachedList(deps: OpenDeps, listKey: string): Promise<b
 export async function forgetList(deps: Pick<OpenDeps, 'storage' | 'cache'>, listKey: string) {
   await deps.cache.remove(listKey)
   deps.storage.removeItem(progressKey(listKey))
-  deps.storage.removeItem(mirrorKey(listKey))
+  forgetLegacy(deps.storage, listKey) // legacy-2026-12
   if (deps.storage.getItem(LAST_LIST_KEY) === listKey) deps.storage.removeItem(LAST_LIST_KEY)
 }
 

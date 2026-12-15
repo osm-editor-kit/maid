@@ -20,19 +20,22 @@ Date: 2026-12-15. Fix for several people whose task lists lost their "done" task
 
 - **An upload is not an undo.** A new base edit of the history (`reset`) settles the applied tasks: their status stays
   and undo can no longer take it back (`packages/module-tasks/src/history.ts`, `followHistory`).
-- **Statuses are kept by list and task id**: `maid:task-progress:<listKey>`, `{ v: 2, t: { <task_id>: 'd'|'i'|'s' },
-  u, l?, r? }`; open tasks are not stored. Nothing that changes with a save (entity ids, versions, the graph) and
+- **Statuses are kept by list and task id**: `maid:task-progress:<listKey>`, `{ v: 2, t: { <task_id>: 'd'|'i'|'s' } }`;
+  open tasks are not stored. A `list_id` must therefore be unique per list (FORMAT.md). Nothing that changes with a save (entity ids, versions, the graph) and
   nothing that changes with a new file (order, count) is part of the key.
 - **Only a change writes, and only what changed.** Opening or closing a list writes nothing; a status change writes
   that task's id into what is kept (read, change, write in one synchronous step). Tasks the open file does not have
-  keep their status. An entry that does not parse is moved to `maid:task-progress-broken:<listKey>` before a new one
-  is written.
-- **The old entries are taken over once and left in place.** At start (for every list in the file cache) and when a
-  file is opened, `maid:tasks:<listKey>` is read with the file it belongs to and merged in, once per order hash (`l`);
-  a status by id wins. The old key is never written or deleted, so an older Maid in another tab keeps working.
-- **Recovery from the data.** For lists taken over from the old format, for 30 days (`r`), an open task is set to
-  done when one of its `tag` options without operations is already in the tags of every feature it names, in the data
-  the server sent (base graph). A toast says how many.
+  keep their status.
+- **The migration lives in one folder, to be deleted after 2027-01-15**: `packages/module-tasks/src/legacy-2026-12/`,
+  called from three lines marked `legacy-2026-12`. It concerns the few people who used task lists before this fix.
+  - At start (every list in the file cache) and when a file is opened (that file and the cached version before),
+    `maid:tasks:<listKey>` is read with the file it belongs to and taken over, once per order hash; a status by id
+    wins. The old key is never written, so an older Maid in another tab keeps working. The migration's own state is
+    `maid:task-progress-legacy:<listKey>` (hashes taken over, the end of the recovery, the tasks it marked).
+  - For lists taken over that way, for 30 days, a toast offers to mark open tasks done when one of their `tag` options
+    without operations is already in the tags of every feature it names, in the data the server sent. Nothing changes
+    without the click, because an option that changes nothing on a feature (a `remove` of a key it never had) also
+    counts as "in the data". A task it marked is never marked again.
 
 No server preferences: ADR 0016 removed them on purpose, and this fix does not bring them back.
 
@@ -47,5 +50,6 @@ No server preferences: ADR 0016 removed them on purpose, and this fix does not b
 
 ## Checks
 
-`packages/module-tasks/src/history.test.ts` (upload, many saves, a new session, recovery), `local.test.ts` (by task
-id, reordered files, the take-over), `bun run check-tasks-save` against the mock's upload trial.
+`packages/module-tasks/src/history.test.ts` (upload, many saves, a new session), `local.test.ts` (by task id,
+reordered files), `legacy-2026-12/legacy.test.ts` (take-over, recovery offer), `bun run check-tasks-save` against the
+mock's upload trial.

@@ -8,7 +8,7 @@
 import { type Graph, OsmNode, OsmWay } from '@osm-editor-kit/maid-model'
 import type { Task } from '@osm-editor-kit/maid-tasks'
 import { nextOpenIndex } from './list.ts'
-import type { TaskStatus } from './progress-codec.ts'
+import type { TaskStatus } from './status.ts'
 
 /** A point as [lon, lat] */
 type Pos = readonly [number, number]

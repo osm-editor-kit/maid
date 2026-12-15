@@ -23,8 +23,10 @@ URL parameter `tasks=<address>`: `https:` (or `http:` on this computer).
 | --- | --- |
 | `src/store.ts` | The zustand store; every transition is a pure `with...` function |
 | `src/list.ts` | Counts, filter, next open task, ref index (`way/1` to task indexes), bounds, map colours |
-| `src/local.ts` | The statuses by task id (`moduleStorage`, key `maid:task-progress:<listKey>`, [ADR 0021](../../docs/adr/0021-task-statuses-by-task-id.md)), written only for the tasks that changed; the one-time take-over of the old entries by place (`maid:tasks:<listKey>`); the IndexedDB file cache (dexie), whose files the dock's overview lists to open again (`ListOverview.tsx`, `overview.ts`) |
-| `src/history.ts` | Undo and redo move the status of an applied task, an upload (history reset) does not; recovery of statuses an upload of an earlier version reset (`recover.ts`) |
+| `src/local.ts` | The statuses by task id (`moduleStorage`, key `maid:task-progress:<listKey>`, [ADR 0021](../../docs/adr/0021-task-statuses-by-task-id.md)), written only for the tasks that changed; the IndexedDB file cache (dexie), whose files the dock's overview lists to open again (`ListOverview.tsx`, `overview.ts`) |
+| `src/history.ts` | Undo and redo move the status of an applied task, an upload (history reset) does not |
+| `src/legacy-2026-12/` | Migration, to be deleted after 2027-01-15: takes over the progress of versions before 2026-12 and offers to mark tasks done that an upload of those versions reopened |
+| `src/status.ts` | The task statuses and the list key |
 | `src/open.ts` | Parse, find saved progress, fill the store, remember the file |
 | `Markdown` (in `packages/ui`) | The safe Markdown renderer (no raw HTML, https links only), shared with MapRoulette |
 | `src/apply.ts` | Applying an option as one undo step |
