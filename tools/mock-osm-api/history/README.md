@@ -10,3 +10,8 @@ agreed to them on 2026-10-23 for `check-osmchange`.
 
 - `small.json`: the base versions that `packages/module-osmchange/test-files/outdated.osc` was "made from" (toilets
   `n364123000` v21, doctor `n420517141` v14, library `n444731308` v10, bank `n421299912` v12).
+- `small.json` also holds way `w9900000001`, an id far above any real way, that is **deleted**: version 1 a street,
+  version 2 `"visible": false` by `mock-remapper`. An element whose last version here is not visible is deleted for
+  the mock: `/api/0.6/way/9900000001` and its `/full` answer 410 Gone, `/history` gives both versions, as the API
+  does for a deleted element. Any other id that is nowhere (`w9900000002`) stays a 404. For the tasks of
+  `check-tasks` that name an element deleted in OSM (Tobias, 2026-12-15).

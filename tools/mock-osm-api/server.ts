@@ -13,6 +13,9 @@
  *   /api/0.6/{node,way,relation}/ID/relations(.json) (the relations an element is a member of, as iD's download asks)
  *   /api/0.6/{node,way,relation}/ID/VERSION(.json) (the current version from the fixture; an older one only when
  *     tools/mock-osm-api/history/<scene>.json has it, written by hand for a check; else 404)
+ *   /api/0.6/{node,way,relation}/ID/history(.json) (the versions of history/<scene>.json and the fixture's current one)
+ *   An element whose last version in history/<scene>.json has `visible: false` is deleted: the element and its
+ *   `/full` answer 410 Gone, as the API does. Any other id that is nowhere is a 404.
  * Task lists for the tasks module: /tasks/<name>.geojson serves fixtures/tasks/<name>.geojson.
  * Route previews as Postpass answers them: /postpass/api/interpreter?data=<SQL> finds the relation by the SQL's
  *   `-- maid:route-preview <id>` line (route-analysis `routePreviewSql`) and serves fixtures/postpass/route-<id>.json,
@@ -64,13 +67,21 @@ export class SceneIndex {
 
   /** Older versions of elements, by `<type>/<id>/<version>` (history/<scene>.json) */
   private history = new Map<string, Element>()
+  /** Elements whose last version in history/<scene>.json is deleted, by `<type>/<id>` */
+  private deleted = new Set<string>()
 
   constructor(
     elements: Element[],
     private readonly notes: NoteFeature[] = [],
     history: (Element & { version: number })[] = [],
   ) {
-    for (const e of history) this.history.set(`${e.type}/${e.id}/${e.version}`, e)
+    const last = new Map<string, Element & { version: number; visible?: boolean }>()
+    for (const e of history) {
+      this.history.set(`${e.type}/${e.id}/${e.version}`, e)
+      const key = `${e.type}/${e.id}`
+      if ((last.get(key)?.version ?? 0) < e.version) last.set(key, e)
+    }
+    for (const [key, e] of last) if (e.visible === false) this.deleted.add(key)
     for (const e of elements) {
       if (e.type === 'node') {
         this.nodes.set(e.id, e)
@@ -186,6 +197,33 @@ export class SceneIndex {
         ? now
         : this.history.get(`${type}/${id}/${version}`)
     return found ? JSON.stringify({ version: '0.6', elements: [found] }) : undefined
+  }
+
+  /** Whether the element is deleted: its last version in history/<scene>.json is not visible (410 Gone) */
+  isDeleted(type: Element['type'], id: number) {
+    return this.deleted.has(`${type}/${id}`)
+  }
+
+  /**
+   * What `/api/0.6/{type}/ID/history` answers: the versions of history/<scene>.json and the fixture's current one,
+   * oldest first; undefined (404) when there is none
+   */
+  versions(type: Element['type'], id: number) {
+    const now =
+      type === 'node'
+        ? this.nodes.get(id)
+        : type === 'way'
+          ? this.ways.get(id)
+          : this.relations.get(id)
+    const prefix = `${type}/${id}/`
+    const older = [...this.history]
+      .filter(([key]) => key.startsWith(prefix))
+      .map(([, element]) => element)
+    const all = now && !older.includes(now) ? [...older, now] : older
+    if (all.length === 0) return undefined
+    const version = (e: Element) => (e as { version?: number }).version ?? 0
+    const elements = all.toSorted((a, b) => version(a) - version(b))
+    return JSON.stringify({ version: '0.6', elements })
   }
 
   /** One note by its id, as `/api/0.6/notes/ID.json` answers it, or undefined */
@@ -429,6 +467,12 @@ export function createHandler(scenes: Map<string, SceneIndex>, options: { latenc
         headers: JSON_HEADERS,
       })
     }
+    const versions = path.match(/^\/api\/0\.6\/(node|way|relation)\/(\d+)\/history$/)
+    if (versions) {
+      const body = scene.versions(versions[1] as Element['type'], Number(versions[2]))
+      if (!body) return new Response('Not found', { status: 404, headers: CORS })
+      return new Response(body, { headers: JSON_HEADERS })
+    }
     const atVersion = path.match(/^\/api\/0\.6\/(node|way|relation)\/(\d+)\/(\d+)$/)
     if (atVersion) {
       const body = scene.version(
@@ -443,6 +487,9 @@ export function createHandler(scenes: Map<string, SceneIndex>, options: { latenc
     if (entity) {
       const id = Number(entity[2])
       const type = entity[1] as 'node' | 'way' | 'relation'
+      // a deleted element of history/<scene>.json: the API answers it and its /full with 410 Gone
+      if (scene.isDeleted(type, id) && !current(type, id))
+        return new Response('Gone', { status: 410, headers: CORS })
       let body: string | undefined
       if (type !== 'node' && entity[3]) body = scene.full(type, id)
       else {

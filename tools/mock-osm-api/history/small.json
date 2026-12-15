@@ -1,6 +1,6 @@
 {
   "version": "0.6",
-  "note": "Older versions of elements of fixtures/small, written by hand for check-osmchange (not from OSM)",
+  "note": "Older versions of elements of fixtures/small, and two versions of a deleted way, written by hand for the checks (not from OSM)",
   "elements": [
     {
       "type": "node",
@@ -94,6 +94,31 @@
         "operator": "Deutsche Bank",
         "wheelchair": "limited"
       }
+    },
+    {
+      "type": "way",
+      "id": 9900000001,
+      "visible": true,
+      "version": 1,
+      "changeset": 160000001,
+      "timestamp": "2025-04-02T08:30:00Z",
+      "user": "mock-mapper",
+      "uid": 1001,
+      "nodes": [3316730880, 13103664535, 34648668],
+      "tags": {
+        "highway": "residential",
+        "name": "Gelöschte Straße"
+      }
+    },
+    {
+      "type": "way",
+      "id": 9900000001,
+      "visible": false,
+      "version": 2,
+      "changeset": 170000001,
+      "timestamp": "2026-12-10T09:14:00Z",
+      "user": "mock-remapper",
+      "uid": 1002
     }
   ]
 }

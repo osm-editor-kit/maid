@@ -229,6 +229,19 @@ describe('an element at a version', () => {
     expect((await get('/s/small/api/0.6/node/364123000/3.json')).status).toBe(404)
     expect((await get('/s/small/api/0.6/way/4394952/22.json')).status).toBe(200)
   })
+  test('a deleted way of history/small.json is 410 Gone, itself and in full; an unknown one is 404', async () => {
+    expect((await get('/s/small/api/0.6/way/9900000001.json')).status).toBe(410)
+    expect((await get('/s/small/api/0.6/way/9900000001/full.json')).status).toBe(410)
+    expect((await get('/s/small/api/0.6/way/9900000002/full.json')).status).toBe(404)
+  })
+  test('the history: every version, oldest first; the deleted one last and not visible', async () => {
+    const deleted = await (await get('/s/small/api/0.6/way/9900000001/history.json')).json()
+    expect(deleted.elements.map((e: { version: number }) => e.version)).toEqual([1, 2])
+    expect(deleted.elements[1]).toMatchObject({ visible: false, user: 'mock-remapper' })
+    const node = await (await get('/s/small/api/0.6/node/364123000/history.json')).json()
+    expect(node.elements.map((e: { version: number }) => e.version)).toEqual([21, 22])
+    expect((await get('/s/small/api/0.6/way/9900000002/history.json')).status).toBe(404)
+  })
   test('the user preferences are not served: a write is refused like any other', async () => {
     const prefs = '/s/small/api/0.6/user/preferences'
     expect((await get(`${prefs}/k`, { method: 'PUT', body: 'v' })).status).toBe(405)
