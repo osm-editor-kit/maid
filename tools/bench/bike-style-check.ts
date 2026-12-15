@@ -219,6 +219,33 @@ process.exit(
       )
       // Maid standard looks like iD: the infrastructure belongs to the lens (Tobias, 2026-11-26)
       report('lens "none": no bicycle lines', 0, await lensDrawn('none'))
+
+      // the zones map style (module-traffic-sign-zones): its lines and its section on a road only while it is on
+      const zones = async () => ({
+        lines: await page.evaluate(
+          () => window.__maid.map.getSource('traffic-sign-zones') !== undefined,
+        ),
+        section: await page.getByText('Traffic sign zones', { exact: true }).isVisible(),
+      })
+      await lensDrawn('traffic-sign-zones')
+      await page.evaluate((id) => window.__maid.engine.setSelected([id]), reversedId)
+      await settle()
+      await page.waitForTimeout(500)
+      report(
+        'lens "traffic-sign-zones": lines and section',
+        { lines: true, section: true },
+        await zones(),
+      )
+      await page.screenshot({ path: `${OUT}/zones-lens.png` })
+      await lensDrawn('bike-infrastructure')
+      await page.evaluate((id) => window.__maid.engine.setSelected([id]), reversedId)
+      await settle()
+      await page.waitForTimeout(500)
+      report(
+        'lens "bike-infrastructure": no zone lines and no zones section',
+        { lines: false, section: false },
+        await zones(),
+      )
     },
     'lens=bike-infrastructure',
   ),

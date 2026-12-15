@@ -4,7 +4,12 @@
  */
 import type { Editor } from '@osm-editor-kit/maid-core'
 import { actionChangeTags } from '@osm-editor-kit/maid-model'
-import { notify, TagDiff, type InspectorSectionProps } from '@osm-editor-kit/maid-ui'
+import {
+  notify,
+  SidebarSection,
+  TagDiff,
+  type InspectorSectionProps,
+} from '@osm-editor-kit/maid-ui'
 import { useSyncExternalStore } from 'react'
 import {
   applyFix,
@@ -20,6 +25,7 @@ import { roleLabel } from './lens.ts'
 import { m } from './messages.ts'
 import { analysisOf, neighbourComponent, type GraphLike } from './network.ts'
 import { ROLE_LOOK } from './roles.ts'
+import { useZonesShown } from './shown.ts'
 
 const BUTTON =
   'rounded-md bg-white px-2 py-0.5 text-xs font-medium text-zinc-800 shadow-xs ring-1 ring-zinc-950/10 hover:bg-zinc-50 disabled:opacity-50 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-white/10 dark:hover:bg-zinc-700'
@@ -96,6 +102,16 @@ function fixLabel(fix: Fix): string {
     case 'sign':
       return m.fix_sign()
   }
+}
+
+/** The section with its own frame, only while the zone lines show */
+export function ZonesSectionWithLens(props: InspectorSectionProps) {
+  if (!useZonesShown()) return null
+  return (
+    <SidebarSection title={m.section_title()}>
+      <ZonesSection {...props} />
+    </SidebarSection>
+  )
 }
 
 export function ZonesSection({ entity, editor, readOnly }: InspectorSectionProps) {

@@ -3,14 +3,21 @@
  * (tilda-geo, `processing/topics/trafficSigns/helper/`, branch `traffic-signs`), so Maid colours a way as the map on
  * osm-verkehrswende.org counts it. Pure: no graph, no React.
  *
- * - Tempo zone: `maxspeed:type=DE:zone30|20|10`, `zone:maxspeed=DE:30|20|10`, `source:maxspeed=DE:zone30|20|10` or the
+ * - Tempo zone: `DE:zone30|20|10` in `maxspeed:type` or `source:maxspeed`, `zone:maxspeed=DE:30|20|10` or the
  *   zone sign 274.1 in `traffic_sign` (`274.1-20` and `274.1[20]` state the speed, the plain sign means 30).
- * - Bicycle zone: `source:maxspeed=DE:bicycle_zone` or the sign 244.3.
+ * - Bicycle zone: `DE:bicycle_zone` in `maxspeed:type` or `source:maxspeed`, or the sign 244.3.
  * - Living street: `highway=living_street` or the sign 325.1 (325); pedestrian zone: `highway=pedestrian` or 242.1 (242).
  * - Parking zone: `zone:parking=*` (not `no`, `none`) or the sign 290.1 or 314.1.
  * - Assumed: `highway=residential|living_street|unclassified` or a public service road (see isPublicService) with `maxspeed=30|20|10`, no zone signal for the speed
  *   and no sign along the road that states it (`maxspeed:type=sign`, `source:maxspeed=sign`).
+ *
+ * Where Maid reads more than TILDA (as of tilda-geo `af60d9be2`, 2026-12-15): `maxspeed:type` and `source:maxspeed` count the
+ * same, in every spelling the speed limit field reads (`normalizeType`: `DE:zone:30`, `de:zone30`, `DE;zone30`), since
+ * OSM has no standard for which of them to use and both can be set (Tobias, 2026-12-15). TILDA reads the bicycle zone
+ * from `source:maxspeed` only. `DE:zone` without a number takes the speed from `maxspeed` (about 19,000 ways in
+ * Germany). Counts: docs/research/maxspeed-tagging-wiki.md.
  */
+import { normalizeType } from '@osm-editor-kit/maid-maxspeed'
 
 export type Tags = Readonly<Record<string, string | undefined>>
 
@@ -84,26 +91,30 @@ function signsHave(values: readonly string[], zoneClass: ZoneClass) {
 }
 
 const ZONE_SPEEDS = new Set(['10', '20', '30'])
-const SPEED_BY_TYPE: Record<string, string> = {
-  'DE:zone30': '30',
-  'DE:zone20': '20',
-  'DE:zone10': '10',
+
+/**
+ * The speed of a zone value in `maxspeed:type` or `source:maxspeed`, whatever its spelling. `DE:zone` has no number: the
+ * speed is the way's `maxspeed`.
+ */
+function speedFromType(value: string | undefined, maxspeed: number | undefined) {
+  if (value === undefined) return undefined
+  const match = /^DE:zone(\d*)$/.exec(normalizeType(value))
+  if (!match) return undefined
+  const speed = match[1] === '' ? String(maxspeed) : match[1]!
+  return ZONE_SPEEDS.has(speed) ? speed : undefined
 }
-const SPEED_BY_ZONE: Record<string, string> = {
-  'DE:30': '30',
-  '30': '30',
-  'DE:20': '20',
-  '20': '20',
-  'DE:10': '10',
-  '10': '10',
+
+/** The speed of `zone:maxspeed`: `DE:30` or `30`, and the spellings `DE30`, `DE:zone30`, `DE:zone:30` */
+function speedFromZone(value: string | undefined) {
+  const speed = /^\s*(?:DE:?)?(?:zone:?)?(\d+)\s*$/i.exec(value ?? '')?.[1]
+  return speed !== undefined && ZONE_SPEEDS.has(speed) ? speed : undefined
 }
-const SPEED_BY_SOURCE: Record<string, string> = {
-  'DE:zone:30': '30',
-  'DE:zone30': '30',
-  'DE:zone:20': '20',
-  'DE:zone20': '20',
-  'DE:zone:10': '10',
-  'DE:zone10': '10',
+
+/** Whether `maxspeed:type` or `source:maxspeed` has a kind of limit */
+function hasType(tags: Tags, type: string) {
+  return [tags['maxspeed:type'], tags['source:maxspeed']].some(
+    (value) => value !== undefined && normalizeType(value) === type,
+  )
 }
 
 /** The speed of the zone sign 274.1 on the way: `274.1-20` and `274.1[20]` state it, the plain sign means 30 */
@@ -118,7 +129,7 @@ function speedFromSign(values: readonly string[]): string | undefined {
 
 /** A sign along the road states the speed limit, so the way is not part of a zone */
 export function speedBySign(tags: Tags): boolean {
-  return tags['maxspeed:type'] === 'sign' || tags['source:maxspeed'] === 'sign'
+  return hasType(tags, 'sign')
 }
 
 const ASSUMED_HIGHWAYS = new Set(['residential', 'living_street', 'unclassified'])
@@ -141,16 +152,16 @@ function parkingZoneName(value: string | undefined): string | undefined {
 /** Which zones a way belongs to, from every tag that states it. A way can be in several zones at once. */
 export function zoneSignals(tags: Tags): ZoneSignals {
   const values = signValues(tags)
-  const byType = SPEED_BY_TYPE[tags['maxspeed:type'] ?? '']
-  const byZone = SPEED_BY_ZONE[tags['zone:maxspeed'] ?? '']
-  const bySource = SPEED_BY_SOURCE[tags['source:maxspeed'] ?? '']
+  const speedLimit = wholeNumber(tags.maxspeed)
+  const byType = speedFromType(tags['maxspeed:type'], speedLimit)
+  const byZone = speedFromZone(tags['zone:maxspeed'])
+  const bySource = speedFromType(tags['source:maxspeed'], speedLimit)
   const bySign = speedFromSign(values)
   const schemes: SpeedScheme[] = []
   if (byType) schemes.push('type')
   if (byZone) schemes.push('zone')
   if (bySource) schemes.push('source')
   if (bySign) schemes.push('sign')
-  const speedLimit = wholeNumber(tags.maxspeed)
   const sign = speedBySign(tags)
   let speed = byType ?? byZone ?? bySource ?? bySign
   let speedSource: ZoneSignals['speedSource'] = speed === undefined ? undefined : 'tag'
@@ -169,7 +180,7 @@ export function zoneSignals(tags: Tags): ZoneSignals {
   const signals: ZoneSignals = {
     schemes,
     speedBySign: sign,
-    bicycle: tags['source:maxspeed'] === 'DE:bicycle_zone' || signsHave(values, 'bicycle'),
+    bicycle: hasType(tags, 'DE:bicycle_zone') || signsHave(values, 'bicycle'),
     living: tags.highway === 'living_street' || signsHave(values, 'living'),
     pedestrian: tags.highway === 'pedestrian' || signsHave(values, 'pedestrian'),
   }

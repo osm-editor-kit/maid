@@ -450,7 +450,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
   'bike-style': {
     maid: 0,
     // 2026-11-27: + 4 for the two "not tagged" cases (ADR 0017)
-    bicycle: 78,
+    bicycle: 80,
     parking: 0,
     indoor: 0,
     lanes: 0,
@@ -470,7 +470,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     climbing: 0,
     buildings: 0,
     maproulette: 0,
-    zones: 37,
+    zones: 40,
   },
   rectangle: {
     maid: 0,

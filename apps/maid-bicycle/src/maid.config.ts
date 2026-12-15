@@ -21,6 +21,11 @@ import { streetImagery } from '@osm-editor-kit/maid-module-street-imagery'
 import { surface } from '@osm-editor-kit/maid-module-surface'
 import { tasks } from '@osm-editor-kit/maid-module-tasks'
 import { sidepathDirectionRule, tilda, tildaTagRules } from '@osm-editor-kit/maid-module-tilda'
+import {
+  TILDA_ZONE_AREAS,
+  trafficSignZones,
+  zonesLens,
+} from '@osm-editor-kit/maid-module-traffic-sign-zones'
 import { trafficSigns } from '@osm-editor-kit/maid-module-traffic-signs'
 import {
   turnRestrictionRules,
@@ -106,12 +111,15 @@ function editorConfig(config: Config) {
     // infrastructure" is this editor's own style (the infrastructure below, everything else dimmed), listed under Maid
     // standard and on at the first visit. Maid standard looks like iD, with no bicycle infrastructure.
     lenses({
-      lenses: [bikeInfrastructureLens],
+      lenses: [bikeInfrastructureLens, zonesLens],
       editorDefault: BIKE_LENS_ID,
     }),
     // the editor's own style: the bicycle infrastructure as TILDA classifies it, blue for bicycles alone and pink
     // where it is shared with people on foot, drawn over iD's style only while the lens "Bicycle infrastructure" is on
     bikeInfrastructure({ lenses: lensChoice }),
+    // the map style "Traffic sign zones": roads by their role in tempo, bicycle and other zones, TILDA's zone areas under
+    // them, and a section with hints on a road, all only while that style is on (Maid Zones has it as its standard)
+    trafficSignZones({ lenses: lensChoice, areas: TILDA_ZONE_AREAS, sectionWithLens: true }),
     // top bar and dock "Photos": street-level photos; Mapillary uses the token of apps/mapillary-token.ts. The panel's
     // "Open this place in": Mapillary, Panoramax, and infra3D in Berlin (Berlin's own street imagery, login needed),
     // with TILDA's project and box (tilda-geo `imageryLinks.const.ts`)

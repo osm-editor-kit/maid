@@ -236,6 +236,28 @@ Counts from [taginfo.geofabrik.de/europe:germany](https://taginfo.geofabrik.de/e
 - Misspellings worth fixing in `maxspeed:type`: `DEːurban` (236, a modifier letter instead of a colon), `DEːrural` (120), `DE:zone:30` (162), `DE;zone30` (31), `DE.zone30` (28), `DE:Zone30` (9), `DE.urban` (14); in `source:maxspeed` also `de:urban` (420), `de:rural` (198), `de:zone30` (173), `DEurban` (62). Maid reads all of them as the canonical `maxspeed:type` value (`normalizeType` in `packages/maxspeed`); "Clean up" rewrites them only in `maxspeed:type`.
 - Values that are not a kind of limit but appear in `maxspeed:type`: `DE:30`, `30`, `50`, `signals`, `weather;peak_traffic`, `DE:sign` (56). Left for a person.
 
+### Which key for a tempo zone in Germany (2026-12-15)
+
+Counted in the Geofabrik extract of Germany of 2026-10-25 (`osmium tags-filter`, ways with `highway`; taginfo answered
+429 that day, and its counts of 2026-12-08 above agree). Zones of 30, 20 and 10 km/h, every spelling:
+
+| Key | Ways | Alone, without the other two |
+|---|---:|---:|
+| `source:maxspeed` (`DE:zone30` and `DE:zone:30`) | 212,782 | 159,858 |
+| `zone:maxspeed` (`DE:30`) | 173,152 | 118,730 |
+| `maxspeed:type` (`DE:zone30`) | 172,155 | 129,037 |
+
+- 467,668 ways have at least one of them, 60,043 more than one, 30,378 all three. In Berlin (extract of 2026-12-15) the
+  three are level: `zone:maxspeed=DE:30` 25,320, `maxspeed:type=DE:zone30` 24,633, `source:maxspeed` 24,667 in two spellings.
+- The single most used tag is `maxspeed:type=DE:zone30` (168,577 ways), before `zone:maxspeed=DE:30` (166,451) and
+  `source:maxspeed=DE:zone30` (166,245, and 41,948 as `DE:zone:30`).
+- **So the decision stands (Tobias, 2026-12-15):** the use is about the same, Maid writes `maxspeed:type`. All three are
+  read as the same zone, each in its spellings; more than one on a way is fine.
+- `source:maxspeed=DE:zone` without a number: 19,208 ways, nearly all with `maxspeed=30`. Maid's zones take the speed from
+  `maxspeed`.
+- Bicycle zones are the exception: `source:maxspeed=DE:bicycle_zone` 462 ways, `maxspeed:type=DE:bicycle_zone` 2. Both
+  are read; the zone hint writes `source:maxspeed`, which is also the only one TILDA reads.
+
 ### Example tag sets: Germany
 
 ```

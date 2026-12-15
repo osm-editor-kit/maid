@@ -7,7 +7,7 @@
  *
  *   bun tools/bench/zones-check.ts zones --app zones
  *
- * Prints one line per check: `ok <check>`, or `FAIL <check>`. Exits 1 on any failure. Expected: 37 `ok` lines.
+ * Prints one line per check: `ok <check>`, or `FAIL <check>`. Exits 1 on any failure. Expected: 40 `ok` lines.
  */
 import { mkdirSync } from 'node:fs'
 import { ZONE_SOURCE } from '../../packages/module-traffic-sign-zones/src/layers.ts'
@@ -126,6 +126,16 @@ process.exit(
       await page.evaluate(() => window.__maid.engine.undo())
       await settle()
       report('undo: G1 is a gap again', ['gap'], (await drawn()).G1 ?? [])
+
+      // the speed limit field edits the kind of limit next to the zone hints
+      const z3 = (await idOf('Z3'))!
+      await page.evaluate((id) => window.__bench.select(id), z3)
+      await settle()
+      report(
+        'Z3: the speed limit field names the zone of source:maxspeed',
+        true,
+        await sidebar.getByText('Kind of limit').first().isVisible(),
+      )
 
       // Maid standard hides the lines, the lens shows them again
       await page.evaluate(() => window.__bench.select(null))

@@ -67,6 +67,13 @@ export const ZONE_CASES: ZoneCase[] = [
     tags: { ...residential, maxspeed: '30', 'source:maxspeed': 'DE:bicycle_zone' },
   },
   { id: 'B2', role: 'bicycle', tags: { ...residential, traffic_sign: 'DE:244.3' } },
+  { id: 'B3', role: 'bicycle', tags: { ...residential, 'maxspeed:type': 'DE:bicycle_zone' } },
+  // DE:zone without a number: the speed is in maxspeed
+  {
+    id: 'Z7',
+    role: 'speed',
+    tags: { ...residential, maxspeed: '30', 'source:maxspeed': 'DE:zone' },
+  },
   { id: 'L1', role: 'living', tags: { highway: 'living_street' } },
   { id: 'P1', role: 'pedestrian', tags: { highway: 'pedestrian' } },
   { id: 'K1', role: 'parking', tags: { ...residential, maxspeed: '50', 'zone:parking': 'A' } },

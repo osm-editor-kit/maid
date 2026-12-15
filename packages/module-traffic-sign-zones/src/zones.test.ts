@@ -20,6 +20,16 @@ describe('zoneSignals: the rules of TILDA zone_signals.lua', () => {
     [{ highway: 'residential', 'zone:maxspeed': '10' }, '10', ['zone']],
     [{ highway: 'residential', 'source:maxspeed': 'DE:zone30' }, '30', ['source']],
     [{ highway: 'residential', 'source:maxspeed': 'DE:zone:20' }, '20', ['source']],
+    // both keys count the same, in every spelling (Tobias, 2026-12-15)
+    [{ highway: 'residential', 'maxspeed:type': 'DE:zone:30' }, '30', ['type']],
+    [{ highway: 'residential', 'source:maxspeed': 'de:zone30' }, '30', ['source']],
+    [{ highway: 'residential', 'zone:maxspeed': 'DE:zone30' }, '30', ['zone']],
+    [{ highway: 'residential', maxspeed: '20', 'source:maxspeed': 'DE:zone' }, '20', ['source']],
+    [
+      { highway: 'residential', 'maxspeed:type': 'DE:zone30', 'source:maxspeed': 'DE:zone:30' },
+      '30',
+      ['type', 'source'],
+    ],
     [{ highway: 'residential', traffic_sign: 'DE:274.1' }, '30', ['sign']],
     [{ highway: 'residential', traffic_sign: 'DE:274.1-20' }, '20', ['sign']],
     [{ highway: 'residential', traffic_sign: 'DE:274.1[10]' }, '10', ['sign']],
@@ -28,6 +38,20 @@ describe('zoneSignals: the rules of TILDA zone_signals.lua', () => {
     expect(signals.speed).toBe(speed)
     expect(signals.speedSource).toBe('tag')
     expect(signals.schemes).toEqual(schemes as never)
+  })
+
+  test('a bicycle zone from either key; a free-text source and DE:zone without a speed are none', () => {
+    for (const key of ['maxspeed:type', 'source:maxspeed'])
+      expect(zoneSignals({ highway: 'residential', [key]: 'DE:bicycle_zone' }).bicycle).toBe(true)
+    expect(zoneKeys(zoneSignals({ highway: 'residential', 'source:maxspeed': 'survey' }))).toEqual(
+      [],
+    )
+    expect(zoneKeys(zoneSignals({ highway: 'residential', 'source:maxspeed': 'DE:zone' }))).toEqual(
+      [],
+    )
+    expect(zoneKeys(zoneSignals({ highway: 'residential', 'maxspeed:type': 'DE:zone50' }))).toEqual(
+      [],
+    )
   })
 
   test('maxspeed:type wins over zone:maxspeed, and both schemes are listed', () => {
@@ -339,6 +363,13 @@ describe('hints', () => {
     expect(hintsOf(analyse(graph).byWay.get('w1')!)).toEqual([
       { kind: 'maxspeed-conflict', speed: '30', maxspeed: 50, fixes: [] },
     ])
+  })
+
+  test('without a majority the scheme is maxspeed:type, the key the speed limit field writes', () => {
+    expect(majorityScheme({}).scheme).toBe('type')
+    expect(majorityScheme({ zone: 2, type: 2, source: 2 }).scheme).toBe('type')
+    expect(majorityScheme({ zone: 3, type: 2 }).scheme).toBe('zone')
+    expect(joinTags('speed:30')).toEqual({ maxspeed: '30', 'maxspeed:type': 'DE:zone30' })
   })
 
   test('the tags that join a zone', () => {

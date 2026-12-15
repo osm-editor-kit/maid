@@ -4,7 +4,7 @@
  *
  * Tagging a speed zone in one way matters where several are mixed (Rixdorf in Neukölln): TILDA reads all of them, but
  * other tools read one. The hint names the scheme most ways of the connected zone use, and adds it; without a majority
- * the German wiki's `zone:maxspeed=DE:30` with `maxspeed=30`.
+ * `maxspeed:type=DE:zone30` with `maxspeed=30`, the key Maid's speed limit field writes.
  */
 import type { OutsideReason, WayResult, ZoneRole } from './network.ts'
 import type { SpeedScheme } from './signals.ts'
@@ -44,13 +44,17 @@ export function schemeTag(scheme: SpeedScheme, speed: string): Record<string, st
   }
 }
 
-/** The scheme most ways of a zone use; `zone` when there is none, or only the sign (no tag to copy) */
+/**
+ * The scheme most ways of a zone use. `type` when there is none, only the sign (no tag to copy), or as many of another:
+ * the three are used about as much in Germany, and Maid writes `maxspeed:type` (Tobias, 2026-12-08 and 2026-12-15;
+ * docs/research/maxspeed-tagging-wiki.md)
+ */
 export function majorityScheme(schemes: Partial<Record<SpeedScheme, number>>): {
   scheme: SpeedScheme
   count: number
 } {
-  let best: { scheme: SpeedScheme; count: number } = { scheme: 'zone', count: 0 }
-  for (const scheme of ['zone', 'type', 'source'] as const) {
+  let best: { scheme: SpeedScheme; count: number } = { scheme: 'type', count: 0 }
+  for (const scheme of ['type', 'zone', 'source'] as const) {
     const count = schemes[scheme] ?? 0
     if (count > best.count) best = { scheme, count }
   }
@@ -60,12 +64,13 @@ export function majorityScheme(schemes: Partial<Record<SpeedScheme, number>>): {
 /** The tags that put a way into a zone (`speed:30`, `bicycle`, `living`, `pedestrian`, `parking:A`) */
 export function joinTags(
   zone: string,
-  scheme: SpeedScheme = 'zone',
+  scheme: SpeedScheme = 'type',
 ): Record<string, string> | undefined {
   if (zone.startsWith('speed:')) {
     const speed = zone.slice('speed:'.length)
     return { maxspeed: speed, ...schemeTag(scheme, speed) }
   }
+  // not `maxspeed:type`: 2 ways in Germany have the bicycle zone there, 462 here, and TILDA reads only this key
   if (zone === 'bicycle') return { 'source:maxspeed': 'DE:bicycle_zone' }
   if (zone === 'living') return { highway: 'living_street' }
   if (zone === 'pedestrian') return { highway: 'pedestrian' }
@@ -89,12 +94,11 @@ export function wayRole(result: WayResult): ZoneRole | undefined {
 }
 
 /**
- * The hints for one way. The scheme of a fix that adds a
- * speed zone is the one the neighbouring zone uses most (`neighbourScheme`).
+ * The hints for one way. The scheme of a fix that adds a speed zone is the one the neighbouring zone uses most (`neighbourScheme`).
  */
 export function hintsOf(
   result: WayResult,
-  neighbourScheme: (zone: string) => SpeedScheme = () => 'zone',
+  neighbourScheme: (zone: string) => SpeedScheme = () => 'type',
 ): Hint[] {
   const hints: Hint[] = []
   const { signals, component } = result

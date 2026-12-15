@@ -5,6 +5,7 @@
 // (`areas`) are read from TILDA's PMTiles archive, never under automation.
 import { defineModule, isAutomated } from '@osm-editor-kit/maid-core'
 import type { LensSource } from '@osm-editor-kit/maid-style'
+import type { InspectorSectionProps } from '@osm-editor-kit/maid-ui'
 import { addProtocol } from 'maplibre-gl'
 import { Protocol } from 'pmtiles'
 import { createElement } from 'react'
@@ -13,7 +14,7 @@ import { connectZones } from './shown.ts'
 import { isRoad } from './signals.ts'
 import { zoneAreasContent } from './ZoneAreasOnMap.tsx'
 import { ZonesOnMap } from './ZonesOnMap.tsx'
-import { ZonesSection } from './ZonesSection.tsx'
+import { ZonesSection, ZonesSectionWithLens } from './ZonesSection.tsx'
 
 export type TrafficSignZonesOptions = {
   /**
@@ -26,6 +27,11 @@ export type TrafficSignZonesOptions = {
    * the OSM data while the zone lines show. Absent: no areas, no request.
    */
   areas?: string
+  /**
+   * Show the section of a road only while the zone lines show, for an editor with another main topic (Maid Bicycle).
+   * The zones are then computed only while the map style is on. Default: always.
+   */
+  sectionWithLens?: boolean
 }
 
 /** The zone lines on the map (`map.content`) and the section of a road (`inspector.section`, above the fields) */
@@ -48,7 +54,10 @@ export function trafficSignZones(options: TrafficSignZonesOptions = {}) {
         title: m.section_title(),
         placement: 'top',
         when: (entity) => entity.type === 'way' && isRoad(entity.tags),
-        component: (props) => createElement(ZonesSection, props),
+        // with the lens: the section draws its own frame, so that it comes and goes with the lens while a road is selected
+        ...(options.sectionWithLens === true
+          ? { frame: 'none' as const, component: ZonesSectionWithLens }
+          : { component: (props: InspectorSectionProps) => createElement(ZonesSection, props) }),
       })
       return connectZones(options.lenses)
     },

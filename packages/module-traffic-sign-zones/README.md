@@ -14,8 +14,8 @@ optional areas (`areas`) come from TILDA's public PMTiles archive, never under a
 
   | Role | Colour | When |
   | --- | --- | --- |
-  | Tempo zone | `#60A5FA` | `maxspeed:type=DE:zone30\|20\|10`, `zone:maxspeed=DE:30\|20\|10`, `source:maxspeed=DE:zone30\|20\|10` or sign 274.1 |
-  | Bicycle zone | `#16A34A` | `source:maxspeed=DE:bicycle_zone` or sign 244.3 |
+  | Tempo zone | `#60A5FA` | `DE:zone30\|20\|10` in `maxspeed:type` or `source:maxspeed` (every spelling, also `DE:zone:30`), `zone:maxspeed=DE:30\|20\|10` or sign 274.1 |
+  | Bicycle zone | `#16A34A` | `DE:bicycle_zone` in `source:maxspeed` or `maxspeed:type`, or sign 244.3 |
   | Living street | `#FEE13A` | `highway=living_street` or sign 325.1 |
   | Pedestrian zone | `#8B5CF6` | `highway=pedestrian` or sign 242.1 |
   | Parking zone | `#6B7280` | `zone:parking=*` or sign 290.1, 314.1, and no other zone |
@@ -47,6 +47,11 @@ optional areas (`areas`) come from TILDA's public PMTiles archive, never under a
 - Filters (`zoneFilters`, the app's): the streets of zones (residential, living street, pedestrian, unclassified, road,
   public service roads) and traffic signs editable; main roads, other service roads, buildings, water and rail
   read-only; the rest hidden.
+- `maxspeed:type` and `source:maxspeed` count the same and can both be set: OSM has no standard for which to use
+  (Tobias, 2026-12-15). `source:maxspeed=DE:zone` without a number takes the speed from `maxspeed`. TILDA reads neither
+  the other spellings nor `maxspeed:type=DE:bicycle_zone`. "Add to the zone" writes the tag most of the neighbouring zone uses,
+  else `maxspeed:type=DE:zone30`, for a bicycle zone `source:maxspeed=DE:bicycle_zone`
+  ([counts](../../docs/research/maxspeed-tagging-wiki.md)).
 - Public service roads (`highway=service` without `service=driveway|parking_aisle|drive-through` and without private
   access) belong to the zone (Tobias, 2026-12-05): they are part of the road network, can be gaps and assumed zones.
   TILDA leaves service roads out, so here Maid differs from the map on osm-verkehrswende.org.
@@ -61,6 +66,10 @@ lenses({ lenses: [zonesLens], editorDefault: ZONES_LENS_ID }),
 trafficSignZones({ lenses: lensChoice }),
 // and `filters: zoneFilters` in the editor's config
 ```
+
+In an editor with another main topic (Maid Bicycle) the zones are one more map style: no `editorDefault`, and
+`sectionWithLens: true` shows the section of a road only while that style is on. The zones are computed only then, about
+10 ms per change on the dense scene (1,307 roads, M-series Mac, 2026-12-15).
 
 Which apps call it: [docs/features.md](../../docs/features.md).
 

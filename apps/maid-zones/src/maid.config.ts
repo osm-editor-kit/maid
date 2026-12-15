@@ -11,6 +11,7 @@ import { canBeArea, lazyPresets, type MaidModule } from '@osm-editor-kit/maid-co
 import { dataLayers } from '@osm-editor-kit/maid-module-data-layers'
 import { imagery } from '@osm-editor-kit/maid-module-imagery'
 import { lensChoice, lenses } from '@osm-editor-kit/maid-module-lenses'
+import { maxspeed } from '@osm-editor-kit/maid-module-maxspeed'
 import { notes } from '@osm-editor-kit/maid-module-notes'
 import { streetImagery } from '@osm-editor-kit/maid-module-street-imagery'
 import { tasks } from '@osm-editor-kit/maid-module-tasks'
@@ -91,6 +92,8 @@ function editorConfig(config: Config) {
     lenses({ lenses: [zonesLens], editorDefault: ZONES_LENS_ID }),
     // the zone lines on the map while that lens is on, and the section "Traffic sign zones" on a road with hints
     trafficSignZones({ lenses: lensChoice, areas: TILDA_ZONE_AREAS }),
+    // inspector field "Speed limit" on roads: every maxspeed key and the kind of limit (sign, zone 30, bicycle zone)
+    maxspeed(),
     // inspector field "Traffic Sign" on roads and paths, with the German signs (274.1 marks where a zone starts)
     trafficSigns({ country: 'DE' }),
     // top bar and dock "Photos": street-level photos, for the zone signs; Mapillary uses apps/mapillary-token.ts

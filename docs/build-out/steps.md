@@ -711,6 +711,18 @@ traffic sign zone map there (tilda-geo PR 442).
       **Test for Tobias:** <http://127.0.0.1:5185/?scene=zones&map=17/52.6035/13.3645>: the right column: V1's ring
       dashed blue (assumed), V2 without colour (its section: "eine Straße mit Tempolimit"), C2 dashed dark blue
       (candidate). On OSM data in Berlin: the pale areas of the website's map under the lines.
+- [x] Both keys, the speed limit field, Maid Bicycle (2026-12-15, Tobias): the zones read `maxspeed:type` and `source:maxspeed`
+      alike, in every spelling, bicycle zones too. Without a majority in the neighbouring zone "Add to the zone" writes
+      `maxspeed:type=DE:zone30` (the keys are used about equally in Germany: [counts](../research/maxspeed-tagging-wiki.md)).
+      Maid Zones has the speed limit field; Maid Bicycle has the map style "Traffic sign zones", its section shows only
+      with it. Unit tests 44; `check-zones` 40 ok, `check-bike-style` 80 ok.
+      **Test for Tobias:** <http://127.0.0.1:5185/?scene=zones&map=18/52.6015/13.3612>: row B3 (bicycle zone in
+      `maxspeed:type`) is green, Z7 (`source:maxspeed=DE:zone`) blue; select Z3: the speed limit field says zone 30. Then
+      Maid Bicycle, "Map style" → "Traffic sign zones", select a residential street.
+- [ ] TILDA answers 404 for the zone areas (`deutschland-traffic-sign-zones-exploration.pmtiles`, 2026-12-15): no areas
+      under the lines until the file is back or its address changes (`TILDA_ZONE_AREAS`).
+- [ ] `zone_signals.lua` in TILDA reads `maxspeed:type=DE:bicycle_zone`, `DE:zone` without a number and the other
+      spellings as no zone (tilda-geo `af60d9be2`): to change there, not here.
 - [ ] A screenshot for the overview page (`tools/deploy/showcase/shots/maid-zones.webp`).
 
 ### Buildings (started 2026-11-13)
