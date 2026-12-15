@@ -29,6 +29,13 @@ export type PhotoHit =
   | { kind: 'sign'; signId: string }
   | { kind: 'photo'; providerId: ProviderId; photoId: string; sequenceId: string | null }
 
+/** Whether both are the same photo or the same sign, or both nothing */
+export function sameHit(a: PhotoHit | null, b: PhotoHit | null) {
+  if (a === null || b === null) return a === b
+  if (a.kind === 'sign') return b.kind === 'sign' && a.signId === b.signId
+  return b.kind === 'photo' && a.photoId === b.photoId && a.providerId === b.providerId
+}
+
 /**
  * Pixels around a photo's dot (4 px, 6 in the open photo's sequence) that still are the dot. A finger gets more, but not
  * the package's 10 px: the photos of a sequence are about 25 px apart at zoom 19, and the road between them must stay free.

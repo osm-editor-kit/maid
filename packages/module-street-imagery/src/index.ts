@@ -13,7 +13,7 @@ import { mapillarySignsAdapter } from '@osm-editor-kit/street-imagery/providers/
 import { panoramaxAdapter } from '@osm-editor-kit/street-imagery/providers/panoramax'
 import { createElement, type ComponentType } from 'react'
 import { STREET_IMAGES_FIELD_TYPE } from './image-keys.ts'
-import { madeUpAdapter } from './made-up-photos.ts'
+import { madeUpAdapters } from './made-up-photos.ts'
 import { StreetImageryLayers } from './map.tsx'
 import { m } from './messages.ts'
 import { PhotoUrlSync } from './shown.ts'
@@ -124,8 +124,7 @@ export function streetImagery(options: StreetImageryOptions = {}) {
         }),
       )
       // made-up photos of a browser check in place of the services (made-up-photos.ts)
-      const madeUp = madeUpAdapter()
-      if (madeUp) registerProviderAdapters([madeUp])
+      registerProviderAdapters(madeUpAdapters())
       if (!NO_MAP_PHOTOS) {
         const layers: MapContentItem = { id: 'street-imagery', component: StreetImageryLayers }
         api.register('map.content', layers)

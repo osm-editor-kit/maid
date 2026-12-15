@@ -27,6 +27,7 @@ import { SIGN_ICONS_LAYER_ID, useSignIcons } from './sign-icons.ts'
 import { activeProviders, photoTypesOf, SIGNS_ID, signsActive } from './state.ts'
 import {
   AUTOMATED,
+  MADE_UP_SIGNS,
   NO_MAP_PHOTOS,
   streetImageryActions,
   useMapillaryToken,
@@ -77,7 +78,10 @@ export function StreetImageryLayers() {
   const lngLat = useViewerLngLat()
   const signGroups = useSignGroups()
   const selectedSign = useSelectedSign()
-  const signsOn = signsActive(shown.providers, token, AUTOMATED)
+  // an automated browser shows only a check's made-up signs (made-up-photos.ts), and loads no icons for them
+  const signsOn = AUTOMATED
+    ? MADE_UP_SIGNS && shown.providers.includes(SIGNS_ID)
+    : signsActive(shown.providers, token, AUTOMATED)
   const photoProviders = activeProviders(shown.providers, token, NO_MAP_PHOTOS)
   const providers: ProviderId[] = [...photoProviders, ...(signsOn ? ([SIGNS_ID] as const) : [])]
   // the package caches the function per choice, so its identity is stable while the groups stay the same. No group
@@ -88,7 +92,7 @@ export function StreetImageryLayers() {
     shownPhotoId: openPhoto?.providerId === 'mapillary' ? openPhoto.photoId : null,
     minCapturedAt: shown.date.from ? parseIsoDateStartMs(shown.date.from) : null,
   })
-  useSignIcons(mapRef, signsOn)
+  useSignIcons(mapRef, signsOn && !AUTOMATED)
   const photoColor = photoColorExpression(colorBy)
 
   // the queries of the package run on the shell's query client (mount.tsx), which provides them to the map content
@@ -115,7 +119,6 @@ export function StreetImageryLayers() {
         }}
       />
       <PanoRings providers={photoProviders} color={photoColor} openPhoto={openPhoto ?? null} />
-      <PhotoHover providers={photoProviders} />
       {signsOn && (
         // The signs' icons (iD's and Rapid's sprite source) over the package's dots, on the package's source. The
         // dot stays under an icon that is missing (sign-icons.ts).
@@ -132,6 +135,7 @@ export function StreetImageryLayers() {
           }}
         />
       )}
+      <PhotoHover providers={photoProviders} signsOn={signsOn} />
       {selectedSign !== null && (
         <SelectedMapFeatureLayer
           data={sign.data}
@@ -145,9 +149,9 @@ export function StreetImageryLayers() {
   )
 }
 
-/** Marks the photo of `photoAtPointer` on the map; null, or a sign, marks none */
+/** Marks what `photoAtPointer` gave on the map; null marks nothing */
 export function hoverPhotoHit(hit: PhotoHit | null) {
-  streetImageryActions.hoverPhoto(hit?.kind === 'photo' ? refOf(hit) : null)
+  streetImageryActions.hover(hit)
 }
 
 /**

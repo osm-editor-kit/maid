@@ -805,8 +805,8 @@ heading, and colours by age. Research: [traffic-signs-mapillary.md](../research/
       **Test for Tobias:** Mapillary on, zoom in on a road with 360° photos, open one, click the road where the ring of the
       next photo lies: the road is selected and the photo stays open; a click on the next dot opens that photo.
 - [x] 2026-12-15: the photo a click would open is marked on hover (Tobias), with the same thin ring over its dot, its ring
-      and its cone; over a road or a note that takes the click it is not. `bun run check-photos`: 17 ok. Traffic signs
-      have no hover mark yet.
+      and its cone; over a road or a note that takes the click it is not. A traffic sign
+      gets the same mark, larger, around its icon. `bun run check-photos`: 20 ok.
       **Test for Tobias:** Mapillary on, move over the dots and the rings of photos on and beside a road.
 - [ ] Next: the fork's sign tagging buttons, auto-show on select, the selected sign in the URL (research doc).
 

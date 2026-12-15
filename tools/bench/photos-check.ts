@@ -21,6 +21,9 @@ const CLOSE = 21
 /** Metres beside the road where a photo may lie on open ground */
 const SIDES = [9, -9, 12, -12, 15, -15, 18, -18]
 
+/** The sign's value in Mapillary's naming, of a group that is shown by default */
+const SIGN_VALUE = 'regulatory--maximum-speed-limit-30--g1'
+
 type LngLat = [number, number]
 
 process.exit(
@@ -94,9 +97,23 @@ process.exit(
         ...SIDES.map((side) => photo(`aside${side}`, place(0, side), true, 'aside')),
       ],
     )
+    // a traffic sign on the road, where no photo is
+    await page.addInitScript(
+      (sign) => {
+        window.__madeUpSigns = [sign]
+      },
+      {
+        providerId: 'mapillary-signs' as const,
+        featureId: 'sign-1',
+        value: SIGN_VALUE,
+        firstSeenAt: Date.UTC(2025, 5, 1),
+        lastSeenAt: Date.UTC(2026, 5, 1),
+        lngLat: place(2),
+      },
+    )
     const open = async (zoom: number) => {
       const url = new URL(page.url())
-      url.searchParams.set('photo_overlay', 'panoramax')
+      url.searchParams.set('photo_overlay', 'panoramax,mapillary-signs')
       for (const name of ['photo', 'map']) url.searchParams.delete(name)
       url.searchParams.delete('id')
       url.hash = `map=${zoom}/${at[1]}/${at[0]}`
@@ -153,7 +170,7 @@ process.exit(
         cursor: window.__maid.map.getCanvas().style.cursor,
         // the photo that the map marks
         photo: (window.__maid.map.queryRenderedFeatures({ layers: ['photo-hover'] })[0]?.properties
-          .photoId ?? null) as string | null,
+          .id ?? null) as string | null,
       }))
     }
 
@@ -192,6 +209,33 @@ process.exit(
     report('click on the cone over the road keeps the open photo', 'panoramax/pano-2', openPhoto())
     await click(await near(place(9), 0))
     report('click on the dot of the flat photo opens it', 'panoramax/flat', openPhoto())
+
+    // --- a traffic sign on the road: its icon is the sign's, with a mark of its own ---
+    await page.evaluate((value) => {
+      // a red square in place of the icon, which the module loads from a server only for a person
+      const size = 56
+      const data = new Uint8Array(size * size * 4)
+      for (let i = 0; i < data.length; i += 4) data.set([200, 30, 30, 255], i)
+      const { map } = window.__maid
+      if (map.hasImage(value)) map.removeImage(value)
+      map.addImage(value, { width: size, height: size, data }, { pixelRatio: 2 })
+    }, SIGN_VALUE)
+    await settle()
+    for (const [where, px] of [
+      ['the middle', 0],
+      ['the edge', 11],
+    ] as const)
+      report(
+        `hover on ${where} of a traffic sign marks the sign, not the road`,
+        { hover: null, cursor: 'pointer', photo: 'sign-1' },
+        await hoverAt(await near(place(2), px)),
+      )
+    await shot('hover-sign')
+    report(
+      'hover beside the sign marks the road',
+      { hover: roadId, cursor: 'pointer', photo: null },
+      await hoverAt(await near(place(2), 22)),
+    )
 
     // --- the ring where it covers nothing: the photo's ---
     const free = (await page.evaluate(

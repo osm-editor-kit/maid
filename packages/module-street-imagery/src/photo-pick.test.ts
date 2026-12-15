@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import { photoAtPointer } from './photo-pick.ts'
+import { photoAtPointer, sameHit, type PhotoHit } from './photo-pick.ts'
 import { SIGN_ICONS_LAYER_ID } from './sign-icons.ts'
 
 /** A feature drawn in a layer, hit within `reach` px of `at` (a circle's radius, a disk's, an icon's half size) */
@@ -99,5 +99,23 @@ describe('photoAtPointer', () => {
 
   test('without photo layers on the map the pointer is the map’s', () => {
     expect(pick([], 0, false)).toBeNull()
+  })
+})
+
+describe('sameHit', () => {
+  const photo: PhotoHit = { kind: 'photo', providerId: 'mapillary', photoId: '1', sequenceId: null }
+  const sign: PhotoHit = { kind: 'sign', signId: '1' }
+
+  test('the same photo, the same sign, and nothing twice', () => {
+    expect(sameHit(photo, { ...photo })).toBe(true)
+    expect(sameHit(sign, { ...sign })).toBe(true)
+    expect(sameHit(null, null)).toBe(true)
+  })
+
+  test('a sign and a photo with the same id are two things, and so are two providers', () => {
+    expect(sameHit(photo, sign)).toBe(false)
+    expect(sameHit(sign, photo)).toBe(false)
+    expect(sameHit(photo, { ...photo, providerId: 'panoramax' })).toBe(false)
+    expect(sameHit(photo, null)).toBe(false)
   })
 })
