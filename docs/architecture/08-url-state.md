@@ -41,7 +41,7 @@ Live state that is not remembered (the selection, the open photo, a data layer f
 | `photo_overlay` | `photo_overlay` | The photo providers on, comma list | When any is on |
 | `photo_dates` | `photo_dates` | Date filter `from_to`, each side `YYYY-MM-DD` or empty | When set |
 | `photo` | `photo` | The open photo, `provider/id` | While a photo is open |
-| `data` | `gpx` | A GeoJSON, GPX or PMTiles address shown as a data layer for the visit | While the layer is shown |
+| `data` | `gpx`, `data_layers` (a fork's, read only) | Data layers for the visit: addresses with the options of the panel, see below | While a layer is in the link |
 | `lang` | `locale` | The language, one of Maid's (`de-DE` is read as `de`) | On a choice |
 | `theme` | `theme` | `light`, `dark` or `system` (no key) | On a choice |
 | `comment`, `hashtags`, `source` | the same | Prefill of the changeset, as in iD | Read once at start, then removed |
@@ -49,6 +49,27 @@ Live state that is not remembered (the selection, the open photo, a data layer f
 | `api` | none | Data source: `mock`, `osm` or `dev` (core rule 1) | Never |
 
 The modules' rows are declared by the modules (`bg`, `overlays`, `bg_display`, `offset`: imagery; `lens`: lenses; `notes`: notes; `photo_*`: street imagery; `data`: data layers). An app without the module has no such parameter, and an iD link's value for it is dropped and reported.
+
+## Data layers in a link
+
+`data` is a comma list of layers. A layer is its address and, after `;`, options as `name:value`:
+
+```text
+data=https://example.org/mask.pmtiles;name:Mask;color:ff26d4,https://example.org/net.pmtiles;name:Network;filter:class=main|side
+```
+
+| Option | What |
+| --- | --- |
+| `name` | The name in the list; without it the file's name |
+| `color` | Six hex digits without `#`; without it a free colour of the palette |
+| `filter` | Only features with this property are drawn: `key=value`, `key=one\|two`, or `key` alone for any value |
+| `kind` | `geojson`, `gpx`, `pmtiles` or `vector`, only when the address does not tell it |
+| `layers` | Source layers, `roads\|water`. Vector tiles need them, for PMTiles they are optional |
+| `hidden` | `yes`: listed but switched off, and not requested |
+
+- `~` before `,`, `;` or `~` keeps that character as text: `name:Paths~, old`. In an option's value all three need it. In an address only a `,` before another address and a `;` before `word:` do, so a link with one plain address reads as before. Percent escapes cannot do this: the browser decodes them before Maid splits the list.
+- An option that Maid does not know is left out, and the layer is shown without it.
+- The panel's switch and "Remove" change the link, never the stored list. A layer a person added stays in the browser's storage and gets into the URL only by "Add to link": its address can be private.
 
 ## iD's URLs
 
@@ -69,6 +90,8 @@ Left out on purpose, each with its reason in the table:
 | `walkthrough`, `rtl` | No walkthrough; text direction follows the language |
 | `photo_username` | Kept in the URL and passed on to iD; Maid has no user filter for photos yet |
 | Anything else | Dropped and reported in the console |
+
+Links of the fork "iD Radnetz Berlin" (radnetz-mapping.netlify.app) go through the same table, because upstream iD uses none of its names: `data_layers` (`url|name|color|filter|o|tracker`, joined with `;`) becomes `data`, without the overlay and tracker marks, and `readonly_features` joins `filters` (hidden wins for a feature in both). `way_table` is left out.
 
 An explicit query parameter wins over the same parameter in the hash.
 

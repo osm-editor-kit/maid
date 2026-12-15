@@ -30,6 +30,27 @@ test("iD's hidden features are Maid's hidden filters, and only those go back to 
   )
 })
 
+test('the fork "iD Radnetz Berlin": read-only features join the hidden ones, and the way table is left out', () => {
+  const { params, dropped } = fromIdUrl(
+    '#disable_features=water,power&readonly_features=buildings,rail&way_table=true&map=17/1/2',
+  )
+  expect(params.get('filters')).toBe('buildings:readonly,rail:readonly,water:hidden,power:hidden')
+  expect(dropped.map((d) => d.name)).toEqual(['way_table'])
+  expect(fromIdUrl('#readonly_features=rail').params.get('filters')).toBe('rail:readonly')
+  // hidden wins for a feature in both, whatever comes first; a name given twice keeps its first value
+  for (const hash of [
+    '#disable_features=rail&readonly_features=rail',
+    '#readonly_features=rail&disable_features=rail&disable_features=water',
+  ])
+    expect(fromIdUrl(hash).params.get('filters')).toBe('rail:readonly,rail:hidden')
+  // a query parameter still wins over both
+  expect(
+    fromIdUrl('?filters=rail:hidden#disable_features=water&readonly_features=rail').params.get(
+      'filters',
+    ),
+  ).toBe('rail:hidden')
+})
+
 test('dropped and unknown parameters are reported, not passed on', () => {
   const { params, dropped } = fromIdUrl('#map=17/1/2&walkthrough=true&whatever=1')
   expect([...params.keys()]).toEqual(['map'])

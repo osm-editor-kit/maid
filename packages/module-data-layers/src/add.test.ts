@@ -19,6 +19,7 @@ const BASE: AddInput = {
   kind: 'geojson',
   url: 'https://example.org/p.geojson',
   sourceLayers: '',
+  filter: '',
   color: '#d6007a',
 }
 
@@ -30,6 +31,9 @@ describe('checkAddInput (the form, no network)', () => {
   test('the name, the address and the colour are required', () => {
     expect(checkAddInput({ ...BASE, name: '  ' })).toEqual(['Give the layer a name.'])
     expect(checkAddInput({ ...BASE, url: '' })).toEqual(['Enter the address of the data.'])
+    expect(checkAddInput({ ...BASE, filter: '=main' })).toEqual([
+      'A filter needs the name of a property, as in surface=asphalt.',
+    ])
     expect(checkAddInput({ ...BASE, color: 'pink' })).toEqual(['Pick a colour.'])
   })
 

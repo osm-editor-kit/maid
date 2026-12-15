@@ -3,6 +3,7 @@
  * the kinds, the one schema every layer is checked with, and the colours. Pure: no network, no React.
  */
 import { z } from 'zod'
+import { dataLayerFilterSchema, type DataLayerFilter } from './filter.ts'
 import type { GeoJsonData } from './geojson.ts'
 import { m } from './messages.ts'
 
@@ -131,6 +132,8 @@ const layerFields = {
     .trim()
     .min(1, { error: () => m.data_layers_error_name_empty() }),
   color: colorSchema.optional(),
+  /** Only the features that match are drawn (filter.ts) */
+  filter: dataLayerFilterSchema.optional(),
   sourceLayers: sourceLayerList(() => m.data_layers_error_source_layers_list()).optional(),
 }
 
@@ -190,6 +193,7 @@ export type FileLayer = {
   id: string
   name: string
   color: string
+  filter?: DataLayerFilter
   data: GeoJsonData
 }
 
@@ -202,7 +206,8 @@ export type DataLayer = {
   url: string
   color: string
   sourceLayers?: string[]
-  /** `link`: the address a URL names (`?data=`); not stored, shown while the URL names it */
+  filter?: DataLayerFilter
+  /** `link`: an address the URL names (`?data=`); not stored, shown while the URL names it */
   origin: 'config' | 'added' | 'file' | 'link'
   data?: GeoJsonData
 }

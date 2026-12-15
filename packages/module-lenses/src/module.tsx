@@ -4,7 +4,7 @@ import type { MapContentProps } from '@osm-editor-kit/maid-renderer'
 import type { Lens } from '@osm-editor-kit/maid-style'
 import { lazyComponent, PANEL_FALLBACK } from '@osm-editor-kit/maid-ui'
 import { BUILT_IN_LENSES } from './builtin.ts'
-import { lensActions, lensChoice } from './lens-store.ts'
+import { chosenLensId, lensActions } from './lens-store.ts'
 import { m } from './messages.ts'
 import { useLensUrl } from './sync.ts'
 import { parseAsLens } from './url.ts'
@@ -48,7 +48,8 @@ export function lenses(options: { lenses?: Lens[]; editorDefault?: string } = {}
         const key = `maid:${editorDefault}:lens-started`
         if (storage.getItem(key) === null) {
           storage.setItem(key, '1')
-          if (lensChoice.getActiveId() === null) lensChoice.setActive(editorDefault)
+          // remembered as the choice, not set on the map: a link's `lens` wins over it, on the first visit too
+          if (chosenLensId() === null) lensActions.remember(editorDefault)
         }
       }
       // Maid's own name (iD has no lens). Kept when it is the default, so that a link says which lens its author saw.

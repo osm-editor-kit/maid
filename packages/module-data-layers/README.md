@@ -12,7 +12,8 @@ Other data drawn under the OSM data: GeoJSON, GPX, PMTiles and vector tiles. A "
 - A file is read in the browser and is not kept after a reload. An address is kept in the browser until it is removed.
 - KML is refused with a sentence that says to use GPX or GeoJSON.
 - A layer is drawn under the OSM data. A hidden layer makes no request.
-- URL parameter `data`: `?data=<address>` shows one remote GeoJSON, GPX or PMTiles file while the URL names it. Removing the layer clears the parameter. A link alone writes nothing to storage. Its iD name is `gpx`, so iD's GPX links work here.
+- A filter per layer: `key=value`, `key=one|two`, or `key` for any value. Only matching features are drawn.
+- URL parameter `data`: the layers of a link with name, colour, filter and the other options ([format](../../docs/architecture/08-url-state.md#data-layers-in-a-link)); `?data=<address>` is the short form. The switch and Remove change the URL, "Add to link" puts an added layer there. A link alone writes nothing to storage. Its iD name is `gpx`, so iD's GPX links work here, and so do the `data_layers` of the fork "iD Radnetz Berlin".
 
 ## Using it in an editor's config
 
@@ -38,7 +39,8 @@ Every app ([list](../../docs/features.md)) call `dataLayers()` without layers. T
 | `src/data-layers-store.ts` | The added layers and the hidden ones, stored under `maid:data-layers` (version 1). Files are session state |
 | `src/add.ts`, `src/geojson.ts`, `src/gpx.ts` | Checking the form and reading the text of a file or an address. GPX is converted with `@tmcw/togeojson` |
 | `src/pmtiles.ts` | PMTiles: the layer names of an archive, and the `pmtiles://` protocol |
-| `src/link.ts`, `src/url.ts` | The `data` parameter: loading a linked layer as a query |
+| `src/filter.ts` | The filter of a layer: its text and the MapLibre expression. Pure |
+| `src/link.ts`, `src/url.ts` | The `data` parameter: its format, iD's and the fork's form, loading linked layers as queries |
 | `src/Panel.tsx`, `src/ColorSwatches.tsx`, `src/swatch.ts` | The flyout, the form, the colour swatches (arrow keys choose) |
 
 ## Tests
@@ -53,5 +55,5 @@ Every app ([list](../../docs/features.md)) call `dataLayers()` without layers. T
 
 ## Open
 
-- A click on a data-layer feature, and a tag filter for data layers (step D3).
+- A click on a data-layer feature (step D3).
 - Texts are English only (the module has no messages yet; `docs/build-out/steps.md`, "Texts not through Paraglide").

@@ -24,6 +24,32 @@ describe('reading a PMTiles archive', () => {
     expect(calls[0]?.headers).toMatchObject({ Range: expect.stringMatching(/^bytes=0-/) })
   })
 
+  test('no request has If-Match: a server that allows ranges need not allow that header (CORS)', async () => {
+    const headers: Headers[] = []
+    // a header of a valid archive (version 3, MVT) with a root directory of no entries, so more than one range is read
+    const bytes = new Uint8Array(16384)
+    const view = new DataView(bytes.buffer)
+    bytes.set(new TextEncoder().encode('PMTiles'), 0)
+    view.setUint8(7, 3)
+    view.setBigUint64(8, 127n, true) // root directory
+    view.setBigUint64(16, 1n, true)
+    view.setBigUint64(24, 20000n, true) // metadata, outside the first range
+    view.setBigUint64(32, 60n, true)
+    view.setUint8(97, 1) // no compression
+    view.setUint8(98, 1)
+    view.setUint8(99, 1) // MVT
+    const metadata = new TextEncoder().encode('{"vector_layers":[{"id":"default"}]}'.padEnd(60))
+    const send: RemoteFetch = async (_url, init) => {
+      const sent = new Headers(init?.headers)
+      headers.push(sent)
+      const first = sent.get('Range')?.startsWith('bytes=0-')
+      return new Response(first ? bytes : metadata, { status: 206, headers: { ETag: '"a"' } })
+    }
+    expect(await readPmtilesLayers(ARCHIVE, send)).toEqual(['default'])
+    expect(headers).toHaveLength(2)
+    expect(headers.some((sent) => sent.has('If-Match'))).toBe(false)
+  })
+
   test('the query of an archive is keyed by its address, not retried, and kept for the session', () => {
     const options = pmtilesLayersOptions(ARCHIVE, recording().send)
     expect([...options.queryKey]).toEqual(['data-layers', 'pmtiles-layers', ARCHIVE])

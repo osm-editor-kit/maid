@@ -40,8 +40,9 @@ export interface IdUrlName {
    * iD reads `layer` for `background` (background.js `init`, `hash.background || hash.layer`).
    */
   aliases?: readonly string[]
-  /** iD's value to Maid's notation. `undefined` when it cannot be read: the parameter is then left out with a note. */
-  fromId?: (value: string) => string | undefined
+  /** iD's value to Maid's notation. `undefined` when it cannot be read: the parameter is then left out with a note.
+   * `name` is the one the link has, `name` or an alias: an alias may have a form of its own. */
+  fromId?: (value: string, name: string) => string | undefined
   /** Maid's value to iD's notation */
   toId?: (value: string) => string
 }

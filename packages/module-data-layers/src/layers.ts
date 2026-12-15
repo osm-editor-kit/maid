@@ -11,6 +11,7 @@ import {
   type DataLayerConfig,
   type FileLayer,
 } from './config.ts'
+import { filterExpression, type DataLayerFilter, type LayerFilter } from './filter.ts'
 import type { GeoJsonData } from './geojson.ts'
 
 /** One layer of the map (fill, line or circle), without its source */
@@ -42,8 +43,8 @@ export function allowedWhenAutomated(layer: DataLayer) {
 }
 
 /**
- * Every layer in the order it is listed: the config's, then the ones a person added by URL, then the layer a link
- * names (at most one), then the files. Colours are settled over the whole list, so a layer keeps its colour while
+ * Every layer in the order it is listed: the config's, then the ones a person added by URL, then the layers a link
+ * names, then the files. Colours are settled over the whole list, so a layer keeps its colour while
  * others come and go.
  */
 export function layersOf(
@@ -62,6 +63,7 @@ export function layersOf(
       kind: 'geojson' as const,
       url: '',
       color: file.color,
+      filter: file.filter,
       data: file.data,
       origin: 'file' as const,
     })),
@@ -81,7 +83,7 @@ export function visibleLayers(
 }
 
 /**
- * Whether any layer is shown (the config's, the added ones, the files, or the one a link names, `linkedId`), for the
+ * Whether any layer is shown (the config's, the added ones, the files, or those a link names, `linkedIds`), for the
  * button's mark that something is on. Unlike `visibleLayers` it ignores the automated-run rule: the button says what
  * the person switched on, whether or not this browser may load it.
  */
@@ -91,13 +93,12 @@ export function anyLayerShown(
     added: readonly { id: string }[]
     files: readonly { id: string }[]
   },
-  linkedId: string | null,
+  linkedIds: readonly string[],
   hidden: readonly string[],
 ) {
   const off = new Set(hidden)
   const all = [...ids.config, ...ids.added, ...ids.files].map((layer) => layer.id)
-  if (linkedId !== null) all.push(linkedId)
-  return all.some((id) => !off.has(id))
+  return [...all, ...linkedIds].some((id) => !off.has(id))
 }
 
 const SOURCE_PREFIX = 'data-layer:'
@@ -114,7 +115,12 @@ export function layerDraw(layer: DataLayer): DataLayerDraw | undefined {
     return {
       sourceId,
       source: { type: 'geojson', data: layer.data ?? layer.url },
-      sets: [{ sourceLayer: undefined, layers: layerSet(sourceId, layer.color) }],
+      sets: [
+        {
+          sourceLayer: undefined,
+          layers: layerSet(sourceId, layer.color, undefined, layer.filter),
+        },
+      ],
     }
   }
   const names = layer.sourceLayers ?? []
@@ -128,13 +134,21 @@ export function layerDraw(layer: DataLayer): DataLayerDraw | undefined {
     source,
     sets: names.map((sourceLayer) => ({
       sourceLayer,
-      layers: layerSet(sourceId, layer.color, sourceLayer),
+      layers: layerSet(sourceId, layer.color, sourceLayer, layer.filter),
     })),
   }
 }
 
 /** The fill, line and circle layers for one source (and one of its source layers) */
-function layerSet(sourceId: string, color: string, sourceLayer?: string): LayerSpec[] {
+function layerSet(
+  sourceId: string,
+  color: string,
+  sourceLayer: string | undefined,
+  filter: DataLayerFilter | undefined,
+): LayerSpec[] {
+  // the layer's own filter on top of the one for the geometry
+  const matching = (geometry: LayerFilter): LayerFilter =>
+    filter ? (['all', geometry, filterExpression(filter)] as LayerFilter) : geometry
   const base = sourceLayer === undefined ? sourceId : `${sourceId}/${sourceLayer}`
   const within = sourceLayer === undefined ? {} : { 'source-layer': sourceLayer }
   return [
@@ -142,7 +156,7 @@ function layerSet(sourceId: string, color: string, sourceLayer?: string): LayerS
       id: `${base}:fill`,
       type: 'fill',
       ...within,
-      filter: ['==', ['geometry-type'], 'Polygon'],
+      filter: matching(['==', ['geometry-type'], 'Polygon']),
       paint: { 'fill-color': color, 'fill-opacity': 0.2 },
     },
     {
@@ -150,14 +164,14 @@ function layerSet(sourceId: string, color: string, sourceLayer?: string): LayerS
       id: `${base}:line`,
       type: 'line',
       ...within,
-      filter: ['match', ['geometry-type'], ['LineString', 'Polygon'], true, false],
+      filter: matching(['match', ['geometry-type'], ['LineString', 'Polygon'], true, false]),
       paint: { 'line-color': color, 'line-width': 2 },
     },
     {
       id: `${base}:circle`,
       type: 'circle',
       ...within,
-      filter: ['==', ['geometry-type'], 'Point'],
+      filter: matching(['==', ['geometry-type'], 'Point']),
       paint: {
         'circle-color': color,
         'circle-radius': 4,

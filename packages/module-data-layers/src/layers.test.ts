@@ -64,6 +64,16 @@ describe('layerDraw', () => {
     expect(layers.every((spec) => spec['source-layer'] === undefined)).toBe(true)
   })
 
+  test("the layer's filter is added to the one for the geometry", () => {
+    const draw = layerDraw(layer({ filter: { key: 'class', values: ['main', 'side'] } }))
+    const line = draw?.sets[0]?.layers[1] as Spec
+    expect(line.filter).toEqual([
+      'all',
+      ['match', ['geometry-type'], ['LineString', 'Polygon'], true, false],
+      ['in', ['to-string', ['get', 'class']], ['literal', ['main', 'side']]],
+    ])
+  })
+
   test('a file layer is drawn from its data, not from a URL', () => {
     const draw = layerDraw(layer({ id: 'f', url: '', origin: 'file', data: FEATURES }))
     expect(draw?.source).toEqual({ type: 'geojson', data: FEATURES })
@@ -193,16 +203,16 @@ describe('visibility and the automated-run rule', () => {
 describe('anyLayerShown', () => {
   const none = { config: [], added: [], files: [] }
   test('no layer: nothing shown', () => {
-    expect(anyLayerShown(none, null, [])).toBe(false)
+    expect(anyLayerShown(none, [], [])).toBe(false)
   })
   test('a layer that is not hidden is shown; hiding every one leaves none', () => {
     const ids = { ...none, config: [{ id: 'a' }], files: [{ id: 'f' }] }
-    expect(anyLayerShown(ids, null, [])).toBe(true)
-    expect(anyLayerShown(ids, null, ['a'])).toBe(true)
-    expect(anyLayerShown(ids, null, ['a', 'f'])).toBe(false)
+    expect(anyLayerShown(ids, [], [])).toBe(true)
+    expect(anyLayerShown(ids, [], ['a'])).toBe(true)
+    expect(anyLayerShown(ids, [], ['a', 'f'])).toBe(false)
   })
   test("a link's layer counts until it is hidden", () => {
-    expect(anyLayerShown(none, 'link-1', [])).toBe(true)
-    expect(anyLayerShown(none, 'link-1', ['link-1'])).toBe(false)
+    expect(anyLayerShown(none, ['link-1'], [])).toBe(true)
+    expect(anyLayerShown(none, ['link-1'], ['link-1'])).toBe(false)
   })
 })

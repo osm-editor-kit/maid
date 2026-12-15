@@ -74,5 +74,11 @@
   "data_layers_failure_gpx_unreachable": "Impossible de lire ce fichier GPX : l’adresse n’est pas joignable depuis cette page. Vérifiez l’adresse et que le serveur autorise les requêtes de ce site.",
   "data_layers_failure_gpx_reason": "Impossible de lire ce fichier GPX : {reason}",
   "data_layers_layers": "Couches",
-  "data_layers_cancel": "Annuler"
+  "data_layers_cancel": "Annuler",
+  "data_layers_filter": "Filtre",
+  "data_layers_filter_hint": "Seuls les objets avec cette propriété sont affichés : nom=valeur, plusieurs valeurs avec |. Le nom seul accepte toute valeur.",
+  "data_layers_filter_detail": "Seulement {filter}",
+  "data_layers_error_filter": "Un filtre a besoin du nom d’une propriété, par exemple surface=asphalt.",
+  "data_layers_to_link": "Ajouter au lien",
+  "data_layers_to_link_title": "Mettre cette couche dans l’adresse de la page, pour qu’un lien copié l’affiche"
 }

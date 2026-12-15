@@ -15,7 +15,11 @@
  * imagery module's `background` and `overlays` are such rows, so they are not in this table.
  */
 import type { UrlParamHandle } from '@osm-editor-kit/maid-core'
-import { fromIdDisableFeatures, toIdDisableFeatures } from '@osm-editor-kit/maid-filters'
+import {
+  fromIdDisableFeatures,
+  fromIdReadonlyFeatures,
+  toIdDisableFeatures,
+} from '@osm-editor-kit/maid-filters'
 import { isLocale } from '@osm-editor-kit/maid-i18n'
 
 /** The iD parameters a module declared, as core's registry lists them */
@@ -29,9 +33,11 @@ type Mapped = {
   /** other iD names read for the same parameter (read only); see core's `IdUrlName.aliases` */
   aliases?: readonly string[]
   /** iD's value to Maid's notation; the value as it is when absent. `undefined` drops the parameter. */
-  fromId?: (value: string) => string | undefined
+  fromId?: (value: string, name: string) => string | undefined
   /** Maid's value to iD's notation; as it is when absent */
   toId?: (value: string) => string
+  /** Another iD parameter gives the same comma list: the values are joined, this one first (the other wins). Read only, `toIdUrl` takes the other one. */
+  joins?: boolean
 }
 type Dropped = { id: string; kind: 'dropped'; why: string }
 export type Rule = Mapped | Dropped
@@ -47,6 +53,17 @@ export const ID_URL_RULES: Rule[] = [
     fromId: (value) => fromIdDisableFeatures(value) || undefined,
     toId: toIdDisableFeatures,
   },
+  // The fork "iD Radnetz Berlin" (https://radnetz-mapping.netlify.app) has parameters of its own. Upstream iD uses none of
+  // the names, so its links are read by the same table as iD's. This one is its read-only map features; its
+  // `data_layers` is an alias of the data layers' `data` (module-data-layers, `fromIdData`).
+  {
+    id: 'readonly_features',
+    maid: 'filters',
+    kind: 'same',
+    joins: true,
+    fromId: (value) => fromIdReadonlyFeatures(value) || undefined,
+  },
+  { id: 'way_table', kind: 'dropped', why: "the fork's way table opens from the dock in Maid" },
   { id: 'comment', maid: 'comment', kind: 'same' }, // the changeset's prefills, as in iD
   { id: 'hashtags', maid: 'hashtags', kind: 'same' },
   { id: 'source', maid: 'source', kind: 'same' },
@@ -78,7 +95,7 @@ export const ID_URL_RULES: Rule[] = [
 
 /** The names of Maid's query parameters that iD links map onto: the app's own list, see params.ts */
 export function idUrlParamNames(): string[] {
-  return ID_URL_RULES.flatMap((r) => (r.kind === 'dropped' ? [] : [r.maid]))
+  return [...new Set(ID_URL_RULES.flatMap((r) => (r.kind === 'dropped' ? [] : [r.maid])))]
 }
 
 /**
@@ -179,6 +196,8 @@ export function fromIdUrl(
   // osm.org's edit link carries `editor=id`, which means nothing here
   params.delete('editor')
   const hashParams = new URLSearchParams(hash)
+  const inQuery = new Set(params.keys())
+  const read = new Set<string>()
   for (const [name, value] of hashParams) {
     const rule = rules.find(
       (r) => r.id === name || (r.kind !== 'dropped' && r.aliases?.includes(name)),
@@ -198,10 +217,18 @@ export function fromIdUrl(
       dropped.push({ name, why: `${rule.id} is given too` })
       continue
     }
-    if (params.has(rule.maid)) continue // an explicit query parameter wins over the hash
-    const converted = rule.fromId ? rule.fromId(value) : value
-    if (converted === undefined) dropped.push({ name, why: 'could not be read' })
-    else params.set(rule.maid, converted)
+    if (inQuery.has(rule.maid)) continue // an explicit query parameter wins over the hash
+    if (read.has(rule.id)) continue // a name given twice keeps its first value
+    const converted = rule.fromId ? rule.fromId(value, name) : value
+    if (converted === undefined) {
+      dropped.push({ name, why: 'could not be read' })
+      continue
+    }
+    read.add(rule.id)
+    const before = params.get(rule.maid)
+    // of two rules for one list, the last entry wins in Maid: the order in the hash must not decide
+    if (before === null) params.set(rule.maid, converted)
+    else params.set(rule.maid, rule.joins ? `${converted},${before}` : `${before},${converted}`)
   }
   return { params, dropped, kept, handled }
 }
@@ -215,7 +242,7 @@ export function toIdUrl(
   const rules = mappedRules(idRules(declared))
   const hash = new URLSearchParams()
   for (const [name, value] of new URLSearchParams(maidSearch)) {
-    const rule = rules.find((r) => r.maid === name)
+    const rule = rules.find((r) => r.maid === name && !r.joins)
     if (!rule) continue
     const converted = rule.toId ? rule.toId(value) : value
     // an empty value says nothing in iD (its overlays, for one, are written as none here)

@@ -300,6 +300,11 @@ export function fromIdDisableFeatures(value: string) {
     .join(',')
 }
 
+/** The fork's `readonly_features=buildings,rail` (see id-url.ts) as this package's parameter: `buildings:readonly,rail:readonly` */
+export function fromIdReadonlyFeatures(value: string) {
+  return fromIdDisableFeatures(value).replaceAll(':hidden', ':readonly')
+}
+
 /**
  * This package's parameter as iD's `disable_features`: the hidden filters, `boundaries:hidden,buildings:readonly` is
  * `boundaries`. iD has no read-only state, so those are left out.

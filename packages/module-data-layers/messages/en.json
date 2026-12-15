@@ -74,5 +74,11 @@
   "data_layers_failure_gpx_unreachable": "Could not read this GPX file: the address could not be reached from this page. Check the address, and that the server allows requests from this site.",
   "data_layers_failure_gpx_reason": "Could not read this GPX file: {reason}",
   "data_layers_layers": "Layers",
-  "data_layers_cancel": "Cancel"
+  "data_layers_cancel": "Cancel",
+  "data_layers_filter": "Filter",
+  "data_layers_filter_hint": "Only features with this property are shown: name=value, several values with |. The name alone takes any value.",
+  "data_layers_filter_detail": "Only {filter}",
+  "data_layers_error_filter": "A filter needs the name of a property, as in surface=asphalt.",
+  "data_layers_to_link": "Add to link",
+  "data_layers_to_link_title": "Put this layer in the address of the page, so that a copied link shows it"
 }

@@ -32,10 +32,12 @@ import {
   useFileLayers,
   useHiddenIds,
 } from './data-layers-store.ts'
+import { filterText } from './filter.ts'
 import { layersOf } from './layers.ts'
-import { colorsInUse, useLinkedLayer } from './link.ts'
+import { addedWithoutLinked, useLinkedLayers } from './link.ts'
 import { m } from './messages.ts'
 import { pmtilesLayersOptions } from './pmtiles.ts'
+import { linkOf, type LinkedLayer } from './url.ts'
 
 /**
  * The problems of the PMTiles and GPX layers that the map has tried to read: the failed queries of the map
@@ -43,9 +45,13 @@ import { pmtilesLayersOptions } from './pmtiles.ts'
  */
 function useLayerProblems(layers: readonly DataLayer[], send: RemoteFetch): Record<string, string> {
   const pmtiles = layers.filter(
-    (layer) => layer.kind === 'pmtiles' && layer.sourceLayers === undefined,
+    // a layer of the link has its own check (`useLinkedLayers`)
+    (layer) =>
+      layer.kind === 'pmtiles' && layer.sourceLayers === undefined && layer.origin !== 'link',
   )
-  const gpx = layers.filter((layer) => layer.kind === 'gpx' && layer.data === undefined)
+  const gpx = layers.filter(
+    (layer) => layer.kind === 'gpx' && layer.data === undefined && layer.origin !== 'link',
+  )
   const pmtilesProblems = useQueries({
     queries: pmtiles.map((layer) => ({ ...pmtilesLayersOptions(layer.url, send), enabled: false })),
     combine: (results) =>
@@ -76,6 +82,8 @@ const INPUT =
 
 const LABEL = 'text-sm font-medium text-zinc-700 dark:text-zinc-300'
 const HINT = 'text-xs text-zinc-500 dark:text-zinc-400'
+const ROW_BUTTON =
+  'shrink-0 cursor-pointer rounded-sm text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:underline focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-zinc-300 dark:hover:text-white'
 
 function VisibilitySwitch({
   label,
@@ -110,12 +118,15 @@ function LayerRow({
   problem,
   onVisible,
   onRemove,
+  onLink,
 }: {
   layer: DataLayer
   visible: boolean
   problem: string | undefined
   onVisible: (visible: boolean) => void
   onRemove?: () => void
+  /** Puts the layer in the address of the page, so that a copied link shows it */
+  onLink?: () => void
 }) {
   const detail =
     layer.origin === 'file'
@@ -138,14 +149,25 @@ function LayerRow({
         <p className={`truncate ${HINT}`} title={layer.url || undefined}>
           {kindLabel(layer.kind)} · {detail}
         </p>
+        {layer.filter ? (
+          <p className={`truncate ${HINT}`} title={filterText(layer.filter)}>
+            {m.data_layers_filter_detail({ filter: filterText(layer.filter) })}
+          </p>
+        ) : null}
         {problem ? <p className="text-xs text-red-600 dark:text-red-400">{problem}</p> : null}
       </div>
-      {onRemove ? (
+      {onLink ? (
         <button
           type="button"
-          onClick={onRemove}
-          className="shrink-0 cursor-pointer rounded-sm text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:underline focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-zinc-300 dark:hover:text-white"
+          onClick={onLink}
+          title={m.data_layers_to_link_title()}
+          className={ROW_BUTTON}
         >
+          {m.data_layers_to_link()}
+        </button>
+      ) : null}
+      {onRemove ? (
+        <button type="button" onClick={onRemove} className={ROW_BUTTON}>
           {m.data_layers_remove()}
         </button>
       ) : (
@@ -207,10 +229,10 @@ function KindChoice({
 function removeOf(
   layer: DataLayer,
   remove: (id: string) => void,
-  clearLink: () => void,
+  removeLinked: (id: string) => void,
 ): (() => void) | undefined {
   if (layer.origin === 'config') return undefined
-  if (layer.origin === 'link') return clearLink
+  if (layer.origin === 'link') return () => removeLinked(layer.id)
   return () => remove(layer.id)
 }
 
@@ -231,6 +253,7 @@ function AddLayerForm({
   const [url, setUrl] = useState('')
   const [chosen, setChosen] = useState<DataLayerKind>()
   const [sourceLayers, setSourceLayers] = useState('')
+  const [filter, setFilter] = useState('')
   const [color, setColor] = useState(() => pickColor(colors))
   const [file, setFile] = useState<File>()
   const [fileInputKey, setFileInputKey] = useState(0)
@@ -256,7 +279,15 @@ function AddLayerForm({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const input: AddInput = { name, kind, url, sourceLayers, color, ...(file ? { file } : {}) }
+    const input: AddInput = {
+      name,
+      kind,
+      url,
+      sourceLayers,
+      filter,
+      color,
+      ...(file ? { file } : {}),
+    }
     setBusy(true)
     const result = await addDataLayer(input, send)
     if (cancelled.current) return
@@ -272,6 +303,7 @@ function AddLayerForm({
     setUrl('')
     setChosen(undefined)
     setSourceLayers('')
+    setFilter('')
     setFile(undefined)
     setFileInputKey((key) => key + 1)
   }
@@ -348,6 +380,18 @@ function AddLayerForm({
           <span className={HINT}>{m.data_layers_source_layers_hint()}</span>
         </label>
       ) : null}
+      <label className="flex flex-col gap-1" htmlFor={`${ids}-filter`}>
+        <span className={LABEL}>{m.data_layers_filter()}</span>
+        <input
+          {...PLAIN_INPUT}
+          id={`${ids}-filter`}
+          className={INPUT}
+          value={filter}
+          onChange={(event) => setFilter(event.target.value)}
+          placeholder="surface=asphalt|concrete"
+        />
+        <span className={HINT}>{m.data_layers_filter_hint()}</span>
+      </label>
       <div className="flex items-center gap-3">
         <span className={LABEL}>{m.data_layers_colour()}</span>
         <ColorSwatches label={m.data_layers_colour()} value={color} onChange={setColor} />
@@ -382,13 +426,15 @@ function AddLayerForm({
 }
 
 /**
- * The flyout of the module: the layers and the form. The layer a link names is read from the query the map runs
- * (`enabled: false` here), and removing it clears the link's `data` parameter, so the URL and the list agree.
+ * The flyout of the module: the layers and the form. The layers a link names are read from the queries the map runs
+ * (`load: false` here); the switch and Remove change the link's `data` parameter, so the URL and the list agree. A layer of the person's own list that the link
+ * names too is back in the list then: a link never takes it away. A layer
+ * the person added gets into the URL only by "Add to link": an address can be private.
  */
 export function createPanel(
   config: readonly DataLayerConfig[],
   send: RemoteFetch,
-  link: UrlParamHandle<string>,
+  link: UrlParamHandle<LinkedLayer[]>,
   editor: Editor,
 ) {
   function DataLayersPanel() {
@@ -404,12 +450,17 @@ export function createPanel(
     const files = useFileLayers()
     const hidden = useHiddenIds()
     const { addLayer, addFile, remove, setHidden } = useDataLayersActions()
-    const linked = useLinkedLayer(link, send, colorsInUse(config, added, files), { load: false })
+    const linked = useLinkedLayers(link, send, { load: false })
     const layers = useMemo(
-      () => layersOf(config, added, files, linked.layer ? [linked.layer] : []),
-      [added, files, linked.layer],
+      () => layersOf(config, addedWithoutLinked(added, linked.layers), files, linked.layers),
+      [added, files, linked.layers],
     )
-    const problems = useLayerProblems(layers, send)
+    const problems = { ...useLayerProblems(layers, send), ...linked.problems }
+    const off = new Set([...hidden, ...linked.hidden])
+    const linkAction = (layer: DataLayer) => {
+      const own = layer.origin === 'added' && added.find((entry) => entry.id === layer.id)
+      return own ? () => linked.add(linkOf(own)) : undefined
+    }
     const colors = useMemo(() => layers.map((layer) => layer.color), [layers])
     return (
       <div>
@@ -457,19 +508,19 @@ export function createPanel(
               <LayerRow
                 key={layer.id}
                 layer={layer}
-                visible={!hidden.includes(layer.id)}
+                visible={!off.has(layer.id)}
                 problem={problems[layer.id]}
-                onVisible={(visible) => setHidden(layer.id, !visible)}
-                onRemove={removeOf(layer, remove, () => linked.setUrl(null))}
+                onVisible={(visible) =>
+                  layer.origin === 'link'
+                    ? linked.setHidden(layer.id, !visible)
+                    : setHidden(layer.id, !visible)
+                }
+                onRemove={removeOf(layer, remove, linked.remove)}
+                onLink={linkAction(layer)}
               />
             ))}
           </ul>
         )}
-        {linked.error ? (
-          <p role="alert" className="px-4 pt-2 text-xs text-red-600 dark:text-red-400">
-            {m.data_layers_linked_error({ reason: linked.error })}
-          </p>
-        ) : null}
         <div className="pt-2">
           {sections.map(({ id, component: Section }) => (
             <Section key={id} />

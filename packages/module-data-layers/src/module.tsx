@@ -9,7 +9,7 @@ import { anyLayerShown } from './layers.ts'
 import { createMapContent } from './MapLayers.tsx'
 import { m } from './messages.ts'
 import { registerPmtilesProtocol } from './pmtiles.ts'
-import { linkedLayerId, parseAsDataLink } from './url.ts'
+import { FORK_DATA_LAYERS, fromIdData, linkedLayerId, parseAsDataLinks, toIdData } from './url.ts'
 
 export type DataLayersOptions = {
   /**
@@ -24,8 +24,9 @@ export type DataLayersOptions = {
  * and a "Data layers" flyout to show, hide, add and remove them. Added layers and what is hidden
  * are stored in the browser under `maid:data-layers`; files are kept until a reload.
  *
- * The URL parameter `data` names one remote GeoJSON, GPX or PMTiles address that is shown as a layer while the URL
- * names it (url.ts, link.ts). Its iD name is `gpx`, so iD's GPX links map onto it. A link alone writes nothing to storage.
+ * The URL parameter `data` names remote layers with the options of the panel (name, colour, filter, …), shown while the
+ * URL names them (url.ts, link.ts). Its iD name is `gpx`, so iD's GPX links map onto it. A link alone writes nothing to
+ * storage.
  */
 export function dataLayers(options: DataLayersOptions = {}) {
   const layers = checkConfigLayers(options.layers ?? [])
@@ -36,9 +37,11 @@ export function dataLayers(options: DataLayersOptions = {}) {
       registerPmtilesProtocol()
       const link = api.urlParam({
         name: 'data',
-        parser: parseAsDataLink,
+        parser: parseAsDataLinks,
         options: { history: 'replace' },
-        iD: { name: 'gpx' },
+        // the alias is the parameter of a fork of iD (`fromIdData`), no name upstream iD has: its links need no case
+        // of their own in the shell
+        iD: { name: 'gpx', aliases: [FORK_DATA_LAYERS], fromId: fromIdData, toId: toIdData },
       })
       // the map layer reads the PMTiles archives through the editor's fetch, and its query client is the editor's
       const MapContent = createMapContent(layers, api.editor.fetch, link)
@@ -55,10 +58,10 @@ export function dataLayers(options: DataLayersOptions = {}) {
         const added = useAddedLayers()
         const files = useFileLayers()
         const hidden = useHiddenIds()
-        const [url] = useUrlParam(link)
-        const linkedId = url ? linkedLayerId(url) : null
+        const [links] = useUrlParam(link)
+        const linkedIds = (links ?? []).filter((layer) => !layer.hidden).map(linkedLayerId)
         return props.children({
-          active: anyLayerShown({ config: layers, added, files }, linkedId, hidden),
+          active: anyLayerShown({ config: layers, added, files }, linkedIds, hidden),
         })
       }
       api.register('map.content', { id: 'data-layers', component: MapContent })

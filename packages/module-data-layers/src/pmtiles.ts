@@ -5,7 +5,7 @@
 import type { RemoteFetch } from '@osm-editor-kit/maid-core'
 import { queryOptions } from '@tanstack/react-query'
 import { addProtocol } from 'maplibre-gl'
-import { PMTiles, Protocol, TileType, type RangeResponse, type Source } from 'pmtiles'
+import { EtagMismatch, PMTiles, Protocol, TileType, type RangeResponse, type Source } from 'pmtiles'
 import { z } from 'zod'
 import { m } from './messages.ts'
 
@@ -39,6 +39,8 @@ class EditorSource implements Source {
   private readonly url: string
   private readonly send: RemoteFetch
   private readonly signal: AbortSignal | undefined
+  /** Set when the file changed: the browser's cache still has ranges of the old one */
+  private mustReload = false
 
   constructor(url: string, send: RemoteFetch, signal: AbortSignal | undefined) {
     this.url = url
@@ -50,16 +52,30 @@ class EditorSource implements Source {
     return this.url
   }
 
+  // The library hands over the ETag of the last answer. It is not sent back as `If-Match`: that header needs the server's
+  // CORS consent, which a server that allows ranges often does not give (tilda-geo.de), and the library's own
+  // FetchSource leaves it out for the same reason. A changed file is found by the ETag of the answer.
   async getBytes(offset: number, length: number, _signal?: AbortSignal, etag?: string) {
     const headers: Record<string, string> = { Range: `bytes=${offset}-${offset + length - 1}` }
-    if (etag) headers['If-Match'] = etag
-    const response = await this.send(this.url, { headers, signal: this.signal })
+    const response = await this.send(this.url, {
+      headers,
+      signal: this.signal,
+      ...(this.mustReload ? { cache: 'reload' as const } : {}),
+    })
     const data = await response.arrayBuffer()
     // a server that ignores the range answers 200 with the whole file: the part is cut here
     const part = response.status === 206 ? data : data.slice(offset, offset + length)
     const result: RangeResponse = { data: part }
     const tag = response.headers.get('ETag')
-    if (tag) result.etag = tag
+    // a weak ETag says nothing about the bytes
+    if (tag && !tag.startsWith('W/')) {
+      if (etag && tag !== etag) {
+        // the library reads the archive once more after this error
+        this.mustReload = true
+        throw new EtagMismatch(`The file changed: ETag ${tag}, not ${etag}`)
+      }
+      result.etag = tag
+    }
     return result
   }
 }

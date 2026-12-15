@@ -11,8 +11,9 @@ import { gpxAddressOptions } from './add.ts'
 import type { DataLayer, DataLayerConfig } from './config.ts'
 import { useAddedLayers, useFileLayers, useHiddenIds } from './data-layers-store.ts'
 import { layerDraw, layersOf, visibleLayers } from './layers.ts'
-import { colorsInUse, useLinkedLayer } from './link.ts'
+import { addedWithoutLinked, useLinkedLayers } from './link.ts'
 import { pmtilesLayersOptions } from './pmtiles.ts'
+import type { LinkedLayer } from './url.ts'
 
 /**
  * The layer names a PMTiles layer draws. Given in the config, they are used as they are; otherwise
@@ -69,28 +70,27 @@ function DataLayerDrawing({
 
 /**
  * The map content of the module: draws every visible layer. The protocol the PMTiles layers need is registered by the
- * module's setup (index.ts), before any of them. The layer a link names (`data`) is loaded here, once per address, and
+ * module's setup (index.ts), before any of them. The layers a link names (`data`) are loaded here, once per address, and
  * drawn with the others.
  */
 export function createMapContent(
   config: readonly DataLayerConfig[],
   send: RemoteFetch,
-  link: UrlParamHandle<string>,
+  link: UrlParamHandle<LinkedLayer[]>,
 ) {
   function DataLayersOnMap({ belowOsm }: MapContentProps) {
     const added = useAddedLayers()
     const files = useFileLayers()
     const hidden = useHiddenIds()
-    const linked = useLinkedLayer(link, send, colorsInUse(config, added, files), { load: true })
-    const layers = useMemo(
-      () =>
-        visibleLayers(
-          layersOf(config, added, files, linked.layer ? [linked.layer] : []),
-          hidden,
-          isAutomated(),
-        ),
-      [added, files, hidden, linked.layer],
-    )
+    const linked = useLinkedLayers(link, send, { load: true })
+    const layers = useMemo(() => {
+      const all = layersOf(config, addedWithoutLinked(added, linked.layers), files, linked.layers)
+      // a layer of the link waits until its address is read
+      const drawable = all.filter(
+        (layer) => layer.origin !== 'link' || linked.ready.includes(layer.id),
+      )
+      return visibleLayers(drawable, [...hidden, ...linked.hidden], isAutomated())
+    }, [added, files, hidden, linked])
     return (
       <>
         {layers.map((layer) => (

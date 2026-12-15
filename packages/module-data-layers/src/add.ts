@@ -17,6 +17,7 @@ import {
   type DataLayerKind,
   type FileLayer,
 } from './config.ts'
+import { parseFilterText } from './filter.ts'
 import { parseGeoJson, type GeoJsonData } from './geojson.ts'
 import { isGpxText, isKmlText, parseGpx } from './gpx.ts'
 import { m } from './messages.ts'
@@ -28,6 +29,8 @@ export type AddInput = {
   url: string
   /** Vector tiles: the source layers, separated by commas */
   sourceLayers: string
+  /** `key=value`, or empty for every feature (filter.ts) */
+  filter: string
   color: string
   /** A GeoJSON or GPX file from the person's computer. When given, `url` is not used. */
   file?: File
@@ -47,6 +50,7 @@ export function checkAddInput(input: AddInput) {
     if (urlError) errors.push(urlError)
   }
   if (!colorSchema.safeParse(input.color).success) errors.push(m.data_layers_error_colour_missing())
+  if (parseFilterText(input.filter) === null) errors.push(m.data_layers_error_filter())
   if (input.kind === 'vector' && !input.file && parseSourceLayers(input.sourceLayers).length === 0)
     errors.push(m.data_layers_error_vector_needs_layers())
   return errors
@@ -173,6 +177,7 @@ export async function addDataLayer(input: AddInput, send: RemoteFetch): Promise<
   const errors = checkAddInput(input)
   if (errors.length > 0) return { ok: false, errors }
   const name = input.name.trim()
+  const filter = parseFilterText(input.filter) ?? undefined
 
   if (input.file) {
     const file = input.file
@@ -194,6 +199,7 @@ export async function addDataLayer(input: AddInput, send: RemoteFetch): Promise<
       id: newLayerId('file'),
       name,
       color: input.color,
+      ...(filter ? { filter } : {}),
       data: read.value.data,
     }
     return { ok: true, value: { kind: 'file', layer } }
@@ -212,6 +218,7 @@ export async function addDataLayer(input: AddInput, send: RemoteFetch): Promise<
     kind: found.kind,
     url,
     color: input.color,
+    ...(filter ? { filter } : {}),
     ...(found.sourceLayers !== undefined ? { sourceLayers: found.sourceLayers } : {}),
   })
   if (!checked.ok) return { ok: false, errors: checked.errors }

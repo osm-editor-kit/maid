@@ -74,5 +74,11 @@
   "data_layers_failure_gpx_unreachable": "Diese GPX-Datei konnte nicht gelesen werden: die Adresse ist von dieser Seite aus nicht erreichbar. Prüfe die Adresse und ob der Server Anfragen von dieser Seite erlaubt.",
   "data_layers_failure_gpx_reason": "Diese GPX-Datei konnte nicht gelesen werden: {reason}",
   "data_layers_layers": "Ebenen",
-  "data_layers_cancel": "Abbrechen"
+  "data_layers_cancel": "Abbrechen",
+  "data_layers_filter": "Filter",
+  "data_layers_filter_hint": "Nur Objekte mit dieser Eigenschaft werden gezeigt: Name=Wert, mehrere Werte mit |. Der Name allein nimmt jeden Wert.",
+  "data_layers_filter_detail": "Nur {filter}",
+  "data_layers_error_filter": "Ein Filter braucht den Namen einer Eigenschaft, zum Beispiel surface=asphalt.",
+  "data_layers_to_link": "In den Link",
+  "data_layers_to_link_title": "Diese Ebene in die Adresse der Seite aufnehmen, damit ein kopierter Link sie zeigt"
 }
