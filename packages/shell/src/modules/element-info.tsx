@@ -1,7 +1,6 @@
 import { ChevronDownIcon } from '@heroicons/react/16/solid'
 import { defineModule } from '@osm-editor-kit/maid-core'
-import { m } from '@osm-editor-kit/maid-i18n'
-import { getLocale } from '@osm-editor-kit/maid-i18n'
+import { getLocale, m } from '@osm-editor-kit/maid-i18n'
 import {
   Flyout,
   notify,
