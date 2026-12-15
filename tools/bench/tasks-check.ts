@@ -7,6 +7,8 @@
  * - "Next open task" walks the rows of the list from top to bottom, "Previous" goes back, the order stays while the map
  *   moves and after a reload, and "Sort again from here" starts it at the task in view (screenshots in
  *   `reports/shots/tasks/`);
+ * - the hint in the inspector: on the way of the current task, of another task, on several ways, not on a way without
+ *   a task, and when the list opens after the way was selected; a click on it opens the task;
  * - an option's diff and "Apply": the tags change in one undo step, the task is done;
  * - "Ignore" on another task;
  * - undo takes the tags back;
@@ -168,6 +170,76 @@ const code = await runCheck(
       [1, true],
       [kept, JSON.stringify(back).includes(wayId)],
     )
+
+    // --- the hint on other ways while one task is worked on ---
+    const taskWays = features
+      .filter((f) => f.properties.osm?.[0]?.startsWith('way/'))
+      .map((f) => ({ task: f.properties.task_id, id: f.properties.osm![0]!.replace('way/', 'w') }))
+    const [other, plain] = await page.evaluate(
+      ({ taskWays, wayId }) => {
+        const { engine, editor } = window.__maid
+        const isRoad = (id: string) => engine.entity(id)?.tags.highway !== undefined
+        const other = taskWays.find(({ id }) => id !== wayId && isRoad(id))!
+        const ofTasks = new Set(taskWays.map(({ id }) => id))
+        // a road beside it without a task
+        const { graph } = editor.history.staging
+        const { nodes } = graph.hasEntity(other.id) as unknown as { nodes: string[] }
+        const plain = nodes
+          .flatMap((node) => graph.parentWays(graph.entity(node)))
+          .map((way) => way.id)
+          .find((id) => !ofTasks.has(id) && isRoad(id))
+        return [other, plain] as const
+      },
+      { taskWays, wayId },
+    )
+    const selectOnMap = async (ids: string[]) => {
+      await page.evaluate((ids) => window.__maid.engine.setSelected(ids), ids)
+      await settle()
+    }
+    const hintText = async () =>
+      (await byId('tasks-section').count())
+        ? ((await byId('tasks-section').locator('p').first().textContent()) ?? '').trim()
+        : null
+    report('the hint names the current task', 'Belongs to the current task', await hintText())
+    await selectOnMap([other.id])
+    report(
+      'a way of another task has the hint, and the current task stays',
+      ['Belongs to a task', 1, first.task_id],
+      [await hintText(), await byId(`tasks-hint-${other.task}`).count(), await currentRow()],
+    )
+    await page.screenshot({ path: join(SHOTS, 'tasks-hint.png') })
+    await selectOnMap([wayId, other.id])
+    report('two ways of two tasks have it too', 'Tasks of the selection: 2', await hintText())
+    await page.screenshot({ path: join(SHOTS, 'tasks-hint-several.png') })
+    if (plain) await selectOnMap([plain])
+    report('a way without a task has none', [true, null], [plain !== undefined, await hintText()])
+    await selectOnMap([other.id])
+    await byId(`tasks-hint-open-${other.task}`).click()
+    report('a click on the hint opens its task', other.task, await currentRow())
+    // a list that opens after the way was selected, as the kept one does on a reload
+    let letThrough = () => {}
+    const held = new Promise<void>((resolve) => (letThrough = resolve))
+    await page.route(TASKS_URL, async (route) => {
+      await held
+      await route.continue()
+    })
+    await page.reload()
+    await ready()
+    await settle()
+    const early = await hintText()
+    letThrough()
+    await byId('tasks-head').waitFor({ timeout: 15_000 })
+    await byId('tasks-section')
+      .waitFor({ timeout: 5_000 })
+      .catch(() => undefined)
+    report(
+      'the hint comes when the list opens after the selection',
+      [null, 1],
+      [early, await byId(`tasks-hint-${other.task}`).count()],
+    )
+    await page.unroute(TASKS_URL)
+    await byId(`tasks-row-${first.task_id}`).click()
+    await settle()
 
     const before = await tags(wayId)
     const option = first.options!.find(

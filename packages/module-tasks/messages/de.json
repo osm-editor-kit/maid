@@ -38,7 +38,7 @@
   "tasks_missing": "Das Objekt ist noch nicht auf der Karte geladen.",
   "tasks_no_feature": "Diese Aufgabe nennt kein Objekt: Setze diese Tags von Hand.",
   "tasks_annotation": "Aufgabe: {label}",
-  "tasks_more_tasks": "{count} weitere Aufgaben nennen dieses Objekt",
+  "tasks_more_tasks": "{count} weitere Aufgaben",
   "tasks_btn_done": "Erledigt",
   "tasks_btn_ignore": "Ignorieren",
   "tasks_btn_skip": "Überspringen",
@@ -66,7 +66,7 @@
   "tasks_detail_empty": "Keine Aufgabe ausgewählt. Wähle eine in der Liste oder gehe zur nächsten offenen.",
   "tasks_select_task_feature": "Element auswählen",
   "tasks_show_task": "Auf der Karte zeigen",
-  "tasks_hint": "Zu diesem Element gibt es eine Aufgabe.",
+  "tasks_hint": "Gehört zu einer Aufgabe",
   "tasks_hint_open": "In der Aufgabenliste öffnen",
   "tasks_recovered": "{count} Aufgaben sehen erledigt aus: ihre Änderung ist schon in den OSM-Daten.",
   "tasks_recovered_mark": "Als erledigt markieren",
@@ -111,5 +111,8 @@
   "tasks_previous_to": "Zurück zur vorherigen Aufgabe: {title}",
   "tasks_previous_none": "Keine vorherige Aufgabe",
   "tasks_sort_here": "Von hier aus neu sortieren",
-  "tasks_sort_here_hint": "Sortiert die Liste neu: ab der Aufgabe, die der Kartenmitte am nächsten ist, immer zur nächstgelegenen. „Weiter“ folgt dieser Reihenfolge."
+  "tasks_sort_here_hint": "Sortiert die Liste neu: ab der Aufgabe, die der Kartenmitte am nächsten ist, immer zur nächstgelegenen. „Weiter“ folgt dieser Reihenfolge.",
+  "tasks_hint_current": "Gehört zur aktuellen Aufgabe",
+  "tasks_hint_many": "Gehört zu {count} Aufgaben",
+  "tasks_hint_selection": "Aufgaben zur Auswahl: {count}"
 }

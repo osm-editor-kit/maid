@@ -38,7 +38,7 @@
   "tasks_missing": "The feature is not loaded on the map yet.",
   "tasks_no_feature": "This task names no feature: set these tags by hand.",
   "tasks_annotation": "Task: {label}",
-  "tasks_more_tasks": "{count} more tasks name this feature",
+  "tasks_more_tasks": "{count} more tasks",
   "tasks_btn_done": "Done",
   "tasks_btn_ignore": "Ignore",
   "tasks_btn_skip": "Skip",
@@ -66,7 +66,7 @@
   "tasks_detail_empty": "No task picked. Pick one in the list, or go to the next open one.",
   "tasks_select_task_feature": "Select its feature",
   "tasks_show_task": "Show on the map",
-  "tasks_hint": "There is a task for this feature.",
+  "tasks_hint": "Belongs to a task",
   "tasks_hint_open": "Open in the task list",
   "tasks_recovered": "{count} tasks look done: their change is already in the OSM data.",
   "tasks_recovered_mark": "Mark as done",
@@ -111,5 +111,8 @@
   "tasks_previous_to": "Back to the previous task: {title}",
   "tasks_previous_none": "No previous task",
   "tasks_sort_here": "Sort again from here",
-  "tasks_sort_here_hint": "Sorts the list again: from the task nearest to the middle of the map, always on to the nearest one. “Next” follows this order."
+  "tasks_sort_here_hint": "Sorts the list again: from the task nearest to the middle of the map, always on to the nearest one. “Next” follows this order.",
+  "tasks_hint_current": "Belongs to the current task",
+  "tasks_hint_many": "Belongs to {count} tasks",
+  "tasks_hint_selection": "Tasks of the selection: {count}"
 }

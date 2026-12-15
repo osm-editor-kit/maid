@@ -1,4 +1,4 @@
-import { ClipboardDocumentListIcon } from '@heroicons/react/20/solid'
+import { ChevronRightIcon, ClipboardDocumentListIcon } from '@heroicons/react/20/solid'
 import {
   type InspectorSectionProps,
   openDockView,
@@ -8,67 +8,71 @@ import {
 import { DOCK_VIEW } from './dock-view.ts'
 import { tasksOfEntity } from './list.ts'
 import { m } from './messages.ts'
+import { setBrowsing } from './overview.ts'
 import { type TasksStore, useTasks } from './store.ts'
 import { StatusBadge } from './TaskContent.tsx'
 
-/** The most tasks one feature lists at once; the rest is counted */
+/** The most tasks one selection lists at once; the rest is counted */
 const MAX_SHOWN = 5
 
-const BUTTON =
-  'shrink-0 cursor-pointer rounded-lg border border-olive-700/20 bg-white px-2 py-0.5 text-xs font-medium hover:bg-olive-50 focus-visible:outline-2 focus-visible:outline-blue-500 dark:border-white/15 dark:bg-zinc-900 dark:hover:bg-zinc-800'
-
 /**
- * At the top of the inspector: a hint that the selected feature has tasks, each with a button that makes it the current
- * task in the dock's task list. The work on a task (its description, actions and closing buttons) happens there, so it
- * stays in view while other features are selected (Tobias, 2026-11-26).
+ * At the top of the inspector: a quiet hint that the selected feature belongs to a task of the open list, with the
+ * task's title and status; a click makes it the current task in the dock's list. For several selected features, the
+ * tasks of all of them. The work on a task happens in the dock, so it stays in view while other features are selected
+ * (Tobias, 2026-11-26).
+ *
+ * The section has no `when`: the inspector asks that only when it renders itself, and a list often opens after the
+ * feature was selected (a reload, a link). The component follows the list and renders nothing without a task.
  */
 export function createTaskSection(store: TasksStore) {
-  return function TaskSection({ entity }: InspectorSectionProps) {
+  return function TaskSection({ entity, entities }: InspectorSectionProps) {
     const refs = useTasks(store, (state) => state.list?.refs)
     const features = useTasks(store, (state) => state.list?.file.features)
     const statuses = useTasks(store, (state) => state.statuses)
     const current = useTasks(store, (state) => state.current)
     if (!refs || !features) return null
     // the current task first
-    const indexes = tasksOfEntity(refs, entity.id).toSorted(
-      (a, b) => Number(b === current) - Number(a === current),
-    )
+    const indexes = [
+      ...new Set((entities ?? [entity]).flatMap((each) => tasksOfEntity(refs, each.id))),
+    ].toSorted((a, b) => Number(b === current) - Number(a === current))
+    if (indexes.length === 0) return null
     const open = (index: number) => {
       store.getState().actions.setCurrent(index)
+      setBrowsing(false)
       openDockView(DOCK_VIEW)
     }
     return (
       <div
         data-testid="tasks-section"
-        className={`-mx-3 flex flex-col gap-1.5 border-t border-zinc-950/10 px-3 py-2 dark:border-white/10 ${TASKS_SURFACE}`}
+        className={`-mx-3 flex flex-col border-t border-zinc-950/10 px-3 py-1.5 dark:border-white/10 ${TASKS_SURFACE}`}
       >
         <p className={`flex items-center gap-1.5 text-xs font-medium ${TASKS_TEXT}`}>
           <ClipboardDocumentListIcon aria-hidden="true" className="size-4 shrink-0" />
-          {m.tasks_hint()}
+          {hintText(indexes, current, entities !== undefined)}
         </p>
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col">
           {indexes.slice(0, MAX_SHOWN).map((index) => {
             const task = features[index]
             const status = statuses[index]
             if (!task || status === undefined) return null
+            const { task_id: id, title } = task.properties
             return (
-              <li
-                key={index}
-                data-testid={`tasks-hint-${task.properties.task_id}`}
-                className="flex flex-col gap-1"
-              >
-                <span className="text-sm/5 break-words">{task.properties.title}</span>
-                <span className="flex items-center gap-2">
+              <li key={index} data-testid={`tasks-hint-${id}`}>
+                {/* a row that leads to another view: the chevron points there (docs/design/disclosures.md) */}
+                <button
+                  type="button"
+                  data-testid={`tasks-hint-open-${id}`}
+                  title={`${title}\n${m.tasks_hint_open()}`}
+                  onClick={() => open(index)}
+                  className="-mx-1.5 flex w-[calc(100%+0.75rem)] cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-sm/5 hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-blue-500 dark:hover:bg-white/10 touch:min-h-11"
+                >
+                  <span className="min-w-0 flex-1 truncate">{title}</span>
                   <StatusBadge status={status} />
-                  <button
-                    type="button"
-                    data-testid={`tasks-hint-open-${task.properties.task_id}`}
-                    onClick={() => open(index)}
-                    className={BUTTON}
-                  >
-                    {m.tasks_hint_open()}
-                  </button>
-                </span>
+                  <ChevronRightIcon
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-zinc-500 dark:text-zinc-400"
+                  />
+                </button>
               </li>
             )
           })}
@@ -81,4 +85,11 @@ export function createTaskSection(store: TasksStore) {
       </div>
     )
   }
+}
+
+/** What the hint says: the selection is the current task's, another task's, or of several tasks */
+function hintText(indexes: readonly number[], current: number | null, several: boolean): string {
+  if (several) return m.tasks_hint_selection({ count: indexes.length })
+  if (indexes.length > 1) return m.tasks_hint_many({ count: indexes.length })
+  return indexes[0] === current ? m.tasks_hint_current() : m.tasks_hint()
 }

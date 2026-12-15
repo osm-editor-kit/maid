@@ -38,7 +38,7 @@
   "tasks_missing": "El elemento aún no está cargado en el mapa.",
   "tasks_no_feature": "Esta tarea no nombra ningún elemento: pon estas etiquetas a mano.",
   "tasks_annotation": "Tarea: {label}",
-  "tasks_more_tasks": "{count} tareas más nombran este elemento",
+  "tasks_more_tasks": "{count} tareas más",
   "tasks_btn_done": "Hecho",
   "tasks_btn_ignore": "Ignorar",
   "tasks_btn_skip": "Omitir",
@@ -66,7 +66,7 @@
   "tasks_detail_empty": "Ninguna tarea elegida. Elige una en la lista o ve a la siguiente abierta.",
   "tasks_select_task_feature": "Seleccionar su elemento",
   "tasks_show_task": "Mostrar en el mapa",
-  "tasks_hint": "Hay una tarea para este elemento.",
+  "tasks_hint": "Pertenece a una tarea",
   "tasks_hint_open": "Abrir en la lista de tareas",
   "tasks_recovered": "{count} tareas parecen hechas: su cambio ya está en los datos de OSM.",
   "tasks_recovered_mark": "Marcar como hechas",
@@ -111,5 +111,8 @@
   "tasks_previous_to": "Volver a la tarea anterior: {title}",
   "tasks_previous_none": "No hay tarea anterior",
   "tasks_sort_here": "Ordenar de nuevo desde aquí",
-  "tasks_sort_here_hint": "Ordena de nuevo la lista: desde la tarea más cercana al centro del mapa, siempre a la más cercana. «Siguiente» sigue este orden."
+  "tasks_sort_here_hint": "Ordena de nuevo la lista: desde la tarea más cercana al centro del mapa, siempre a la más cercana. «Siguiente» sigue este orden.",
+  "tasks_hint_current": "Pertenece a la tarea actual",
+  "tasks_hint_many": "Pertenece a {count} tareas",
+  "tasks_hint_selection": "Tareas de la selección: {count}"
 }

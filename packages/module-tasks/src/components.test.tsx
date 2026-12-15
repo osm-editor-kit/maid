@@ -6,6 +6,7 @@ import type { ReactElement } from 'react'
 import * as server from 'react-dom/server'
 import { createTasksStore } from './store.ts'
 import { TaskContent } from './TaskContent.tsx'
+import { createTaskSection } from './TaskSection.tsx'
 import { createTasksView } from './TasksView.tsx'
 import { makeFile, openedStore, renderable } from './test-support.ts'
 
@@ -272,5 +273,48 @@ describe('TaskContent: a feature that is not in OSM', () => {
     expect(failed).toContain('The feature could not be loaded: OSM API answered 503')
     expect(failed).toContain('data-testid="tasks-absence-retry-w1"')
     expect(failed).not.toContain('data-testid="tasks-absence-ignore"')
+  })
+})
+
+describe('TaskSection: the hint in the inspector', () => {
+  const tasksFile = makeFile([
+    { id: 'now', osm: ['way/1'] },
+    { id: 'other', osm: ['way/2', 'way/3'] },
+    { id: 'third', osm: ['way/3'] },
+  ])
+  const way = (id: string) => ({ ...entity({}), id }) as EntityInfo
+  const hint = (store: ReturnType<typeof createTasksStore>, ...ids: string[]) => {
+    const Section = createTaskSection(store)
+    const all = ids.map(way)
+    return render(
+      <Section
+        entity={all[0]!}
+        entities={all.length > 1 ? all : undefined}
+        editor={editor}
+        select={() => {}}
+      />,
+    )
+  }
+
+  it('says whether the feature is of the current task or another one, with title and status', () => {
+    const store = openedStore(tasksFile)
+    store.getState().actions.setStatus(1, 'done')
+    expect(hint(store, 'w1')).toContain('Belongs to the current task')
+    const other = hint(store, 'w2')
+    expect(other).toContain('Belongs to a task')
+    expect(other).toContain('Task other')
+    expect(other).toContain('Done')
+    expect(other).toContain('data-testid="tasks-hint-open-other"')
+    expect(hint(store, 'w3')).toContain('Belongs to 2 tasks')
+  })
+
+  it('names each task once for several features, and is empty without a task or a list', () => {
+    const store = openedStore(tasksFile)
+    const several = hint(store, 'w1', 'w2', 'w3', 'w9')
+    expect(several.match(/data-testid="tasks-hint-open-/g)).toHaveLength(3)
+    expect(several).toContain('Tasks of the selection: 3')
+    expect(hint(store, 'w9')).toBe('')
+    expect(hint(store, 'w8', 'w9')).toBe('')
+    expect(hint(renderable(createTasksStore()), 'w1')).toBe('')
   })
 })

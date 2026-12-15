@@ -1,7 +1,6 @@
 import { defineModule, moduleStorage } from '@osm-editor-kit/maid-core'
 import { notify } from '@osm-editor-kit/maid-ui'
 import { DOCK_VIEW } from './dock-view.ts'
-import { tasksOfEntity } from './list.ts'
 import { createFileCache, keepStatuses } from './local.ts'
 import { m } from './messages.ts'
 import type { OpenDeps } from './open.ts'
@@ -77,12 +76,9 @@ export function tasks() {
           return m.tasks_section()
         },
         placement: 'top',
-        // each task draws its own folding heading, as "Fields" (TaskSection)
+        // it draws its own heading, and nothing at all for a feature without a task: no `when`, see TaskSection
         frame: 'none',
-        when: (entity) => {
-          const refs = store.getState().list?.refs
-          return refs !== undefined && tasksOfEntity(refs, entity.id).length > 0
-        },
+        multiple: true,
         component: createTaskSection(store),
       })
       api.register('map.content', { id: 'tasks', component: createTasksOnMap(store) })
