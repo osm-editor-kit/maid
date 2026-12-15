@@ -9,6 +9,7 @@ import {
   Tooltip,
   useStoredShown,
 } from '@osm-editor-kit/maid-ui'
+import { filterHistoryActions, useFilterSteps } from '../filter-history'
 import { useEngine, useShell } from '../shell-context'
 import { differsFromStored, writesFor } from '../url/shown'
 import { useFiltersParam } from '../url/state'
@@ -30,6 +31,7 @@ export function useFilterChange() {
   const { editor, engine } = useShell()
   const [, setParam] = useFiltersParam()
   return (id: string, state: FilterState) => {
+    filterHistoryActions.record(engine.filters.toParam())
     const change = writesFor(engine.filters.with(id, state).toParam())
     engine.setFilters(createFilterSet(editor.filters, change.stored))
     void setParam(change.url)
@@ -44,6 +46,7 @@ function Filters() {
   const hidden = useEngine((e) => ({ ...e.hiddenCounts() }))
   const stored = useStoredShown('filters')
   const change = useFilterChange()
+  const { undoTo, redoTo } = useFilterSteps()
   if (editor.filters.length === 0)
     return <p className="p-3 text-xs text-zinc-500 dark:text-zinc-400">{m.shell_filters_none()}</p>
   const fromLink = differsFromStored(filters.toParam(), stored, '', normalizeFilters)
@@ -51,6 +54,21 @@ function Filters() {
     engine.setFilters(createFilterSet(editor.filters, param))
     void setParam(writesFor(param).url)
   }
+  const stepTo = (param: string) => {
+    const write = writesFor(param)
+    engine.setFilters(createFilterSet(editor.filters, write.stored))
+    void setParam(write.url)
+    settingsActions.setShown('filters', write.stored)
+  }
+  const statesOf = (param: string | undefined) =>
+    param === undefined ? null : createFilterSet(editor.filters, param).states()
+  const step = (to: string | undefined, take: (now: string) => string | undefined) => ({
+    to: statesOf(to),
+    run: () => {
+      const target = take(filters.toParam())
+      if (target !== undefined) stepTo(target)
+    },
+  })
   return (
     <>
       {fromLink && (
@@ -67,6 +85,19 @@ function Filters() {
         states={filters.states()}
         counts={hidden}
         onChange={change}
+        onChangeMany={(changes) => {
+          // one step back for all of them, as one click made them
+          filterHistoryActions.record(filters.toParam())
+          const param = Object.entries(changes)
+            .reduce((set, [id, state]) => set.with(id, state), filters)
+            .toParam()
+          const write = writesFor(param)
+          engine.setFilters(createFilterSet(editor.filters, write.stored))
+          void setParam(write.url)
+          settingsActions.setShown('filters', write.stored)
+        }}
+        undo={step(undoTo, filterHistoryActions.undo)}
+        redo={step(redoTo, filterHistoryActions.redo)}
       />
     </>
   )

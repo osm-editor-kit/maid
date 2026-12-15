@@ -230,6 +230,61 @@ failed += await runCheck(sceneName, async ({ page, report, settle, drawnIn }) =>
   )
 })
 
+// Undo and redo of filter changes in the panel: grey without a step, one step per change, a "Reset" is one step and can
+// be redone, a new change ends the redo
+failed += await runCheck(sceneName, async ({ page, report, settle }) => {
+  const panel = page.getByRole('dialog', { name: 'Filters', exact: true })
+  const undo = panel.getByRole('button', {
+    name: /^(Undo filter change|No filter change to undo)$/,
+  })
+  const redo = panel.getByRole('button', {
+    name: /^(Redo filter change|No filter change to redo)$/,
+  })
+  const param = () => page.evaluate(() => window.__maid.engine.filters.toParam())
+  const enabled = async () => [await undo.isEnabled(), await redo.isEnabled()]
+  const pick = (group: string, radio: string) =>
+    panel
+      .getByRole('radiogroup', { name: `${group}: what can be done`, exact: true })
+      .getByRole('radio', { name: radio, exact: true })
+      .click()
+  await page.getByRole('button', { name: /^Filters/ }).click()
+  await panel.waitFor()
+  const start = await param()
+  report('history: both buttons are grey before a change', [false, false], await enabled())
+  await pick('Buildings', 'Hidden')
+  await pick('Paths', 'Read-only')
+  const changed = await param()
+  report('history: undo is on after a change, redo stays grey', [true, false], await enabled())
+  await undo.hover()
+  await page.waitForTimeout(700)
+  const tip = await page.getByRole('tooltip').innerText()
+  report('history: the tooltip names what the filters will be', true, tip.includes('Paths:'))
+  await panel.getByRole('button', { name: 'Reset', exact: true }).click()
+  await settle()
+  report('history: reset is back to the defaults', start, await param())
+  await undo.click()
+  await settle()
+  report(
+    'history: undo takes the reset back',
+    [changed, true, true],
+    [await param(), ...(await enabled())],
+  )
+  await redo.click()
+  await settle()
+  report('history: redo does the reset again', start, await param())
+  await undo.click()
+  await undo.click()
+  await undo.click()
+  await settle()
+  report(
+    'history: three undos go to the start, undo is grey again',
+    [start, false, true],
+    [await param(), ...(await enabled())],
+  )
+  await pick('Buildings', 'Read-only')
+  report('history: a new change ends the redo', [true, false], await enabled())
+})
+
 // a link with a filter starts with it, in Maid's form and in iD's
 for (const query of ['filters=buildings:hidden', '#disable_features=buildings'])
   failed += await runCheck(
