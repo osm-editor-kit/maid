@@ -32,6 +32,32 @@ export function distanceMetres(a: LonLat, b: LonLat) {
   return 2 * EARTH_RADIUS * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
+/** The length of a path in metres: the great-circle distances of its legs, added up */
+export function pathLengthMetres(points: readonly LonLat[]) {
+  let total = 0
+  for (let i = 1; i < points.length; i++) total += distanceMetres(points[i - 1]!, points[i]!)
+  return total
+}
+
+/**
+ * The area of a ring in square metres, on the same sphere as `distanceMetres` (Chamberlain and Duquette's
+ * spherical polygon formula). The ring may be open or closed; the winding does not matter. The sign is dropped.
+ */
+export function ringAreaMetres(ring: readonly LonLat[]) {
+  const toRadians = Math.PI / 180
+  let sum = 0
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i]!
+    const b = ring[(i + 1) % ring.length]!
+    let dLon = (b[0] - a[0]) * toRadians
+    // a leg over the antimeridian takes the short way
+    if (dLon > Math.PI) dLon -= 2 * Math.PI
+    else if (dLon < -Math.PI) dLon += 2 * Math.PI
+    sum += dLon * (2 + Math.sin(a[1] * toRadians) + Math.sin(b[1] * toRadians))
+  }
+  return Math.abs((sum * EARTH_RADIUS * EARTH_RADIUS) / 2)
+}
+
 /**
  * A distance as the value of a width tag: one decimal, and no trailing ".0" ("3.4", "3", "12.5").
  * Metres, as OSM's width tag takes them.

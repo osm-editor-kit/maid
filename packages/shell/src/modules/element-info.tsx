@@ -1,6 +1,7 @@
 import { ChevronDownIcon } from '@heroicons/react/16/solid'
 import { defineModule } from '@osm-editor-kit/maid-core'
 import { m } from '@osm-editor-kit/maid-i18n'
+import { getLocale } from '@osm-editor-kit/maid-i18n'
 import {
   Flyout,
   notify,
@@ -14,6 +15,7 @@ import { handleJosmLinkClick, type OsmLink } from '@osm-editor-kit/osm-editor-li
 import { useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 import { usePresets, useShell } from '../shell-context'
 import { changesetRowLinks, idLinks, placeOf, userRowLinks, websiteOf } from './element-links'
+import { elementSize, formatArea, formatLength } from './element-size'
 
 /**
  * The props of a link's anchor: a new tab, or for a JOSM link the remote control, which answers without a page.
@@ -117,6 +119,24 @@ function ElementInfo({ entity, editor }: InspectorSectionProps) {
       : entity.type === 'relation'
         ? [{ label: m.shell_element_members(), value: entity.size }]
         : []
+  // the size from the current geometry, so a node being dragged changes it at once
+  const measured = current && elementSize(editor.history.staging.graph, current)
+  const locale = getLocale()
+  const sizes: Row[] = !measured
+    ? []
+    : 'length' in measured
+      ? [{ label: m.shell_element_length(), value: formatLength(measured.length, locale) }]
+      : [
+          { label: m.shell_element_area(), value: formatArea(measured.area, locale) },
+          ...(measured.perimeter === undefined
+            ? []
+            : [
+                {
+                  label: m.shell_element_perimeter(),
+                  value: formatLength(measured.perimeter, locale),
+                },
+              ]),
+        ]
   const rows: Row[] = [
     {
       label: m.shell_element_id(),
@@ -124,6 +144,7 @@ function ElementInfo({ entity, editor }: InspectorSectionProps) {
       links: idLinks(entity.id, { website, loc: placeOf(centre), countryCodes }),
     },
     ...size,
+    ...sizes,
     { label: m.shell_element_version(), value: props.version },
     {
       label: m.shell_element_changeset(),
@@ -202,7 +223,15 @@ export function elementInfo() {
           const time = parseTime(props?.timestamp)
           // read when the inspector draws, not ticking: the open section's <Time> is the live one
           const ago = time ? relativeTime(time, Date.now()) : undefined
-          return [entity.id, props?.user, ago].filter(Boolean).join(' · ')
+          const current = editor.history.staging.graph.hasEntity(entity.id)
+          const measured = current && elementSize(editor.history.staging.graph, current)
+          const locale = getLocale()
+          const size = !measured
+            ? undefined
+            : 'length' in measured
+              ? formatLength(measured.length, locale)
+              : formatArea(measured.area, locale)
+          return [entity.id, size, props?.user, ago].filter(Boolean).join(' · ')
         },
         component: ElementInfo,
       }

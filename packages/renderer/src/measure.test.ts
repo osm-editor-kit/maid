@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import { distanceMetres, formatMetres, measureFeatures } from './measure'
+import {
+  distanceMetres,
+  formatMetres,
+  measureFeatures,
+  pathLengthMetres,
+  ringAreaMetres,
+} from './measure'
 
 describe('distanceMetres', () => {
   test('is zero for the same place', () => {
@@ -68,5 +74,43 @@ describe('measureFeatures', () => {
   test('the label has no trailing .0 for a whole distance', () => {
     const [, label] = measureFeatures([13.4, 52.5], [13.4, 52.5])
     expect(label?.properties?.label).toBe('0 m')
+  })
+})
+
+describe('pathLengthMetres and ringAreaMetres', () => {
+  test('a path adds its legs', () => {
+    expect(
+      pathLengthMetres([
+        [0, 0],
+        [0, 1],
+        [0, 2],
+      ]),
+    ).toBeCloseTo(2 * 111195, -2)
+    expect(pathLengthMetres([[0, 0]])).toBe(0)
+  })
+
+  test('a small square at the equator is its side squared, in either winding, open or closed', () => {
+    const d = 0.001
+    const ring: [number, number][] = [
+      [0, 0],
+      [d, 0],
+      [d, d],
+      [0, d],
+    ]
+    const side = distanceMetres([0, 0], [d, 0])
+    expect(ringAreaMetres(ring)).toBeCloseTo(side * side, -1)
+    expect(ringAreaMetres([...ring, ring[0]!])).toBeCloseTo(side * side, -1)
+    expect(ringAreaMetres([...ring].reverse())).toBeCloseTo(side * side, -1)
+  })
+
+  test('a square shrinks in longitude with the latitude', () => {
+    const at = (lat: number) =>
+      ringAreaMetres([
+        [0, lat],
+        [0.01, lat],
+        [0.01, lat + 0.01],
+        [0, lat + 0.01],
+      ])
+    expect(at(60) / at(0)).toBeCloseTo(0.5, 1)
   })
 })
