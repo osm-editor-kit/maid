@@ -15,5 +15,9 @@
   "surface_not_in_catalogue": "Nicht im Katalog",
   "surface_hint_choose_first": "Wähle zuerst eine Oberfläche, um ihre Fotos zu sehen. Das sind die Stufen.",
   "surface_hint_no_photos": "Keine Fotos für diese Oberfläche: die Stufen.",
+  "surface_multiple": "Mehrere Werte",
+  "surface_not_set": "Nicht gesetzt",
+  "surface_in_selection": "In der Auswahl",
+  "surface_hint_mixed": "Die Oberflächen unterscheiden sich. Das sind die Stufen.",
   "surface_field_label": "Oberfläche und Befahrbarkeit"
 }

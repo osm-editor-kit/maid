@@ -11,6 +11,9 @@ import {
   autoFocusFields,
   Flyout,
   listRow,
+  mixedOf,
+  tagVariants,
+  type TagVariant,
   type FieldProps,
   PLAIN_INPUT,
 } from '@osm-editor-kit/maid-ui'
@@ -55,6 +58,69 @@ function surfaceCards(): CardGroup[] {
       picture: item.picture,
     })),
   }))
+}
+
+/** What several features have for a key they differ in: each value with its name and picture; a feature without one too */
+type InUse = { card: Card | undefined; count: number }[]
+
+function inUseOf(variants: readonly TagVariant[], key: Picker, surface: string | undefined): InUse {
+  return variants.map(({ values, count }) => {
+    const value = values[key]
+    if (value === undefined) return { card: undefined, count }
+    const card =
+      key === SURFACE_KEY
+        ? { value, label: surfaceTitle(value) ?? value, picture: surfacePicture(value) }
+        : {
+            value,
+            label: smoothnessTitle(value) ?? value,
+            picture: smoothnessPicture(surface, value),
+          }
+    return { card, count }
+  })
+}
+
+/** The values in use as the first group of a picker, so that one click takes one of them over for all features */
+function withInUse(groups: CardGroup[], inUse: InUse | undefined): CardGroup[] {
+  if (inUse === undefined) return groups
+  const items = inUse.flatMap(({ card, count }) =>
+    card ? [{ ...card, label: `${card.label} (${count})` }] : [],
+  )
+  const used = new Set(items.map((item) => item.value))
+  return [
+    { title: m.surface_in_selection(), items },
+    ...groups
+      .map((group) => ({ ...group, items: group.items.filter((item) => !used.has(item.value)) }))
+      .filter((group) => group.items.length > 0),
+  ]
+}
+
+/** Pictures side by side on the tile of several values */
+const MIXED_PICTURES = 3
+
+/** The face of a tile whose features differ: the pictures of their values, and all values with their counts as its title */
+function MixedTileFace({ name, inUse }: { name: string; inUse: InUse }) {
+  const list = inUse
+    .map(({ card, count }) => `${count} × ${card?.label ?? m.surface_not_set()}`)
+    .join('\n')
+  return (
+    <span title={list} className="flex min-w-0 flex-col gap-1.5">
+      <span className="flex h-16 w-full gap-0.5">
+        {inUse.slice(0, MIXED_PICTURES).map(({ card }) => (
+          <Frame
+            key={card?.value ?? ''}
+            picture={card?.picture}
+            alt={card?.label ?? m.surface_not_set()}
+            text={card?.label ?? m.surface_not_set()}
+            className="h-full min-w-0 flex-1"
+          />
+        ))}
+      </span>
+      <span className="min-w-0 truncate text-sm">
+        <span className="sr-only">{name}: </span>
+        {m.surface_multiple()}
+      </span>
+    </span>
+  )
 }
 
 const TILE =
@@ -428,6 +494,7 @@ function Picker(props: {
 /** The surface picker: the catalogue's surfaces in two groups, four to a row, and the values without a photo */
 function SurfacePicker(props: {
   chosen?: string
+  inUse?: InUse
   onPick: (value: string) => void
   onClose: () => void
 }) {
@@ -436,7 +503,7 @@ function SurfacePicker(props: {
       label={m.surface_surface()}
       placeholder={m.surface_search_surfaces()}
       tagKey={SURFACE_KEY}
-      groups={surfaceCards()}
+      groups={withInUse(surfaceCards(), props.inUse)}
       others={surfaceOthers()}
       columns={4}
       chosen={props.chosen}
@@ -453,7 +520,10 @@ function SurfacePicker(props: {
  */
 function SmoothnessPicker(props: {
   surface?: string
+  /** Several features with different surfaces: no photos, as they would be of one of them only */
+  surfaceDiffers: boolean
   chosen?: string
+  inUse?: InUse
   onPick: (value: string) => void
   onClose: () => void
 }) {
@@ -478,9 +548,10 @@ function SmoothnessPicker(props: {
           },
         ]
       : []
-  const cards = [...notOffered, ...offered]
-  const hint =
-    surface === undefined
+  const groups = withInUse([{ items: [...notOffered, ...offered] }], props.inUse)
+  const hint = props.surfaceDiffers
+    ? m.surface_hint_mixed()
+    : surface === undefined
       ? m.surface_hint_choose_first()
       : photos
         ? undefined
@@ -490,8 +561,8 @@ function SmoothnessPicker(props: {
       label={m.surface_smoothness()}
       placeholder={m.surface_search_smoothness()}
       tagKey={SMOOTHNESS_KEY}
-      groups={[{ items: cards }]}
-      others={smoothnessOthers(cards.map((card) => card.value))}
+      groups={groups}
+      others={smoothnessOthers(groups.flatMap((group) => group.items.map((card) => card.value)))}
       columns={3}
       chosen={chosen}
       hint={hint}
@@ -512,10 +583,14 @@ function ValueTile(props: {
   value?: string
   title?: string
   picture?: Picture
+  /** Several features that differ: their values, in place of `value` */
+  inUse?: InUse
   children?: ReactNode
 }) {
-  const { id, name, tagKey, picker, open, setOpen, value, title, picture, children } = props
-  const face = (
+  const { id, name, tagKey, picker, open, setOpen, value, title, picture, inUse, children } = props
+  const face = inUse ? (
+    <MixedTileFace name={name} inUse={inUse} />
+  ) : (
     <TileFace name={name} tagKey={tagKey} value={value} title={title} picture={picture} />
   )
   if (children === undefined) {
@@ -550,10 +625,16 @@ function valueOf(tags: FieldProps['tags'], key: string) {
 
 /** The field the module registers for the type `surfaceSmoothness` */
 export function SurfaceSmoothnessField(props: FieldProps) {
-  const { tags, id, onChange } = props
+  const { tags, id, combined, features, onChange } = props
   const surface = valueOf(tags, SURFACE_KEY)
   const smoothness = valueOf(tags, SMOOTHNESS_KEY)
   const [open, setOpen] = useState<Picker | undefined>(undefined)
+  const inUse = (key: Picker) =>
+    features && mixedOf(combined, key)
+      ? inUseOf(tagVariants(features, [key]), key, surface)
+      : undefined
+  const surfaceInUse = inUse(SURFACE_KEY)
+  const smoothnessInUse = inUse(SMOOTHNESS_KEY)
 
   const writable = onChange !== undefined
   const choose = (key: Picker) => (value: string) => {
@@ -574,9 +655,15 @@ export function SurfaceSmoothnessField(props: FieldProps) {
         value={surface}
         title={surface === undefined ? undefined : surfaceTitle(surface)}
         picture={surface === undefined ? undefined : surfacePicture(surface)}
+        inUse={surfaceInUse}
       >
         {writable ? (
-          <SurfacePicker chosen={surface} onPick={choose(SURFACE_KEY)} onClose={close} />
+          <SurfacePicker
+            chosen={surface}
+            inUse={surfaceInUse}
+            onPick={choose(SURFACE_KEY)}
+            onClose={close}
+          />
         ) : undefined}
       </ValueTile>
       <ValueTile
@@ -588,11 +675,14 @@ export function SurfaceSmoothnessField(props: FieldProps) {
         value={smoothness}
         title={smoothness === undefined ? undefined : smoothnessTitle(smoothness)}
         picture={smoothness === undefined ? undefined : smoothnessPicture(surface, smoothness)}
+        inUse={smoothnessInUse}
       >
         {writable ? (
           <SmoothnessPicker
             surface={surface}
+            surfaceDiffers={surfaceInUse !== undefined}
             chosen={smoothness}
+            inUse={smoothnessInUse}
             onPick={choose(SMOOTHNESS_KEY)}
             onClose={close}
           />
