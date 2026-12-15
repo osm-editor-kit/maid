@@ -7,8 +7,12 @@ import { forgetList, openCachedList, openTaskText, type OpenDeps } from './open.
 import { type KeptListProgress, refreshKept, setBrowsing, useOverview } from './overview.ts'
 import { useTasks } from './store.ts'
 
-const BUTTON =
-  'cursor-pointer rounded-lg border border-zinc-950/10 px-2.5 py-1 text-sm hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-blue-500 dark:border-white/15 dark:hover:bg-white/5'
+/** The shape of a button here, without colours: each colour set below is complete on its own (two background classes
+ * on one element are decided by the stylesheet's order, not the class list's) */
+const BUTTON_SHAPE =
+  'cursor-pointer rounded-lg border px-2.5 py-1 text-sm focus-visible:outline-2 focus-visible:outline-blue-500'
+const BUTTON = `${BUTTON_SHAPE} border-zinc-950/10 hover:bg-zinc-950/5 dark:border-white/15 dark:hover:bg-white/5`
+const PRIMARY_BUTTON = `${BUTTON_SHAPE} border-transparent bg-blue-600 text-white hover:bg-blue-700`
 
 /**
  * The task lists of this browser, in the dock: load a file (a new list, or a new version of a kept one, which keeps
@@ -68,7 +72,7 @@ export function ListOverview({ deps }: { deps: OpenDeps }) {
             data-testid="tasks-load"
             title={m.tasks_menu_hint()}
             onClick={() => input.current?.click()}
-            className={`${BUTTON} border-transparent bg-blue-600 text-white hover:bg-blue-700`}
+            className={PRIMARY_BUTTON}
           >
             {m.tasks_menu()}
           </button>

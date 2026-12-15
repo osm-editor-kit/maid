@@ -39,9 +39,16 @@ import type { TaskStatus } from './status.ts'
 import { type AppliedTask, type TasksStore, useTasks } from './store.ts'
 import { useApplyKey } from './use-task-key.ts'
 
+/** The shape of a button in the closing bar, without colours: each colour set below is complete on its own */
+const BAR_BUTTON =
+  'cursor-pointer rounded-lg border px-2.5 py-1 text-sm focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-default disabled:opacity-50'
 /** A status button in the closing bar: white on the olive, so it reads as a button */
-const STATUS_BUTTON =
-  'cursor-pointer rounded-lg border border-olive-700/20 bg-white px-2.5 py-1 text-sm hover:bg-olive-50 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-default disabled:opacity-50 dark:border-white/15 dark:bg-zinc-900 dark:hover:bg-zinc-800'
+const STATUS_BUTTON = `${BAR_BUTTON} border-olive-700/20 bg-white hover:bg-olive-50 dark:border-white/15 dark:bg-zinc-900 dark:hover:bg-zinc-800`
+/**
+ * "Next" where the status was just set: blue. Not STATUS_BUTTON plus blue classes: two background classes on one
+ * element are decided by the order in the stylesheet, not in the class list, and white won (white text on white).
+ */
+const NEXT_HERE_BUTTON = `${BAR_BUTTON} inline-flex items-center gap-1.5 border-blue-600 bg-blue-600 text-white hover:bg-blue-700 dark:border-blue-500 dark:hover:bg-blue-500`
 /** As the other buttons in a group's heading (Copy tags) */
 const ICON_LINK =
   'grid size-7 place-items-center rounded-md text-zinc-500 hover:bg-zinc-950/5 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white'
@@ -412,7 +419,7 @@ function TaskBody({
               title={hasNext ? nextKeyHint() : m.tasks_none_open()}
               aria-keyshortcuts={TASK_KEYS.next}
               onClick={onNext}
-              className={`${STATUS_BUTTON} inline-flex items-center gap-1.5 border-blue-600 bg-blue-600 text-white hover:bg-blue-700 dark:border-blue-500 dark:bg-blue-600 dark:hover:bg-blue-500`}
+              className={NEXT_HERE_BUTTON}
             >
               {m.tasks_next_short()} →
               <ShortcutKey shortcut={TASK_KEYS.next} tone="on-color" />
