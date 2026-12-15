@@ -250,3 +250,8 @@ export {
   type OnOsmRef,
 } from './Markdown.tsx'
 export { isSecondClick, switchStep, type SwitchStep } from './panel-switch.ts'
+export {
+  DIFFERENT_CELL_CLASS,
+  DIFFERENT_TEXT_CLASS,
+  DIFFERENT_TEXT_ON_PLAIN_CLASS,
+} from './diff-colours.ts'

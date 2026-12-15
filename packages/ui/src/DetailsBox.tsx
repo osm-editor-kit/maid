@@ -1,9 +1,10 @@
 import { m } from '@osm-editor-kit/maid-i18n'
 import type { ReactNode } from 'react'
+import { DIFFERENT_CELL_CLASS, DIFFERENT_TEXT_CLASS } from './diff-colours.ts'
 /**
  * A small table beside the edit menu that says more than a row's label or tooltip: what blocks a Merge (the tags of the
  * features side by side, the conflicting ones first and marked), or which tags Copy tags copies. The tones are the way
- * table's (amber with ≠ for a value that differs), monospace like the tag table.
+ * table's (the yellow of diff-colours.ts with ≠ for a value that differs), monospace like the tag table.
  */
 
 /** What the box shows; an operation's `OperationDetails` (maid-operations) fits this type */
@@ -23,7 +24,7 @@ export type MenuDetails = {
 /** The widest the box gets (max-w-md): the menu puts it on the side where this fits */
 export const DETAILS_MAX_WIDTH = 448
 
-const CONFLICT_CELL = 'bg-amber-100 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200'
+const CONFLICT_CELL = `${DIFFERENT_CELL_CLASS} ${DIFFERENT_TEXT_CLASS}`
 
 export function DetailsBox({ details }: { details: MenuDetails }) {
   const { title, columns, rows } = details
@@ -70,9 +71,7 @@ export function DetailsBox({ details }: { details: MenuDetails }) {
                   <th
                     scope="row"
                     className={`max-w-40 px-1 text-left align-top font-normal break-all ${divider} ${
-                      row.conflict
-                        ? 'text-amber-900 dark:text-amber-200'
-                        : 'text-zinc-500 dark:text-zinc-400'
+                      row.conflict ? DIFFERENT_TEXT_CLASS : 'text-zinc-500 dark:text-zinc-400'
                     }`}
                   >
                     {row.conflict && <span aria-label={m.ui_differs()}>≠ </span>}

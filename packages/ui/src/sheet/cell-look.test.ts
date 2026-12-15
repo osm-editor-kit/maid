@@ -119,10 +119,10 @@ describe('cellClassName and inputClassName: the classes decide the look', () => 
     expect(shown).toContain('[field-sizing:content]')
   })
 
-  it('a differing value is amber, a muted one grey', () => {
+  it('a differing value is the diff yellow, a muted one grey', () => {
     expect(
       inputClassName({ mono: false, tone: 'differs', mixed: false, editing: false, open: false }),
-    ).toContain('text-amber-700')
+    ).toContain('text-yellow-700')
     expect(
       inputClassName({ mono: false, tone: 'muted', mixed: false, editing: false, open: false }),
     ).toContain('text-zinc-500')

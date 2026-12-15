@@ -3,6 +3,7 @@
  * dark mode, and a second cue besides the colour (a mark; the reference column has its cyan ring). Pure: classes
  * as literal strings, so Tailwind finds them (the module's source is in the shell's @source list).
  */
+import { DIFFERENT_CELL_CLASS, DIFFERENT_TEXT_CLASS } from '@osm-editor-kit/maid-ui'
 import type { CellState } from './cell-state.ts'
 
 export type CellTone = {
@@ -23,16 +24,10 @@ export type CellTone = {
 export const REFERENCE_RING_TOP_CLASS = 'rounded-t-md border-2 border-b-0 border-[#00e5ff]'
 export const REFERENCE_RING_BODY_CLASS = 'rounded-b-md border-2 border-t-0 border-[#00e5ff]'
 
-/**
- * The colour of a value that differs from the selected way: the yellow of a changed tag on the map (renderer layers.ts
- * EDIT_COLOUR `#fcde5a`), so "other than" looks the same in every diff, and apart from the red of a missing tag.
- */
-export const DIFFERENT_CELL_CLASS = 'bg-[#fcde5a]/45 dark:bg-[#fcde5a]/15'
-export const DIFFERENT_TEXT_CLASS = 'text-yellow-900 dark:text-yellow-100'
-
 const TONES: Readonly<Record<CellState, CellTone>> = {
   reference: { cell: '', text: 'text-zinc-950 dark:text-white', mark: '' },
   same: { cell: '', text: 'text-zinc-950 dark:text-white', mark: '' },
+  // the yellow of every diff (maid-ui diff-colours.ts), apart from the red of a missing tag
   different: { cell: DIFFERENT_CELL_CLASS, text: DIFFERENT_TEXT_CLASS, mark: '≠' },
   // a value only this way has: no highlight, the "—" of the other cells shows it (Tobias, 2026-12-13)
   added: { cell: '', text: 'text-zinc-950 dark:text-white', mark: '' },

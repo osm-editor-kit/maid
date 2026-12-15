@@ -4,6 +4,7 @@
  */
 import { m } from '@osm-editor-kit/maid-i18n'
 import type { CSSProperties } from 'react'
+import { DIFFERENT_TEXT_ON_PLAIN_CLASS } from '../diff-colours.ts'
 import { lengthNotice, MAX_VALUE_LENGTH } from '../inspector/logic.ts'
 import type { SelectionRect } from './reducer.ts'
 
@@ -105,7 +106,7 @@ export function inputClassName(look: {
   // the caret shows only in an edit: a selected cell looks selected, not edited
   parts.push(look.editing ? 'select-text' : 'caret-transparent')
   if (look.tone === 'muted') parts.push('text-zinc-500 dark:text-zinc-400')
-  if (look.tone === 'differs') parts.push('text-amber-700 dark:text-amber-400')
+  if (look.tone === 'differs') parts.push(DIFFERENT_TEXT_ON_PLAIN_CLASS)
   if (look.tone === 'changed') parts.push('bg-emerald-50 dark:bg-emerald-950/30')
   return parts.join(' ')
 }
