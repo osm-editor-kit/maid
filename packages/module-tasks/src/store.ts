@@ -98,6 +98,11 @@ export type TasksActions = {
   setDescriptionsFolded: (folded: boolean) => void
   /** Undo or redo: the status of each applied task follows whether its tags are still there */
   followApplied: (isStillApplied: (applied: AppliedTask) => boolean) => void
+  /**
+   * The edit history started again (after an upload): the applied tasks keep their status, and no undo can take it
+   * back any more. Their edits are gone from the history, so following them would reopen every one of them.
+   */
+  settleApplied: () => void
   close: () => void
 }
 
@@ -231,6 +236,9 @@ export function createTasksStore() {
       followApplied: (isStillApplied) => {
         const change = withFollowedApplied(get(), isStillApplied)
         if (change) set(change)
+      },
+      settleApplied: () => {
+        if (get().applied.length > 0) set({ applied: [] })
       },
       // the request number stays, so a file still loading is not opened after the close
       close: () => set({ ...EMPTY_STATE, request: get().request }),

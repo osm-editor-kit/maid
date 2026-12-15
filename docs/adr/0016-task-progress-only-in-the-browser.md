@@ -2,6 +2,8 @@
 
 Date: 2026-11-26. Decided by Tobias. Replaces the part of [ADR 0013](0013-task-lists-in-user-preferences.md) that kept the progress in the OSM user preferences; the file format, the options and the rest of 0013 stay.
 
+> **Storage key changed (2026-12-15):** the statuses are kept by task id in `maid:task-progress:<listKey>`, see [ADR 0021](0021-task-statuses-by-task-id.md).
+
 ## Context
 
 ADR 0013 kept the status of each task in the OSM user preferences of the logged-in account, so the same list showed the same progress on any device. That brought costs:

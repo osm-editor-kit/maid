@@ -2,7 +2,7 @@ import { defineModule, moduleStorage } from '@osm-editor-kit/maid-core'
 import { notify } from '@osm-editor-kit/maid-ui'
 import { DOCK_VIEW } from './dock-view.ts'
 import { tasksOfEntity } from './list.ts'
-import { createFileCache, writeMirror } from './local.ts'
+import { createFileCache, keepStatuses } from './local.ts'
 import { m } from './messages.ts'
 import type { OpenDeps } from './open.ts'
 import { overviewStore, refreshKept } from './overview.ts'
@@ -87,20 +87,8 @@ export function tasks() {
         component: createTasksController(store, deps, shared, tasksParam),
       })
 
-      // the statuses of this browser: written after each change, the newest write wins
-      let sequence = 0
-      const unsubscribe = store.subscribe((state, previous) => {
-        const { list } = state
-        if (!list || (state.list === previous.list && state.statuses === previous.statuses)) return
-        const mine = ++sequence
-        void writeMirror(
-          deps.storage,
-          list.listKey,
-          list.orderHash,
-          { statuses: state.statuses },
-          () => mine === sequence,
-        )
-      })
+      // the statuses of this browser, by task id (local.ts)
+      const unsubscribe = keepStatuses(store, deps.storage)
       return () => {
         offKept()
         offBrowsing()

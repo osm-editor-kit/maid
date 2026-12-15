@@ -1,7 +1,23 @@
 import 'fake-indexeddb/auto'
 import { describe, expect, it } from 'bun:test'
 import type { ModuleStorage } from '@osm-editor-kit/maid-core'
-import { createFileCache, LAST_LIST_KEY, mirrorKey, readMirror, writeMirror } from './local.ts'
+import { orderHash } from '@osm-editor-kit/maid-tasks'
+import {
+  brokenProgressKey,
+  changedStatuses,
+  createFileCache,
+  keepStatuses,
+  LAST_LIST_KEY,
+  mergeLegacy,
+  mirrorKey,
+  progressKey,
+  RECOVER_DAYS,
+  readLegacyMirror,
+  readProgress,
+  readStatuses,
+  writeLegacyMirror,
+  writeStatusChanges,
+} from './local.ts'
 import { forgetList, openTaskText, restoreLastList } from './open.ts'
 import { encodeStatuses } from './progress-codec.ts'
 import { createTasksStore } from './store.ts'
@@ -23,21 +39,54 @@ const cacheName = () => `test-tasks-${++counter}-${Date.now()}`
 const file = makeFile([{ id: 'a' }, { id: 'b' }, { id: 'c' }])
 const text = JSON.stringify(file)
 
-describe('the local mirror', () => {
-  it('writes and reads the statuses', async () => {
+describe('the statuses by task id', () => {
+  it('writes only the tasks that changed and reads them back for the file', () => {
     const storage = memoryStorage()
-    await writeMirror(storage, 'key12345', 'hash1234', { statuses: ['done', 'open', 'skipped'] })
-    expect(storage.map.has(mirrorKey('key12345'))).toBe(true)
-    expect(JSON.parse(storage.getItem(mirrorKey('key12345')) ?? '')).toEqual({
-      v: 1,
-      s: await encodeStatuses(['done', 'open', 'skipped']),
-      h: 'hash1234',
+    writeStatusChanges(
+      storage,
+      'k',
+      new Map([
+        ['a', 'done'],
+        ['c', 'skipped'],
+      ]),
+      5,
+    )
+    expect(JSON.parse(storage.getItem(progressKey('k')) ?? '')).toEqual({
+      v: 2,
+      t: { a: 'd', c: 's' },
+      u: 5,
     })
-    expect(await readMirror(storage, 'key12345', 'hash1234', 3)).toEqual({
-      statuses: ['done', 'open', 'skipped'],
-    })
+    writeStatusChanges(storage, 'k', new Map([['a', 'open']]))
+    expect(readStatuses(storage, 'k', file).statuses).toEqual(['open', 'open', 'skipped'])
   })
 
+  it('keeps the statuses of tasks the open file does not have', () => {
+    const storage = memoryStorage()
+    writeStatusChanges(storage, 'k', new Map([['gone', 'done']]))
+    writeStatusChanges(storage, 'k', new Map([['b', 'ignored']]))
+    expect([...readProgress(storage, 'k').byId]).toEqual([
+      ['gone', 'done'],
+      ['b', 'ignored'],
+    ])
+  })
+
+  it('moves an entry that does not parse aside instead of overwriting it', () => {
+    const storage = memoryStorage()
+    storage.setItem(progressKey('k'), '{broken')
+    expect(readStatuses(storage, 'k', file).statuses).toEqual(['open', 'open', 'open'])
+    writeStatusChanges(storage, 'k', new Map([['a', 'done']]))
+    expect(storage.getItem(brokenProgressKey('k'))).toBe('{broken')
+    expect(readStatuses(storage, 'k', file).statuses).toEqual(['done', 'open', 'open'])
+  })
+
+  it('finds the tasks that changed between two status arrays', () => {
+    expect([...changedStatuses(file, ['open', 'done', 'open'], ['done', 'done', 'open'])]).toEqual([
+      ['a', 'done'],
+    ])
+  })
+})
+
+describe('the progress of earlier versions (by place)', () => {
   it('reads an entry of an earlier version, which also holds revisions and a generation', async () => {
     const storage = memoryStorage()
     const s = await encodeStatuses(['done', 'open'])
@@ -45,25 +94,38 @@ describe('the local mirror', () => {
       mirrorKey('k'),
       JSON.stringify({ v: 1, s, l: 4, a: 3, h: 'hash1234', g: 'gen00001' }),
     )
-    expect(await readMirror(storage, 'k', 'hash1234', 2)).toEqual({ statuses: ['done', 'open'] })
-    storage.setItem(mirrorKey('k'), JSON.stringify({ v: 1, s, l: 1, a: 0, h: 'hash1234' }))
-    expect(await readMirror(storage, 'k', 'hash1234', 2)).toEqual({ statuses: ['done', 'open'] })
+    expect(await readLegacyMirror(storage, 'k', 'hash1234', 2)).toEqual({
+      statuses: ['done', 'open'],
+    })
   })
 
   it('ignores progress for another order, another size, or broken text', async () => {
     const storage = memoryStorage()
-    await writeMirror(storage, 'k', 'hash1234', { statuses: ['done', 'open'] })
-    expect(await readMirror(storage, 'k', 'other', 2)).toBeUndefined()
-    expect(await readMirror(storage, 'k', 'hash1234', 5)).toBeUndefined()
+    await writeLegacyMirror(storage, 'k', 'hash1234', { statuses: ['done', 'open'] })
+    expect(await readLegacyMirror(storage, 'k', 'other', 2)).toBeUndefined()
+    expect(await readLegacyMirror(storage, 'k', 'hash1234', 5)).toBeUndefined()
     storage.setItem(mirrorKey('k'), '{not json')
-    expect(await readMirror(storage, 'k', 'hash1234', 2)).toBeUndefined()
-    expect(await readMirror(storage, 'missing', 'h', 2)).toBeUndefined()
+    expect(await readLegacyMirror(storage, 'k', 'hash1234', 2)).toBeUndefined()
+    expect(await readLegacyMirror(storage, 'missing', 'h', 2)).toBeUndefined()
   })
 
-  it('drops an older write that ends after a newer one started', async () => {
+  it('takes an old entry over by task id once, keeps it, and lets statuses by id win', async () => {
     const storage = memoryStorage()
-    await writeMirror(storage, 'k', 'h', { statuses: ['done'] }, () => false)
-    expect(storage.map.size).toBe(0)
+    await writeLegacyMirror(storage, 'k', orderHash(file), {
+      statuses: ['done', 'skipped', 'done'],
+    })
+    const before = storage.getItem(mirrorKey('k'))
+    // a status the new version wrote already wins over the old one
+    writeStatusChanges(storage, 'k', new Map([['c', 'ignored']]))
+    expect(await mergeLegacy(storage, 'k', file, 1000)).toBe(2)
+    expect(readStatuses(storage, 'k', file).statuses).toEqual(['done', 'skipped', 'ignored'])
+    expect(readProgress(storage, 'k').recoverUntil).toBe(1000 + RECOVER_DAYS * 86_400_000)
+    expect(storage.getItem(mirrorKey('k'))).toBe(before)
+    // idempotent: a task set back to open after the take-over stays open on the next start
+    writeStatusChanges(storage, 'k', new Map([['a', 'open']]))
+    expect(await mergeLegacy(storage, 'k', file, 2000)).toBe(0)
+    expect(readStatuses(storage, 'k', file).statuses).toEqual(['open', 'skipped', 'ignored'])
+    expect(readProgress(storage, 'k').recoverUntil).toBe(1000 + RECOVER_DAYS * 86_400_000)
   })
 })
 
@@ -91,10 +153,10 @@ describe('opening a file', () => {
     const storage = memoryStorage()
     const cache = createFileCache(cacheName(), true)
     const first = createTasksStore()
+    keepStatuses(first, storage)
     expect(await openTaskText({ store: first, storage, cache }, text, 'my.geojson')).toBe(true)
     first.getState().actions.setStatus(1, 'done')
-    const { list, statuses } = first.getState()
-    await writeMirror(storage, list!.listKey, list!.orderHash, { statuses })
+    const { list } = first.getState()
     expect(storage.getItem(LAST_LIST_KEY)).toBe(list!.listKey)
 
     const second = createTasksStore()
@@ -107,11 +169,10 @@ describe('opening a file', () => {
     const storage = memoryStorage()
     const cache = createFileCache(cacheName(), true)
     const store = createTasksStore()
+    keepStatuses(store, storage)
     await openTaskText({ store, storage, cache }, text, 'a.geojson')
     store.getState().actions.setStatus(0, 'done')
     store.getState().actions.setStatus(2, 'ignored')
-    const { list, statuses } = store.getState()
-    await writeMirror(storage, list!.listKey, list!.orderHash, { statuses })
     // a regenerated list: b is gone, d is new, the order changed
     const changed = JSON.stringify(makeFile([{ id: 'd' }, { id: 'c' }, { id: 'a' }]))
     const again = createTasksStore()
@@ -123,6 +184,37 @@ describe('opening a file', () => {
     )
     expect(again.getState().statuses).toEqual(['open', 'ignored', 'done'])
     expect(told).toEqual([2])
+  })
+
+  it('opening the same list again, from a file in another order, keeps every status', async () => {
+    const storage = memoryStorage()
+    const cache = createFileCache(cacheName(), true)
+    const store = createTasksStore()
+    keepStatuses(store, storage)
+    await openTaskText({ store, storage, cache }, text, 'a.geojson')
+    store.getState().actions.setStatus(0, 'done')
+    store.getState().actions.setStatus(1, 'skipped')
+    // the same tasks reloaded many times, in another order, with the file cache lost in between
+    for (let round = 0; round < 3; round++) {
+      const reordered = JSON.stringify(makeFile([{ id: 'c' }, { id: 'b' }, { id: 'a' }]))
+      const lostCache = createFileCache(cacheName(), true)
+      await openTaskText({ store, storage, cache: lostCache }, reordered, 'a.geojson')
+      expect(store.getState().statuses).toEqual(['open', 'skipped', 'done'])
+      await openTaskText({ store, storage, cache: lostCache }, text, 'a.geojson')
+      expect(store.getState().statuses).toEqual(['done', 'skipped', 'open'])
+    }
+  })
+
+  it('takes over the progress of an earlier version when the list is opened', async () => {
+    const storage = memoryStorage()
+    const cache = createFileCache(cacheName(), true)
+    const store = createTasksStore()
+    await openTaskText({ store, storage, cache }, text, 'a.geojson')
+    const { listKey, orderHash: hash } = store.getState().list!
+    await writeLegacyMirror(storage, listKey, hash, { statuses: ['open', 'done', 'ignored'] })
+    const again = createTasksStore()
+    await openTaskText({ store: again, storage, cache }, text, 'a.geojson')
+    expect(again.getState().statuses).toEqual(['open', 'done', 'ignored'])
   })
 
   it('starts all open when the version before had no progress', async () => {
@@ -142,9 +234,11 @@ describe('opening a file', () => {
     await openTaskText({ store, storage, cache }, text, 'a.geojson')
     const { listKey } = store.getState().list!
     storage.setItem(mirrorKey(listKey), '{}')
+    storage.setItem(progressKey(listKey), '{}')
     await forgetList({ storage, cache }, listKey)
     expect(await cache.load(listKey)).toBeUndefined()
     expect(storage.getItem(mirrorKey(listKey))).toBeNull()
+    expect(storage.getItem(progressKey(listKey))).toBeNull()
     expect(storage.getItem(LAST_LIST_KEY)).toBeNull()
   })
 

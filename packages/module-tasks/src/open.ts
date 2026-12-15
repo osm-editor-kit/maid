@@ -3,48 +3,25 @@
  * visit. No network here: the text comes from a file picker, the cache or `editor.fetch` (url.ts).
  */
 import type { ModuleStorage } from '@osm-editor-kit/maid-core'
-import { orderHash, parseTaskFileText, type TaskFile } from '@osm-editor-kit/maid-tasks'
-import { type FileCache, LAST_LIST_KEY, mirrorKey, readMirror } from './local.ts'
-import { listKeyOf, type TaskStatus } from './progress-codec.ts'
-import type { SavedProgress, TasksStore } from './store.ts'
+import { orderHash, parseTaskFileText } from '@osm-editor-kit/maid-tasks'
+import {
+  type FileCache,
+  LAST_LIST_KEY,
+  mergeLegacy,
+  mirrorKey,
+  progressKey,
+  readStatuses,
+} from './local.ts'
+import { listKeyOf } from './progress-codec.ts'
+import type { TasksStore } from './store.ts'
 
 export type OpenDeps = {
   store: TasksStore
   storage: ModuleStorage
   cache: FileCache
   now?: () => number
-  /** Told when a new version of a list took over statuses of the version before (`carryOver`) */
+  /** Told when a new version of a list kept statuses of the version before (matched by task id) */
   onCarried?: (carried: { count: number; title: string }) => void
-}
-
-/**
- * The statuses of the version of this list this browser had before, matched by `task_id`, for a file whose tasks
- * changed (another order hash): a regenerated list keeps what was done, ignored or skipped, and new tasks start open
- * (Tobias, 2026-11-26). Undefined when there is no earlier version with progress, or nothing to take over.
- */
-export async function carryOver(
-  deps: Pick<OpenDeps, 'storage' | 'cache'>,
-  listKey: string,
-  file: TaskFile,
-  hash: string,
-): Promise<{ progress: SavedProgress; count: number } | undefined> {
-  const cached = await deps.cache.load(listKey)
-  if (!cached) return undefined
-  const before = parseTaskFileText(cached.text)
-  if (!before.ok) return undefined
-  const beforeHash = orderHash(before.file)
-  if (beforeHash === hash) return undefined
-  const saved = await readMirror(deps.storage, listKey, beforeHash, before.file.features.length)
-  if (!saved) return undefined
-  const byId = new Map<string, TaskStatus>()
-  before.file.features.forEach((task, index) => {
-    const status = saved.statuses[index]
-    if (status && status !== 'open') byId.set(task.properties.task_id, status)
-  })
-  const statuses = file.features.map((task) => byId.get(task.properties.task_id) ?? 'open')
-  const count = statuses.filter((status) => status !== 'open').length
-  if (count === 0) return undefined
-  return { progress: { statuses }, count }
 }
 
 /**
@@ -69,14 +46,20 @@ export async function openTaskText(
   const { file } = result
   const hash = orderHash(file)
   const listKey = listKeyOf(file.maid_tasks.list_id)
-  const mirrored = await readMirror(storage, listKey, hash, file.features.length)
-  // another version of the list: the statuses of the one before, by task id, before its file is replaced below
-  const carried = mirrored ? undefined : await carryOver(deps, listKey, file, hash)
+  const now = (deps.now ?? Date.now)()
+  // the version of this list this browser had before, read before its file is replaced below
+  const cached = await cache.load(listKey)
+  const before = cached ? parseTaskFileText(cached.text) : undefined
+  const beforeFile = before?.ok && orderHash(before.file) !== hash ? before.file : undefined
+  // progress that earlier versions of Maid kept by place: of this file, and of the version before
+  await mergeLegacy(storage, listKey, file, now)
+  if (beforeFile) await mergeLegacy(storage, listKey, beforeFile, now)
   if (stale()) return false
-  store
-    .getState()
-    .actions.open({ file, fileName, sourceUrl: options.sourceUrl }, mirrored ?? carried?.progress)
-  if (carried) deps.onCarried?.({ count: carried.count, title: file.maid_tasks.title })
+  // by task id: a new version of the list keeps what was done, ignored or skipped, new tasks start open
+  const saved = readStatuses(storage, listKey, file)
+  store.getState().actions.open({ file, fileName, sourceUrl: options.sourceUrl }, saved)
+  const carried = beforeFile ? saved.statuses.filter((status) => status !== 'open').length : 0
+  if (carried > 0) deps.onCarried?.({ count: carried, title: file.maid_tasks.title })
   if (options.remember !== false) {
     storage.setItem(LAST_LIST_KEY, listKey)
     await cache.save({
@@ -84,7 +67,7 @@ export async function openTaskText(
       title: file.maid_tasks.title,
       fileName,
       text,
-      savedAt: (deps.now ?? Date.now)(),
+      savedAt: now,
     })
   }
   return true
@@ -103,6 +86,7 @@ export async function openCachedList(deps: OpenDeps, listKey: string): Promise<b
  */
 export async function forgetList(deps: Pick<OpenDeps, 'storage' | 'cache'>, listKey: string) {
   await deps.cache.remove(listKey)
+  deps.storage.removeItem(progressKey(listKey))
   deps.storage.removeItem(mirrorKey(listKey))
   if (deps.storage.getItem(LAST_LIST_KEY) === listKey) deps.storage.removeItem(LAST_LIST_KEY)
 }

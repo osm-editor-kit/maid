@@ -1,10 +1,10 @@
 import type { UrlParamHandle } from '@osm-editor-kit/maid-core'
 import { useUrlParam } from '@osm-editor-kit/maid-core/react'
 import type { MapContentProps } from '@osm-editor-kit/maid-renderer'
-import { isApplied } from '@osm-editor-kit/maid-tasks'
-import { openDockView } from '@osm-editor-kit/maid-ui'
+import { notify, openDockView } from '@osm-editor-kit/maid-ui'
 import { useEffect, useRef } from 'react'
 import { DOCK_VIEW } from './dock-view.ts'
+import { followHistory, recoverFromData } from './history.ts'
 import { m } from './messages.ts'
 import { openTaskText, type OpenDeps, restoreLastList } from './open.ts'
 import { type Shared, setSharedEngine } from './shared.ts'
@@ -13,8 +13,9 @@ import { fileNameOfUrl } from './url.ts'
 
 /**
  * The part of the module that lives as long as the map: it opens the list of the last visit, fetches the file of the
- * `tasks` URL parameter (after mount, through `editor.fetch`) and lets a task Apply set to done follow undo and redo.
- * It draws nothing.
+ * `tasks` URL parameter (after mount, through `editor.fetch`), lets a task Apply set to done follow undo and redo
+ * (not an upload: its statuses stay) and, for lists of earlier versions, sets open tasks whose change is already in
+ * the data to done (recover.ts). It draws nothing.
  */
 export function createTasksController(
   store: TasksStore,
@@ -72,26 +73,16 @@ export function createTasksController(
       if (list && tasksUrl !== null && list.sourceUrl !== tasksUrl) void setTasksUrl(null)
     }, [list, tasksUrl, setTasksUrl])
 
-    // undo and redo: a task Apply set to done follows its edit
+    // undo and redo: a task Apply set to done follows its edit; an upload keeps the statuses
+    useEffect(() => followHistory(store, editor.history), [editor])
+
+    // statuses an upload of an earlier version reset: an open task whose change is in the loaded data was done
     useEffect(() => {
-      const follow = () => {
-        const graph = editor.history.staging.graph
-        store.getState().actions.followApplied(({ change }) => {
-          if (change.kind === 'delete') return change.entityIds.every((id) => !graph.hasEntity(id))
-          if (change.kind === 'create') return graph.hasEntity(change.entityId) !== undefined
-          if (change.kind === 'none') return true
-          if (change.kind === 'edit') {
-            const at = editor.history.history.indexOf(change.edit as never)
-            return at >= 0 && at <= editor.history.index
-          }
-          return change.entityIds.every((id) => {
-            const entity = graph.hasEntity(id)
-            return entity !== undefined && isApplied(entity.tags, change.option)
-          })
-        })
-      }
-      return editor.history.on('historyjump', follow)
-    }, [editor])
+      if (!list) return
+      return recoverFromData(store, deps.storage, editor.history, list, (count) =>
+        notify.info(m.tasks_recovered({ count })),
+      )
+    }, [list, editor])
 
     return null
   }

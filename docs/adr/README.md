@@ -17,6 +17,7 @@ One file per decision: what we decided, why, and what we measured. Number them i
 | [0014](0014-quiet-map-below-zoom-18.md) | Below zoom 18: no nodes on shapes, small hint dots, junctions as iD |
 | [0015](0015-oneway-minus-one-hook-arrows.md) | oneway=-1 gets a hook arrow (hook replaced by 0017); the bicycle lines get their riding direction from TILDA |
 | [0016](0016-task-progress-only-in-the-browser.md) | Task progress only in the browser; the OSM preferences sync removed (last in 9da9360) |
+| [0021](0021-task-statuses-by-task-id.md) | Task statuses kept by task id; an upload never reopens a task; the old entries taken over once |
 | [0017](0017-line-direction-glyphs.md) | One glyph per anchor: chevrons for the riding direction, a triangle for the drawing direction (replaces 0015's hook) |
 | [0018](0018-expected-vertices-in-the-type-picker.md) | The type picker of a vertex lists what its ways expect there (the schema's `expectedVertices`) |
 | [0019](0019-street-areas.md) | Street areas (`area:highway`): a building-like look in both styles and a filter category of their own |

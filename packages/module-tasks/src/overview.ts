@@ -2,10 +2,10 @@
  * The lists this browser keeps, for the overview in the dock and the count on its tab: read from the file cache when
  * the module starts and again after a list was opened or deleted. Its own small store: it lives beside the open list.
  */
-import { orderHash, parseTaskFileText } from '@osm-editor-kit/maid-tasks'
+import { parseTaskFileText } from '@osm-editor-kit/maid-tasks'
 import { createStore, useStore } from 'zustand'
 import { countStatuses } from './list.ts'
-import { type CachedFile, readMirror } from './local.ts'
+import { type CachedFile, mergeLegacy, readStatuses } from './local.ts'
 import type { OpenDeps } from './open.ts'
 
 /** How far a list is: `handled` tasks are no longer open (done, ignored or skipped), as in the list's head */
@@ -25,7 +25,7 @@ export function useOverview<T>(pick: (state: OverviewState) => T): T {
   return useStore(overviewStore, pick)
 }
 
-/** The progress this browser kept for a list; undefined when the file or its statuses are gone or do not match */
+/** The progress this browser kept for a list; undefined when its file is gone */
 async function keptProgress(
   deps: Pick<OpenDeps, 'cache' | 'storage'>,
   listKey: string,
@@ -35,9 +35,9 @@ async function keptProgress(
   const parsed = parseTaskFileText(cached.text)
   if (!parsed.ok) return undefined
   const total = parsed.file.features.length
-  const saved = await readMirror(deps.storage, listKey, orderHash(parsed.file), total)
-  // no statuses kept yet: every task is open
-  if (!saved) return { handled: 0, total }
+  // the one-time take-over of what earlier versions kept by place, for every kept list (idempotent)
+  await mergeLegacy(deps.storage, listKey, parsed.file)
+  const saved = readStatuses(deps.storage, listKey, parsed.file)
   const counts = countStatuses(saved.statuses)
   return { handled: counts.total - counts.open, total }
 }
