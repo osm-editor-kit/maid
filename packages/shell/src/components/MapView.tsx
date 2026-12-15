@@ -2,7 +2,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import { useExtensionPoint } from '@osm-editor-kit/maid-core/react'
 import { device, m, mapLibreLocale } from '@osm-editor-kit/maid-i18n'
 import { NOTES_LAYER_IDS } from '@osm-editor-kit/maid-module-notes'
-import { streetImageryClick } from '@osm-editor-kit/maid-module-street-imagery'
+import { openPhotoHit, photoAtPointer } from '@osm-editor-kit/maid-module-street-imagery'
 import {
   buildLayers,
   dashPatterns,
@@ -432,8 +432,13 @@ export function MapView() {
     if (dragging || engine.turning || mode !== 'browse' || engine.measuring) return
     // a read-only feature answers the pointer too: its hover halo and the help cursor, as a click opens its bubble
     const { id, locked } = engine.pickWithLocked(event.point, interactive)
-    engine.setHover(id ?? locked)
-    setCursor(id ? 'pointer' : locked ? 'help' : 'grab')
+    // where a click opens a photo, the feature under it is not marked
+    const photo = photoAtPointer(event.target, event.point, {
+      mapTakes: (id ?? locked) !== null,
+      touch: false,
+    })
+    engine.setHover(photo ? null : (id ?? locked))
+    setCursor(photo || id ? 'pointer' : locked ? 'help' : 'grab')
   }
   /**
    * A right click, or a long press on a touch screen, opens the edit menu, as in iD: on a
@@ -720,9 +725,6 @@ export function MapView() {
       engine.setMode('browse')
       return
     }
-    // a photo or a note under the pointer takes the click: it opens, and no feature is selected.
-    // Both are module layers outside `interactive`, and only a click asks: a query per click, not per move.
-    if (streetImageryClick(event)) return
     // the notes' markers, and the layers a module says take their clicks (`map.content` clickLayers: MapRoulette)
     const moduleClickLayers = editor
       .registry('map.content')
@@ -731,19 +733,28 @@ export function MapView() {
     const noteLayers = [...NOTES_LAYER_IDS, ...moduleClickLayers].filter((layer) =>
       event.target.getLayer(layer),
     )
-    if (
+    const onNote =
       noteLayers.length > 0 &&
       event.target.queryRenderedFeatures(event.point, { layers: noteLayers }).length > 0
-    )
-      return
     // all the features at the place: the first is what a click selects, as `pick` gives it
     const ids = engine.pickAll(event.point, interactive)
     const id = ids[0] ?? null
+    const { locked: lockedHere } = engine.pickWithLocked(event.point, interactive)
+    // a photo's dot takes the click before all of these, its ring or cone after them (photo-pick.ts in the photos
+    // module): the photo opens, and no feature is selected
+    const photo = photoAtPointer(event.target, event.point, {
+      mapTakes: onNote || (id ?? lockedHere) !== null,
+      touch: device().input === 'touch',
+    })
+    if (photo) {
+      openPhotoHit(photo, event.lngLat)
+      return
+    }
+    // a note or a marker of a module takes the click itself (its own handler): no feature is selected
+    if (onNote) return
     // a read-only feature first in the priority (engine.pickWithLocked): its bubble opens, and the selection is
     // cleared as on open ground (LockedBubble.tsx). Shift keeps the selection and opens nothing.
-    const locked = event.originalEvent.shiftKey
-      ? null
-      : engine.pickWithLocked(event.point, interactive).locked
+    const locked = event.originalEvent.shiftKey ? null : lockedHere
     if (locked) {
       select(null)
       setStack(null)

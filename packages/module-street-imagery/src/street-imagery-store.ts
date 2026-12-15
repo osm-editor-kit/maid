@@ -2,6 +2,7 @@ import { isAutomated, moduleStorage } from '@osm-editor-kit/maid-core'
 import type { NormalizedPhoto } from '@osm-editor-kit/street-imagery'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { madeUpAdapter } from './made-up-photos.ts'
 import {
   DEFAULT_STORED,
   parseStored,
@@ -14,6 +15,12 @@ import type { PhotoRef } from './url.ts'
 
 /** Automated browsers get no photos and store nothing (AGENTS.md, core rule 1). */
 export const AUTOMATED = isAutomated()
+
+/**
+ * No photos on the map: an automated browser, unless a check brings made-up ones (made-up-photos.ts). Only the map's
+ * layers go by this; whatever would ask a service (the viewer, a photo by its id) goes by AUTOMATED.
+ */
+export const NO_MAP_PHOTOS = AUTOMATED && madeUpAdapter() === null
 
 /**
  * The feature whose "Street-level images" field is on screen, as the field last registered it: the row's id, its

@@ -30,6 +30,7 @@ import {
 } from './state.ts'
 import {
   AUTOMATED,
+  NO_MAP_PHOTOS,
   streetImageryActions,
   useMapillaryToken,
   useStoredDate,
@@ -122,7 +123,7 @@ export function useOpenPhoto(providers: readonly OverlayId[]) {
   const token = useMapillaryToken()
   const ref = shownPhotoRef(
     urlPhoto,
-    activeProviders(providers, token, AUTOMATED),
+    activeProviders(providers, token, NO_MAP_PHOTOS),
     openableProviders(token, AUTOMATED),
   )
   const { photo, error } = useOpenPhotoQuery(ref, token)

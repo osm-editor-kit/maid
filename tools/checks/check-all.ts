@@ -67,6 +67,7 @@ const CHECKS = [
   'tasking-manager',
   'save-conflict',
   'tasks-save',
+  'photos',
 ] as const
 type CheckName = (typeof CHECKS)[number]
 
@@ -109,7 +110,8 @@ const RUNS: Run[] = [
       !RELATIONS_SCENE_CHECKS.has(check) &&
       check !== 'filters' &&
       check !== 'save-conflict' &&
-      check !== 'tasks-save',
+      check !== 'tasks-save' &&
+      check !== 'photos',
   ).map((check) => ({ name: check, check })),
   // the filters check starts from iD's states (buildings editable); the lanes, golf and buildings apps start with their own
   // focused states, which check-lanes tests (golf and buildings: not yet)
@@ -154,6 +156,8 @@ const RUNS: Run[] = [
   { name: 'save-conflict', check: 'save-conflict', only: ['maid'] },
   // task statuses across a save, against the same upload trial: the module is the same in every app, so once
   { name: 'tasks-save', check: 'tasks-save', only: ['maid'] },
+  // module-street-imagery with made-up photos: clicks on a photo's dot, ring and cone over a road, the same in every app
+  { name: 'photos', check: 'photos', only: ['maid'] },
 ]
 
 /**
@@ -693,6 +697,18 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     zones: 0,
   },
   'save-conflict': {
+    maid: 15,
+    bicycle: 0,
+    parking: 0,
+    indoor: 0,
+    lanes: 0,
+    golf: 0,
+    climbing: 0,
+    buildings: 0,
+    maproulette: 0,
+    zones: 0,
+  },
+  photos: {
     maid: 15,
     bicycle: 0,
     parking: 0,

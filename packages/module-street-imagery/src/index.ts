@@ -13,14 +13,16 @@ import { mapillarySignsAdapter } from '@osm-editor-kit/street-imagery/providers/
 import { panoramaxAdapter } from '@osm-editor-kit/street-imagery/providers/panoramax'
 import { createElement, type ComponentType } from 'react'
 import { STREET_IMAGES_FIELD_TYPE } from './image-keys.ts'
+import { madeUpAdapter } from './made-up-photos.ts'
 import { StreetImageryLayers } from './map.tsx'
 import { m } from './messages.ts'
 import { PhotoUrlSync } from './shown.ts'
-import { AUTOMATED, streetImageryActions } from './street-imagery-store.ts'
+import { AUTOMATED, NO_MAP_PHOTOS, streetImageryActions } from './street-imagery-store.ts'
 import { PhotosSwitch } from './switch.tsx'
 import { PHOTO_PARAM_DECLARATIONS } from './url.ts'
 
-export { MAP_ID, streetImageryClick } from './map.tsx'
+export { MAP_ID, openPhotoHit } from './map.tsx'
+export { photoAtPointer } from './photo-pick.ts'
 export {
   IMAGERY_PROVIDER_IDS,
   PROVIDER_LABELS,
@@ -94,7 +96,7 @@ export type StreetImageryOptions = {
 /**
  * Street-level photos: the photos of the switched-on providers on the map, the photo open in the
  * viewer over the map, Mapillary's traffic signs, and the switches and filters in the top bar. Everything is off until a person switches a
- * provider on; in automated browsers nothing is registered for the map and no photo is requested.
+ * provider on; in automated browsers no photo is requested, and the map shows only the made-up photos of a check.
  * It also brings the "Street-level images" field type (`streetImages`): its preset change is
  * `streetImageryPresetChanges`. The photos panel links to Mapillary, Panoramax and the infra3D projects of the
  * options, at the selected feature or the map's centre ("Open this place in").
@@ -121,6 +123,13 @@ export function streetImagery(options: StreetImageryOptions = {}) {
           infra3d: { projects: options.infra3dProjects ?? [] },
         }),
       )
+      // made-up photos of a browser check in place of the services (made-up-photos.ts)
+      const madeUp = madeUpAdapter()
+      if (madeUp) registerProviderAdapters([madeUp])
+      if (!NO_MAP_PHOTOS) {
+        const layers: MapContentItem = { id: 'street-imagery', component: StreetImageryLayers }
+        api.register('map.content', layers)
+      }
       if (!AUTOMATED) {
         registerProviderAdapters(
           token ? [panoramaxAdapter, mapillaryAdapter, mapillarySignsAdapter] : [panoramaxAdapter],
@@ -133,8 +142,6 @@ export function streetImagery(options: StreetImageryOptions = {}) {
         for (const prefix of PACKAGE_QUERY_PREFIXES) {
           api.editor.queries.setQueryDefaults([prefix], { staleTime: Infinity })
         }
-        const layers: MapContentItem = { id: 'street-imagery', component: StreetImageryLayers }
-        api.register('map.content', layers)
         // the viewer floats over the map (the package's box), not in the bottom dock: there the photo did not fit
         // its height, and the map took the scroll (Tobias, 2026-11-12)
         api.register('map.content', { id: 'street-imagery-viewer', component: PhotoViewerBox })

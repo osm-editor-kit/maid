@@ -96,6 +96,21 @@ Look Around are left out on purpose: their images may not be used for mapping (T
   (`colorBy`). A legend with the count of photos in view. The date slider shows the photos in view as a chart
   (`capturedAt`, from the layers' queries: no request of its own) and its range in the heading.
 
+## On the map: what a click picks
+
+One rule for the click and the hover (`photo-pick.ts`, asked by MapView), top first:
+
+1. a traffic sign, then the dot of a photo (1 px of tolerance with the mouse, 4 px with a finger);
+2. notes, markers of modules, and every feature a click would pick, a read-only one included;
+3. the ring of a 360° photo, the cone of a flat one, and the package's invisible target of 10 px around the dot.
+
+So a click on a road beside a photo selects the road and keeps the open photo. Over open ground the ring and the cone
+still pick the photo.
+
+The ring is Maid's (`pano-ring.ts`, `pano-rings.tsx`): 7.5 px in radius at MapLibre zoom 17, 9.5 px from 18 on. The package
+draws a disk of 17 to 24 px there and has no option for it; it gets no colour. Should the package get a size option, the
+two files can go.
+
 ## URL and start
 
 The photos' URL parameters use iD's names and formats (`url.ts`, `.reference/id/modules/renderer/photos.js`):
@@ -133,6 +148,8 @@ that open or close a photo, or switch a provider off, write the URL in the same 
 
 ## Tests
 
-`bun test packages/module-street-imagery`: the key grammar and labels, the id lists, the link parsing, the target rule, the
+`bun test packages/module-street-imagery`: the pick order (`photo-pick.test.ts`), the key grammar and labels, the id lists, the link parsing, the target rule, the
 choices of "Use" (`use-photo.test.ts`), the links with a view, and the photo that "show" builds. The viewer's header, menu,
 footer and details were checked in the dev server against the mock (2026-12-12); the clipboard there only with a stub.
+
+`bun run check-photos` clicks on made-up photos in the browser (`made-up-photos.ts`: an automated browser gets no others).
