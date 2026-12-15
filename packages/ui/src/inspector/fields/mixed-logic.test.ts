@@ -2,12 +2,14 @@ import { describe, expect, it } from 'bun:test'
 import type { Field } from '@osm-editor-kit/maid-presets'
 import {
   handlesSeveral,
+  hasVariant,
   keyDisplay,
   multipleValues,
   mixedKeysOf,
   mixedOf,
   mixedSignature,
   mixedTitle,
+  tagVariants,
 } from './mixed-logic.ts'
 import type { CombinedTags } from './shared.ts'
 
@@ -153,9 +155,45 @@ describe('handlesSeveral', () => {
   })
 
   it('other types get the generic control', () => {
-    for (const type of ['wikipedia', 'lanes', 'wikidata', 'integer', 'restrictions']) {
+    for (const type of [
+      'wikipedia',
+      'lanes',
+      'wikidata',
+      'integer',
+      'restrictions',
+      // module fields that are a plain row per key on purpose
+      'maxspeed',
+      'streetImages',
+    ]) {
       expect(handlesSeveral(type)).toBe(false)
     }
+  })
+})
+
+describe('tagVariants', () => {
+  it('counts each combination of the keys: most features first, the ones with none of the keys last', () => {
+    const features: Record<string, string>[] = [
+      {},
+      { name: 'x' },
+      { a: '1' },
+      { a: '2', b: '3' },
+      { a: '2', b: '3', c: '4' },
+    ]
+    expect(tagVariants(features, ['a', 'b'])).toEqual([
+      { values: { a: '2', b: '3' }, count: 2 },
+      { values: { a: '1' }, count: 1 },
+      { values: {}, count: 2 },
+    ])
+  })
+
+  it('an empty value is no value, and only own keys count', () => {
+    expect(tagVariants([{ a: '' }, {}], ['a', 'constructor'])).toEqual([{ values: {}, count: 2 }])
+  })
+
+  it('hasVariant finds the features of a combination, not the ones that have more', () => {
+    expect(hasVariant({ a: '1', other: 'x' }, ['a', 'b'], { a: '1' })).toBe(true)
+    expect(hasVariant({ a: '1', b: '2' }, ['a', 'b'], { a: '1' })).toBe(false)
+    expect(hasVariant({}, ['a', 'b'], {})).toBe(true)
   })
 })
 

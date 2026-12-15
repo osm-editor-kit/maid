@@ -47,13 +47,41 @@ export function FallbackField(props: FieldProps) {
 /**
  * The generic control of a field whose type has no several-values control of its own, over its key when
  * the key is mixed: an empty combo, "Multiple values", the values as its list and as its title (Row.tsx
- * chooses it). A key that is not mixed is the field's own control, as FallbackField draws it.
+ * chooses it). A key that is not mixed is the field's own control, as FallbackField draws it. The field's other
+ * keys that are in use are rows under it.
  */
 export function MixedField(props: FieldProps) {
   const { field, id, onChange, combined } = props
-  const mixed = mixedOf(combined, field.key)
-  if (field.key === undefined || mixed === undefined) return <FallbackField {...props} />
-  return <MixedCombo id={id} field={field} tagKey={field.key} mixed={mixed} onChange={onChange} />
+  const key = field.key
+  if (key === undefined) return <FallbackField {...props} />
+  const mixed = mixedOf(combined, key)
+  const own =
+    mixed === undefined ? (
+      <FallbackField {...props} />
+    ) : (
+      <MixedCombo id={id} field={field} tagKey={key} mixed={mixed} onChange={onChange} />
+    )
+  // a field over more keys than its own (the speed limit's `maxspeed:conditional`): each one in use is a row under it,
+  // so that the shared value of the main key does not hide that the features differ in another one
+  const others = [
+    ...new Set([...keysWithValue(field, props.tags), ...mixedKeysOf(field, combined)]),
+  ].filter((tagKey) => tagKey !== key)
+  if (others.length === 0) return own
+  return (
+    <div className="grid gap-1.5">
+      {own}
+      {others.map((tagKey) => (
+        <KeyRow
+          key={tagKey}
+          field={field}
+          tagKey={tagKey}
+          value={props.tags[tagKey] ?? ''}
+          mixed={mixedOf(combined, tagKey)}
+          onChange={onChange}
+        />
+      ))}
+    </div>
+  )
 }
 
 /** A combo over the values of a mixed key: the list is the values; a typed text is written as a combo writes it. */

@@ -48,6 +48,40 @@ export function mixedSignature(field: Field, combined: CombinedTags | undefined)
   return JSON.stringify(mixedKeysOf(field, combined).map((key) => [key, mixedOf(combined, key)]))
 }
 
+/** What some of the features have for a set of keys: the values (a key they lack is absent), and how many have them. */
+export type TagVariant = { values: Tags; count: number }
+
+/** A feature's values of the keys; an empty value is none */
+function valuesOf(tags: Tags, keys: readonly string[]): Tags {
+  return Object.fromEntries(
+    keys.flatMap((key) => {
+      const value = Object.hasOwn(tags, key) ? tags[key] : undefined
+      return value ? [[key, value]] : []
+    }),
+  )
+}
+
+/** Whether a feature has exactly these values of the keys */
+export function hasVariant(tags: Tags, keys: readonly string[], values: Tags) {
+  const own = valuesOf(tags, keys)
+  return keys.every((key) => own[key] === values[key])
+}
+
+/**
+ * The distinct combinations of values the features have for the keys, for a field that shows what there is to take
+ * over: most features first, ties in first-seen order, the features with none of the keys last (`values` is empty).
+ */
+export function tagVariants(features: readonly Tags[], keys: readonly string[]): TagVariant[] {
+  const variants: TagVariant[] = []
+  for (const tags of features) {
+    const known = variants.find((variant) => hasVariant(tags, keys, variant.values))
+    if (known) known.count += 1
+    else variants.push({ values: valuesOf(tags, keys), count: 1 })
+  }
+  const isEmpty = (variant: TagVariant) => Object.keys(variant.values).length === 0
+  return variants.sort((a, b) => Number(isEmpty(a)) - Number(isEmpty(b)) || b.count - a.count)
+}
+
 /** What a control over one key shows of it. */
 export type KeyDisplay = {
   /** The text in the control: the shared value, or empty when the key is mixed */
@@ -84,7 +118,9 @@ export function keyDisplay(
 
 /**
  * The field types that show several values by themselves, each in its own way. Any other type gets the
- * generic mixed control (Row.tsx) when one of its keys is mixed.
+ * generic mixed control (Row.tsx) when one of its keys is mixed. On purpose not here, of the fields that modules
+ * bring: `maxspeed` (its rules, kinds of limit and clean-up read all keys of one way together) and `streetImages`
+ * (a photo belongs to one feature); while a key is mixed they are a row per key.
  */
 const HANDLES_SEVERAL = new Set([
   'text',
@@ -113,8 +149,10 @@ const HANDLES_SEVERAL = new Set([
   'directionalCombo',
   'address',
   'localized',
-  // a module's field that shows the values of each key itself (the parking restriction, per side)
+  // fields of modules that show the values of each key themselves
   'parkingRestriction',
+  'surfaceSmoothness',
+  'trafficSign',
 ])
 
 /** Whether the field type shows several values itself (see HANDLES_SEVERAL). */

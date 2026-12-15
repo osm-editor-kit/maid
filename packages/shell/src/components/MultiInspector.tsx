@@ -18,11 +18,13 @@ import {
   TagSheet,
   tagDiff,
   TagViewButton,
+  type FieldTagEdit,
   type TagSheetChange,
   type TagSuggestSource,
 } from '@osm-editor-kit/maid-ui'
 import { useSelection } from '../selection'
 import { useEngine, useShell } from '../shell-context'
+import { useFieldWiring } from './field-wiring'
 import { geometryLabel } from './geometry-label'
 import {
   changesPerFeature,
@@ -76,6 +78,12 @@ function derive(engine: MaidEngine, editor: Editor, selectionKey: string): Deriv
     return entity ? [{ id, entity }] : []
   })
   const presets = editor.presets
+  // a field without a value is often not listed (`moreFields`), so each list is asked for with the tags of all of them:
+  // a field that only some have a value for is shown then, whichever feature comes first
+  const anyTags: Record<string, string> = Object.assign(
+    {},
+    ...found.map((f) => f.entity.tags).reverse(),
+  )
   // a field list depends on the preset and the geometry: one per pair, not one per feature
   const cache = new Map<string, Field[]>()
   const perFeature = found.map(({ entity }) => {
@@ -83,7 +91,7 @@ function derive(engine: MaidEngine, editor: Editor, selectionKey: string): Deriv
     const key = `${entity.preset.id}|${entity.geometry}`
     let list = cache.get(key)
     if (!list) {
-      list = presets.fieldsFor(entity.preset, entity.tags, entity.geometry, undefined)
+      list = presets.fieldsFor(entity.preset, anyTags, entity.geometry, undefined)
       cache.set(key, list)
     }
     return list
@@ -151,6 +159,16 @@ export function MultiInspector({
     if (result.ok) return
     notify.failed(refusalMessage(result))
   }
+
+  // a field whose edits depend on each feature's own tags (a parking side that splits `both`): one undo step too
+  const writeFieldEach = (editsOf: (tags: Record<string, string>) => readonly FieldTagEdit[]) => {
+    const result = engine.changeTagsEach(
+      derived.features.map(({ id, tags }) => ({ id, ...tagChangeOf(editsOf(tags)) })),
+    )
+    if (result.ok) return
+    notify.failed(refusalMessage(result))
+  }
+  const fieldWiring = useFieldWiring(editor)
   const [tagView, setTagView] = useTagView()
 
   const { shown, more } = listedIds(derived.ids)
@@ -230,6 +248,16 @@ export function MultiInspector({
                 before={derived.before}
                 onChange={(key, value) => write(tagChangeOf([{ key, value }]))}
                 onChangeTags={(edits) => write(tagChangeOf(edits))}
+                onChangeTagsEach={writeFieldEach}
+                // as the Tags sheet does: the features of a hovered value stand out on the map
+                onHighlight={(has) =>
+                  engine.setRelated(
+                    has === null
+                      ? null
+                      : derived.features.filter(({ tags }) => has(tags)).map(({ id }) => id),
+                  )
+                }
+                {...fieldWiring}
               />
             </SidebarDisclosure>
           )}

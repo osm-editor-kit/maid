@@ -184,6 +184,12 @@ export {
   writeEdits,
   type FieldTagEdit,
 } from './inspector/fields/shared.ts'
+export {
+  hasVariant,
+  mixedOf,
+  tagVariants,
+  type TagVariant,
+} from './inspector/fields/mixed-logic.ts'
 export { Brand, TopBar } from './TopBar.tsx'
 export { DirectionIcon, type DirectionIconShape } from './DirectionIcon.tsx'
 export { Time } from './Time.tsx'

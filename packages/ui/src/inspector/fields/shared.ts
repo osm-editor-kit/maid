@@ -36,6 +36,16 @@ export type FieldProps = {
    */
   onChangeTags?: (edits: readonly FieldTagEdit[]) => void
   /**
+   * Several features only: each feature's own edits, made from its own tags, as one undo step. For a control whose
+   * edits depend on what the feature has (a side that splits `both`). Absent for one feature.
+   */
+  onChangeTagsEach?: (editsOf: (tags: Tags) => readonly FieldTagEdit[]) => void
+  /**
+   * Several features only: the features whose tags pass the test stand out on the map, until it is called with null
+   * (a mixed value's row while it is hovered). Absent for one feature.
+   */
+  onHighlight?: (has: ((tags: Tags) => boolean) | null) => void
+  /**
    * The element for the control's own buttons in the row's label bar, on the right before the "i", revert and
    * trash (the name field's "Add a language", the access field's "+"). A control renders them into it with
    * createPortal. Null or absent: none; controls that ignore it are unaffected.

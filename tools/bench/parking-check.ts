@@ -247,6 +247,49 @@ const failed = await runCheck(sceneName, async ({ page, report, settle }) => {
   await restore()
   report('undo takes the restriction back', original, await tagsOf(road))
 
+  // the field on two roads whose right sides differ: the left side is written on both, each keeps its own right side
+  await page.evaluate(
+    ([a, b]) => {
+      window.__maid.engine.changeTagsEach(
+        [
+          { id: a!, set: { 'parking:both:restriction': 'no_parking' }, remove: [] },
+          { id: b!, set: { 'parking:left:restriction': 'no_parking' }, remove: [] },
+        ],
+        'Parking for the check',
+      )
+    },
+    [road, other],
+  )
+  await selectMany([road, other])
+  const plainOf = (side: typeof left) => side.getByRole('combobox').first()
+  report(
+    'two roads: the side they share shows its value, the side they differ in "Multiple values"',
+    ['no_parking', '', 'Multiple values'],
+    [
+      await plainOf(left).inputValue(),
+      await plainOf(right).inputValue(),
+      (await plainOf(right).locator('option').first().textContent()) ?? '',
+    ],
+  )
+  await plainOf(left).selectOption('no_stopping')
+  await settle()
+  report(
+    'a new value for the left side of both leaves each right side as it was',
+    [
+      { 'parking:left:restriction': 'no_stopping', 'parking:right:restriction': 'no_parking' },
+      { 'parking:left:restriction': 'no_stopping' },
+    ],
+    [await parkingOf(road), await parkingOf(other)],
+  )
+  await page.evaluate(() => window.__maid.engine.undo())
+  await settle()
+  report(
+    'in one undo step',
+    [{ 'parking:both:restriction': 'no_parking' }, { 'parking:left:restriction': 'no_parking' }],
+    [await parkingOf(road), await parkingOf(other)],
+  )
+  await restore()
+
   // --- a rule of the module in the Issues dock ---
   await page.evaluate(
     (id) =>

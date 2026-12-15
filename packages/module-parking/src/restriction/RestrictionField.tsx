@@ -70,7 +70,7 @@ const ConditionalField: FieldComponent = (props) => {
       tagKey={key}
       id={props.id}
       stored={{ plain: props.tags[key] ?? '', text: props.tags[condKey] ?? '' }}
-      mixed={isMixed(props, key) || isMixed(props, condKey)}
+      mixed={{ plain: isMixed(props, key), text: isMixed(props, condKey) }}
       values={valuesOf(props)}
       linesFor={(wanted) => linesOf({ [key]: wanted.plain, [condKey]: wanted.text })}
       onWrite={props.onChange ? (edits) => writeEdits(props, edits) : undefined}
@@ -124,13 +124,11 @@ function SidesRestriction(props: FieldProps & { suffix: string }) {
         const plain = sharedSideValue(features ?? [tags], side, suffix)
         const text = sharedSideValue(features ?? [tags], side, conditional)
         /**
-         * The edits for changes of this side's two keys. One feature: through `writeSide`, so the other side keeps
-         * its value and equal sides become `both`. Several features: this side's own keys as they are, on all of
-         * them, as the directional fields do (the other side of each feature is not in the shared tags).
+         * The edits for changes of this side's two keys on one feature, through `writeSide`: the other side keeps its
+         * value and equal sides become `both`.
          */
-        const editsFor = (changes: readonly TagEdit[]): TagEdit[] => {
-          if (features !== undefined) return [...changes]
-          let work = applyEdits(tags, [])
+        const editsFor = (own: Tags, changes: readonly TagEdit[]): TagEdit[] => {
+          let work = applyEdits(own, [])
           const edits: TagEdit[] = []
           for (const change of changes) {
             const written = writeSide(
@@ -148,7 +146,7 @@ function SidesRestriction(props: FieldProps & { suffix: string }) {
         const linesFor = (wanted: Stored) => {
           const after = applyEdits(
             tags,
-            editsFor([
+            editsFor(tags, [
               { key, value: wanted.plain || undefined },
               { key: condKey, value: wanted.text || undefined },
             ]),
@@ -158,6 +156,11 @@ function SidesRestriction(props: FieldProps & { suffix: string }) {
             return held ? [`${held}=${after[held]}`] : []
           })
         }
+        // several features: the edits of each come from its own tags, as their other sides can differ
+        const write = (changes: TagEdit[]) =>
+          features !== undefined && props.onChangeTagsEach
+            ? props.onChangeTagsEach((own) => editsFor(own, changes))
+            : writeEdits(props, editsFor(tags, changes))
         return (
           <div
             key={side}
@@ -170,12 +173,10 @@ function SidesRestriction(props: FieldProps & { suffix: string }) {
               tagKey={key}
               id={side === 'left' ? id : undefined}
               stored={{ plain: plain.value, text: text.value }}
-              mixed={plain.mixed || text.mixed}
+              mixed={{ plain: plain.mixed, text: text.mixed }}
               values={valuesOf(props)}
               linesFor={linesFor}
-              onWrite={
-                props.onChange ? (changes) => writeEdits(props, editsFor(changes)) : undefined
-              }
+              onWrite={props.onChange ? write : undefined}
             />
           </div>
         )
@@ -198,7 +199,8 @@ type EditorProps = {
   id: string | undefined
   /** The values as the tags have them now */
   stored: Stored
-  mixed: boolean
+  /** Several features that differ in the plain value, or in the rules: the editor says so where it shows none */
+  mixed: { plain: boolean; text: boolean }
   /** The list for the plain value and for a rule's value; absent: free text */
   values: readonly string[] | undefined
   /** The tag lines the values would be written as, for the preview */
@@ -245,7 +247,7 @@ function ConditionalEditor({ tagKey, id, stored, mixed, values, linesFor, onWrit
         id={id}
         value={draft.plain}
         values={values}
-        mixed={mixed}
+        mixed={mixed.plain}
         labels={labels}
         onCommit={readOnly ? undefined : (plain) => commit(setPlain(draft, plain))}
       />
@@ -260,7 +262,10 @@ function ConditionalEditor({ tagKey, id, stored, mixed, values, linesFor, onWrit
         />
       ) : (
         <div className="grid min-w-0 gap-2">
-          <span className={HINT}>{labels.conditionalRules}</span>
+          <span className={HINT}>
+            {labels.conditionalRules}
+            {mixed.text ? ` · ${labels.multiple}` : ''}
+          </span>
           {draft.rules.map((rule) => (
             <RuleRow
               key={rule.id}

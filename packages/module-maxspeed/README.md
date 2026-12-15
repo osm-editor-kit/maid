@@ -17,4 +17,4 @@ Tailwind needs `@source '../../module-maxspeed/src';` in `packages/shell/src/sty
 - **Art der Beschränkung**: `source:maxspeed` (or `maxspeed:type` where the way has only that): sign, DE:urban, DE:rural, DE:zone30, DE:zone20, DE:bicycle_road, DE:living_street, DE:motorway.
 - **Zu prüfen**: the findings of `@osm-editor-kit/maid-maxspeed`, and "Bereinigen", which applies all fixes as one change. A condition Maid cannot read is also checked with opening_hours.js (loaded only then, about 160 kB gzip).
 
-Every change writes all keys of the field as one edit (one undo step). Several selected ways with different values show the inspector's mixed field (the type is not in `HANDLES_SEVERAL`).
+Every change writes all keys of the field as one edit (one undo step). Several selected ways that have the same values use this field. While they differ in one of its keys, the inspector shows a plain row per key on purpose (the type is not in `HANDLES_SEVERAL`): the week, the rules and the clean-up read all keys of one way together.

@@ -1,7 +1,6 @@
 import { StarIcon as StarSolidIcon } from '@heroicons/react/16/solid'
 import { StarIcon as StarOutlineIcon } from '@heroicons/react/24/outline'
-import { isAutomated, moduleStorage, type Editor } from '@osm-editor-kit/maid-core'
-import { useExtensionPoint } from '@osm-editor-kit/maid-core/react'
+import { isAutomated } from '@osm-editor-kit/maid-core'
 import { device, m } from '@osm-editor-kit/maid-i18n'
 import {
   boostExpected,
@@ -39,12 +38,12 @@ import { useSelection } from '../selection'
 import { useEngine, useShell } from '../shell-context'
 import { pickerTexts } from './favourite-texts'
 import { canMeasureKey, fieldOverlayFor } from './field-overlay'
+import { useFieldWiring } from './field-wiring'
 import { geometryLabel } from './geometry-label'
 import { measureTags } from './measure-tags'
 import { MultiInspector } from './MultiInspector'
 import { Operations } from './Operations'
 import { PresetIcon } from './PresetIcon'
-import { createReferenceLoader } from './reference'
 import { tagSuggestSourcesOf } from './tag-suggest-sources'
 import { useTagView } from './tag-view'
 
@@ -52,30 +51,6 @@ import { useTagView } from './tag-view'
 const SEARCH_LIMIT = 50
 /** How many presets a search on a vertex asks for before the expected ones are lifted to the top */
 const SEARCH_FOR_BOOST = 400
-
-/** The OSM Wiki's answers for the "i" buttons: one loader per editor, on its fetch and query cache */
-const referenceLoaders = new WeakMap<Editor, ReturnType<typeof createReferenceLoader>>()
-function referenceLoaderFor(editor: Editor) {
-  let loader = referenceLoaders.get(editor)
-  if (!loader) {
-    loader = createReferenceLoader({
-      fetch: editor.fetch,
-      queries: editor.queries,
-      storage: moduleStorage(),
-      now: () => Date.now(),
-    })
-    referenceLoaders.set(editor, loader)
-  }
-  return loader
-}
-
-/**
- * The icon of a combo value (the schema's `icons`, fields/Combo.tsx), from the same sprites as the preset icons.
- * Module-level, so its identity is stable for PresetFields.
- */
-function renderFieldIcon(icon: string) {
-  return <PresetIcon icon={icon} className="size-5 fill-current" />
-}
 
 /**
  * The map shows the field that has the focus or the pointer on it, on the selected way: a side line
@@ -116,7 +91,8 @@ function FavouriteStar(props: { preset: Preset; geometry: Geometry; on: boolean 
 /** The sidebar: what the selected feature is (iD preset), its tags and the sections of modules. */
 export function Inspector() {
   const { editor, engine } = useShell()
-  const loadReference = referenceLoaderFor(editor)
+  // the field types of modules, the icons and the wiki's answers: the same for several features
+  const fieldWiring = useFieldWiring(editor)
   // The Wikipedia and Wikidata lookups of the two fields: none under automation, so that the fields are plain text
   // inputs there (AGENTS.md, core rule 1). The taginfo sources, one per geometry, for the tags sheet.
   const wiki = useMemo(
@@ -138,8 +114,6 @@ export function Inspector() {
   // the relation open beside the inspector: its members section hides then (see `refresh` on the sections below)
   const openRelation = useOpenRelationId()
   const newFeatureId = useNewFeatureId()
-  const moduleFields = useExtensionPoint(editor, 'inspector.field')
-  const fieldTypes = Object.fromEntries(moduleFields.map((item) => [item.type, item.component]))
   // the favourites, of every geometry, for the type picker
   const favourites = useFavouriteEntries()
   // whether the type picker is open, and for which id: selecting something else forgets it
@@ -259,7 +233,7 @@ export function Inspector() {
           <InfoPopover
             label={kind ?? m.shell_feature_type()}
             reference={reference}
-            load={loadReference}
+            load={fieldWiring.loadReference}
             // a small "i", as beside a field's title; its hit area reaches 32 px, as the star's
             buttonClassName="relative after:absolute after:-inset-1.5 after:content-['']"
           />
@@ -363,16 +337,12 @@ export function Inspector() {
                     // the access field leaves the preset's own tags alone (bus=yes of a bus stop)
                     presetTags={entity.preset?.tags}
                     address={address}
-                    // the icons of the combo values (the schema's `icons`)
-                    renderIcon={renderFieldIcon}
                     // what "revert" goes back to; a feature that was added here has nothing to revert to
                     baseTags={engine.baseTags(id)}
                     before={before}
                     onChange={onChange}
                     onChangeTags={onChangeTags}
-                    // field types that modules bring (`inspector.field`)
-                    components={fieldTypes}
-                    loadReference={loadReference}
+                    {...fieldWiring}
                     onFieldFocus={(focus) => showFieldFocus(engine, focus)}
                     // a width field of a single way has the "Measure on the map" button
                     measure={{

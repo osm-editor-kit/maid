@@ -101,6 +101,9 @@ export function FieldRow(props: {
   onChange: FieldProps['onChange']
   /** Several tags as one change (FieldProps.onChangeTags). Absent: `onChange` per key. */
   onChangeTags?: FieldProps['onChangeTags']
+  /** Several features: each feature's own edits, and the map highlight (FieldProps). Absent for one feature. */
+  onChangeTagsEach?: FieldProps['onChangeTagsEach']
+  onHighlight?: FieldProps['onHighlight']
   registry: Record<string, FieldComponent>
   /** The related tags below the field (lines, add buttons, editors). Absent: none. */
   related?: RelatedRow
@@ -126,6 +129,8 @@ export function FieldRow(props: {
     change,
     onChange,
     onChangeTags,
+    onChangeTagsEach,
+    onHighlight,
     registry,
     related,
     loadReference,
@@ -184,6 +189,8 @@ export function FieldRow(props: {
       features={features}
       onChange={onChange}
       onChangeTags={onChangeTags}
+      onChangeTagsEach={onChangeTagsEach}
+      onHighlight={onHighlight}
       labelActions={labelActions}
       loadReference={loadReference}
       excludedKeys={excludedKeys}

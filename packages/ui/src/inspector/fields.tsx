@@ -134,6 +134,10 @@ export function PresetFields(props: {
   onChange?: (key: string, value: string | undefined) => void
   /** Several tags as one change, one undo step (FieldProps.onChangeTags). Absent: `onChange` per key. */
   onChangeTags?: FieldProps['onChangeTags']
+  /** Several features only: each feature's own edits as one undo step (FieldProps.onChangeTagsEach) */
+  onChangeTagsEach?: FieldProps['onChangeTagsEach']
+  /** Several features only: the features of a hovered value stand out on the map (FieldProps.onHighlight) */
+  onHighlight?: FieldProps['onHighlight']
   /** Overrides or adds components per field type */
   components?: Record<string, FieldComponent>
   /** The fields the "Add field" list offers (presets.moreFieldsFor). No list without onChange. */
@@ -165,6 +169,8 @@ export function PresetFields(props: {
     baseTags,
     onChange,
     onChangeTags,
+    onChangeTagsEach,
+    onHighlight,
     components,
     loadReference,
     onFieldFocus,
@@ -377,6 +383,8 @@ export function PresetFields(props: {
                   change={changeOf(rowField)}
                   onChange={onChange}
                   onChangeTags={onChangeTags}
+                  onChangeTagsEach={onChangeTagsEach}
+                  onHighlight={onHighlight}
                   registry={registry}
                   related={relatedOf(rowField)}
                   loadReference={loadReference}

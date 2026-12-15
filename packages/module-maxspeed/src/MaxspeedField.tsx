@@ -54,6 +54,7 @@ import {
   FIELD_ROW_BUTTON,
   FieldSubRow,
   INPUT_CLASS,
+  mixedOf,
   PLAIN_INPUT,
   Tooltip,
   writeEdits,
@@ -71,6 +72,7 @@ import {
   setSplit,
   setSpeed,
   setType,
+  signPhotoKey,
   suggestedSpeeds,
   SUGGESTED_RULES,
   TYPES,
@@ -107,6 +109,10 @@ export const MaxspeedField: FieldComponent = (props: FieldProps) => {
   const setTag = readOnly
     ? undefined
     : (key: string, value: string | undefined) => writeEdits(props, [{ key, value }])
+  // the photo of the sign has a key of its own: where several ways differ in it, a new photo would replace each way's
+  // photos unseen, so there is no camera
+  const setPhoto = (direction: Direction) =>
+    mixedOf(props.combined, signPhotoKey(direction)) ? undefined : setTag
   const found = findings(tags)
   const others = otherMaxspeedKeys(tags)
   const implied = impliedSpeed(tags)
@@ -176,7 +182,7 @@ export const MaxspeedField: FieldComponent = (props: FieldProps) => {
               implied={model.both.speed === '' ? implied : undefined}
               write={write}
               tags={tags}
-              setTag={setTag}
+              setTag={setPhoto(direction)}
               labelActions={props.labelActions}
             />
           ))}
@@ -188,7 +194,7 @@ export const MaxspeedField: FieldComponent = (props: FieldProps) => {
               highway={tags.highway}
               write={write}
               tags={tags}
-              setTag={setTag}
+              setTag={setPhoto('both')}
               labelActions={props.labelActions}
             />
           ) : null}
@@ -202,7 +208,7 @@ export const MaxspeedField: FieldComponent = (props: FieldProps) => {
           implied={implied}
           write={write}
           tags={tags}
-          setTag={setTag}
+          setTag={setPhoto('both')}
           labelActions={props.labelActions}
         />
       )}
