@@ -19,6 +19,7 @@
     "@tilda-geo/bicycle-infrastructure": "0.7.0",
     "@tilda-geo/bicycle-infrastructure-tagging": "0.10.0",
     "react": "^19.3.1",
+    "zod": "4.6.7",
     "zustand": "^5.0.16"
   },
   "devDependencies": {

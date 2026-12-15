@@ -68,3 +68,27 @@ export function answerSignPart(key: string, value: string) {
   const part = value.slice(3)
   return part === '241' ? '241-30' : part
 }
+
+/**
+ * The header of the checklist: what the attributes are needed for. The Radnetz profile names its dataset; any other
+ * (the default `tilda-geo`) asks only for what TILDA itself reads.
+ */
+export function requiredHeader(profileId: string, category?: string) {
+  const radnetz = profileId === 'radnetz-berlin'
+  if (category === undefined) return radnetz ? m.tilda_required() : m.tilda_required_tilda()
+  return radnetz ? m.tilda_required_for({ category }) : m.tilda_required_for_tilda({ category })
+}
+
+/** The name of a profile in the switch; an app's own profile shows its id */
+export function profileName(id: string) {
+  if (id === 'tilda-geo') return m.tilda_profile_tilda_geo()
+  if (id === 'radnetz-berlin') return m.tilda_profile_radnetz_berlin()
+  return id
+}
+
+/** One line on what a profile asks for, or undefined for an app's own profile */
+export function profileHint(id: string) {
+  if (id === 'tilda-geo') return m.tilda_profile_tilda_geo_hint()
+  if (id === 'radnetz-berlin') return m.tilda_profile_radnetz_berlin_hint()
+  return undefined
+}

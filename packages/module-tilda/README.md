@@ -22,7 +22,9 @@ import { tilda } from '@osm-editor-kit/maid-module-tilda'
 tilda(),
 ```
 
-`tilda({ profile })` takes the dataset's requirements profile. The default is `tilda-geo` (Tobias, 2026-11-20: Maid Bicycle is for all of Germany): it asks only for what TILDA itself reads. A campaign passes its own, e.g. `radnetzBerlin` from `@tilda-geo/bicycle-infrastructure-tagging/profiles/radnetz-berlin` (part widths, `dual_carriageway`, the damage sign and barrier reminders).
+`tilda({ profile })` takes the default requirements profile. The default is `tilda-geo` (Tobias, 2026-11-20: Maid Bicycle is for all of Germany): it asks only for what TILDA itself reads. A profile changes which attributes are required, never how a thing is mapped (Tobias, 2026-12-15; where the package does otherwise: [docs/upstream/tilda-profiles-requirements-only.md](../../docs/upstream/tilda-profiles-requirements-only.md)).
+
+The section's "Profile" link (a cog) switches between the default and `radnetz-berlin` (the mapping campaign in Berlin: `dual_carriageway`, the damage signs and the damage and barrier reminders). In every profile a segregated foot and cycle path asks for `cycleway:width` and `cycleway:surface:colour`: a mapping rule, so Maid turns the package's `partWidths: false` of `tilda-geo` off (`withMappingRules` in `src/profile.ts`). The choice is in the URL as `tilda_profile` and kept in localStorage (`maid:tilda:profile`). Unlike a lens, a link with a profile is remembered too, so the campaign gets one deep link (`?tilda_profile=radnetz-berlin`) and stays on that profile afterwards; the default profile is left out of the URL (Tobias, 2026-12-15).
 
 `packages/shell/src/styles.css` lists `@source '../../module-tilda/src';`.
 
@@ -35,6 +37,7 @@ tilda(),
 | `src/cards.ts` | Without React: the cards per side, the open questions, the planner and the checklist |
 | `src/questions.ts` | Without React: the open question of a card as questions per key, with the answers that change the category |
 | `src/footway.ts` | Finds the footway that runs right next to a cycleway (plain geometry on lon/lat) |
+| `src/profile.ts`, `src/profile-store.ts`, `src/profile-sync.ts` | The profile switch: the profiles, the stored choice, the URL `tilda_profile` (mounted in the map's content) |
 | `src/checks-store.ts` | "Checked", "Verified" and the footway answers, in the browser (a Zustand store persisted in `localStorage`) |
 | `src/texts.ts` | The package's texts: German and English from the package, the other languages from the module |
 | `messages/`, `src/messages.ts` | The module's own texts in en, de, fr and es |

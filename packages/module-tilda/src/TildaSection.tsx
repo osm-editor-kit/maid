@@ -2,7 +2,7 @@
 // question that makes an incomplete category exact, "Change to" with the tags to reach a chosen category, the
 // checklist of the attributes the Radnetz dataset needs, reminders, and "Verified". The UX of the TILDA box of the iD
 // Radnetz Berlin fork; the logic is in cards.ts and the @tilda-geo packages.
-import { PencilIcon } from '@heroicons/react/16/solid'
+import { Cog6ToothIcon, PencilIcon } from '@heroicons/react/16/solid'
 import type { Editor } from '@osm-editor-kit/maid-core'
 import { getLocale } from '@osm-editor-kit/maid-i18n'
 import { actionChangeTags, type OsmEntity } from '@osm-editor-kit/maid-model'
@@ -74,6 +74,7 @@ import {
 import { checkIn, tildaChecksActions, useTildaChecks } from './checks-store.ts'
 import { footwayNextTo } from './footway.ts'
 import { m } from './messages.ts'
+import { profileActions, useShownProfileId } from './profile-store.ts'
 import { gapQuestions, type GapQuestion } from './questions.ts'
 import { lineRelationOf } from './side-road.ts'
 import {
@@ -84,7 +85,10 @@ import {
   normalizeWidthInput,
   packageLanguage,
   planTextOptions,
+  profileHint,
+  profileName,
   questionText,
+  requiredHeader,
   tildaValueLabel,
 } from './texts.ts'
 
@@ -119,7 +123,11 @@ const STATE_TONE: Record<string, string> = {
   info: 'text-blue-600 dark:text-blue-400',
 }
 
-export type TildaSectionProps = InspectorSectionProps & { profile: RequirementsProfile }
+export type TildaSectionProps = InspectorSectionProps & {
+  /** The profiles of the switch, the app's default first */
+  profiles: readonly RequirementsProfile[]
+  defaultProfile: RequirementsProfile
+}
 
 /** The section; keyed by the way, so a newly selected way starts with nothing chosen */
 export function TildaSection(props: TildaSectionProps) {
@@ -191,13 +199,24 @@ function editedKeys(editor: Editor, id: string, tags: Tags) {
   return new Set(Object.keys(tags).filter((key) => tags[key] !== baseTags[key]))
 }
 
-function TildaBox({ entity, editor, readOnly, onFieldFocus, profile }: TildaSectionProps) {
+function TildaBox({
+  entity,
+  editor,
+  readOnly,
+  onFieldFocus,
+  profiles,
+  defaultProfile,
+}: TildaSectionProps) {
   const wayId = entity.id
   const tags = entity.tags
   const [choices, setChoices] = useState<ReadonlyMap<ResultSide, MappingChoice>>(new Map())
   const [editing, setEditing] = useState<ReadonlySet<ResultSide>>(new Set())
   const [selfExpanded, setSelfExpanded] = useState<boolean | undefined>(undefined)
   const [showIntro, setShowIntro] = useState(false)
+  const [showProfiles, setShowProfiles] = useState(false)
+  // the profile the URL sync shows (profile-sync.ts); the default until it ran
+  const shownProfileId = useShownProfileId()
+  const profile = profiles.find((each) => each.id === shownProfileId) ?? defaultProfile
   const [showDone, setShowDone] = useState<ReadonlySet<string>>(new Set())
 
   const checks = useTildaChecks()
@@ -301,7 +320,17 @@ function TildaBox({ entity, editor, readOnly, onFieldFocus, profile }: TildaSect
   return (
     <LineAngle value={screenAngle(lineAngleOf(current, graph), bearing)}>
       <div className="flex flex-col gap-2 text-sm" data-testid="tilda-section">
-        <div className="flex justify-end">
+        <div className="flex justify-between gap-2">
+          <button
+            type="button"
+            className="flex cursor-pointer items-center gap-1 text-xs text-blue-700 hover:underline dark:text-blue-400"
+            aria-expanded={showProfiles}
+            data-tilda-profile={profile.id}
+            onClick={() => setShowProfiles(!showProfiles)}
+          >
+            <Cog6ToothIcon aria-hidden="true" className="size-3.5" />
+            {m.tilda_profile_button({ name: profileName(profile.id) })}
+          </button>
           <button
             type="button"
             className="flex cursor-pointer items-center gap-1 text-xs text-blue-700 hover:underline dark:text-blue-400"
@@ -315,6 +344,13 @@ function TildaBox({ entity, editor, readOnly, onFieldFocus, profile }: TildaSect
             />
           </button>
         </div>
+        {showProfiles && (
+          <ProfileSwitch
+            profiles={profiles}
+            chosen={profile.id}
+            onChoose={(id) => profileActions.choose(id)}
+          />
+        )}
         {showIntro && (
           <div className="rounded-md bg-blue-50 p-2 text-xs dark:bg-blue-950/40">
             <p>{m.tilda_intro()}</p>
@@ -374,8 +410,8 @@ function TildaBox({ entity, editor, readOnly, onFieldFocus, profile }: TildaSect
                     checkOf={checkOf}
                     header={
                       card.target && card.target !== card.result.category
-                        ? m.tilda_required_for({ category: categoryName(card.target) })
-                        : m.tilda_required()
+                        ? requiredHeader(profile.id, categoryName(card.target))
+                        : requiredHeader(profile.id)
                     }
                     showDone={showDone.has(`${card.side}-attributes`)}
                     onToggleDone={() => toggleDone(`${card.side}-attributes`)}
@@ -1185,6 +1221,46 @@ function Reminder({
           </button>
         </span>
       </div>
+    </div>
+  )
+}
+
+/**
+ * The profile switch: one of a few, so a radio group of options (docs/design/buttons.md rule 1). The choice is written
+ * to the URL and remembered (profile-sync.ts).
+ */
+function ProfileSwitch({
+  profiles,
+  chosen,
+  onChoose,
+}: {
+  profiles: readonly RequirementsProfile[]
+  chosen: string
+  onChoose: (id: string) => void
+}) {
+  return (
+    <div
+      className="flex flex-col gap-2 rounded-md bg-blue-50 p-2 text-xs dark:bg-blue-950/40"
+      data-tilda-profiles
+    >
+      <p className="font-medium">{m.tilda_profile_title()}</p>
+      <div role="radiogroup" aria-label={m.tilda_profile_title()} className={FIELD_OPTION_GROUP}>
+        {profiles.map((each) => (
+          <button
+            key={each.id}
+            type="button"
+            role="radio"
+            aria-checked={each.id === chosen}
+            className={FIELD_OPTION}
+            title={profileHint(each.id)}
+            onClick={() => onChoose(each.id)}
+          >
+            {profileName(each.id)}
+          </button>
+        ))}
+      </div>
+      {profileHint(chosen) && <p>{profileHint(chosen)}</p>}
+      <p className="text-zinc-600 dark:text-zinc-400">{m.tilda_profile_hint()}</p>
     </div>
   )
 }
