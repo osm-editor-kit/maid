@@ -40,6 +40,7 @@ const CHECKS = [
   'way-table',
   'reroute',
   'sidepaths',
+  'maxspeed-style',
   'bike-style',
   'zones',
   'rectangle',
@@ -76,6 +77,7 @@ const MODULE_CHECKS = new Set<CheckName>([
   'way-table',
   'reroute',
   'sidepaths',
+  'maxspeed-style',
   'bike-style',
   'zones',
   'rectangle',
@@ -121,6 +123,8 @@ const RUNS: Run[] = [
   { name: 'reroute', check: 'reroute', scene: 'relations', only: ['bicycle'] },
   // module-sidepaths, on in the bicycle app: tags of separately mapped sidewalks move to their way
   { name: 'sidepaths', check: 'sidepaths', scene: 'medium', only: ['bicycle'] },
+  // module-lenses, the max speed lens: the same in every app, so one app is enough
+  { name: 'maxspeed-style', check: 'maxspeed-style', scene: 'relations', only: ['maid'] },
   // module-bike-infrastructure, the bicycle app's own style (its lens): every case of the made-up scene, signs, preset, lenses
   { name: 'bike-style', check: 'bike-style', scene: 'bicycle', only: ['bicycle'] },
   // module-traffic-sign-zones, the zone app's own style: every case of the made-up scene, filters, hints, "Add to the zone"
@@ -402,6 +406,18 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
   sidepaths: {
     maid: 0,
     bicycle: 15,
+    parking: 0,
+    indoor: 0,
+    lanes: 0,
+    golf: 0,
+    climbing: 0,
+    buildings: 0,
+    maproulette: 0,
+    zones: 0,
+  },
+  'maxspeed-style': {
+    maid: 13,
+    bicycle: 0,
     parking: 0,
     indoor: 0,
     lanes: 0,

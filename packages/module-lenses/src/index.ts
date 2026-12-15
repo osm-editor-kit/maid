@@ -17,4 +17,5 @@ export type {
   LensStyle,
   LensLegend,
   LensLegendEntry,
+  LensMark,
 } from '@osm-editor-kit/maid-style'

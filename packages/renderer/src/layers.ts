@@ -20,6 +20,10 @@ import {
   GLYPH_SPACING,
   KEEPOUT_IMAGE,
   KEEPOUT_SIZE,
+  LENS_MARK_OFFSET,
+  LENS_MARK_PREFIX,
+  LENS_MARK_SPACING,
+  LENS_MARK_TURN,
   SIDE_IMAGE_PREFIX,
   SIDE_SPACING,
   squarePadding,
@@ -1013,6 +1017,22 @@ function buildMainLayers(options: LayerOptions) {
       },
       paint: { 'icon-opacity': state === 'rest' ? REST_GLYPH_OPACITY : ACTIVE_GLYPH_OPACITY },
     })
+    // Where the sign sits from the line's middle: beside the direction glyph, or on the middle of a line shorter than
+    // three times that way on screen.
+    const markOffset = (() => {
+      const at = (z: number): ExpressionSpecification => [
+        'case',
+        ['>=', ['coalesce', ['get', 'len'], 0], Math.round(3 * LENS_MARK_OFFSET * metresPerPx(z))],
+        ['literal', [LENS_MARK_OFFSET, 0]],
+        ['literal', [0, 0]],
+      ]
+      const out: (number | ExpressionSpecification)[] = [at(15)]
+      for (let z = 16; z <= 24; z++) out.push(z, at(z))
+      return ['step', ['zoom'], ...out] as unknown as ExpressionSpecification
+    })()
+    // The sign of a lens on a line (build.ts `mk`). It belongs to the lens's colours, so the
+    // wireframe, which keeps those, keeps it too.
+    const markImage: ExpressionSpecification = ['concat', LENS_MARK_PREFIX, ['get', 'mk']]
     layers.push(
       // The riding direction (ADR 0017). Each pair draws the rest glyph and the active one (with the drawing triangle)
       // from the same lines, with the same spacing and the same image size, so both sit on the same anchors: hover
@@ -1052,6 +1072,21 @@ function buildMainLayers(options: LayerOptions) {
         'active',
         shownIn(!wire),
       ),
+      // A lens's sign again and again along a long line: placed before the spaced glyphs, which give way to it, and after
+      // the glyph and the sign in the middle of the line, to which it gives way.
+      {
+        id: 'line-mark',
+        type: 'symbol',
+        source: SOURCES.lines,
+        filter: longEnough(['has', 'mk'], LENS_MARK_SPACING),
+        layout: {
+          ...markerLayout,
+          'symbol-spacing': LENS_MARK_SPACING,
+          'icon-rotation-alignment': 'viewport',
+          'icon-ignore-placement': false,
+          'icon-image': markImage,
+        },
+      },
       // One glyph in the middle of every line, so a short one (or a short piece in a tile, where MapLibre places none
       // along the line) shows its direction too (Tobias, 2026-11-27). Above the spaced layers: MapLibre places it first,
       // and the spaced glyphs give way to the rest glyph, so the two never stack. Rest and active again in pairs, from
@@ -1092,6 +1127,30 @@ function buildMainLayers(options: LayerOptions) {
         shownIn(!wire),
         true,
       ),
+      // A lens's sign near the middle of every line that has one, always drawn: moved along the line, clear of the glyph
+      // there, or on the middle of a line too short for that (on screen, by `len` and zoom as in longEnough).
+      {
+        id: 'line-mark-centre',
+        type: 'symbol',
+        source: LINE_CENTRE_SOURCES.base,
+        filter: ['has', 'mk'],
+        layout: {
+          'symbol-placement': 'point',
+          // turned back by the line's angle, so it stands upright (direction.ts LENS_MARK_PREFIX)
+          'icon-image': [
+            'concat',
+            markImage,
+            ':',
+            ['*', LENS_MARK_TURN, ['round', ['/', ['get', 'br'], LENS_MARK_TURN]]],
+          ],
+          'icon-rotate': ['get', 'br'],
+          'icon-rotation-alignment': 'map',
+          'icon-offset': markOffset,
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': false,
+          'icon-padding': 0,
+        },
+      },
       // Side markers; closed barriers and coastline rings have theirs on the area's outline (build.ts areaFeature).
       // All give way, also embankments that start 7 px off the line: a vertex with an icon reaches 9 px.
       ...(

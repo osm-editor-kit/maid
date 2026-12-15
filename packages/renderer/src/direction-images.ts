@@ -16,6 +16,9 @@ import {
   glyphImageIds,
   KEEPOUT_IMAGE,
   KEEPOUT_SIZE,
+  LENS_MARK_PREFIX,
+  LENS_MARK_SIZE,
+  LENS_MARK_TURN,
   LINE_GLYPH_HEIGHT,
   LINE_GLYPH_KINDS,
   LINE_GLYPH_PREFIX,
@@ -140,6 +143,32 @@ function keepoutImage() {
   return { data: ctx.getImageData(0, 0, el.width, el.height), options: { pixelRatio: RATIO } }
 }
 
+/** The `clock` sign of a lens: a white disc with a dark ring and hands, so it reads on every line colour and ground, turned back by `turn` degrees */
+function clockImage(turn: number) {
+  const el = canvas(LENS_MARK_SIZE, LENS_MARK_SIZE)
+  const ctx = el.getContext('2d')!
+  const c = LENS_MARK_SIZE / 2
+  ctx.scale(RATIO, RATIO)
+  ctx.translate(c, c)
+  ctx.rotate((-turn * Math.PI) / 180)
+  ctx.translate(-c, -c)
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+  ctx.lineWidth = 1.75
+  ctx.strokeStyle = '#18181b'
+  ctx.fillStyle = '#ffffff'
+  ctx.beginPath()
+  ctx.arc(c, c, c - 1, 0, 2 * Math.PI)
+  ctx.fill()
+  ctx.stroke()
+  ctx.beginPath()
+  ctx.moveTo(c, c - 4)
+  ctx.lineTo(c, c)
+  ctx.lineTo(c + 3, c + 1.5)
+  ctx.stroke()
+  return { data: ctx.getImageData(0, 0, el.width, el.height), options: { pixelRatio: RATIO } }
+}
+
 const FIELD_ARROW_SIZE = 14
 
 /**
@@ -244,6 +273,8 @@ function imageFor(id: string) {
     image = selectedArrowPattern()
   } else if (id === KEEPOUT_IMAGE) {
     image = keepoutImage()
+  } else if (id.startsWith(`${LENS_MARK_PREFIX}clock`)) {
+    image = clockImage(Number(id.split(':')[1] ?? 0))
   } else if (id.startsWith(SIDE_IMAGE_PREFIX)) {
     const spec = SIDE_KINDS[id.slice(SIDE_IMAGE_PREFIX.length)]
     if (spec) image = sideImage(spec)
@@ -262,10 +293,18 @@ function imageFor(id: string) {
   return image
 }
 
-/** The images that are built ahead: every glyph, every line glyph, every side marker */
+/** The images that are built ahead: every glyph, every line glyph, every side marker, a lens's sign at every turn */
 function preloadIds() {
-  const ids: string[] = [SELECTED_ARROW_PATTERN, KEEPOUT_IMAGE, ...glyphImageIds()]
+  const ids: string[] = [
+    SELECTED_ARROW_PATTERN,
+    KEEPOUT_IMAGE,
+    `${LENS_MARK_PREFIX}clock`,
+    ...glyphImageIds(),
+  ]
   for (const kind of LINE_GLYPH_KINDS) ids.push(lineGlyphImageId(kind))
+  // the line angles run from -180 to 180 (line-centre.ts)
+  for (let turn = -180; turn <= 180; turn += LENS_MARK_TURN)
+    ids.push(`${LENS_MARK_PREFIX}clock:${turn}`)
   for (const kind of Object.keys(SIDE_KINDS)) ids.push(`${SIDE_IMAGE_PREFIX}${kind}`)
   ids.push(
     CONE_IMAGE,

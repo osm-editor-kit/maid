@@ -45,3 +45,20 @@ export function LegendSwatch({ entry }: { entry: LensLegendEntry }) {
     </svg>
   )
 }
+
+/** The clock a lens puts on some lines (`Lens.mark`), as the map draws it, in the width of a rule's colour swatch */
+export function MarkSwatch() {
+  return (
+    <svg aria-hidden="true" width={20} height={16} viewBox="-2 0 20 16" className="shrink-0">
+      <circle cx={8} cy={8} r={7} fill="#ffffff" stroke="#18181b" strokeWidth={1.75} />
+      <path
+        d="M8 4v4l3 1.5"
+        fill="none"
+        stroke="#18181b"
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}

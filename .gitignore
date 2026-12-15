@@ -13,6 +13,7 @@ packages/*/paraglide/
 reports/i18n-missing.json
 reports/shots/
 reports/bike-style/
+reports/maxspeed-style/
 reports/20*
 tools/refs/*/smoke*.png
 tools/refs/*/smoke*.json

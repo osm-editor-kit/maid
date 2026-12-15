@@ -124,6 +124,19 @@ const legend = z.object(
   { error: () => m.lenses_file_expected_entries() },
 )
 
+/** The sign on some lines (`Lens.mark`) */
+const mark = z.object(
+  {
+    icon: z.literal('clock', { error: () => m.lenses_file_expected_mark() }),
+    keys: z
+      .array(text(200), { error: TEXT_MESSAGE })
+      .min(1, { error: TEXT_MESSAGE })
+      .max(20, { error: TEXT_MESSAGE }),
+    label: text(80),
+  },
+  { error: () => m.lenses_file_expected_object() },
+)
+
 /** One lens as the file gives it. The ids that are reserved or used twice are checked by the caller. */
 export const lensSchema = z.object(
   {
@@ -137,6 +150,7 @@ export const lensSchema = z.object(
     rest: z.enum(REST, { error: () => m.lenses_file_expected_rest() }).optional(),
     geometry: geometryList.optional(),
     legend: legend.optional(),
+    mark: mark.optional(),
   },
   { error: () => m.lenses_file_expected_object() },
 )

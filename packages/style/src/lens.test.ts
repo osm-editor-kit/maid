@@ -22,6 +22,26 @@ const roads: Lens = {
   ],
 }
 
+describe('lensStyle: the mark', () => {
+  const marked: Lens = {
+    ...roads,
+    mark: { icon: 'clock', keys: ['maxspeed:conditional', 'access:conditional'], label: 'Times' },
+  }
+
+  test('a line a rule matches gets it with any of the keys, beside its colour', () => {
+    expect(
+      lensStyle(marked, { highway: 'primary', 'access:conditional': 'no @ wet' }, 'line'),
+    ).toEqual({ color: '#111111', width: 6, mark: 'clock' })
+    expect(lensStyle(marked, { highway: 'primary' }, 'line')?.mark).toBeUndefined()
+  })
+
+  test('not on an area, nor on a line no rule matches', () => {
+    const tags = { 'access:conditional': 'no @ wet' }
+    expect(lensStyle(marked, { highway: 'primary', ...tags }, 'area')?.mark).toBeUndefined()
+    expect(lensStyle(marked, tags, 'line')).toEqual({ opacity: DIM_OPACITY })
+  })
+})
+
 describe('lensStyle: rules', () => {
   test('the first matching rule decides', () => {
     expect(lensStyle(roads, { highway: 'primary' }, 'line')).toEqual({

@@ -806,6 +806,22 @@ describe('display: the wireframe and the changes in colour (iD)', () => {
     )
   })
 
+  test('the sign of a lens: one near the middle of its line, spaced ones that give way to it, also in the wireframe', () => {
+    const layers = buildLayers(options).map(view)
+    const at = (id: string) => layers.findIndex((l) => l.id === id)
+    const centre = layers[at('line-mark-centre')]!
+    expect(centre.source).toBe(LINE_CENTRE_SOURCES.base)
+    expect(centre.layout?.['icon-allow-overlap']).toBe(true)
+    // MapLibre places the higher layers first: sign and glyph in the middle, then spaced signs, then spaced glyphs
+    expect(at('line-mark-centre')).toBeGreaterThan(at('line-mark'))
+    expect(at('line-oneway-centre')).toBeGreaterThan(at('line-mark'))
+    expect(at('line-mark')).toBeGreaterThan(at('line-two-way-active'))
+    expect(layers[at('line-mark')]!.layout?.['icon-allow-overlap']).toBe(false)
+    expect(visible(buildLayers({ ...options, display: 'wireframe' }), 'line-mark-centre')).toBe(
+      true,
+    )
+  })
+
   test('the glyphs never cover a vertex: symbols that keep-out squares on the vertices push away', () => {
     const layers = buildLayers(options).map(view)
     const at = (id: string) => layers.findIndex((l) => l.id === id)

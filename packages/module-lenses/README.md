@@ -9,7 +9,7 @@ What an editor draws over all features in view (parking sides, bicycle infrastru
 ## What a person sees / can do
 
 - "Map style" in the top bar: "Maid standard" first (no lens: the look every Maid editor shares), then the editor's own standard if it has one (for example "Standard: Parking"), then the other lenses. Choosing one restyles the map. The chosen lens is remembered for the next visit, Maid standard as well.
-- The built-in lenses: **Surface** (roads and paths by `surface`), **Lit** (by `lit`) and **Max speed** (roads by bands of `maxspeed`, in km/h and mph). Each has a legend.
+- The built-in lenses: **Surface** (roads and paths by `surface`), **Lit** (by `lit`) and **Max speed** (roads by bands of `maxspeed`, in km/h and mph, up to 20 km/h in a lighter green than 30; a clock on roads whose limit also depends on the time or another condition, `maxspeed:conditional` and its `:forward` and `:backward` keys). Each has a legend.
 - A legend for the chosen lens. Anything no rule matches is dimmed, or left as usual when the lens says so.
 - The map display choice (normal, wireframe, changes in colour) sits in the same flyout.
 - "Import" reads a lens file (JSON with one lens or a list, at most 256 KB). A problem is a plain sentence that names the place in the file. "Export active" and "Export all own" download JSON.
@@ -42,6 +42,8 @@ Every app ([list](../../docs/features.md)) calls `lenses()`, with or without opt
 | `src/lens-store.ts` | The lens state (zustand): built-in, imported, the chosen one (`maid:lenses`) and the one on the map. `lensChoice` is the read for other modules |
 | `src/sync.ts`, `src/url.ts` | Keeps the `lens` URL parameter and the lens on the map in step (`useUrlSetting`) |
 | `src/LensPanel.tsx`, `src/LegendSwatch.tsx` | The flyout, the legend, the import and export buttons, the legend's pictures |
+
+A lens can put a sign on some of its lines (`mark`: `icon` `clock`, the `keys` of which one must be set, the legend's `label`), beside their colour. The renderer draws it (`layers.ts` `line-mark`, `line-mark-centre`), from OSM zoom 16. A lens file can have one too.
 
 The lens type and the matching live in `packages/style` (`src/lens.ts`), so the renderer and the other modules use one definition.
 

@@ -42,6 +42,25 @@ describe('built-in lenses', () => {
     expect(at(maxspeedLens, { highway: 'primary' })?.color).toBe(WARNING)
   })
 
+  test('max speed: up to 20 has its own colour, also walking speed', () => {
+    for (const maxspeed of ['walk', '10', '20', '10 mph'])
+      expect(at(maxspeedLens, { highway: 'residential', maxspeed })?.color).toBe('#86efac')
+    const colours = maxspeedLens.rules.map((rule) => rule.color)
+    expect(new Set(colours).size).toBe(colours.length)
+  })
+
+  test('max speed: a conditional limit, also of one direction, gets the clock and keeps the colour', () => {
+    for (const key of [
+      'maxspeed:conditional',
+      'maxspeed:forward:conditional',
+      'maxspeed:backward:conditional',
+    ])
+      expect(
+        at(maxspeedLens, { highway: 'primary', maxspeed: '50', [key]: '30 @ (22:00-06:00)' }),
+      ).toEqual({ color: '#e6b800', mark: 'clock' })
+    expect(at(maxspeedLens, { highway: 'primary', maxspeed: '50' })?.mark).toBeUndefined()
+  })
+
   test('max speed: a path without maxspeed is not warned about', () => {
     expect(at(maxspeedLens, { highway: 'footway' })).toEqual({ opacity: 0.25 })
   })

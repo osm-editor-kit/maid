@@ -20,6 +20,7 @@ import {
   wayLayer,
   type Lens,
   type LensGeometry,
+  type LensMark,
   type LensStyle,
   type Tags,
 } from '@osm-editor-kit/maid-style'
@@ -67,6 +68,8 @@ export type LineProps = {
   lt?: 1
   /** the glyph's opacity under a lens that dims the line (restyleLine), only when it is not 1 */
   ao?: number
+  /** the sign a lens puts on the line (style lens.ts LensMark), only when it has one */
+  mk?: LensMark['icon']
   /** length of the whole way in metres, rounded: the spaced glyphs leave a short line to the one in its middle */
   len?: number
   /** side marker kind (a key of SIDE_KINDS), only on sided lines */
@@ -243,6 +246,7 @@ function restyleLine(feature: Feature<LineString, LineProps>, style: LensStyle |
     p.hw += 2 * style.halo
     p.hwl += 2 * style.halo
   }
+  if (style.mark) p.mk = style.mark
   return feature
 }
 
@@ -290,6 +294,7 @@ function lockLine(feature: Feature<LineString, LineProps>) {
   p.cw = LOCKED_HALO_WIDTH
   p.cwl = LOCKED_HALO_WIDTH
   delete p.cd
+  delete p.mk
   // the riding-direction glyphs stay, faint (layers.ts line-oneway reads `ao`)
   p.ao = 0.5
   return feature

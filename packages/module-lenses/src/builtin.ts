@@ -146,10 +146,11 @@ export const litLens: Lens = {
 }
 
 /**
- * Max speed: roads by bands of maxspeed. The matcher compares values, not numbers, so each band
+ * Max speed: roads by bands of maxspeed, with a clock on those whose limit also depends on the time or another condition. The matcher compares values, not numbers, so each band
  * lists the values it covers, in km/h and in mph (`walk` and `none` have their own bands).
  */
-const SPEED_LOW = ['walk', '5', '10', '15', '20', '25', '30', '10 mph', '15 mph', '20 mph']
+const SPEED_SLOW = ['walk', '5', '10', '15', '20', '10 mph']
+const SPEED_LOW = ['25', '30', '15 mph', '20 mph']
 const SPEED_MID = ['35', '40', '45', '50', '25 mph', '30 mph']
 const SPEED_HIGH = ['55', '60', '65', '70', '75', '80', '35 mph', '40 mph', '45 mph', '50 mph']
 const SPEED_TOP = [
@@ -182,7 +183,22 @@ export const maxspeedLens: Lens = {
   },
   geometry: ['line'],
   rest: 'dim',
+  mark: {
+    icon: 'clock',
+    keys: ['maxspeed:conditional', 'maxspeed:forward:conditional', 'maxspeed:backward:conditional'],
+    get label() {
+      return m.lenses_label_maxspeed_conditional()
+    },
+  },
   rules: [
+    {
+      match: { highway: ROADS, maxspeed: SPEED_SLOW },
+      // lighter than the green of 30, and with enough blue to stay apart from the yellow of 50 for colour-blind people
+      color: '#86efac',
+      get label() {
+        return m.lenses_label_maxspeed_slow()
+      },
+    },
     {
       match: { highway: ROADS, maxspeed: SPEED_LOW },
       color: '#1a9850',

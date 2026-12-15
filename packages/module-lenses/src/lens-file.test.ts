@@ -39,6 +39,13 @@ describe('parseLensFile: good files', () => {
     expect(errorsOf(wrong)[0]).toStartWith('lens.legend.entries[0].color')
   })
 
+  test('a mark comes along; one with an unknown icon is refused', () => {
+    const mark = { icon: 'clock' as const, keys: ['maxspeed:conditional'], label: 'Times' }
+    const marked: Lens = { ...good, mark }
+    expect(parseLensFile(serialiseLenses([marked]))).toEqual({ ok: true, lenses: [marked] })
+    expect(errorsOf({ ...good, mark: { ...mark, icon: 'star' } })[0]).toStartWith('lens.mark.icon')
+  })
+
   test('one lens as an object', () => {
     const result = parseLensFile(JSON.stringify(good))
     expect(result).toEqual({ ok: true, lenses: [good] })

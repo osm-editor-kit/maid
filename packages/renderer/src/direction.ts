@@ -302,6 +302,20 @@ export const KEEPOUT_IMAGE = 'maid-keepout'
 export const KEEPOUT_SIZE = 8
 
 /**
+ * The sign of a lens on a line (style lens.ts LensMark): `maid-lens-mark-<icon>` (layers.ts `line-mark*`). With
+ * `:<degrees>` after it, a multiple of LENS_MARK_TURN, the picture is turned back by that much: the sign in the middle of
+ * a line is turned with the line, so that its offset runs along it, and stands upright in the end. A clock at an angle
+ * looks like the arrow of a direction glyph.
+ */
+export const LENS_MARK_PREFIX = 'maid-lens-mark-'
+export const LENS_MARK_SIZE = 16
+export const LENS_MARK_TURN = 15
+/** One sign in the middle of the line, and on a long one another every this many px */
+export const LENS_MARK_SPACING = 200
+/** Px along the line from its middle to the sign: clear of the direction glyph that sits in the middle */
+export const LENS_MARK_OFFSET = 20
+
+/**
  * MapLibre does not turn a line icon's collision box with the line. This padding makes a box `width` by `height` a
  * square of `width` + 2 px, which holds the icon at every angle.
  */

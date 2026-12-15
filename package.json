@@ -68,6 +68,7 @@
     "check-render-save": "bun tools/bench/shot-diff.ts save",
     "check-reroute": "bun tools/bench/reroute-check.ts",
     "check-sidepaths": "bun tools/bench/sidepaths-check.ts",
+    "check-maxspeed-style": "bun tools/bench/maxspeed-style-check.ts",
     "check-bike-style": "bun tools/bench/bike-style-check.ts",
     "check-zones": "bun tools/bench/zones-check.ts",
     "check-route-overview": "bun tools/bench/route-overview-check.ts",

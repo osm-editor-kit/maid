@@ -3,7 +3,7 @@ import { describeMatch, type Lens } from '@osm-editor-kit/maid-style'
 import { MapDisplayChoice, notify, PLAIN_INPUT } from '@osm-editor-kit/maid-ui'
 import { toolButtonTone } from '@osm-editor-kit/maid-ui'
 import { useId, useRef, useState, type ChangeEvent } from 'react'
-import { LegendSwatch } from './LegendSwatch.tsx'
+import { LegendSwatch, MarkSwatch } from './LegendSwatch.tsx'
 import { MAX_FILE_BYTES, parseLensFile, serialiseLenses } from './lens-file.ts'
 import {
   activeLens,
@@ -180,6 +180,12 @@ export function LensPanel({ engine }: { engine: MaidEngine }) {
                   </span>
                 </li>
               ))}
+              {active.mark && (
+                <li className="flex items-center gap-2 text-xs">
+                  <MarkSwatch />
+                  <span className="min-w-0">{active.mark.label}</span>
+                </li>
+              )}
             </ul>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               {restText(active.rest ?? 'dim')}

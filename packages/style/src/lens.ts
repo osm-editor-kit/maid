@@ -37,6 +37,19 @@ export type LensRule = {
 }
 
 /**
+ * A small sign on the lines that carry one of the tags, on top of the colour their rule gives them: something the colour
+ * cannot say (the max speed lens: the limit also depends on the time). Only lines a rule matches get it.
+ */
+export type LensMark = {
+  /** `clock`: a white disc with a dark clock face */
+  icon: 'clock'
+  /** One of these keys is enough */
+  keys: string[]
+  /** Text for the legend */
+  label: string
+}
+
+/**
  * One row of a lens's legend: a text and a small picture of a line. The picture is drawn from data, so it can show what
  * a lens adds beside its colours: a dash, a white casing, two thin lines along it, a line at the edge of a road.
  */
@@ -87,6 +100,8 @@ export type Lens = {
   legend?: LensLegend
   /** The first rule that matches a feature decides */
   rules: LensRule[]
+  /** A sign on some of the lines the rules match, beside their colour */
+  mark?: LensMark
   /** What happens to features no rule matches. Default `dim`. */
   rest?: 'dim' | 'normal' | 'hide'
   /**
@@ -110,6 +125,8 @@ export type LensStyle = {
   hidden?: boolean
   /** Px the halo reaches further out on each side (Lens `halo`) */
   halo?: number
+  /** The sign on the line (Lens `mark`) */
+  mark?: LensMark['icon']
 }
 
 /** Alpha of features that no rule matches when `rest` is `dim` */
@@ -154,6 +171,8 @@ export function lensStyle(lens: Lens, tags: Tags, geometry: LensGeometry): LensS
     if (rule.fillOpacity !== undefined) style.fillOpacity = rule.fillOpacity
     const halo = geometry === 'line' ? lens.halo?.(tags) : undefined
     if (halo) style.halo = halo
+    if (geometry === 'line' && lens.mark?.keys.some((key) => tags[key] !== undefined))
+      style.mark = lens.mark.icon
     return style
   }
   const rest = lens.rest ?? 'dim'
