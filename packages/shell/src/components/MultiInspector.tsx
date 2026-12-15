@@ -59,6 +59,8 @@ type Derived = {
   /** The selected entities, for the module sections that work on several */
   entities: EntityInfo[]
   featureTags: Record<string, string>[]
+  /** The edits display only: each feature's tags before the edits, for the hints on the fields and the tags */
+  before?: Record<string, string>[]
   readOnly: number
 }
 
@@ -99,6 +101,7 @@ function derive(engine: MaidEngine, editor: Editor, selectionKey: string): Deriv
     features: found.map((f) => ({ id: f.id, tags: f.entity.tags })),
     entities: found.map((f) => f.entity),
     featureTags: found.map((f) => f.entity.tags),
+    before: engine.display === 'edits' ? found.map((f) => engine.baseTags(f.id) ?? {}) : undefined,
     readOnly: found.filter((f) => f.entity.readOnly).length,
   }
 }
@@ -224,6 +227,7 @@ export function MultiInspector({
                 tags={derived.shared}
                 combined={derived.combined}
                 features={derived.featureTags}
+                before={derived.before}
                 onChange={(key, value) => write(tagChangeOf([{ key, value }]))}
                 onChangeTags={(edits) => write(tagChangeOf(edits))}
               />
@@ -249,6 +253,7 @@ export function MultiInspector({
               onChange={write}
               view={tagView}
               features={derived.features}
+              before={derived.before}
               featureNames={Object.fromEntries(
                 derived.ids.map((id, index) => [id, derived.names[index] ?? id]),
               )}

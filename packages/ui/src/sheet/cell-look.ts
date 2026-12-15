@@ -4,8 +4,9 @@
  */
 import { m } from '@osm-editor-kit/maid-i18n'
 import type { CSSProperties } from 'react'
-import { DIFFERENT_TEXT_ON_PLAIN_CLASS } from '../diff-colours.ts'
+import { CHANGE_CELL_CLASS, DIFFERENT_TEXT_ON_PLAIN_CLASS } from '../diff-colours.ts'
 import { lengthNotice, MAX_VALUE_LENGTH } from '../inspector/logic.ts'
+import type { TagChangeKind } from '../tag-changes.ts'
 import type { SelectionRect } from './reducer.ts'
 
 /** Bits of `edges`: which sides of a selected cell are the outline of the range. */
@@ -41,19 +42,23 @@ export type CellLook = {
 }
 
 /**
- * The classes of the cell's wrapper: its hairline borders, the fill of a selected cell, and the amber of a row with a
- * warning (the warning colours of the inspector's fields, amber-600 / amber-400 text on a light amber fill).
+ * The classes of the cell's wrapper: its hairline borders, the fill of a selected cell, the amber of a row with a
+ * warning (the warning colours of the inspector's fields, amber-600 / amber-400 text on a light amber fill), and the
+ * colour of an edit (the edits display). One fill only, in this order.
  */
 export function cellClassName(look: {
   selected: boolean
   warning?: boolean
   /** Read-only and empty (a side of a road that is off): a grey cell */
   disabled?: boolean
+  /** What an edit did to the value (SheetCellData.change) */
+  change?: TagChangeKind
 }): string {
   const base =
     'relative flex min-w-0 flex-col justify-center border-r border-b border-zinc-950/10 dark:border-white/10'
   if (look.selected) return `${base} bg-blue-500/10 dark:bg-blue-400/10`
   if (look.warning === true) return `${base} bg-amber-50 dark:bg-amber-950/40`
+  if (look.change !== undefined) return `${base} ${CHANGE_CELL_CLASS[look.change]}`
   return look.disabled === true ? `${base} bg-zinc-950/[0.05] dark:bg-white/[0.05]` : base
 }
 

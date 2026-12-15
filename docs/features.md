@@ -36,7 +36,7 @@ column follows the modules the app's config calls.
 | **Turn the map** ([docs](../packages/shell/README.md)): Alt or Ctrl and drag, two fingers, or Shift and the arrow keys; N sets north up again. | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Lenses** ([docs](../packages/module-lenses/README.md)): Recolour the map for one question: surface, lighting, max speed, or a lens the editor brings (parking, lanes, bicycle infrastructure). Export and import your own. _Rapid has an experiment with colour-blind modes and a high-contrast colour scheme for the whole map, merged but switched off; a larger colour scheme system was closed for now._ ([source](https://github.com/facebook/Rapid/pull/1384)) | – | ◐ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Loaded data stays visible when zoomed out** ([docs](../packages/renderer/README.md)): Lines, areas and points stay drawn down to zoom 12; below zoom 18 the map is quiet and shows vertices only on the selected way. _iD and Rapid ask you to zoom in to edit below zoom 16._ | ◐ | ◐ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| **Highlight edits** ([docs](../packages/renderer/README.md)): Your changes in colour on the map (key G), and cell by cell in the way table. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Highlight edits** ([docs](../packages/renderer/README.md)): Your changes in colour on the map (key G), on the fields and tags in the inspector, and cell by cell in the way table. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Directions on the map** ([docs](../packages/renderer/README.md)): One-way arrows, sided line styles and view cones of cameras and signs, in iD's look. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ### Editing

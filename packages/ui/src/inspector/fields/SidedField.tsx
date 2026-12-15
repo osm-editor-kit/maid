@@ -4,7 +4,9 @@ import type { Field, Tags } from '@osm-editor-kit/maid-presets'
 import { showsDirectionRotateHint } from '@osm-editor-kit/maid-renderer'
 import { useId, useState } from 'react'
 import { useBearing } from '../../bearing.ts'
+import { ChangeDot } from '../../ChangeDot.tsx'
 import { InfoPopover, type ReferenceLoader } from '../../InfoPopover.tsx'
+import type { FieldChange } from '../../tag-changes.ts'
 import { useWayHeading } from '../../way-heading.ts'
 import { isModified, isPresent, removeEdits, revertEdits, type TagEdit } from '../logic.ts'
 import { shownText } from './combo-logic.ts'
@@ -26,6 +28,8 @@ type BlockProps = {
   features?: readonly Tags[]
   /** The tags before any edit: a field that differs from them has a revert button */
   baseTags?: Tags
+  /** What the edits changed in a field (the edits display): a dot after its name */
+  changeOf?: (field: Field) => FieldChange | undefined
   onChange: FieldProps['onChange']
   onChangeTags?: FieldProps['onChangeTags']
   loadReference?: ReferenceLoader
@@ -78,6 +82,7 @@ export function SidedFieldBlock(props: BlockProps & { rows: readonly SidedRow[] 
 function SidedFieldRow(props: BlockProps & { row: SidedRow }) {
   const { row, tags, combined, features, onChange, onChangeTags } = props
   const { field, parent } = row
+  const change = props.changeOf?.(field)
   const unused = unusedReasonsOf(row, tags, combined, features)
   // the side whose combo has the focus: the title line shows it on the piece of the way
   const [focused, setFocused] = useState<DirectionalSide | undefined>(undefined)
@@ -115,6 +120,11 @@ function SidedFieldRow(props: BlockProps & { row: SidedRow }) {
           <label htmlFor={ids.left} className={`${LABEL} truncate`} title={field.label}>
             {field.label}
           </label>
+          {change ? (
+            <span className="self-center">
+              <ChangeDot {...change} />
+            </span>
+          ) : null}
           {buttons}
         </div>
       ) : (
@@ -125,11 +135,14 @@ function SidedFieldRow(props: BlockProps & { row: SidedRow }) {
               // "Left" at the end of its column, next to "Right": the two side words face each other across the gap
               className={`${LABEL} flex min-w-0 flex-1 items-baseline justify-between gap-1.5`}
             >
-              <span
-                className="truncate font-medium text-zinc-800 dark:text-zinc-200"
-                title={field.label}
-              >
-                {field.label}
+              <span className="flex min-w-0 items-center gap-1">
+                <span
+                  className="truncate font-medium text-zinc-800 dark:text-zinc-200"
+                  title={field.label}
+                >
+                  {field.label}
+                </span>
+                {change ? <ChangeDot {...change} /> : null}
               </span>
               <span className={`${SIDE_WORD} ${SIDE_INSET.left}`}>{sideLabel('left')}</span>
             </label>

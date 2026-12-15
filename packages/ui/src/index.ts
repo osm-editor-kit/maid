@@ -252,6 +252,7 @@ export {
 } from './Markdown.tsx'
 export { isSecondClick, switchStep, type SwitchStep } from './panel-switch.ts'
 export {
+  CHANGE_CELL_CLASS,
   DIFFERENT_CELL_CLASS,
   DIFFERENT_TEXT_CLASS,
   DIFFERENT_TEXT_ON_PLAIN_CLASS,

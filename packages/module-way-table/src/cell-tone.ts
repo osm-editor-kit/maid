@@ -3,7 +3,11 @@
  * dark mode, and a second cue besides the colour (a mark; the reference column has its cyan ring). Pure: classes
  * as literal strings, so Tailwind finds them (the module's source is in the shell's @source list).
  */
-import { DIFFERENT_CELL_CLASS, DIFFERENT_TEXT_CLASS } from '@osm-editor-kit/maid-ui'
+import {
+  CHANGE_CELL_CLASS,
+  DIFFERENT_CELL_CLASS,
+  DIFFERENT_TEXT_CLASS,
+} from '@osm-editor-kit/maid-ui'
 import type { CellState } from './cell-state.ts'
 
 export type CellTone = {
@@ -47,17 +51,17 @@ export function toneOf(state: CellState): CellTone {
 export const LEGEND_STATES: readonly CellState[] = ['different', 'missing', 'empty']
 
 /**
- * How a cell looks with "Highlight changes" on: the colours of the map's edits display (renderer layers.ts EDIT_COLOUR,
- * iD's visual diff): green added, yellow changed, orange removed. No marks: the value shows the change (struck
+ * How a cell looks with "Highlight changes" on: the fills of the sidebar's tag list and of every diff (maid-ui
+ * diff-colours.ts): green added, yellow changed, red removed. No marks: the value shows the change (struck
  * through, before → after). A cell without a change has no fill, so the changes stand out; the comparison with the
  * selected way is not shown meanwhile.
  */
 export type ChangeTone = { readonly cell: string }
 
 const CHANGE_TONES: Readonly<Record<'created' | 'modified' | 'deleted', ChangeTone>> = {
-  created: { cell: 'bg-[#85ff67]/35 dark:bg-[#85ff67]/15' },
-  modified: { cell: DIFFERENT_CELL_CLASS },
-  deleted: { cell: 'bg-[#ff7e2e]/25 dark:bg-[#ff7e2e]/15' },
+  created: { cell: CHANGE_CELL_CLASS.added },
+  modified: { cell: CHANGE_CELL_CLASS.changed },
+  deleted: { cell: CHANGE_CELL_CLASS.removed },
 }
 
 export function changeToneOf(kind: 'created' | 'modified' | 'deleted'): ChangeTone {

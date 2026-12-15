@@ -305,7 +305,7 @@
   "map_display_wireframe": "Drahtmodell",
   "map_display_wireframe_hint": "Nur Umrisse, dünne Linien.",
   "map_display_edits": "Änderungen hervorheben",
-  "map_display_edits_hint": "Neue und geänderte Objekte in Farbe.",
+  "map_display_edits_hint": "Neue und geänderte Objekte in Farbe, dazu geänderte Felder und Tags in der Seitenleiste.",
   "relations_edit": "Bearbeiten",
   "relations_edit_label": "{relation} bearbeiten: neben dem Inspector öffnen und in der Leiste über der Karte behalten",
   "relations_bar_label": "Relationen in Bearbeitung",
@@ -763,6 +763,11 @@
   "ui_tags_line_invalid": "Die Zeile hat keinen Schlüssel oder keinen Wert",
   "ui_tags_several_lines": "Mehrere Zeilen passen nicht in einen Wert",
   "ui_tags_star": "„*“ steht für mehrere Werte und wird nicht geschrieben",
+  "ui_change_added": "Hinzugefügt",
+  "ui_change_changed": "Geändert",
+  "ui_change_changed_from": "Geändert, vorher: {before}",
+  "ui_change_removed": "Entfernt, vorher: {before}",
+  "ui_removed_tags": "Entfernte Tags",
   "ui_tags_changed": "Tags geändert",
   "ui_tags_added": [
     {

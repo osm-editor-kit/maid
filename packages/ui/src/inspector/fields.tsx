@@ -9,6 +9,8 @@ import {
   type ReactNode,
 } from 'react'
 import type { ReferenceLoader } from '../InfoPopover.tsx'
+import { splitBoth } from '../sheet/tags/tag-sides.ts'
+import { fieldChangeOf, tagChangesOf } from '../tag-changes.ts'
 import {
   addableFields,
   addPicked,
@@ -124,6 +126,11 @@ export function PresetFields(props: {
   features?: Tags[]
   /** The tags before any edit. Given, the rows get a revert button for what differs from them. */
   baseTags?: Tags
+  /**
+   * The edits display: each feature's tags before the edits (one for one feature, else in the order of `features`; no
+   * tags for a new feature). An edited field has a dot after its label then (ChangeDot). Absent: no dots.
+   */
+  before?: readonly Tags[]
   onChange?: (key: string, value: string | undefined) => void
   /** Several tags as one change, one undo step (FieldProps.onChangeTags). Absent: `onChange` per key. */
   onChangeTags?: FieldProps['onChangeTags']
@@ -289,6 +296,13 @@ export function PresetFields(props: {
     if (row) revealFieldRow(row)
   }
 
+  // the edits display: what changed in a field, with `:both` as its two sides, so each side is named by its own change
+  const now = (features ?? [tags]).map(splitBoth)
+  const earlier = props.before?.map(splitBoth)
+  const changes = earlier && tagChangesOf(earlier, now)
+  const changeOf = (field: Field) =>
+    changes && fieldChangeOf(field, fieldKeys(field, ...earlier, ...now), changes, now)
+
   // a field with a left and a right side is one block at its place, its sub fields (parking:both:orientation) as rows
   // under it
   const blocks = groupDirectionalFields(rows)
@@ -336,6 +350,7 @@ export function PresetFields(props: {
               combined={combined}
               features={features}
               baseTags={baseTags}
+              changeOf={changeOf}
               onChange={onChange}
               onChangeTags={onChangeTags}
               loadReference={loadReference}
@@ -359,6 +374,7 @@ export function PresetFields(props: {
                   combined={combined}
                   features={features}
                   baseTags={baseTags}
+                  change={changeOf(rowField)}
                   onChange={onChange}
                   onChangeTags={onChangeTags}
                   registry={registry}

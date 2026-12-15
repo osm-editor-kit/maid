@@ -3,6 +3,8 @@ import { m } from '@osm-editor-kit/maid-i18n'
 import type { Tags } from '@osm-editor-kit/maid-presets'
 import { useMemo, useRef, useState, type FocusEvent as ReactFocusEvent } from 'react'
 import type { Combined, CombinedTags } from '../../inspector/fields/shared.ts'
+import { tagChangesOf } from '../../tag-changes.ts'
+import { TagDiff } from '../../TagDiff.tsx'
 import { notify } from '../../Toast.tsx'
 import { Tooltip } from '../../Tooltip.tsx'
 import { Sheet } from '../Sheet.tsx'
@@ -15,6 +17,7 @@ import {
   syncCombinedModel,
   type TagSheetChange,
 } from './tag-combined.ts'
+import { removedWithoutRow, withTagChanges } from './tag-hints.ts'
 import {
   changeTagModel,
   initialTagModel,
@@ -88,6 +91,12 @@ type TagSheetCommon = {
    * `:both` again (tag-sides.ts). Several features need `features` and `onChangeEach` for it, else they stay `exact`.
    */
   view?: TagView
+  /**
+   * The edits display: each feature's tags before the edits (one for one feature, else in the order of `features`; no
+   * tags for a new feature). The cells of changed tags are tinted then, and removed tags are listed under the sheet.
+   * Several features need `features` for it. Absent: no hints.
+   */
+  before?: readonly Tags[]
 }
 
 /** How the Tags sheet shows the tags (TagSheetProps.view) */
@@ -420,7 +429,20 @@ export function TagSheet(props: TagSheetProps) {
       ? current.rows.rows
       : current.rows.rows.map((row) => ({ ...row, merged: VALUE_SPANS }))
   const sideRows = groups === undefined ? [] : groupSheetRows(groups, readOnlyKeys)
-  const rows = sideRows.length === 0 ? plainRows : [...plainRows, ...sideRows]
+  const plainAndSides = sideRows.length === 0 ? plainRows : [...plainRows, ...sideRows]
+  // the edits display: the cells of changed tags, compared as the view shows them (`:both` as its two sides)
+  const before = props.before
+  const now = several ? features?.map((feature) => feature.tags) : [stored]
+  const inSides = sides || sidesMany
+  const asShown = (each: readonly Tags[]) => (inSides ? each.map(splitBoth) : each)
+  const hints =
+    before === undefined || now === undefined
+      ? undefined
+      : {
+          rows: withTagChanges(plainAndSides, tagChangesOf(asShown(before), asShown(now))),
+          removed: removedWithoutRow(plainAndSides, before, now, inSides),
+        }
+  const rows = hints?.rows ?? plainAndSides
 
   // The columns are made again when the rows change: the key column leaves out the keys the other rows have, and
   // a mixed value cell offers the values its features have.
@@ -516,6 +538,11 @@ export function TagSheet(props: TagSheetProps) {
         newRowMerged={groups === undefined ? undefined : VALUE_SPANS}
         insertedLook={groups === undefined ? undefined : insertedLook}
       />
+      {hints !== undefined && Object.keys(hints.removed).length > 0 ? (
+        <div role="group" aria-label={m.ui_removed_tags()} data-removed-tags="" className="mt-2">
+          <TagDiff before={hints.removed} after={NO_TAGS} />
+        </div>
+      ) : null}
       {props.copyButton === false ? null : (
         <div className="mt-1 flex justify-end">
           <Tooltip label={m.ui_copy_all_hint()}>

@@ -305,7 +305,7 @@
   "map_display_wireframe": "Fil de fer",
   "map_display_wireframe_hint": "Contours seulement, lignes fines.",
   "map_display_edits": "Mettre les modifications en évidence",
-  "map_display_edits_hint": "Objets créés et modifiés en couleur.",
+  "map_display_edits_hint": "Objets créés et modifiés en couleur, ainsi que les champs et étiquettes modifiés dans le panneau latéral.",
   "relations_edit": "Modifier",
   "relations_edit_label": "Modifier {relation} : l'ouvrir à côté de l'inspecteur et la garder dans la barre au-dessus de la carte",
   "relations_bar_label": "Relations en cours de modification",
@@ -763,6 +763,11 @@
   "ui_tags_line_invalid": "La ligne n’a pas de clé ou pas de valeur",
   "ui_tags_several_lines": "Plusieurs lignes ne peuvent pas aller dans une seule valeur",
   "ui_tags_star": "« * » représente plusieurs valeurs et n’est pas écrit",
+  "ui_change_added": "Ajouté",
+  "ui_change_changed": "Modifié",
+  "ui_change_changed_from": "Modifié, avant : {before}",
+  "ui_change_removed": "Supprimé, avant : {before}",
+  "ui_removed_tags": "Étiquettes supprimées",
   "ui_tags_changed": "Tags modifiés",
   "ui_tags_added": [
     {

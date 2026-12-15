@@ -70,6 +70,15 @@ describe('cellClassName and inputClassName: the classes decide the look', () => 
     expect(cellClassName({ selected: false })).not.toContain('bg-blue-500/10')
   })
 
+  it('an edited value has the colour of its change; a selected cell keeps the blue', () => {
+    expect(cellClassName({ selected: false, change: 'changed' })).toContain('bg-[#fcde5a]')
+    expect(cellClassName({ selected: false, change: 'added' })).toContain('bg-emerald-50')
+    expect(cellClassName({ selected: false, change: 'removed', disabled: true })).toContain(
+      'bg-red-50',
+    )
+    expect(cellClassName({ selected: true, change: 'changed' })).not.toContain('#fcde5a')
+  })
+
   it('a key or value in monospace; a mixed value in italics; the text selectable only while edited', () => {
     const plain = inputClassName({
       mono: false,

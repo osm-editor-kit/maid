@@ -129,6 +129,10 @@ export function Inspector() {
   const { id, ids, select } = useSelection()
   // read again when data arrives: a selection from the URL exists before its feature is loaded
   const entity: EntityInfo | undefined = useEngine((e) => e.entity(id))
+  // the edits display: the tags before the edits, for the hints on the fields and the tags (none for a new feature)
+  const before = useEngine((e) =>
+    e.display === 'edits' && id ? [e.baseTags(id) ?? {}] : undefined,
+  )
   // the issues of the selection are checked in idle time: the sections ask again when that check is done
   useIssuesVersion(editor)
   // the relation open beside the inspector: its members section hides then (see `refresh` on the sections below)
@@ -363,6 +367,7 @@ export function Inspector() {
                     renderIcon={renderFieldIcon}
                     // what "revert" goes back to; a feature that was added here has nothing to revert to
                     baseTags={engine.baseTags(id)}
+                    before={before}
                     onChange={onChange}
                     onChangeTags={onChangeTags}
                     // field types that modules bring (`inspector.field`)
@@ -401,6 +406,7 @@ export function Inspector() {
                   onChangeTags={(tags, label) => engine.setTags(id, tags, label)}
                   suggest={suggestSources[entity.geometry]}
                   view={tagView}
+                  before={before}
                   // a side cell of the sides view shows its side on the map, as a sided field does
                   onSideFocus={(side) =>
                     engine.setFieldOverlay(side ? { kind: 'side', side } : null)

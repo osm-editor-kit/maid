@@ -26,6 +26,7 @@
  *     ends (`pendingProblem`), and becomes data (`insert`) or is dropped when the focus leaves it (`resolvePending`).
  */
 import type { ReactNode } from 'react'
+import type { TagChangeKind } from '../tag-changes.ts'
 
 /** Id of a row. Stable for the life of the row: a rename of a tag key keeps it. */
 export type RowId = string
@@ -53,6 +54,11 @@ export type SheetCellData = {
   invalid?: string
   /** A fixed set, so every sheet looks alike. */
   tone?: 'default' | 'muted' | 'differs' | 'changed'
+  /**
+   * What an edit did to this cell's value (the edits display): the fill, the text as tooltip and description, and
+   * `before`, shown struck through while the cell is empty (a removed side).
+   */
+  change?: { kind: TagChangeKind; text: string; before: string }
   /** The column suggests, but not for this cell: no list and no list button (a free number in a sheet of choices) */
   noSuggestions?: boolean
   /**

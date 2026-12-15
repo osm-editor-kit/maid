@@ -305,7 +305,7 @@
   "map_display_wireframe": "Alámbrico",
   "map_display_wireframe_hint": "Solo contornos, líneas finas.",
   "map_display_edits": "Resaltar los cambios",
-  "map_display_edits_hint": "Objetos creados y modificados en color.",
+  "map_display_edits_hint": "Objetos creados y modificados en color, y los campos y etiquetas modificados en la barra lateral.",
   "relations_edit": "Editar",
   "relations_edit_label": "Editar {relation}: abrirla junto al inspector y mantenerla en la barra sobre el mapa",
   "relations_bar_label": "Relaciones en las que trabajas",
@@ -763,6 +763,11 @@
   "ui_tags_line_invalid": "La línea no tiene clave o no tiene valor",
   "ui_tags_several_lines": "Varias líneas no caben en un solo valor",
   "ui_tags_star": "«*» representa varios valores y no se escribe",
+  "ui_change_added": "Añadido",
+  "ui_change_changed": "Modificado",
+  "ui_change_changed_from": "Modificado, antes: {before}",
+  "ui_change_removed": "Eliminado, antes: {before}",
+  "ui_removed_tags": "Etiquetas eliminadas",
   "ui_tags_changed": "Etiquetas cambiadas",
   "ui_tags_added": [
     {

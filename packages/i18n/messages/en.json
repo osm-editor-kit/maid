@@ -305,7 +305,7 @@
   "map_display_wireframe": "Wireframe",
   "map_display_wireframe_hint": "Outlines only, thin lines.",
   "map_display_edits": "Highlight changes",
-  "map_display_edits_hint": "Created and changed features in colour.",
+  "map_display_edits_hint": "Created and changed features in colour, and changed fields and tags in the sidebar.",
   "relations_edit": "Edit",
   "relations_edit_label": "Edit {relation}: open it beside the inspector and keep it in the bar over the map",
   "relations_bar_label": "Relations you work on",
@@ -763,6 +763,11 @@
   "ui_tags_line_invalid": "The line has no key or no value",
   "ui_tags_several_lines": "Several lines cannot go into one value",
   "ui_tags_star": "\"*\" stands for several values and is not written",
+  "ui_change_added": "Added",
+  "ui_change_changed": "Changed",
+  "ui_change_changed_from": "Changed, before: {before}",
+  "ui_change_removed": "Removed, before: {before}",
+  "ui_removed_tags": "Removed tags",
   "ui_tags_changed": "Changed tags",
   "ui_tags_added": [
     {

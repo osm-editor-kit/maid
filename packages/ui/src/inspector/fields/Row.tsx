@@ -3,7 +3,9 @@ import { device, m } from '@osm-editor-kit/maid-i18n'
 import type { Field, Tags } from '@osm-editor-kit/maid-presets'
 import { showsDirectionRotateHint } from '@osm-editor-kit/maid-renderer'
 import { useId, useState } from 'react'
+import { ChangeDot } from '../../ChangeDot.tsx'
 import { InfoPopover, type ReferenceLoader } from '../../InfoPopover.tsx'
+import type { FieldChange } from '../../tag-changes.ts'
 import {
   isModified,
   isPresent,
@@ -94,6 +96,8 @@ export function FieldRow(props: {
   features?: readonly Tags[]
   /** The tags before any edit. Without them there is no revert button. */
   baseTags?: Tags
+  /** What the edits changed in the field (the edits display): a dot after the label. Absent: none. */
+  change?: FieldChange
   onChange: FieldProps['onChange']
   /** Several tags as one change (FieldProps.onChangeTags). Absent: `onChange` per key. */
   onChangeTags?: FieldProps['onChangeTags']
@@ -119,6 +123,7 @@ export function FieldRow(props: {
     combined,
     features,
     baseTags,
+    change,
     onChange,
     onChangeTags,
     registry,
@@ -214,6 +219,7 @@ export function FieldRow(props: {
               {field.label}
             </label>
           )}
+          {change ? <ChangeDot {...change} /> : null}
         </div>
         {compact ? <div className="max-w-full min-w-0">{control}</div> : null}
         <div className={`flex min-w-0 items-center gap-1 ${compact ? 'ml-auto shrink-0' : ''}`}>

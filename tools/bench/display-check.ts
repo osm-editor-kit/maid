@@ -1,7 +1,7 @@
 /**
  * Display check for Maid: W draws the wireframe and back, G highlights the changes and back, as iD does. The map's
  * layers and the features' `ed` property are read after each key; the URL's `display` follows the engine, and a link
- * with `display=` starts with it. Not run by `check-all` yet (the script is `check-display`).
+ * with `display=` starts with it. In the inspector, G shows what was edited on the fields and the tags.
  *
  *   bun tools/bench/display-check.ts [scene]
  */
@@ -157,6 +157,115 @@ let failed = await runCheck(sceneName, async ({ page, report, settle }) => {
       halo: false,
     },
     await shown(page),
+  )
+})
+
+// the inspector: a dot on an edited field, a tint on an edited tag, the removed tags; nothing in the normal display
+failed += await runCheck(sceneName, async ({ page, report, settle }) => {
+  const { building, road } = await pickBuildingAndRoad(page)
+  if (!building || !road) {
+    report('find a building and a residential road', 'both drawn', { building, road })
+    return
+  }
+  const hints = () =>
+    page.evaluate(() => {
+      const cells = [...document.querySelectorAll<HTMLElement>('[data-col][data-change]')]
+      const dots = [...document.querySelectorAll<HTMLElement>('[role="img"][data-change]')]
+      return {
+        cells: cells.map(
+          (cell) =>
+            `${cell.parentElement?.querySelector<HTMLTextAreaElement>('[data-col="key"] textarea')?.value} ${cell.dataset.col} ${cell.dataset.change}: ${cell.querySelector('textarea')?.getAttribute('aria-description')}`,
+        ),
+        fields: dots.map(
+          (dot) =>
+            `${dot.closest<HTMLElement>('[data-field-id]')?.dataset.fieldId} ${dot.dataset.change}: ${dot.title}`,
+        ),
+        removed: document.querySelector('[data-removed-tags]')?.textContent ?? null,
+      }
+    })
+  const none = { cells: [], fields: [], removed: null }
+  const before = await page.evaluate((id) => {
+    const { engine } = window.__maid
+    engine.setSelected([id])
+    return engine.entity(id)?.tags as Record<string, string>
+  }, road)
+  await page.waitForSelector('[data-col="value"]')
+  const other = Object.keys(before).find((key) => !['highway', 'name'].includes(key))
+  console.log(`road ${road}: ${JSON.stringify(before)}`)
+  await page.evaluate(
+    ({ id, remove }) => {
+      const { engine } = window.__maid
+      engine.setTag(id, 'name', 'Display test')
+      engine.setTag(id, 'lanes', '7')
+      engine.setTag(id, 'display_test', 'yes')
+      if (remove) engine.setTag(id, remove, undefined)
+      // the same sidewalk on both sides becomes a left one only: a changed left side and a removed right one
+      engine.setTag(id, 'sidewalk:both', undefined)
+      engine.setTag(id, 'sidewalk:left', 'yes')
+    },
+    { id: road, remove: other },
+  )
+  await settle()
+  report('inspector, normal display: no hints', none, await hints())
+  await page.keyboard.press('g')
+  await settle()
+  const shown = await hints()
+  console.log(JSON.stringify(shown))
+  report(
+    'inspector, G: the changed name and the added tag are tinted, with the value before',
+    { name: true, added: true },
+    {
+      name: shown.cells.includes(`name value changed: Changed, before: ${before.name}`),
+      added:
+        shown.cells.includes('display_test key added: Added') &&
+        shown.cells.includes('display_test value added: Added'),
+    },
+  )
+  report(
+    'inspector, G: a dot on the name field',
+    true,
+    shown.fields.some((field) => field === `name changed: Changed, before: ${before.name}`),
+  )
+  const sidewalk = before['sidewalk:both']
+  if (sidewalk) {
+    report(
+      'inspector, G: each side of the sidewalk by its own change, the removed one in its cell',
+      [
+        `sidewalk:{side} value changed: Changed, before: ${sidewalk}`,
+        `sidewalk:{side} right removed: Removed, before: ${sidewalk}`,
+      ],
+      shown.cells.filter((cell) => cell.startsWith('sidewalk')),
+    )
+  }
+  report(
+    'inspector, G: the removed tag is listed',
+    `− ${other}=${other && before[other]}`,
+    shown.removed,
+  )
+  // the inspector in light and dark, to look at: high enough for the fields and the tags in one picture
+  await page.setViewportSize({ width: 1600, height: 2200 })
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    await settle()
+    const path = `reports/display-check/inspector-${colorScheme}.png`
+    await page.locator('aside', { has: page.getByRole('grid') }).screenshot({ path })
+    console.log(`wrote ${path}`)
+  }
+  await page.keyboard.press('g')
+  await settle()
+  report('inspector, G again: no hints', none, await hints())
+
+  // several features: what was edited on one of them is a change of the shared list
+  await page.evaluate((ids) => window.__maid.engine.setSelected(ids), [road, building])
+  await page.keyboard.press('g')
+  await settle()
+  const several = await hints()
+  report(
+    'inspector, several features, G: the name edited on one of them is tinted',
+    true,
+    several.cells.some((cell) =>
+      cell.startsWith(`name value changed: Changed, before: ${before.name}`),
+    ),
   )
 })
 

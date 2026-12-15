@@ -972,3 +972,12 @@ Decision: [ADR 0017](../adr/0017-line-direction-glyphs.md), overview: [docs/desi
       of the old entries and the recovery toast), the three calls marked `legacy-2026-12` in `open.ts`,
       `overview.ts` and `TasksController.tsx`, and the messages `tasks_recovered` and `tasks_recovered_mark`. Then
       `bun run check`.
+
+### Highlight changes in the inspector (2026-12-15)
+
+- [x] 2026-12-15: with "Highlight changes" on (key G), the inspector shows what was edited since loading: a dot after
+      the label of each edited field, a tint on each edited tag, and the removed tags under the tag list (yellow
+      changed, green added, red removed; the tooltip says what it was before). Also for several selected features. The
+      module sections of the inspector have no hints yet. `bun run check`; `check-display` 20 ok in every app.
+      **Test for Tobias:** `bun run dev`, open <http://localhost:5173/?scene=small>, select a street, change its name,
+      add a tag, remove one, press G: the hints show in the fields and the tags; G again and they are gone.

@@ -12,6 +12,7 @@ test-results/
 packages/*/paraglide/
 reports/i18n-missing.json
 reports/shots/
+reports/display-check/
 reports/bike-style/
 reports/maxspeed-style/
 reports/20*

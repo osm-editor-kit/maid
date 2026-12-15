@@ -35,6 +35,12 @@ export type SheetCellProps = {
   onPick?: (input: HTMLTextAreaElement) => void
 }
 
+/** The texts that are there, joined; undefined for none */
+function joined(separator: string, ...texts: (string | undefined)[]): string | undefined {
+  const given = texts.filter((text) => text !== undefined)
+  return given.length === 0 ? undefined : given.join(separator)
+}
+
 /**
  * One cell: a wrapper with the grid's roles, and one real `<textarea>` (readOnly outside edit mode, so the editor's
  * shortcuts skip it and the caret keys stay the browser's). It is a text area so that a long value wraps and the
@@ -91,6 +97,11 @@ export const SheetCell = memo(function SheetCell(props: SheetCellProps) {
   const mixedTitle = mixed?.map((entry) => entry.text ?? m.ui_sheet_no_tag()).join('\n')
   const role = column.role === 'rowheader' ? 'rowheader' : 'gridcell'
   const tone = data?.tone ?? 'default'
+  const change = data?.change
+  // a removed value in a cell that is still there (one side of a road): what it was, struck through, while it is empty
+  const removed = change?.kind === 'removed' && !editing && value === '' && mixed === undefined
+  const title =
+    mixedTitle ?? (editing ? undefined : (data?.invalid ?? (value === '' ? undefined : value)))
   const listShown = suggestions.open && anchor !== null
   const open = active || editing
   // the column draws the text itself while the cell is not edited (SheetColumn.display)
@@ -148,11 +159,20 @@ export const SheetCell = memo(function SheetCell(props: SheetCellProps) {
       })}
       aria-invalid={invalid !== undefined ? true : undefined}
       aria-describedby={invalid !== undefined ? messageId : undefined}
-      aria-description={warning ?? (mixed ? m.ui_cell_mixed({ count: mixed.length }) : undefined)}
-      title={
-        mixedTitle ?? (editing ? undefined : (data?.invalid ?? (value === '' ? undefined : value)))
+      aria-description={
+        warning ??
+        joined('. ', change?.text, mixed ? m.ui_cell_mixed({ count: mixed.length }) : undefined)
       }
-      placeholder={mixed ? m.ui_multiple_values() : trailing ? column.header : undefined}
+      title={editing ? title : joined('\n', change?.text, title)}
+      placeholder={
+        mixed
+          ? m.ui_multiple_values()
+          : trailing
+            ? column.header
+            : removed
+              ? change.before
+              : undefined
+      }
       // a tag is one line, as in a text input: a pasted line break becomes a space
       onChange={(event) => setDraft(event.target.value.replace(/\r?\n/g, ' '))}
       onKeyDown={onKeyDown}
@@ -171,6 +191,10 @@ export const SheetCell = memo(function SheetCell(props: SheetCellProps) {
       })}${(suggest !== undefined && !readOnly) || (warning !== undefined && warningIcon) ? ' pr-6' : ''}${
         // the drawn text gives the cell its height (it may be shorter than the text): the input lies over it
         drawn !== undefined ? ' absolute inset-0 h-full' : ''
+      }${
+        removed
+          ? ' placeholder:text-red-800! placeholder:line-through dark:placeholder:text-red-300!'
+          : ''
       }${prefix === undefined ? '' : ' flex-1 pl-0'}`}
     />
   )
@@ -182,9 +206,11 @@ export const SheetCell = memo(function SheetCell(props: SheetCellProps) {
       aria-readonly={readOnly || undefined}
       data-row={row.id}
       data-col={column.id}
+      data-change={change?.kind}
       className={cellClassName({
         selected,
         warning: warning !== undefined,
+        change: change?.kind,
         // a cell that cannot be written and is empty (a side that is off): grey
         disabled: readOnly && !trailing && value === '' && mixed === undefined,
       })}

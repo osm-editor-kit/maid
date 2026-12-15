@@ -79,7 +79,7 @@ export const GROUPS: FeatureGroup[] = [
       },
       {
         title: 'Highlight edits',
-        text: 'Your changes in colour on the map (key G), and cell by cell in the way table.',
+        text: 'Your changes in colour on the map (key G), on the fields and tags in the inspector, and cell by cell in the way table.',
         maid: 'core',
         pkg: 'renderer',
         iD: 'yes',

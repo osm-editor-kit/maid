@@ -1,4 +1,9 @@
-import { DIFFERENT_CELL_CLASS, DIFFERENT_TEXT_CLASS } from './diff-colours.ts'
+import {
+  ADDED_CELL_CLASS,
+  DIFFERENT_CELL_CLASS,
+  DIFFERENT_TEXT_CLASS,
+  REMOVED_CELL_CLASS,
+} from './diff-colours.ts'
 import { tagDiffRows, type TagDiffRow } from './tag-diff.ts'
 
 /**
@@ -28,8 +33,8 @@ export function TagDiff({
 }
 
 const TONE: Record<TagDiffRow['kind'], string> = {
-  added: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300',
-  removed: 'bg-red-50 text-red-800 line-through dark:bg-red-950/40 dark:text-red-300',
+  added: `${ADDED_CELL_CLASS} text-emerald-800 dark:text-emerald-300`,
+  removed: `${REMOVED_CELL_CLASS} text-red-800 line-through dark:text-red-300`,
   changed: `${DIFFERENT_CELL_CLASS} ${DIFFERENT_TEXT_CLASS}`,
   unchanged: 'text-zinc-500 dark:text-zinc-400',
 }
