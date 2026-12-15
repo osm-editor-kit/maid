@@ -16,8 +16,10 @@ declare global {
   interface Window {
     /** Set by a browser check before the page loads (Playwright's `addInitScript`) */
     __madeUpPhotos?: NormalizedPhoto[]
-    /** Traffic signs, the same way. Their icons are not loaded: the check adds its own images. */
+    /** Traffic signs, the same way */
     __madeUpSigns?: NormalizedMapFeature[]
+    /** The icons of their values, as data URLs; a value without one gets the pin without a sign */
+    __madeUpSignIcons?: Record<string, string>
   }
 }
 
@@ -29,4 +31,9 @@ export function madeUpAdapters(): ProviderAdapter[] {
   if (photos) adapters.push({ id: 'panoramax', fetchPhotos: () => Promise.resolve(photos) })
   if (signs) adapters.push({ id: SIGNS_ID, fetchMapFeatures: () => Promise.resolve(signs) })
   return adapters
+}
+
+/** The icon a check brought for a sign value */
+export function madeUpSignIcon(value: string) {
+  return window.__madeUpSignIcons?.[value]
 }

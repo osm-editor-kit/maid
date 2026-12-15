@@ -16,6 +16,7 @@ type Drawn = {
 function mapWith(drawn: Drawn[]) {
   return {
     getLayer: (id: string) => (drawn.some((item) => item.layer === id) ? { id } : undefined),
+    getZoom: () => 18,
     project: ([x, y]: [number, number]) => ({ x, y }),
     queryRenderedFeatures: (
       [[west, north], [east, south]]: [[number, number], [number, number]],
@@ -46,8 +47,8 @@ function photo(photoId: string, at: [number, number], isPano: boolean): Drawn[] 
   ]
 }
 
-const pick = (drawn: Drawn[], x: number, mapTakes: boolean, touch = false) => {
-  const hit = photoAtPointer(mapWith(drawn), { x, y: 0 }, { mapTakes, touch })
+const pick = (drawn: Drawn[], x: number, mapTakes: boolean, touch = false, y = 0) => {
+  const hit = photoAtPointer(mapWith(drawn), { x, y }, { mapTakes, touch })
   return hit && (hit.kind === 'sign' ? `sign ${hit.signId}` : hit.photoId)
 }
 
@@ -91,10 +92,13 @@ describe('photoAtPointer', () => {
       layer: SIGN_ICONS_LAYER_ID,
       type: 'symbol',
       at: [0, 0],
-      reach: 10,
+      reach: 40,
       properties: { featureId: 42 },
     }
     expect(pick([...pano, sign], 0, true)).toBe('sign 42')
+    expect(pick([...pano, sign], 12, true, false, -20)).toBe('sign 42')
+    // beside the tip, in the box of the icon: the road
+    expect(pick([sign], 11, true, false, -2)).toBeNull()
   })
 
   test('without photo layers on the map the pointer is the map’s', () => {

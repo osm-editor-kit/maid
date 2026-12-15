@@ -85,13 +85,15 @@ Look Around are left out on purpose: their images may not be used for mapping (T
 - **Sequence link:** the details show the sequence id without a link: no documented address of a whole sequence on
   mapillary.com was found (`sequencePageLink` in `links.ts` is the one place to add it).
 - **Traffic signs:** iD's layer `mapillary-signs` (in `photo_overlay`), switched under Mapillary in the photos panel and
-  independent of the photo layer. Dots from the package (`mapillarySignsAdapter`, vector tiles from zoom 14) with the
-  sign's icon above them (`sign-icons.ts`: the SVGs of `@rapideditor/mapillary_sprite_source` from jsDelivr, loaded on
+  independent of the photo layer. From the package (`mapillarySignsAdapter`, vector tiles from zoom 14; its dots have no
+  colour), drawn as a black pin with a light edge whose tip is at the sign's place (`sign-pin.ts`), so that a sign seen in
+  a photo differs from the bare signs of the map styles (tagged in OSM). A value without an icon gets the pin with an
+  empty triangle. The icons (`sign-icons.ts`: the SVGs of `@rapideditor/mapillary_sprite_source` from jsDelivr, loaded on
   `styleimagemissing`). Chips filter by the package's sign groups (parking, bike, speed, access, other) with the count in
   view; the date filter applies as in iD (seen within the range). A click selects the sign (`selectedSign`, session
   only): the viewer shows the package's `MapillaryFeatureBar` (a button per capture day), opens the best photo of the
-  newest day within the date filter, turns to the sign and outlines it; the map rings it and draws the line from the
-  camera (`SelectedMapFeatureLayer`). Three Graph API requests per selected sign (the package's).
+  newest day within the date filter, turns to the sign and outlines it; the map outlines its pin (`selected-sign.tsx`) and draws
+  the line from the camera (`SelectedMapFeatureLayer`). Three Graph API requests per selected sign (the package's).
 - **Colours:** by age (default: newer than 2 years, 2 to 4, older; the package's steps) or by type, stored only
   (`colorBy`). A legend with the count of photos in view. The date slider shows the photos in view as a chart
   (`capturedAt`, from the layers' queries: no request of its own) and its range in the heading.
@@ -100,7 +102,7 @@ Look Around are left out on purpose: their images may not be used for mapping (T
 
 One rule for the click and the hover (`photo-pick.ts`, asked by MapView), top first:
 
-1. a traffic sign, then the dot of a photo (1 px of tolerance with the mouse, 4 px with a finger);
+1. a traffic sign (its pin, not the empty corners beside the tip), then the dot of a photo (1 px of tolerance with the mouse, 4 px with a finger);
 2. notes, markers of modules, and every feature a click would pick, a read-only one included;
 3. the ring of a 360° photo, the cone of a flat one, and the package's invisible target of 10 px around the dot.
 
@@ -108,7 +110,7 @@ So a click on a road beside a photo selects the road and keeps the open photo. O
 still pick the photo.
 
 The photo a click would open is marked with a thin ring in the hover colour of the map (`photo-hover.tsx`), the same one
-over its dot, its ring and its cone; a traffic sign gets a larger one around its icon.
+over its dot, its ring and its cone; a traffic sign gets an outline around its pin.
 
 The ring is Maid's (`pano-ring.ts`, `pano-rings.tsx`): 7.5 px in radius at MapLibre zoom 17, 9.5 px from 18 on. The package
 draws a disk of 17 to 24 px there and has no option for it; it gets no colour. Should the package get a size option, the

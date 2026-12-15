@@ -23,6 +23,8 @@ const SIDES = [9, -9, 12, -12, 15, -15, 18, -18]
 
 /** The sign's value in Mapillary's naming, of a group that is shown by default */
 const SIGN_VALUE = 'regulatory--maximum-speed-limit-30--g1'
+/** Drawn here: the icons of a person's signs come from a server */
+const SIGN_ICON = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="17" fill="#fff" stroke="#c8102e" stroke-width="5"/><text x="20" y="27" font-family="sans-serif" font-size="19" font-weight="700" text-anchor="middle">30</text></svg>')}`
 
 type LngLat = [number, number]
 
@@ -99,8 +101,9 @@ process.exit(
     )
     // a traffic sign on the road, where no photo is
     await page.addInitScript(
-      (sign) => {
-        window.__madeUpSigns = [sign]
+      ({ icon, bare, ...sign }) => {
+        window.__madeUpSigns = [sign, { ...sign, ...bare }]
+        window.__madeUpSignIcons = { [sign.value]: icon }
       },
       {
         providerId: 'mapillary-signs' as const,
@@ -109,6 +112,13 @@ process.exit(
         firstSeenAt: Date.UTC(2025, 5, 1),
         lastSeenAt: Date.UTC(2026, 5, 1),
         lngLat: place(2),
+        icon: SIGN_ICON,
+        // a value without an icon
+        bare: {
+          featureId: 'sign-bare',
+          value: 'regulatory--maximum-speed-limit-35--g1',
+          lngLat: place(-12),
+        },
       },
     )
     const open = async (zoom: number) => {
@@ -169,8 +179,9 @@ process.exit(
         hover: window.__maid.engine.hoverTarget(),
         cursor: window.__maid.map.getCanvas().style.cursor,
         // the photo that the map marks
-        photo: (window.__maid.map.queryRenderedFeatures({ layers: ['photo-hover'] })[0]?.properties
-          .id ?? null) as string | null,
+        photo: (window.__maid.map.queryRenderedFeatures({
+          layers: ['photo-hover', 'photo-hover-sign'],
+        })[0]?.properties.id ?? null) as string | null,
       }))
     }
 
@@ -210,32 +221,52 @@ process.exit(
     await click(await near(place(9), 0))
     report('click on the dot of the flat photo opens it', 'panoramax/flat', openPhoto())
 
-    // --- a traffic sign on the road: its icon is the sign's, with a mark of its own ---
-    await page.evaluate((value) => {
-      // a red square in place of the icon, which the module loads from a server only for a person
-      const size = 56
-      const data = new Uint8Array(size * size * 4)
-      for (let i = 0; i < data.length; i += 4) data.set([200, 30, 30, 255], i)
-      const { map } = window.__maid
-      if (map.hasImage(value)) map.removeImage(value)
-      map.addImage(value, { width: size, height: size, data }, { pixelRatio: 2 })
-    }, SIGN_VALUE)
-    await settle()
-    for (const [where, px] of [
-      ['the middle', 0],
-      ['the edge', 11],
+    report(
+      'a sign without an icon has a pin too',
+      ['sign-1', 'sign-bare'],
+      await page.evaluate(() =>
+        window.__maid.map
+          .queryRenderedFeatures({ layers: ['maid-mapillary-sign-icons'] })
+          .map((feature) => String(feature.properties.featureId ?? feature.id))
+          .sort((a, b) => a.localeCompare(b)),
+      ),
+    )
+    // --- a traffic sign on the road: the pin is the sign's, the road beside its tip is the road's ---
+    const signAt = await near(place(2), 0)
+    const above = (dx: number, dy: number) => ({ x: signAt.x + dx, y: signAt.y - dy })
+    for (const [where, p] of [
+      ['the tip', above(0, 2)],
+      ['the plate', above(0, 19)],
+      ['the edge of the plate', above(12, 19)],
     ] as const)
       report(
-        `hover on ${where} of a traffic sign marks the sign, not the road`,
+        `hover on ${where} of a sign's pin marks the sign, not the road`,
         { hover: null, cursor: 'pointer', photo: 'sign-1' },
-        await hoverAt(await near(place(2), px)),
+        await hoverAt(p),
       )
     await shot('hover-sign')
     report(
-      'hover beside the sign marks the road',
+      'hover beside the tip of the pin marks the road',
       { hover: roadId, cursor: 'pointer', photo: null },
-      await hoverAt(await near(place(2), 22)),
+      await hoverAt(above(8, 1)),
     )
+    const before = openPhoto()
+    const selectedRoad = await selection()
+    await click(above(0, 19))
+    report(
+      'click on the pin selects the sign and no road',
+      { sign: 'sign-1', selection: selectedRoad, photo: before },
+      {
+        sign: await page.evaluate(
+          () =>
+            window.__maid.map.queryRenderedFeatures({ layers: ['selected-sign'] })[0]?.properties
+              .signId ?? null,
+        ),
+        selection: await selection(),
+        photo: openPhoto(),
+      },
+    )
+    await shot('selected-sign')
 
     // --- the ring where it covers nothing: the photo's ---
     const free = (await page.evaluate(
@@ -275,7 +306,9 @@ process.exit(
       'the pointer leaves the map: no photo is marked',
       0,
       await page.evaluate(
-        () => window.__maid.map.queryRenderedFeatures({ layers: ['photo-hover'] }).length,
+        () =>
+          window.__maid.map.queryRenderedFeatures({ layers: ['photo-hover', 'photo-hover-sign'] })
+            .length,
       ),
     )
     await click(aside)

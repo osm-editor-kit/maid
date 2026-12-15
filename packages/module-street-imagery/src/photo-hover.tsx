@@ -1,6 +1,8 @@
 import { SELECTION_COLOUR } from '@osm-editor-kit/maid-renderer'
 import { useProviderMapFeatures } from '@osm-editor-kit/street-imagery-react'
 import { Layer, Source } from 'react-map-gl/maplibre'
+import { PIN_HOVER_IMAGE } from './sign-icons.ts'
+import { pinMarkLayout } from './sign-layout.ts'
 import { SIGNS_ID, type ImageryProviderId } from './state.ts'
 import { useHovered } from './street-imagery-store.ts'
 import { MIN_ZOOM, useMapView, usePhotosInView } from './view.ts'
@@ -10,8 +12,8 @@ const PHOTO_HOVER_ID = 'photo-hover'
 
 /**
  * The mark of the photo or the traffic sign a click would open: a thin ring in the hover colour of the map's features,
- * around its place. The same one wherever the pointer is on a photo (dot, ring, cone), for flat and 360° photos; larger
- * around a sign's icon. It is a source of its own with one point, so a move over many photos does not load the source of
+ * around its place. The same one wherever the pointer is on a photo (dot, ring, cone), for flat and 360° photos; a sign
+ * gets a line around its pin. It is a source of its own with one point, so a move over many photos does not load the source of
  * all photos again.
  */
 export function PhotoHover({
@@ -54,27 +56,21 @@ export function PhotoHover({
       <Layer
         id={PHOTO_HOVER_ID}
         type="circle"
+        filter={['==', ['get', 'kind'], 'photo']}
         paint={{
-          // A photo: outside the ring of a 360° photo (9.5 px) and the marker of the open photo (8 px), smaller with the
-          // dots. A sign: around its icon (28 px wide from zoom 18 on, 17 px at 15)
-          'circle-radius': [
-            'interpolate',
-            ['linear'],
-            ['zoom'],
-            13,
-            ['case', ['==', ['get', 'kind'], 'sign'], 11, 5],
-            15,
-            ['case', ['==', ['get', 'kind'], 'sign'], 11, 7.75],
-            17,
-            ['case', ['==', ['get', 'kind'], 'sign'], 15, 10.5],
-            18,
-            ['case', ['==', ['get', 'kind'], 'sign'], 17, 10.5],
-          ],
+          // outside the ring of a 360° photo (9.5 px) and the marker of the open photo (8 px); smaller with the dots
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 13, 5, 17, 10.5],
           'circle-color': SELECTION_COLOUR,
           'circle-opacity': 0.2,
           'circle-stroke-color': SELECTION_COLOUR,
           'circle-stroke-width': 2,
         }}
+      />
+      <Layer
+        id={`${PHOTO_HOVER_ID}-sign`}
+        type="symbol"
+        filter={['==', ['get', 'kind'], 'sign']}
+        layout={pinMarkLayout(PIN_HOVER_IMAGE)}
       />
     </Source>
   )

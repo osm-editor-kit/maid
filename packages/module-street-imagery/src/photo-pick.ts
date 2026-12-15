@@ -13,14 +13,14 @@
 import {
   photoLayerId,
   photoTargetLayerId,
-  featureLayerId,
   viewfieldLayerId,
   type ProviderId,
 } from '@osm-editor-kit/street-imagery'
 import { queryStreetImageryFeatures } from '@osm-editor-kit/street-imagery-react'
 import type { Map as MapLibreMap, MapGeoJSONFeature } from 'maplibre-gl'
 import { SIGN_ICONS_LAYER_ID } from './sign-icons.ts'
-import { IMAGERY_PROVIDER_IDS, SIGNS_ID } from './state.ts'
+import { onPin, pinScale } from './sign-pin.ts'
+import { IMAGERY_PROVIDER_IDS } from './state.ts'
 
 type Point = { x: number; y: number }
 
@@ -42,7 +42,6 @@ export function sameHit(a: PhotoHit | null, b: PhotoHit | null) {
  */
 const DOT_TOLERANCE = { mouse: 1, touch: 4 } as const
 
-const SIGN_LAYERS = [SIGN_ICONS_LAYER_ID, featureLayerId(SIGNS_ID)]
 const DOT_LAYERS = IMAGERY_PROVIDER_IDS.map(photoLayerId)
 const AROUND_LAYERS = [
   ...IMAGERY_PROVIDER_IDS.map(photoTargetLayerId),
@@ -75,9 +74,24 @@ function photoOf(features: MapGeoJSONFeature[]): PhotoHit | null {
   }
 }
 
-/** The sign at the place (its icon or its dot) */
+/** How far a feature of a point layer is from a place on the screen, in px */
+function offsetFrom(map: MapLibreMap, feature: MapGeoJSONFeature, at: Point): Point {
+  if (feature.geometry.type !== 'Point') return { x: Infinity, y: Infinity }
+  const [lng = 0, lat = 0] = feature.geometry.coordinates
+  const { x, y } = map.project([lng, lat])
+  return { x: at.x - x, y: at.y - y }
+}
+
+/** The sign on whose pin the place is (sign-pin.ts) */
 function signAt(map: MapLibreMap, at: Point): PhotoHit | null {
-  const id = queryLayers(map, at, 0, SIGN_LAYERS)
+  const signs = queryLayers(map, at, 0, [SIGN_ICONS_LAYER_ID])
+  if (signs.length === 0) return null
+  const scale = pinScale(map.getZoom())
+  const id = signs
+    .filter((feature) => {
+      const { x, y } = offsetFrom(map, feature, at)
+      return onPin(x, y, scale)
+    })
     .map((feature) => feature.properties.featureId as unknown)
     .find((value) => typeof value === 'string' || typeof value === 'number')
   return id === undefined ? null : { kind: 'sign', signId: String(id) }
@@ -88,10 +102,8 @@ function dotAt(map: MapLibreMap, at: Point, touch: boolean): PhotoHit | null {
   const dots = queryLayers(map, at, touch ? DOT_TOLERANCE.touch : DOT_TOLERANCE.mouse, DOT_LAYERS)
   if (dots.length < 2) return photoOf(dots)
   const distance = (feature: MapGeoJSONFeature) => {
-    if (feature.geometry.type !== 'Point') return Infinity
-    const [lng = 0, lat = 0] = feature.geometry.coordinates
-    const { x, y } = map.project([lng, lat])
-    return Math.hypot(x - at.x, y - at.y)
+    const { x, y } = offsetFrom(map, feature, at)
+    return Math.hypot(x, y)
   }
   return photoOf(dots.toSorted((a, b) => distance(a) - distance(b)))
 }

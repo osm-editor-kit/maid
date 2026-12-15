@@ -1,7 +1,6 @@
 import {
   buildMapFeatureLayerFilter,
   featureSourceId,
-  MAP_FEATURE_COLOR,
   parseIsoDateStartMs,
   signGroupFilter,
   VIEWFIELD_MIN_ZOOM,
@@ -22,8 +21,10 @@ import { withoutPanoDisks } from './pano-ring.ts'
 import { PanoRings } from './pano-rings.tsx'
 import { PhotoHover } from './photo-hover.tsx'
 import type { PhotoHit } from './photo-pick.ts'
+import { SelectedSign } from './selected-sign.tsx'
 import { useOpenPhoto, useShownPhotos } from './shown.ts'
 import { SIGN_ICONS_LAYER_ID, useSignIcons } from './sign-icons.ts'
+import { PIN_LAYOUT } from './sign-layout.ts'
 import { activeProviders, photoTypesOf, SIGNS_ID, signsActive } from './state.ts'
 import {
   AUTOMATED,
@@ -59,6 +60,9 @@ function useEaseBridge(mapRef: MapRef | undefined) {
   )
 }
 
+/** For what the package draws and we draw ourselves */
+const NO_COLOR = 'rgba(0, 0, 0, 0)'
+
 /**
  * The photos on the map (the providers that are switched on), the view cone of the photo open in
  * the viewer, Mapillary's traffic signs and the selected one. Drawn above the OSM data; the click on a photo is decided by
@@ -78,7 +82,7 @@ export function StreetImageryLayers() {
   const lngLat = useViewerLngLat()
   const signGroups = useSignGroups()
   const selectedSign = useSelectedSign()
-  // an automated browser shows only a check's made-up signs (made-up-photos.ts), and loads no icons for them
+  // an automated browser shows only a check's made-up signs (made-up-photos.ts)
   const signsOn = AUTOMATED
     ? MADE_UP_SIGNS && shown.providers.includes(SIGNS_ID)
     : signsActive(shown.providers, token, AUTOMATED)
@@ -88,11 +92,12 @@ export function StreetImageryLayers() {
   // chosen shows every sign, as all of them do (the Radnetz fork's rule)
   const signFilter = signGroups.length === 0 ? undefined : signGroupFilter(signGroups)
   const sign = useSelectedMapillaryFeature({
-    featureId: selectedSign,
+    // an automated browser asks for no photos of a sign
+    featureId: AUTOMATED ? null : selectedSign,
     shownPhotoId: openPhoto?.providerId === 'mapillary' ? openPhoto.photoId : null,
     minCapturedAt: shown.date.from ? parseIsoDateStartMs(shown.date.from) : null,
   })
-  useSignIcons(mapRef, signsOn && !AUTOMATED)
+  useSignIcons(mapRef, signsOn)
   const photoColor = photoColorExpression(colorBy)
 
   // the queries of the package run on the shell's query client (mount.tsx), which provides them to the map content
@@ -111,7 +116,8 @@ export function StreetImageryLayers() {
           minZoom: MIN_ZOOM,
           // its 360° disks are replaced by our rings (pano-ring.ts)
           photoCircleColor: zoom >= VIEWFIELD_MIN_ZOOM ? withoutPanoDisks(photoColor) : photoColor,
-          mapFeatureCircleColor: MAP_FEATURE_COLOR,
+          // a sign is its pin (sign-pin.ts), not the package's dot
+          mapFeatureCircleColor: NO_COLOR,
           selectedPhoto: openPhoto,
           showSelectionHighlight: true,
           showViewCone: true,
@@ -120,31 +126,34 @@ export function StreetImageryLayers() {
       />
       <PanoRings providers={photoProviders} color={photoColor} openPhoto={openPhoto ?? null} />
       {signsOn && (
-        // The signs' icons (iD's and Rapid's sprite source) over the package's dots, on the package's source. The
-        // dot stays under an icon that is missing (sign-icons.ts).
+        // The signs on their pins (sign-icons.ts), on the package's source
         <Layer
           id={SIGN_ICONS_LAYER_ID}
           type="symbol"
           source={featureSourceId(SIGNS_ID)}
           filter={buildMapFeatureLayerFilter(shown.date)}
-          layout={{
-            'icon-image': ['get', 'value'],
-            'icon-size': ['interpolate', ['linear'], ['zoom'], 15, 0.6, 18, 1],
-            'icon-allow-overlap': true,
-            'icon-ignore-placement': true,
-          }}
+          layout={PIN_LAYOUT}
         />
+      )}
+      {selectedSign !== null && (
+        <>
+          {/* only its line from the camera to the sign: the mark around the pin is ours */}
+          <SelectedMapFeatureLayer
+            data={sign.data}
+            shownImage={sign.shownImage}
+            providers={providers}
+            bbox={bbox}
+            zoom={zoom}
+            color={NO_COLOR}
+          />
+          <SelectedSign
+            signId={selectedSign}
+            signsOn={signsOn}
+            loadedAt={sign.data?.feature.lngLat}
+          />
+        </>
       )}
       <PhotoHover providers={photoProviders} signsOn={signsOn} />
-      {selectedSign !== null && (
-        <SelectedMapFeatureLayer
-          data={sign.data}
-          shownImage={sign.shownImage}
-          providers={providers}
-          bbox={bbox}
-          zoom={zoom}
-        />
-      )}
     </>
   )
 }
