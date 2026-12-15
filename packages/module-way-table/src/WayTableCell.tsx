@@ -29,8 +29,6 @@ export type WayTableCellProps = {
   readonly displayKey: string
   readonly column: TableColumn
   readonly cell: Cell
-  /** The cell is in the selected way's column */
-  readonly isReference: boolean
   /** The reference's value for the key, for the words of the cell */
   readonly referenceValue: string | undefined
   /** "Highlight changes" is on: the cell shows its change instead of the comparison with the selected way */
@@ -264,6 +262,8 @@ export function WayTableCell(props: WayTableCellProps) {
   }
 
   function onCellKeyDown(event: KeyboardEvent<HTMLTableCellElement>) {
+    // keys typed in the cell's input bubble here: Delete there deletes a character, not the tag
+    if (event.target !== event.currentTarget) return
     if (event.key === 'Enter' || event.key === 'F2') {
       event.preventDefault()
       start()

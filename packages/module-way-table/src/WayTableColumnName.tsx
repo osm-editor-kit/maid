@@ -26,7 +26,11 @@ export function WayTableColumnName({ column, isReference, onSelect, onHighlight 
       title={column.id}
       aria-label={m.way_table_select_way({ way: column.label })}
       className={`${NAME_CLASS} hover:underline focus-visible:outline-2 focus-visible:outline-blue-600`}
-      onClick={() => onSelect(column.id)}
+      onClick={() => {
+        // selected, the name turns into plain text: the button's mouseleave and blur would never come
+        onHighlight(null)
+        onSelect(column.id)
+      }}
       onMouseEnter={() => onHighlight([column.id])}
       onMouseLeave={() => onHighlight(null)}
       onFocus={() => onHighlight([column.id])}

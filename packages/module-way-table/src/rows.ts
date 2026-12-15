@@ -40,7 +40,7 @@ export type Row = {
 export type RowGroup = {
   readonly id: GroupId
   readonly rows: readonly Row[]
-  /** The rows of the group that differ, also when `onlyDiffering` hides them */
+  /** The rows of the group that differ, also when `hideAlike` hides them */
   readonly differing: number
   /** The rows of the group that changed in this session (with `before` only) */
   readonly changed: number
@@ -49,8 +49,6 @@ export type RowGroup = {
 export type RowOptions = {
   /** The column that is the reference (the selected way) */
   readonly referenceId: string
-  /** Show only the rows that differ (default false); with `before`, the rows that changed */
-  readonly onlyDiffering?: boolean
   /**
    * "Highlight changes": each column's tags in the base data, by column id; null for a way that is new in this session.
    * Given, the rows also hold the keys removed in this session, and each row its changes. Absent: no changes are shown.
@@ -114,7 +112,7 @@ export function buildRows(columns: readonly Column[], options: RowOptions): RowG
     const changed = rows.filter((row) => row.changed).length
     result.push({ id, rows, differing, changed })
   }
-  return options.onlyDiffering ? hideAlike(result, options.before !== undefined) : result
+  return result
 }
 
 /** Whether a row counts as alike: the same in every way, or with `changes`, unchanged in this session */

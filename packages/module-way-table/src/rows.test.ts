@@ -78,8 +78,8 @@ describe('buildRows', () => {
     expect(plain?.differing).toBe(4)
   })
 
-  test('onlyDiffering keeps the rows that differ, and the count stays', () => {
-    const groups = buildRows([reference, second], { referenceId: 'R', onlyDiffering: true })
+  test('hideAlike keeps the rows that differ, and the count stays', () => {
+    const groups = hideAlike(buildRows([reference, second], { referenceId: 'R' }), false)
     expect(keysOf(groups)).toEqual([
       'lit',
       'maxspeed',
@@ -168,7 +168,7 @@ describe('buildRows with before: highlight changes', () => {
   test('the group counts the changed rows, and only changed rows filters by them', () => {
     const all = buildRows([now, other], { referenceId: 'A', before })
     expect(all.find((group) => group.id === 'plain')?.changed).toBe(3)
-    const only = buildRows([now, other], { referenceId: 'A', before, onlyDiffering: true })
+    const only = hideAlike(buildRows([now, other], { referenceId: 'A', before }), true)
     expect(keysOf(only).sort()).toEqual(['lit', 'maxspeed', 'surface'])
   })
 

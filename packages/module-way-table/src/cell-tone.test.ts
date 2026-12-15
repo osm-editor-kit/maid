@@ -5,7 +5,7 @@ import { LEGEND_STATES, toneOf } from './cell-tone.ts'
 const STATES: readonly CellState[] = ['reference', 'same', 'different', 'added', 'missing', 'empty']
 
 describe('toneOf', () => {
-  it('gives every state a fill or a mark, so the colour is never the only cue', () => {
+  it('marks a difference and a gap, so the colour is never the only cue', () => {
     expect(toneOf('different').mark).toBe('≠')
     // a value only this way has is not marked: the "—" of the other cells shows it
     expect(toneOf('added')).toEqual(toneOf('same'))

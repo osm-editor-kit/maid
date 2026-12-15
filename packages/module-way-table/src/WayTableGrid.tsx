@@ -110,6 +110,8 @@ export function WayTableGrid(props: WayTableGridProps) {
     onHighlight,
   } = props
   const [active, setActive] = useState<string | null>(null)
+  // the reference's place among the columns: a new selection can move it with the same id and number of columns
+  const referenceIndex = table.columns.findIndex((column) => column.id === table.referenceId)
   // the reference's column is scrolled into view beside the key column: on a phone the ends and the ways before it
   // would otherwise fill the screen, and the column the person selected would be off to the right
   const referenceHeader = useRef<HTMLTableCellElement>(null)
@@ -123,7 +125,7 @@ export function WayTableGrid(props: WayTableGridProps) {
     if (scroller.scrollLeft > left || scroller.scrollLeft + scroller.clientWidth < right) {
       scroller.scrollLeft = left
     }
-  }, [table.referenceId, table.columns.length])
+  }, [table.referenceId, referenceIndex])
   // the ring around the selected way's column, with round corners and a bottom edge, which the edges of each cell
   // could not draw: its top in the header cell (it sticks with the header), the rest one element over the body, under
   // the sticky header and key column, so scrolling slides the column under them
@@ -164,7 +166,7 @@ export function WayTableGrid(props: WayTableGridProps) {
       observer.disconnect()
       scroller?.removeEventListener('scroll', measure)
     }
-  }, [table.referenceId, table.columns.length])
+  }, [table.referenceId, referenceIndex])
   const chain = table.chain
   // the previous or the next way of the chain: the arrow buttons and Ctrl+← / Ctrl+→ while the table is shown
   const step = (by: -1 | 1) => {
@@ -262,7 +264,6 @@ export function WayTableGrid(props: WayTableGridProps) {
               displayKey={row.key}
               column={column}
               cell={cell}
-              isReference={column.id === referenceId}
               referenceValue={referenceValue}
               showChanges={showChanges}
               change={row.changes?.[column.id]}
