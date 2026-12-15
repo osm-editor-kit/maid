@@ -69,6 +69,8 @@
   "tilda_enter_value": "value",
   "tilda_check": "Checked",
   "tilda_check_tooltip": "Confirm that you looked at this and that the default is right. Kept in this browser, not in OpenStreetMap; needs no upload.",
+  "tilda_to_field": "Go to the field in the inspector",
+  "tilda_no_field": "No field for {key} in this type. Add it with “Add field” or in the tag view, or here.",
   "tilda_uncheck_tooltip": "Checked. Choose it again to remove the check.",
   "tilda_reminder_tooltip": "Confirm that you looked for it. Kept in this browser, not in OpenStreetMap; needs no upload.",
   "tilda_checked_on": "Checked on {date}",

@@ -69,6 +69,8 @@
   "tilda_enter_value": "Wert",
   "tilda_check": "Geprüft",
   "tilda_check_tooltip": "Bestätige, dass du das angesehen hast und der Standard stimmt. Wird in diesem Browser gespeichert, nicht in OpenStreetMap, und braucht keinen Upload.",
+  "tilda_to_field": "Zum Feld im Inspektor",
+  "tilda_no_field": "Kein Feld für {key} in diesem Typ. Über „Feld hinzufügen“ oder die Tag-Ansicht eintragen, oder hier.",
   "tilda_uncheck_tooltip": "Geprüft. Noch einmal wählen, um die Prüfung zu entfernen.",
   "tilda_reminder_tooltip": "Bestätige, dass du danach geschaut hast. Wird in diesem Browser gespeichert, nicht in OpenStreetMap, und braucht keinen Upload.",
   "tilda_checked_on": "Geprüft am {date}",

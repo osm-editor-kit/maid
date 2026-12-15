@@ -50,6 +50,7 @@ import { SidedFieldBlock } from './fields/SidedField.tsx'
 import { TextField, TextareaField } from './fields/Text.tsx'
 import { fieldKeys } from './logic.ts'
 import { assignRelatedTags, relatedBaseKeys, relatedButtonKeys } from './related-logic.ts'
+import { revealFieldRow } from './reveal-row.ts'
 
 // The Wikipedia and Wikidata fields are loaded on first use, not on the start path. Until the chunk is in, the
 // key is a plain text input (FallbackField), as it is when no lookup source is given.
@@ -285,21 +286,7 @@ export function PresetFields(props: {
   const reveal = (field: Field) => {
     const rows = containerRef.current?.querySelectorAll<HTMLElement>('[data-field-id]') ?? []
     const row = [...rows].find((element) => element.dataset.fieldId === field.id)
-    if (!row) return
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    row.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' })
-    // a text input first; a field of buttons only (a radio) gets its first button
-    const control =
-      row.querySelector<HTMLElement>('input, textarea, select') ??
-      row.querySelector<HTMLElement>('button')
-    control?.focus({ preventScroll: true })
-    // two short pulses of a blue ring; a still ring for a person who asked for less motion
-    const ring = '0 0 0 2px rgb(59 130 246 / 0.9), 0 0 0 6px rgb(59 130 246 / 0.25)'
-    row.animate([{ boxShadow: ring }, { boxShadow: '0 0 0 0 rgb(59 130 246 / 0)' }], {
-      duration: still ? 1600 : 700,
-      iterations: still ? 1 : 2,
-      easing: 'ease-out',
-    })
+    if (row) revealFieldRow(row)
   }
 
   // a field with a left and a right side is one block at its place, its sub fields (parking:both:orientation) as rows

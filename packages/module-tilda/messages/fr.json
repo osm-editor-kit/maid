@@ -69,6 +69,8 @@
   "tilda_enter_value": "valeur",
   "tilda_check": "Vérifié",
   "tilda_check_tooltip": "Confirmez que vous avez regardé et que la valeur par défaut est juste. Gardé dans ce navigateur, pas dans OpenStreetMap ; aucun envoi nécessaire.",
+  "tilda_to_field": "Aller au champ dans l’inspecteur",
+  "tilda_no_field": "Pas de champ pour {key} dans ce type. Ajoute-le avec « Ajouter un champ » ou dans la vue des tags, ou ici.",
   "tilda_uncheck_tooltip": "Vérifié. Choisissez-le encore pour retirer la vérification.",
   "tilda_reminder_tooltip": "Confirmez que vous l’avez cherché. Gardé dans ce navigateur, pas dans OpenStreetMap ; aucun envoi nécessaire.",
   "tilda_checked_on": "Vérifié le {date}",

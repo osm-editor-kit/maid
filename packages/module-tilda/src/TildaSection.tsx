@@ -15,6 +15,7 @@ import {
   FIELD_ROW_BUTTON,
   INPUT_CLASS,
   notify,
+  revealFieldKey,
   TagDiff,
   type InspectorSectionProps,
   useBearing,
@@ -1026,7 +1027,24 @@ function AttributeRow({
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span>
-          <span className="font-medium">{attributeLabel(attribute, lang)}</span>
+          <button
+            type="button"
+            className="cursor-pointer text-left font-medium hover:underline"
+            title={m.tilda_to_field()}
+            onClick={() => {
+              // the field's row in the inspector, as a pick from the field search shows one; a key without a row
+              // (no field of the type offers it) says so
+              const keys = [
+                attribute.key,
+                ...(bothKey ? [bothKey] : []),
+                ...(twin ? [twin.key] : []),
+              ]
+              if (!keys.some((key) => revealFieldKey(key)))
+                notify.info(m.tilda_no_field({ key: bothKey ?? attribute.key }))
+            }}
+          >
+            {attributeLabel(attribute, lang)}
+          </button>
           {tagged.length === 0 && attribute.state !== 'inherited' && (
             <span className={tone}>
               {' '}
