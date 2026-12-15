@@ -5,7 +5,7 @@
  *
  *   bun tools/bench/display-check.ts [scene]
  */
-import { EDIT_SOURCES, SOURCES } from '../../packages/renderer/src/layers'
+import { EDIT_SOURCES, SOURCES, WIRE_WIDTH } from '../../packages/renderer/src/layers'
 import { pickBuildingAndRoad } from './check-helpers'
 import { runCheck, type Check } from './check-page'
 
@@ -13,7 +13,7 @@ const sceneName = process.argv[2] ?? 'small'
 
 /** What the map shows now: the display, the URL's, and the three things the look and the wireframe differ in */
 const shown = (page: Check['page']) =>
-  page.evaluate(() => {
+  page.evaluate((wireWidth) => {
     const { engine, map } = window.__maid
     // the layers stay in the style and are hidden by visibility (layers.ts), so the visibility is what is read
     const visible = (layer: string) => map.getLayoutProperty(layer, 'visibility') !== 'none'
@@ -23,11 +23,11 @@ const shown = (page: Check['page']) =>
       // the look draws the band along the inside of areas and a casing under each road; the wireframe draws neither
       band: visible('area-fill-partial'),
       casing: visible('line-casing-0'),
-      // a stroke of 1px is the wireframe's; the look's width follows the zoom, so it is not 1
-      strokeOne: map.getPaintProperty('line-stroke-0', 'line-width') === 1,
+      // the wireframe's stroke width (layers.ts WIRE_WIDTH: 1.5px, 1px when read-only); the look's comes from the feature
+      strokeWire: JSON.stringify(map.getPaintProperty('line-stroke-0', 'line-width')) === wireWidth,
       halo: visible('edit-halo-areas'),
     }
-  })
+  }, JSON.stringify(WIRE_WIDTH))
 
 /**
  * The `ed` property of each feature (what an edit changed), by id; null for one that was not edited. An edited feature
@@ -67,7 +67,7 @@ let failed = await runCheck(sceneName, async ({ page, report, settle }) => {
   const look = await shown(page)
   report(
     'start: the normal look, no display in the URL',
-    { display: 'normal', param: null, band: true, casing: true, strokeOne: false, halo: false },
+    { display: 'normal', param: null, band: true, casing: true, strokeWire: false, halo: false },
     look,
   )
 
@@ -80,7 +80,7 @@ let failed = await runCheck(sceneName, async ({ page, report, settle }) => {
       param: 'wireframe',
       band: false,
       casing: false,
-      strokeOne: true,
+      strokeWire: true,
       halo: false,
     },
     await shown(page),
@@ -111,7 +111,7 @@ let failed = await runCheck(sceneName, async ({ page, report, settle }) => {
       param: 'edits',
       band: true,
       casing: true,
-      strokeOne: false,
+      strokeWire: false,
       halo: true,
       building: 'retagged',
       road: null,
@@ -135,7 +135,7 @@ let failed = await runCheck(sceneName, async ({ page, report, settle }) => {
       param: 'wireframe',
       band: false,
       casing: false,
-      strokeOne: true,
+      strokeWire: true,
       halo: false,
     },
     await shown(page),
@@ -153,7 +153,7 @@ let failed = await runCheck(sceneName, async ({ page, report, settle }) => {
       param: 'wireframe',
       band: false,
       casing: false,
-      strokeOne: true,
+      strokeWire: true,
       halo: false,
     },
     await shown(page),
@@ -166,7 +166,7 @@ failed += await runCheck(
   async ({ page, report }) => {
     report(
       'display=edits: starts with the changes in colour, the URL keeps it',
-      { display: 'edits', param: 'edits', band: true, casing: true, strokeOne: false, halo: true },
+      { display: 'edits', param: 'edits', band: true, casing: true, strokeWire: false, halo: true },
       await shown(page),
     )
   },
@@ -179,7 +179,7 @@ failed += await runCheck(
   async ({ page, report }) => {
     report(
       'display=full: not a display, the look and no display in the URL',
-      { display: 'normal', param: null, band: true, casing: true, strokeOne: false, halo: false },
+      { display: 'normal', param: null, band: true, casing: true, strokeWire: false, halo: false },
       await shown(page),
     )
   },

@@ -86,8 +86,9 @@ const failed = await runCheck(sceneName, async ({ page, report, settle }) => {
   report('foot=use_sidepath shows as its label', 'Use sidepath', await input('Foot').inputValue())
   report('mofa=no shows as its label', 'Prohibited', await input('Mofa').inputValue())
   report(
-    'the implied values show as labels in the placeholders',
-    ['Allowed', 'Allowed', 'Allowed'],
+    // a value that is only implied says so: "(default)" (ui_value_default, Tobias 2026-12-09)
+    'the implied values show as labels in the placeholders, marked as default',
+    ['Allowed (default)', 'Allowed (default)', 'Allowed (default)'],
     [
       await input('Access').getAttribute('placeholder'),
       await input('Motor vehicle').getAttribute('placeholder'),

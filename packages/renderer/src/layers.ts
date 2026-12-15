@@ -37,6 +37,12 @@ import {
 } from './viewfield'
 import { RING_EDGE_WIDTH, RING_HUE_WIDTH } from './way-hull'
 
+/**
+ * The strokes' width in the wireframe: thicker than iD's 1px, as a MapLibre hairline reads thinner than iD's SVG one
+ * (Tobias 2026-12-01). A read-only line keeps 1px, dashed, so editable and locked differ in the wireframe too.
+ */
+export const WIRE_WIDTH: ExpressionSpecification = ['case', ['has', 'ro'], 1, 1.5]
+
 export const SOURCES = {
   areas: 'osm-areas',
   lines: 'osm-lines',
@@ -729,7 +735,6 @@ function buildMainLayers(options: LayerOptions) {
   // Thicker and stronger than iD's 1px at half opacity: a MapLibre hairline reads thinner than iD's SVG one (Tobias
   // 2026-12-01). A read-only line keeps 1px, dashed, so editable and locked differ in the wireframe too.
   const strokeOpacity = wire ? 0.75 : 1
-  const WIRE_WIDTH: ExpressionSpecification = ['case', ['has', 'ro'], 1, 1.5]
   const shownIn = (on: boolean) => (on ? 'visible' : 'none') as 'visible' | 'none'
   // --- Areas -------------------------------------------------------------
   // Band along the inside edge: a line offset to the inside by half its width. Its width is
