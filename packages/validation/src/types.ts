@@ -58,7 +58,7 @@ export type PresetLookup = {
   ): { old: Record<string, string>; replace?: Record<string, string> }[]
   /**
    * iD's utilGetRelationSchema: the roles of a relation with these tags, with their labels (`label` is '' when there
-   * is none). {} when the relation's preset has no member schema (id-tagging-schema 7.3.0 has none for routes yet).
+   * is none). {} when the relation's preset has no member schema (id-tagging-schema 7.4.0 has one for routes too).
    */
   relationRoles(tags: Readonly<Record<string, string>>): RelationRoles
   /** iD's utilRelationAllowsDuplicateMembers: false only when the relation's schema says `allowDuplicateMembers: false`. */

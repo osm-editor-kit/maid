@@ -112,19 +112,19 @@ describe('relationRoles (iD utilGetRelationSchema)', () => {
     expect(presets.preset('type/restriction/no_left_turn')?.relation).toBeUndefined()
   })
 
-  it('reads inner and outer for type=boundary alone (its own schema since id-tagging-schema 7.3.0)', () => {
+  it('reads outer and inner for type=boundary alone (its own schema since id-tagging-schema 7.3.0)', () => {
     expect(Object.keys(defaultPresets.relationRoles({ type: 'boundary' }))).toStrictEqual([
-      'inner',
       'outer',
+      'inner',
     ])
   })
 })
 
-// The bundled id-tagging-schema 7.3.0 data (dist/presets.json and translations/en.json), not a fixture.
-describe('relationRoles on the bundled data (id-tagging-schema 7.3.0)', () => {
+// The bundled id-tagging-schema 7.4.0 data (dist/presets.json and translations/en.json), not a fixture.
+describe('relationRoles on the bundled data (id-tagging-schema 7.4.0)', () => {
   it('reads the four member roles of an administrative boundary, in the schema order', () => {
     const roles = defaultPresets.relationRoles({ type: 'boundary', boundary: 'administrative' })
-    expect(Object.keys(roles)).toStrictEqual(['inner', 'outer', 'label', 'admin_centre'])
+    expect(Object.keys(roles)).toStrictEqual(['outer', 'inner', 'label', 'admin_centre'])
   })
 
   it('reads the member rules as the schema has them (geometry, matchTags, min, max)', () => {
@@ -158,11 +158,11 @@ describe('relationRoles on the bundled data (id-tagging-schema 7.3.0)', () => {
     expect(defaultPresets.allowsDuplicateMembers(admin)).toBe(false)
   })
 
-  it('reads the relation of the area preset (reference multipolygon): inner, and outer at least one', () => {
+  it('reads the relation of the area preset (reference multipolygon): outer at least one, and inner', () => {
     const relation = defaultPresets.preset('area')?.relation
     expect(relation?.reference).toBe('multipolygon')
-    expect(relation?.members.map((member) => member.role)).toStrictEqual(['inner', 'outer'])
-    expect(relation?.members[1]).toStrictEqual({
+    expect(relation?.members.map((member) => member.role)).toStrictEqual(['outer', 'inner'])
+    expect(relation?.members[0]).toStrictEqual({
       role: 'outer',
       geometry: ['line', 'area'],
       min: 1,
@@ -188,7 +188,7 @@ describe('allowsDuplicateMembers (iD utilRelationAllowsDuplicateMembers)', () =>
     expect(defaultPresets.allowsDuplicateMembers({ type: 'route' })).toBe(true)
   })
 
-  it('is false on the bundled data for multipolygons, boundaries and turn restrictions (id-tagging-schema 7.3.0)', () => {
+  it('is false on the bundled data for multipolygons, boundaries and turn restrictions (id-tagging-schema 7.4.0)', () => {
     for (const type of ['multipolygon', 'boundary', 'restriction'])
       expect(defaultPresets.allowsDuplicateMembers({ type })).toBe(false)
   })

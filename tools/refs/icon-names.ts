@@ -16,11 +16,29 @@ import { SPRITE_OF_PREFIX, spriteOf } from '../../packages/shell/src/sprite-sets
 
 export const ROOT = join(import.meta.dir, '../..')
 
+/** The reason of the icons that id-tagging-schema 7.4.0 names and the pinned iD build (2.42.2) does not have yet */
+const NEWER_THAN_PINNED_ID =
+  'id-tagging-schema 7.4.0 uses it (new Pinhead and Font Awesome icons); the sprites of the pinned iD build (2.42.2) do not have it yet. It comes with the next pin of iD (`bun run refs-setup`, then `bun run sprites-subset`)'
+
 /**
  * Icon names the data uses that the full iD sprites do not have. Maid (like iD) draws no icon for them. Kept here so
  * that the subset script and the test tell a new gap from a known one. Each one needs its reason.
  */
 export const KNOWN_MISSING: Record<string, string> = {
+  'fas-square': NEWER_THAN_PINNED_ID,
+  'fas-ticket': NEWER_THAN_PINNED_ID,
+  'pinhead-bagel_with_seeds': NEWER_THAN_PINNED_ID,
+  'pinhead-briefcase_with_megaphone': NEWER_THAN_PINNED_ID,
+  'pinhead-briefcase_with_phone_top_right': NEWER_THAN_PINNED_ID,
+  'pinhead-conifer_tree_beside_oval_broadleaved_tree': NEWER_THAN_PINNED_ID,
+  'pinhead-floor_lamp_beside_potted_flower': NEWER_THAN_PINNED_ID,
+  'pinhead-fork_beside_fish': NEWER_THAN_PINNED_ID,
+  'pinhead-loaf_of_bread_above_outstretched_hand': NEWER_THAN_PINNED_ID,
+  'pinhead-people_running': NEWER_THAN_PINNED_ID,
+  'pinhead-person_front_kicking_wearing_martial_arts_belt': NEWER_THAN_PINNED_ID,
+  'pinhead-person_squatting_beside_person_standing_reaching_up': NEWER_THAN_PINNED_ID,
+  'pinhead-stone_wall_with_battlement': NEWER_THAN_PINNED_ID,
+  'pinhead-wall_with_battlement_and_sallyport': NEWER_THAN_PINNED_ID,
   'roentgen-power_pole_armless':
     "id-tagging-schema 7.3.0 names it as the `armless` value of the power-pole field's icons; the roentgen sprite of the pinned iD build does not have it, so iD shows no icon for that value either",
 }

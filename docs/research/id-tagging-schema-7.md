@@ -86,6 +86,17 @@ Also updated:
 - Three preset tests were updated to this data (`relation-roles.test.ts`). Nothing else failed.
 - The area keys of the style package were not regenerated for 7.3.0 (`style-generate` needs an iD checkout).
 
+## 7b. What 7.4.0 changed for Maid
+
+Installed on 2026-12-15 (release of 2026-12-09).
+
+- **Routes have member schemas:** 32 presets (7.3.0: 19). The roles of routes, route masters and stop areas are `''`, `forward`, `backward`, and for public transport `stop` and `platform` with their entry and exit kinds. Maid's relation section now suggests them. `missing_role` stays quiet on routes, because their schema allows the empty role.
+- **`expectedVertices` on 64 presets** (7.3.0: 2): the type picker on a vertex now lists the expected presets for waterways, railways, barriers, aeroways, aerialways and more. As ADR 0018 expected, no code change was needed.
+- **Data changes three tests saw:** the multipolygon and boundary roles are listed outer first, and the `tee` field no longer refers to `golf=tee`.
+- **New presets** (playground equipment, `railway=stop`, `power=terminal`, `kids_area` fields): the style's area keys were regenerated (`bun run style-generate`). Without that, the map would draw playground platforms as lines while the checks call them areas.
+- **Icons:** 32 new icon names. The pinned iD build (2.42.2) has 18 of them, now in the subset sprites. 14 are newer than that build and are listed in `KNOWN_MISSING` (`tools/refs/icon-names.ts`). Those presets show no icon until iD is pinned anew.
+- The schema changes (`string.options.*.title` references, integer fields, field groups in the JSON schema) did not change the dist files Maid reads.
+
 ## 8. Left for other folders
 
 - `packages/ui/src/inspector/fields.tsx`: map `schedule` to `TextField` (or to an opening-hours UI later) and `integer` to `NumberField`.

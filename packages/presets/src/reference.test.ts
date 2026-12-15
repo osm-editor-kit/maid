@@ -90,8 +90,9 @@ describe('preset reference derived from the tags, as iD does', () => {
 })
 
 describe('field reference', () => {
-  it('takes the schema reference of tee: golf=tee', () => {
-    expect(presets.field('tee')?.reference).toEqual({ key: 'golf', value: 'tee' })
+  // id-tagging-schema 7.4.0 dropped the field's own reference to golf=tee (#3128): the field documents its own key
+  it('takes the key of tee as its reference', () => {
+    expect(presets.field('tee')?.reference).toEqual({ key: 'tee' })
   })
 
   it('takes the schema reference of vehicles, which has no key of its own', () => {

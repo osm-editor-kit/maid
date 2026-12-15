@@ -39,16 +39,16 @@ export type Preset = {
   replacement?: string
   /**
    * The schema's `relation` (id-tagging-schema 7.x): the member rules of a relation preset. Absent when the preset has
-   * none. The bundled 7.3.0 data has it on 19 presets: areas, multipolygons, boundaries, turn restrictions,
-   * destination signs, waterways and climbing sites; not yet on routes. (The 6.x data had no `relation` key at all.) `role_labels` is the schema's text: a label
+   * none. The bundled 7.4.0 data has it on 32 presets: areas, multipolygons, boundaries, turn restrictions,
+   * destination signs, waterways, climbing sites, routes, route masters and public transport stop areas. (The 6.x data had no `relation` key at all.) `role_labels` is the schema's text: a label
    * that refers to another preset (`{area.role_labels.inner}`) is not resolved here, see `Presets.relationRoles`.
    */
   relation?: RelationSchema
   /**
    * The schema's `related.expectedVertices` (id-tagging-schema 7.x, "experimental"): the ids of the vertex presets
    * expected on the nodes of this line or area, most used first, with `{preset}` references resolved and unknown ids
-   * left out. Absent when the preset has none. The bundled 7.3.0 data has it on power lines and houses only; later
-   * releases add waterways, railways, barriers, aeroways, aerialways and more. Not exhaustive: a vertex that is not
+   * left out. Absent when the preset has none. The bundled 7.4.0 data has it on 64 presets: power lines, houses,
+   * waterways, railways, barriers, aeroways, aerialways and more. Not exhaustive: a vertex that is not
    * listed is not wrong (SCHEMA.md), so Maid only uses it to order the type picker (browse.ts `expectedOf`).
    */
   expectedVertices?: string[]
