@@ -21,7 +21,7 @@ import { AUTOMATED, NO_MAP_PHOTOS, streetImageryActions } from './street-imagery
 import { PhotosSwitch } from './switch.tsx'
 import { PHOTO_PARAM_DECLARATIONS } from './url.ts'
 
-export { MAP_ID, openPhotoHit } from './map.tsx'
+export { hoverPhotoHit, MAP_ID, openPhotoHit } from './map.tsx'
 export { photoAtPointer } from './photo-pick.ts'
 export {
   IMAGERY_PROVIDER_IDS,

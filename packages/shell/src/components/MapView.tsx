@@ -2,7 +2,11 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import { useExtensionPoint } from '@osm-editor-kit/maid-core/react'
 import { device, m, mapLibreLocale } from '@osm-editor-kit/maid-i18n'
 import { NOTES_LAYER_IDS } from '@osm-editor-kit/maid-module-notes'
-import { openPhotoHit, photoAtPointer } from '@osm-editor-kit/maid-module-street-imagery'
+import {
+  hoverPhotoHit,
+  openPhotoHit,
+  photoAtPointer,
+} from '@osm-editor-kit/maid-module-street-imagery'
 import {
   buildLayers,
   dashPatterns,
@@ -418,6 +422,27 @@ export function MapView() {
     else if ((mode === 'move' || mode === 'rotate') && !('touches' in event.originalEvent))
       engine.transform.move(lng, lat)
   }
+  /** Whether a note or a marker of a module is at the place: it takes the click itself, with its own handler */
+  const noteAt = (map: MapLayerMouseEvent['target'], point: Point) => {
+    // the notes' markers, and the layers a module says take their clicks (`map.content` clickLayers: MapRoulette)
+    const moduleClickLayers = editor
+      .registry('map.content')
+      .list()
+      .flatMap((item) => item.clickLayers ?? [])
+    const layers = [...NOTES_LAYER_IDS, ...moduleClickLayers].filter((layer) => map.getLayer(layer))
+    return layers.length > 0 && map.queryRenderedFeatures([point.x, point.y], { layers }).length > 0
+  }
+  /**
+   * The photo that a click at the place opens, for the click and the hover alike. A photo's dot comes before notes and
+   * features, its ring or cone after them (photo-pick.ts in the photos module).
+   */
+  const photoToOpen = (map: MapLayerMouseEvent['target'], point: Point, onFeature: boolean) => {
+    const touch = device().input === 'touch'
+    const photo = photoAtPointer(map, point, { mapTakes: onFeature, touch })
+    // the notes are asked only where a photo is: this runs on every pointer move
+    if (!photo || onFeature || !noteAt(map, point)) return photo
+    return photoAtPointer(map, point, { mapTakes: true, touch })
+  }
   const handleMouseMove = (event: MapLayerMouseEvent) => {
     // a handle drag of a module mode whose button went up off the map ends here, where the pointer is
     if (engine.moduleModeDragging && event.originalEvent.buttons === 0) {
@@ -428,15 +453,16 @@ export function MapView() {
     if (engine.turning && event.originalEvent.buttons === 0) release()
     movePointer(event)
     // a module mode has the cursor (see `moduleMode` above)
-    if (engine.moduleMode) return
-    if (dragging || engine.turning || mode !== 'browse' || engine.measuring) return
+    if (engine.moduleMode || dragging || engine.turning || mode !== 'browse' || engine.measuring) {
+      hoverPhotoHit(null)
+      return
+    }
     // a read-only feature answers the pointer too: its hover halo and the help cursor, as a click opens its bubble
     const { id, locked } = engine.pickWithLocked(event.point, interactive)
     // where a click opens a photo, the feature under it is not marked
-    const photo = photoAtPointer(event.target, event.point, {
-      mapTakes: (id ?? locked) !== null,
-      touch: false,
-    })
+    const photo = photoToOpen(event.target, event.point, (id ?? locked) !== null)
+    // a finger has no hover: the move that a tap sends would leave the mark there
+    hoverPhotoHit(device().input === 'touch' ? null : photo)
     engine.setHover(photo ? null : (id ?? locked))
     setCursor(photo || id ? 'pointer' : locked ? 'help' : 'grab')
   }
@@ -725,33 +751,18 @@ export function MapView() {
       engine.setMode('browse')
       return
     }
-    // the notes' markers, and the layers a module says take their clicks (`map.content` clickLayers: MapRoulette)
-    const moduleClickLayers = editor
-      .registry('map.content')
-      .list()
-      .flatMap((item) => item.clickLayers ?? [])
-    const noteLayers = [...NOTES_LAYER_IDS, ...moduleClickLayers].filter((layer) =>
-      event.target.getLayer(layer),
-    )
-    const onNote =
-      noteLayers.length > 0 &&
-      event.target.queryRenderedFeatures(event.point, { layers: noteLayers }).length > 0
     // all the features at the place: the first is what a click selects, as `pick` gives it
     const ids = engine.pickAll(event.point, interactive)
     const id = ids[0] ?? null
     const { locked: lockedHere } = engine.pickWithLocked(event.point, interactive)
-    // a photo's dot takes the click before all of these, its ring or cone after them (photo-pick.ts in the photos
-    // module): the photo opens, and no feature is selected
-    const photo = photoAtPointer(event.target, event.point, {
-      mapTakes: onNote || (id ?? lockedHere) !== null,
-      touch: device().input === 'touch',
-    })
+    // the photo opens, and no feature is selected
+    const photo = photoToOpen(event.target, event.point, (id ?? lockedHere) !== null)
     if (photo) {
       openPhotoHit(photo, event.lngLat)
       return
     }
     // a note or a marker of a module takes the click itself (its own handler): no feature is selected
-    if (onNote) return
+    if (noteAt(event.target, event.point)) return
     // a read-only feature first in the priority (engine.pickWithLocked): its bubble opens, and the selection is
     // cleared as on open ground (LockedBubble.tsx). Shift keeps the selection and opens nothing.
     const locked = event.originalEvent.shiftKey ? null : lockedHere
@@ -844,6 +855,7 @@ export function MapView() {
       onMouseDown={handleMouseDown}
       onMouseUp={release}
       onMouseMove={handleMouseMove}
+      onMouseOut={() => hoverPhotoHit(null)}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}

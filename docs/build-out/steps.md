@@ -801,9 +801,13 @@ heading, and colours by age. Research: [traffic-signs-mapillary.md](../research/
 - [x] 2026-12-15: a click on a road beside a photo selects the road and keeps the open photo (Tobias: the ring of a 360°
       photo took the click, and the open photo was lost). The photo's dot still picks the photo; its ring, its cone and the
       invisible target around the dot come after the map's features, and the hover follows the same rule. The ring is
-      small (9.5 px instead of 17 to 24 px in radius when zoomed in). `bun run check-photos`: 15 ok, with made-up photos.
+      small (9.5 px instead of 17 to 24 px in radius when zoomed in). `bun run check-photos`, with made-up photos.
       **Test for Tobias:** Mapillary on, zoom in on a road with 360° photos, open one, click the road where the ring of the
       next photo lies: the road is selected and the photo stays open; a click on the next dot opens that photo.
+- [x] 2026-12-15: the photo a click would open is marked on hover (Tobias), with the same thin ring over its dot, its ring
+      and its cone; over a road or a note that takes the click it is not. `bun run check-photos`: 17 ok. Traffic signs
+      have no hover mark yet.
+      **Test for Tobias:** Mapillary on, move over the dots and the rings of photos on and beside a road.
 - [ ] Next: the fork's sign tagging buttons, auto-show on select, the selected sign in the URL (research doc).
 
 ### Rerouting a route from the way's edit menu (2026-11-13)

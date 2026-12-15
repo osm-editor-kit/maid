@@ -11,7 +11,7 @@ import {
   type PhotoKind,
   type StreetImageryStored,
 } from './state.ts'
-import type { PhotoRef } from './url.ts'
+import { sameRef, type PhotoRef } from './url.ts'
 
 /** Automated browsers get no photos and store nothing (AGENTS.md, core rule 1). */
 export const AUTOMATED = isAutomated()
@@ -63,6 +63,8 @@ export type Session = {
   activeImage: ActiveImage | null
   /** The traffic sign whose photos the viewer shows (its Mapillary id). Not stored. */
   selectedSign: string | null
+  /** The photo under the pointer, when a click there would open it: the map marks it. Not stored. */
+  hoveredPhoto: PhotoRef | null
 }
 
 type Actions = {
@@ -80,6 +82,8 @@ type Actions = {
   setSignGroups: (groups: string[]) => void
   /** Selects a traffic sign (its Mapillary id): its photos open in the viewer. Null clears it. */
   selectSign: (featureId: string | null) => void
+  /** Marks a photo on the map. Called on every pointer move: the same photo again changes nothing. */
+  hoverPhoto: (ref: PhotoRef | null) => void
   setDate: (date: StreetImageryStored['date']) => void
   /**
    * Opens a photo in the dock: the URL's `photo` is written (through the photo writer). The viewer then reports the
@@ -122,6 +126,7 @@ const useStreetImageryStore = create<StreetImageryStore>()(
       imageWriter: null,
       activeImage: null,
       selectedSign: null,
+      hoveredPhoto: null,
       actions: {
         // a choice with layers on is also the way back of the button's double-click
         setProviders: (providers) =>
@@ -131,6 +136,11 @@ const useStreetImageryStore = create<StreetImageryStore>()(
         setColorBy: (colorBy) => set({ colorBy }),
         setSignGroups: (signGroups) => set({ signGroups }),
         selectSign: (selectedSign) => set({ selectedSign }),
+        hoverPhoto: (ref) => {
+          const now = get().hoveredPhoto
+          if (now === ref || (now && ref && sameRef(now, ref))) return
+          set({ hoveredPhoto: ref })
+        },
         setDate: (date) => set({ date }),
         showPhoto: (ref, photo) => get().photoWriter?.open(ref, photo),
         closePhoto: () => get().photoWriter?.close(),
@@ -191,6 +201,11 @@ export function useSelectedSign() {
   return useStreetImageryStore((state) => state.selectedSign)
 }
 
+/** The photo under the pointer, or null */
+export function useHoveredPhoto() {
+  return useStreetImageryStore((state) => state.hoveredPhoto)
+}
+
 export function useStoredDate() {
   return useStreetImageryStore((state) => state.date)
 }
@@ -242,8 +257,15 @@ export const streetImageryActions: StreetImageryActions = useStreetImageryStore.
  * shown photo setting and no open photo (those are the URL's, shown.ts).
  */
 export function getStreetImagery(): Session {
-  const { mapillaryToken, photoWriter, easeTo, imageWriter, activeImage, selectedSign } =
-    useStreetImageryStore.getState()
+  const {
+    mapillaryToken,
+    photoWriter,
+    easeTo,
+    imageWriter,
+    activeImage,
+    selectedSign,
+    hoveredPhoto,
+  } = useStreetImageryStore.getState()
   return {
     mapillaryToken,
     photoWriter,
@@ -251,5 +273,6 @@ export function getStreetImagery(): Session {
     imageWriter,
     activeImage,
     selectedSign,
+    hoveredPhoto,
   }
 }

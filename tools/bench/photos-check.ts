@@ -147,9 +147,13 @@ process.exit(
       const to = abs(p)
       await page.mouse.move(to.x + 60, to.y + 60)
       await page.mouse.move(to.x, to.y)
+      await settle()
       return page.evaluate(() => ({
         hover: window.__maid.engine.hoverTarget(),
         cursor: window.__maid.map.getCanvas().style.cursor,
+        // the photo that the map marks
+        photo: (window.__maid.map.queryRenderedFeatures({ layers: ['photo-hover'] })[0]?.properties
+          .photoId ?? null) as string | null,
       }))
     }
 
@@ -157,7 +161,7 @@ process.exit(
     const dot = await near(place(0), 0)
     report(
       'hover on the dot: the road is not marked',
-      { hover: null, cursor: 'pointer' },
+      { hover: null, cursor: 'pointer', photo: 'pano-2' },
       await hoverAt(dot),
     )
     await click(dot)
@@ -169,7 +173,7 @@ process.exit(
     const ring = await near(place(4), 8)
     report(
       'hover on the ring over the road marks the road',
-      { hover: roadId, cursor: 'pointer' },
+      { hover: roadId, cursor: 'pointer', photo: null },
       await hoverAt(ring),
     )
     await click(ring)
@@ -180,7 +184,7 @@ process.exit(
     const cone = await near(place(9), 13)
     report(
       'hover on the cone over the road marks the road',
-      { hover: roadId, cursor: 'pointer' },
+      { hover: roadId, cursor: 'pointer', photo: null },
       await hoverAt(cone),
     )
     await click(cone)
@@ -211,8 +215,24 @@ process.exit(
     const aside = await near(place(0, side), 8, 'side')
     report(
       'hover on a ring over open ground: the pointer',
-      { hover: null, cursor: 'pointer' },
+      { hover: null, cursor: 'pointer', photo: `aside${side}` },
       await hoverAt(aside),
+    )
+    await shot('hover-ring')
+    report(
+      'hover on the dot of the same photo: the same mark',
+      { hover: null, cursor: 'pointer', photo: `aside${side}` },
+      await hoverAt(await near(place(0, side), 0, 'side')),
+    )
+    await shot('hover-dot')
+    await page.mouse.move(800, 5)
+    await settle()
+    report(
+      'the pointer leaves the map: no photo is marked',
+      0,
+      await page.evaluate(
+        () => window.__maid.map.queryRenderedFeatures({ layers: ['photo-hover'] }).length,
+      ),
     )
     await click(aside)
     report(
@@ -226,7 +246,7 @@ process.exit(
     const outside = await near(place(0, side), 14, 'side')
     report(
       'hover beside the ring: open ground',
-      { hover: null, cursor: 'grab' },
+      { hover: null, cursor: 'grab', photo: null },
       await hoverAt(outside),
     )
     await click(outside)

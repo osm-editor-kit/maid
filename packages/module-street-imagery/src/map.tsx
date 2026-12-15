@@ -20,6 +20,7 @@ import { Layer, useMap, type MapRef } from 'react-map-gl/maplibre'
 import { photoColorExpression } from './colors.ts'
 import { withoutPanoDisks } from './pano-ring.ts'
 import { PanoRings } from './pano-rings.tsx'
+import { PhotoHover } from './photo-hover.tsx'
 import type { PhotoHit } from './photo-pick.ts'
 import { useOpenPhoto, useShownPhotos } from './shown.ts'
 import { SIGN_ICONS_LAYER_ID, useSignIcons } from './sign-icons.ts'
@@ -114,6 +115,7 @@ export function StreetImageryLayers() {
         }}
       />
       <PanoRings providers={photoProviders} color={photoColor} openPhoto={openPhoto ?? null} />
+      <PhotoHover providers={photoProviders} />
       {signsOn && (
         // The signs' icons (iD's and Rapid's sprite source) over the package's dots, on the package's source. The
         // dot stays under an icon that is missing (sign-icons.ts).
@@ -141,6 +143,11 @@ export function StreetImageryLayers() {
       )}
     </>
   )
+}
+
+/** Marks the photo of `photoAtPointer` on the map; null, or a sign, marks none */
+export function hoverPhotoHit(hit: PhotoHit | null) {
+  streetImageryActions.hoverPhoto(hit?.kind === 'photo' ? refOf(hit) : null)
 }
 
 /**

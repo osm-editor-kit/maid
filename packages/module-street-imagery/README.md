@@ -107,6 +107,9 @@ One rule for the click and the hover (`photo-pick.ts`, asked by MapView), top fi
 So a click on a road beside a photo selects the road and keeps the open photo. Over open ground the ring and the cone
 still pick the photo.
 
+The photo a click would open is marked with a thin ring in the hover colour of the map (`photo-hover.tsx`), the same one
+over its dot, its ring and its cone. Traffic signs have no such mark yet.
+
 The ring is Maid's (`pano-ring.ts`, `pano-rings.tsx`): 7.5 px in radius at MapLibre zoom 17, 9.5 px from 18 on. The package
 draws a disk of 17 to 24 px there and has no option for it; it gets no colour. Should the package get a size option, the
 two files can go.
