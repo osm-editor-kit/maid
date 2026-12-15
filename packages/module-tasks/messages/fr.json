@@ -106,5 +106,10 @@
   "tasks_row_deleted": "supprimé",
   "tasks_row_deleted_hint": "L’objet de cette tâche a été supprimé dans OpenStreetMap",
   "tasks_row_not_found": "introuvable",
-  "tasks_row_not_found_hint": "L’objet de cette tâche n’existe pas dans OpenStreetMap"
+  "tasks_row_not_found_hint": "L’objet de cette tâche n’existe pas dans OpenStreetMap",
+  "tasks_previous": "Précédente",
+  "tasks_previous_to": "Retour à la tâche précédente : {title}",
+  "tasks_previous_none": "Aucune tâche précédente",
+  "tasks_sort_here": "Trier à nouveau à partir d’ici",
+  "tasks_sort_here_hint": "Trie à nouveau la liste : à partir de la tâche la plus proche du centre de la carte, toujours vers la plus proche. « Suivante » suit cet ordre."
 }

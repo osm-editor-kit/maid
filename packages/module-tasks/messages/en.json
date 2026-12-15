@@ -106,5 +106,10 @@
   "tasks_row_deleted": "deleted",
   "tasks_row_deleted_hint": "The feature of this task was deleted in OpenStreetMap",
   "tasks_row_not_found": "not found",
-  "tasks_row_not_found_hint": "The feature of this task does not exist in OpenStreetMap"
+  "tasks_row_not_found_hint": "The feature of this task does not exist in OpenStreetMap",
+  "tasks_previous": "Previous",
+  "tasks_previous_to": "Back to the previous task: {title}",
+  "tasks_previous_none": "No previous task",
+  "tasks_sort_here": "Sort again from here",
+  "tasks_sort_here_hint": "Sorts the list again: from the task nearest to the middle of the map, always on to the nearest one. “Next” follows this order."
 }

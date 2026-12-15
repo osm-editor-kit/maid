@@ -4,6 +4,9 @@
  * nothing about it is checked here (local.test.ts covers it):
  *
  * - the dock tab "Tasks" with 40 open tasks; a row selects its way and shows the task in the inspector;
+ * - "Next open task" walks the rows of the list from top to bottom, "Previous" goes back, the order stays while the map
+ *   moves and after a reload, and "Sort again from here" starts it at the task in view (screenshots in
+ *   `reports/shots/tasks/`);
  * - an option's diff and "Apply": the tags change in one undo step, the task is done;
  * - "Ignore" on another task;
  * - undo takes the tags back;
@@ -36,6 +39,9 @@ const EDIT_URL = `${MOCK}/tasks-edit/create-delete.geojson`
 const GONE_URL = `${MOCK}/tasks-gone/gone.geojson`
 const REPORT = join(import.meta.dir, '../../reports/tasks-perf.json')
 
+/** Screenshots of the list's order and of the hint in the inspector */
+const SHOTS = join(import.meta.dir, '../../reports/shots/tasks')
+
 const timings: Record<string, number> = {}
 
 const code = await runCheck(
@@ -67,6 +73,60 @@ const code = await runCheck(
       [40, 0, 0, 0],
       [await count('open'), await count('done'), await count('ignored'), await count('skipped')],
     )
+
+    // --- the order of the list is the order of "Next open task" ---
+    const rowIds = () =>
+      page
+        .locator('[data-testid="tasks-rows"] [data-testid^="tasks-row-"][data-status]')
+        .evaluateAll((rows) => rows.map((row) => row.getAttribute('data-testid')!.slice(10)))
+    const currentRow = () =>
+      page.evaluate(
+        () =>
+          document
+            .querySelector('[data-testid="tasks-rows"] [aria-current="true"]')
+            ?.getAttribute('data-testid')
+            ?.slice(10) ?? null,
+      )
+    const listUrl = page.url()
+    const rows = await rowIds()
+    // a row in the middle of the list, then "Next" again and again: the rows below it, one after another
+    await byId(`tasks-row-${rows[10]}`).click()
+    const walked = [await currentRow()]
+    for (let step = 0; step < 5; step++) {
+      await settle()
+      if (step === 2) await byId('tasks-status-done').click()
+      await byId('tasks-next').click()
+      walked.push(await currentRow())
+    }
+    await settle()
+    report('"Next open task" goes down the list row by row', rows.slice(10, 16), walked)
+    report('the list keeps its order while the map moves and a task is done', rows, await rowIds())
+    await page.screenshot({ path: join(SHOTS, 'tasks-order.png') })
+    // back over the same tasks, the done one too
+    const back3 = []
+    for (let step = 0; step < 3; step++) {
+      await byId('tasks-previous').click()
+      back3.push(await currentRow())
+    }
+    report(
+      '"Previous" goes back over them, the done one too',
+      rows.slice(12, 15).toReversed(),
+      back3,
+    )
+    await settle()
+    // the list starts with the task nearest to the middle of the map when it is sorted again
+    await byId(`tasks-row-${rows.at(-1)}`).click()
+    await settle()
+    await byId('tasks-list-menu').click()
+    await byId('tasks-sort-here').click()
+    const sorted = await rowIds()
+    report('"Sort again from here" starts the list at the task in view', rows.at(-1), sorted[0])
+    report('and keeps every task', rows.toSorted(), sorted.toSorted())
+    await page.goto(listUrl)
+    await page.reload()
+    await ready()
+    await byId('tasks-view').waitFor({ timeout: 15_000 })
+    report('after a reload at the same place the order is the same', rows, await rowIds())
 
     // the first task: a way with options; find one that is not applied yet
     const file = await (await fetch(TASKS_URL)).json()

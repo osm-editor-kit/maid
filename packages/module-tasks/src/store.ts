@@ -12,8 +12,16 @@ import {
   type TaskOption,
 } from '@osm-editor-kit/maid-tasks'
 import { createStore, useStore } from 'zustand'
-import { buildRefIndex, mapData, nextOpenIndex, type RefIndex, type TasksFilter } from './list.ts'
+import {
+  buildRefIndex,
+  mapData,
+  nextOpenIndex,
+  previousIndex,
+  type RefIndex,
+  type TasksFilter,
+} from './list.ts'
 import { listKeyOf, type TaskStatus } from './status.ts'
+import { type Pos, taskShape, walkOrder } from './walk.ts'
 
 /**
  * A task set to done by Apply: undo takes the status back with the edit, redo sets it again. `change` says how to
@@ -56,8 +64,12 @@ export type TasksState = {
   list: LoadedList | undefined
   /** In file order, one per task */
   statuses: TaskStatus[]
+  /** The task indexes in the order of the list, which "Next open task" follows too (walk.ts) */
+  order: readonly number[]
   /** The index of the current task */
   current: number | null
+  /** The tasks that were current before, the last one at the end: where "Previous" goes back to */
+  trail: readonly number[]
   filter: TasksFilter
   error: LoadError | undefined
   /** A file is being fetched or read */
@@ -77,6 +89,8 @@ export type TasksState = {
 /** The saved state of a list this browser knew before */
 export type SavedProgress = {
   statuses: TaskStatus[]
+  /** Where the order of the list starts */
+  start?: Pos
 }
 
 export type TasksActions = {
@@ -85,12 +99,16 @@ export type TasksActions = {
     list: Omit<LoadedList, 'listKey' | 'orderHash' | 'refs' | 'geojson'>,
     saved?: SavedProgress,
   ) => void
+  /** Sorts the list again, from this point */
+  sortFrom: (start: Pos) => void
   fail: (error: LoadError) => void
   /** A file starts loading; returns its request number for `open` */
   start: (fileName: string) => number
   closeError: () => void
   setStatus: (index: number, status: TaskStatus) => void
   setCurrent: (index: number | null) => void
+  /** Makes the task before this one the current one again; returns its index, undefined when there is none */
+  goBack: () => number | undefined
   setFilter: (filter: TasksFilter) => void
   /** Apply set a task to done */
   addApplied: (applied: AppliedTask) => void
@@ -111,7 +129,9 @@ export type TasksStoreState = TasksState & { actions: TasksActions }
 export const EMPTY_STATE: TasksState = {
   list: undefined,
   statuses: [],
+  order: [],
   current: null,
+  trail: [],
   descriptionsFolded: false,
   filter: 'all',
   error: undefined,
@@ -151,16 +171,23 @@ export function withOpened(
   const statuses = usable
     ? usable.statuses
     : Array.from({ length: count }, (): TaskStatus => 'open')
+  const order = orderOf(input.file, saved?.start)
   return {
     list,
     statuses,
-    current: nextOpenIndex(statuses, null) ?? (count > 0 ? 0 : null),
+    order,
+    current: nextOpenIndex(statuses, null, order) ?? order[0] ?? null,
+    trail: [],
     filter: 'all',
     error: undefined,
     loading: undefined,
     applied: [],
     descriptionsFolded: readFolded(list.listKey),
   }
+}
+
+function orderOf(file: TaskFile, start: Pos | undefined): number[] {
+  return walkOrder(file.features.map(taskShape), start)
 }
 
 const foldedKey = (listKey: string) => `maid.tasks.descriptions-folded.${listKey}`
@@ -222,7 +249,22 @@ export function createTasksStore() {
         const change = withStatus(get(), index, status)
         if (change) set(change)
       },
-      setCurrent: (current) => set({ current }),
+      sortFrom: (start) => {
+        const { list } = get()
+        if (list) set({ order: orderOf(list.file, start) })
+      },
+      setCurrent: (index) =>
+        set(({ current, trail }) =>
+          index === current
+            ? {}
+            : { current: index, trail: current === null ? trail : [...trail, current] },
+        ),
+      goBack: () => {
+        const { trail, current, order } = get()
+        const index = previousIndex(trail, current, order)
+        if (index !== undefined) set({ current: index, trail: trail.slice(0, -1) })
+        return index
+      },
       setDescriptionsFolded: (folded) => {
         const { list } = get()
         if (list) writeFolded(list.listKey, folded)

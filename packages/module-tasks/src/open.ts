@@ -5,15 +5,26 @@
 import type { ModuleStorage } from '@osm-editor-kit/maid-core'
 import { orderHash, parseTaskFileText } from '@osm-editor-kit/maid-tasks'
 import { forgetLegacy, takeOverLegacy } from './legacy-2026-12/index.ts'
-import { type FileCache, LAST_LIST_KEY, progressKey, readStatuses } from './local.ts'
+import {
+  type FileCache,
+  LAST_LIST_KEY,
+  orderStartKey,
+  progressKey,
+  readOrderStart,
+  readStatuses,
+  writeOrderStart,
+} from './local.ts'
 import { listKeyOf } from './status.ts'
 import type { TasksStore } from './store.ts'
+import type { Pos } from './walk.ts'
 
 export type OpenDeps = {
   store: TasksStore
   storage: ModuleStorage
   cache: FileCache
   now?: () => number
+  /** The middle of the map, where the order of a list starts; undefined while there is no map */
+  mapCentre?: () => Pos | undefined
   /** Told when a new version of a list kept statuses of the version before (matched by task id) */
   onCarried?: (carried: { count: number; title: string }) => void
 }
@@ -49,7 +60,11 @@ export async function openTaskText(
   await takeOverLegacy(storage, listKey, [file, beforeFile], now)
   if (stale()) return false
   // by task id: a new version of the list keeps what was done, ignored or skipped, new tasks start open
-  const saved = readStatuses(storage, listKey, file)
+  // the order starts where the map was when this browser opened the list first: kept, so that it is the same on the
+  // next visit, wherever the map is then
+  const start = readOrderStart(storage, listKey) ?? mapCentre(deps)
+  if (start) writeOrderStart(storage, listKey, start)
+  const saved = { ...readStatuses(storage, listKey, file), start }
   store.getState().actions.open({ file, fileName, sourceUrl: options.sourceUrl }, saved)
   const carried = beforeFile ? saved.statuses.filter((status) => status !== 'open').length : 0
   if (carried > 0) deps.onCarried?.({ count: carried, title: file.maid_tasks.title })
@@ -66,6 +81,21 @@ export async function openTaskText(
   return true
 }
 
+/** The middle of the map to about a metre, as the address keeps it: a reload of the same place gives the same point */
+function mapCentre(deps: OpenDeps): Pos | undefined {
+  const centre = deps.mapCentre?.()
+  return centre && [Number(centre[0].toFixed(5)), Number(centre[1].toFixed(5))]
+}
+
+/** Sorts the open list again from the middle of the map, and keeps that start */
+export function sortFromHere(deps: OpenDeps): void {
+  const { list, actions } = deps.store.getState()
+  const start = mapCentre(deps)
+  if (!list || !start) return
+  writeOrderStart(deps.storage, list.listKey, start)
+  actions.sortFrom(start)
+}
+
 /** Opens a list this browser kept (the menu's earlier lists). Returns whether it was found. */
 export async function openCachedList(deps: OpenDeps, listKey: string): Promise<boolean> {
   const cached = await deps.cache.load(listKey)
@@ -80,6 +110,7 @@ export async function openCachedList(deps: OpenDeps, listKey: string): Promise<b
 export async function forgetList(deps: Pick<OpenDeps, 'storage' | 'cache'>, listKey: string) {
   await deps.cache.remove(listKey)
   deps.storage.removeItem(progressKey(listKey))
+  deps.storage.removeItem(orderStartKey(listKey))
   forgetLegacy(deps.storage, listKey) // legacy-2026-12
   if (deps.storage.getItem(LAST_LIST_KEY) === listKey) deps.storage.removeItem(LAST_LIST_KEY)
 }

@@ -20,30 +20,43 @@ export function countStatuses(statuses: readonly TaskStatus[]): StatusCounts {
   return counts
 }
 
-/** The indexes of the tasks the filter shows, in file order */
-export function visibleIndexes(statuses: readonly TaskStatus[], filter: TasksFilter): number[] {
-  const shown: number[] = []
-  statuses.forEach((status, index) => {
-    if (filter === 'all' || status === filter) shown.push(index)
-  })
-  return shown
+/** The indexes of the tasks the filter shows, in the order of the list (`walkOrder`) */
+export function visibleIndexes(
+  statuses: readonly TaskStatus[],
+  filter: TasksFilter,
+  order: readonly number[],
+): number[] {
+  return filter === 'all' ? order.slice() : order.filter((index) => statuses[index] === filter)
 }
 
 /**
- * The next open task after `from` (the first open task when `from` is null), wrapping round to the start. Undefined
- * when no task is open. The task `from` itself is the last one tried, so it is found again only if it is the only open one.
+ * The next open task after `from` in the order of the list (the first open one when `from` is null), wrapping round to
+ * the start. Undefined when no task is open. The task `from` itself is the last one tried, so it is found again only
+ * if it is the only open one.
  */
 export function nextOpenIndex(
   statuses: readonly TaskStatus[],
   from: number | null,
+  order: readonly number[],
 ): number | undefined {
-  const count = statuses.length
-  const start = from === null ? 0 : from + 1
-  for (let step = 0; step < count; step++) {
-    const index = (start + step) % count
+  const start = from === null ? 0 : order.indexOf(from) + 1
+  for (let step = 0; step < order.length; step++) {
+    const index = order[(start + step) % order.length]!
     if (statuses[index] === 'open') return index
   }
   return undefined
+}
+
+/**
+ * The task "Previous" goes back to: the one worked on before this one, whatever its status; without one (after a
+ * reload) the row above in the list. Undefined on the first row.
+ */
+export function previousIndex(
+  trail: readonly number[],
+  from: number | null,
+  order: readonly number[],
+): number | undefined {
+  return trail.at(-1) ?? (from === null ? undefined : order[order.indexOf(from) - 1])
 }
 
 /** The OSM reference of an editor id (`w123` is `way/123`); undefined for a new feature (`w-1`) or a note */

@@ -106,5 +106,10 @@
   "tasks_row_deleted": "eliminado",
   "tasks_row_deleted_hint": "El elemento de esta tarea se eliminó en OpenStreetMap",
   "tasks_row_not_found": "no encontrado",
-  "tasks_row_not_found_hint": "El elemento de esta tarea no existe en OpenStreetMap"
+  "tasks_row_not_found_hint": "El elemento de esta tarea no existe en OpenStreetMap",
+  "tasks_previous": "Anterior",
+  "tasks_previous_to": "Volver a la tarea anterior: {title}",
+  "tasks_previous_none": "No hay tarea anterior",
+  "tasks_sort_here": "Ordenar de nuevo desde aquí",
+  "tasks_sort_here_hint": "Ordena de nuevo la lista: desde la tarea más cercana al centro del mapa, siempre a la más cercana. «Siguiente» sigue este orden."
 }

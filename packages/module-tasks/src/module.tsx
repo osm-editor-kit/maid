@@ -32,6 +32,10 @@ export function tasks() {
         store,
         storage: moduleStorage(),
         cache: createFileCache(),
+        mapCentre: () => {
+          const centre = shared.engine?.map?.getCenter()
+          return centre && [centre.lng, centre.lat]
+        },
         // a regenerated list kept the statuses of its earlier version: say how many, it is not obvious
         onCarried: ({ count }) => notify.info(m.tasks_carried({ count })),
       }

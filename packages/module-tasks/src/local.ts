@@ -12,10 +12,32 @@ import type { TaskFile } from '@osm-editor-kit/maid-tasks'
 import Dexie, { type Table } from 'dexie'
 import type { TaskStatus } from './status.ts'
 import type { SavedProgress, TasksStore } from './store.ts'
+import type { Pos } from './walk.ts'
 
 /** The storage key of a list's statuses */
 export function progressKey(listKey: string): string {
   return `maid:task-progress:${listKey}`
+}
+
+/** The storage key of the point a list's order starts at */
+export function orderStartKey(listKey: string): string {
+  return `maid:task-order:${listKey}`
+}
+
+/** The kept start of a list's order; undefined when none is kept or it is unreadable */
+export function readOrderStart(storage: ModuleStorage, listKey: string): Pos | undefined {
+  try {
+    const value: unknown = JSON.parse(storage.getItem(orderStartKey(listKey)) ?? 'null')
+    if (!Array.isArray(value)) return undefined
+    const [lon, lat] = value as unknown[]
+    return Number.isFinite(lon) && Number.isFinite(lat) ? [lon as number, lat as number] : undefined
+  } catch {
+    return undefined
+  }
+}
+
+export function writeOrderStart(storage: ModuleStorage, listKey: string, start: Pos): void {
+  storage.setItem(orderStartKey(listKey), JSON.stringify(start))
 }
 
 /** The storage key that names the list to open again after a reload */

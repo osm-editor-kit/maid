@@ -28,3 +28,9 @@ export function goToTask(deps: GoDeps, index: number): void {
   else if (ids.length > 0) select(null)
   engine?.camera.fitBounds(boundsOf(task.geometry))
 }
+
+/** Goes back to the task before the current one, as `goToTask` goes to one */
+export function goToPreviousTask(deps: GoDeps): void {
+  const index = deps.store.getState().actions.goBack()
+  if (index !== undefined) goToTask(deps, index)
+}

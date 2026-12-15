@@ -106,5 +106,10 @@
   "tasks_row_deleted": "gelöscht",
   "tasks_row_deleted_hint": "Das Objekt dieser Aufgabe wurde in OpenStreetMap gelöscht",
   "tasks_row_not_found": "nicht gefunden",
-  "tasks_row_not_found_hint": "Das Objekt dieser Aufgabe gibt es in OpenStreetMap nicht"
+  "tasks_row_not_found_hint": "Das Objekt dieser Aufgabe gibt es in OpenStreetMap nicht",
+  "tasks_previous": "Vorherige",
+  "tasks_previous_to": "Zurück zur vorherigen Aufgabe: {title}",
+  "tasks_previous_none": "Keine vorherige Aufgabe",
+  "tasks_sort_here": "Von hier aus neu sortieren",
+  "tasks_sort_here_hint": "Sortiert die Liste neu: ab der Aufgabe, die der Kartenmitte am nächsten ist, immer zur nächstgelegenen. „Weiter“ folgt dieser Reihenfolge."
 }

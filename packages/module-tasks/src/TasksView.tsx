@@ -1,4 +1,5 @@
 import {
+  ArrowLeftIcon,
   ChevronLeftIcon,
   EllipsisHorizontalIcon,
   ViewfinderCircleIcon,
@@ -16,13 +17,13 @@ import {
   ignoredTasks,
   type TasksFilter,
   nextOpenIndex,
+  previousIndex,
   visibleIndexes,
 } from './list.ts'
 import { ListOverview } from './ListOverview.tsx'
 import { m } from './messages.ts'
-import { goToTask } from './navigate.ts'
-import { nextNearIndex, taskShape } from './next.ts'
-import { forgetList, type OpenDeps } from './open.ts'
+import { goToPreviousTask, goToTask } from './navigate.ts'
+import { forgetList, type OpenDeps, sortFromHere } from './open.ts'
 import { refreshKept, setBrowsing, useOverview } from './overview.ts'
 import { absencesOf, type Shared, useAbsences, useSharedEngine } from './shared.ts'
 import type { TaskStatus } from './status.ts'
@@ -46,6 +47,9 @@ const CURRENT_ROW =
 
 /** Rows drawn at first and added by "Show more" (a list can hold 20 000 tasks) */
 export const ROW_LIMIT = 200
+/** How far down the list the current row is still drawn without "Show more", and the rows drawn after it */
+const CURRENT_ROW_LIMIT = 2000
+const ROWS_AFTER_CURRENT = 50
 
 const BUTTON =
   'cursor-pointer rounded-lg border border-zinc-950/10 px-2.5 py-1 text-sm hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-default disabled:opacity-50 dark:border-white/15 dark:hover:bg-white/5'
@@ -284,8 +288,8 @@ const MENU_ROW =
   'flex w-full cursor-pointer items-center rounded-md px-2 py-1.5 text-left text-sm hover:bg-zinc-950/5 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-default disabled:opacity-50 dark:hover:bg-white/10'
 
 /**
- * "⋯" beside the list's title: what belongs to the whole list, in one place (Tobias, 2026-11-26): copy or download the
- * ignored tasks (for whoever makes the next list), and delete the list from this browser (a second click confirms).
+ * "⋯" beside the list's title: what belongs to the whole list, in one place (Tobias, 2026-11-26): sort it
+ * again from where the map is, copy or download the ignored tasks (for whoever makes the next list), and delete the list from this browser (a second click confirms).
  */
 function ListMenu({ store, deps }: { store: TasksStore; deps?: OpenDeps }) {
   const list = useTasks(store, (state) => state.list)
@@ -328,6 +332,20 @@ function ListMenu({ store, deps }: { store: TasksStore; deps?: OpenDeps }) {
       }
     >
       <div className="flex flex-col">
+        {deps && (
+          <button
+            type="button"
+            data-testid="tasks-sort-here"
+            title={m.tasks_sort_here_hint()}
+            onClick={() => {
+              close()
+              sortFromHere(deps)
+            }}
+            className={MENU_ROW}
+          >
+            {m.tasks_sort_here()}
+          </button>
+        )}
         <button
           type="button"
           data-testid="tasks-ignored-copy"
@@ -385,6 +403,7 @@ function Rows({
   const statuses = useTasks(store, (state) => state.statuses)
   const filter = useTasks(store, (state) => state.filter)
   const current = useTasks(store, (state) => state.current)
+  const order = useTasks(store, (state) => state.order)
   const absences = useAbsences(shared)
   const [limit, setLimit] = useState({ key: '', rows: ROW_LIMIT })
   const currentRow = useRef<HTMLButtonElement>(null)
@@ -397,16 +416,22 @@ function Rows({
       if (!row || !scroller) return
       const box = scroller.getBoundingClientRect()
       const at = row.getBoundingClientRect()
-      if (at.top < box.top) scroller.scrollTop -= box.top - at.top
-      else if (at.bottom > box.bottom) scroller.scrollTop += at.bottom - box.bottom
+      // with one row more on each side: the task before it, and the one "Next open task" goes to
+      const top = at.top - at.height
+      const bottom = at.bottom + at.height
+      if (top < box.top) scroller.scrollTop -= box.top - top
+      else if (bottom > box.bottom) scroller.scrollTop += bottom - box.bottom
     },
-    [current],
+    [current, order],
   )
   if (!list) return null
   // a new list or filter starts with the first rows again
   const key = `${list.listKey}:${filter}`
-  const rows = limit.key === key ? limit.rows : ROW_LIMIT
-  const indexes = visibleIndexes(statuses, filter)
+  const asked = limit.key === key ? limit.rows : ROW_LIMIT
+  const indexes = visibleIndexes(statuses, filter, order)
+  // the current task's row and some after it are drawn too, up to a size the dock still draws fast
+  const at = current === null ? -1 : indexes.indexOf(current)
+  const rows = Math.max(asked, at < CURRENT_ROW_LIMIT ? at + ROWS_AFTER_CURRENT : 0)
   const shown = indexes.slice(0, rows)
   return (
     <div className="flex flex-col gap-1">
@@ -520,6 +545,8 @@ function Detail({
   const list = useTasks(store, (state) => state.list)
   const statuses = useTasks(store, (state) => state.statuses)
   const current = useTasks(store, (state) => state.current)
+  const order = useTasks(store, (state) => state.order)
+  const trail = useTasks(store, (state) => state.trail)
   const engine = useSharedEngine(shared)
   const version = useEngineVersion(engine)
   const absences = useAbsences(shared)
@@ -547,26 +574,19 @@ function Detail({
     },
     [engine, idsKey, select, shared, shared.engine],
   )
-  // whether another task is open; which one is worked out on the click (next.ts), with the edits of that moment
-  const next = nextOpenIndex(statuses, current)
-  const go = (index: number) =>
-    goToTask(
-      {
-        store,
-        select,
-        engine: shared.engine,
-        gone: (each) => isGone(absencesOf(shared).get(each)),
-      },
-      index,
-    )
+  // the same order as the list beside it (walk.ts)
+  const next = nextOpenIndex(statuses, current, order)
+  const previous = previousIndex(trail, current, order)
+  const previousTask = previous === undefined ? undefined : list?.file.features[previous]
+  const goDeps = {
+    store,
+    select,
+    engine: shared.engine,
+    gone: (each: string) => isGone(absencesOf(shared).get(each)),
+  }
+  const go = (index: number) => goToTask(goDeps, index)
   const goNext = () => {
-    const files = list?.file.features
-    const graph = editor?.history.staging.graph
-    const index = nextNearIndex(statuses, current, (at) => {
-      const each = files?.[at]
-      return each ? taskShape(each, graph) : undefined
-    })
-    if (index !== undefined) go(index)
+    if (next !== undefined) go(next)
   }
   // Shift+N: the same as "Next open task" and the "Next" that replaces a status just set (keys.ts)
   useTaskKey('next', () => {
@@ -614,6 +634,22 @@ function Detail({
         </h3>
         <span className="flex shrink-0 items-center gap-0.5">
           <TaskLinks task={task} />
+          {/* in the heading, so it is in view in a low dock too */}
+          <button
+            type="button"
+            data-testid="tasks-previous"
+            disabled={!previousTask}
+            title={
+              previousTask
+                ? m.tasks_previous_to({ title: previousTask.properties.title })
+                : m.tasks_previous_none()
+            }
+            onClick={() => goToPreviousTask(goDeps)}
+            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md px-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-950/5 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-blue-500 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white"
+          >
+            <ArrowLeftIcon aria-hidden="true" className="size-4" />
+            {m.tasks_previous()}
+          </button>
           <button
             type="button"
             data-testid="tasks-show"

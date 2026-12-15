@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { nextOpenIndex, countStatuses, visibleIndexes } from './list.ts'
+import { countStatuses, nextOpenIndex, previousIndex, visibleIndexes } from './list.ts'
 import { createTasksStore, withStatus, EMPTY_STATE } from './store.ts'
 import { makeFile, openedStore } from './test-support.ts'
 
@@ -59,19 +59,62 @@ describe('counts, filter and next open task', () => {
   it('counts each status', () => {
     expect(countStatuses(statuses)).toEqual({ open: 2, done: 1, ignored: 1, skipped: 1, total: 5 })
   })
-  it('filters in file order', () => {
-    expect(visibleIndexes(statuses, 'all')).toEqual([0, 1, 2, 3, 4])
-    expect(visibleIndexes(statuses, 'open')).toEqual([1, 3])
-    expect(visibleIndexes(statuses, 'done')).toEqual([0])
-    expect(visibleIndexes([], 'open')).toEqual([])
+  it('filters in the order of the list', () => {
+    const order = [3, 0, 1, 4, 2]
+    expect(visibleIndexes(statuses, 'all', order)).toEqual(order)
+    expect(visibleIndexes(statuses, 'open', order)).toEqual([3, 1])
+    expect(visibleIndexes(statuses, 'done', order)).toEqual([0])
+    expect(visibleIndexes([], 'open', [])).toEqual([])
   })
-  it('finds the next open task after the current one, wrapping round', () => {
-    expect(nextOpenIndex(statuses, null)).toBe(1)
-    expect(nextOpenIndex(statuses, 1)).toBe(3)
-    expect(nextOpenIndex(statuses, 3)).toBe(1)
-    expect(nextOpenIndex(['done', 'done'], 0)).toBeUndefined()
-    expect(nextOpenIndex(['open'], 0)).toBe(0)
-    expect(nextOpenIndex([], null)).toBeUndefined()
+  it('finds the next open task in the order of the list, wrapping round', () => {
+    const order = [3, 0, 1, 4, 2]
+    expect(nextOpenIndex(statuses, null, order)).toBe(3)
+    expect(nextOpenIndex(statuses, 3, order)).toBe(1)
+    expect(nextOpenIndex(statuses, 1, order)).toBe(3)
+    expect(nextOpenIndex(['done', 'done'], 0, [1, 0])).toBeUndefined()
+    expect(nextOpenIndex(['open'], 0, [0])).toBe(0)
+    expect(nextOpenIndex([], null, [])).toBeUndefined()
+  })
+})
+
+describe('the order of the list and "Previous"', () => {
+  it('starts near the start point and is the first open task there', () => {
+    const store = createTasksStore()
+    // the tasks lie from west to east: from the east, the last one comes first
+    store
+      .getState()
+      .actions.open(
+        { file, fileName: 'x' },
+        { statuses: ['open', 'open', 'open', 'done'], start: [13.1, 52] },
+      )
+    expect(store.getState().order).toEqual([3, 2, 1, 0])
+    expect(store.getState().current).toBe(2)
+  })
+  it('keeps the order while tasks are done, and changes it only when asked', () => {
+    const store = openedStore(file)
+    const { actions, order } = store.getState()
+    actions.setStatus(1, 'done')
+    actions.setCurrent(3)
+    actions.setFilter('open')
+    expect(store.getState().order).toBe(order)
+    actions.sortFrom([13.1, 52])
+    expect(store.getState().order).toEqual([3, 2, 1, 0])
+    // the task at work stays the current one
+    expect(store.getState().current).toBe(3)
+  })
+  it('goes back through the tasks worked on, whatever their status, then up the list', () => {
+    const store = openedStore(file)
+    const { actions } = store.getState()
+    actions.setCurrent(3)
+    actions.setStatus(3, 'done')
+    actions.setCurrent(3) // the same task again is no step
+    actions.setCurrent(1)
+    expect(actions.goBack()).toBe(3)
+    expect(actions.goBack()).toBe(0)
+    // the first row, and nothing before it
+    expect(actions.goBack()).toBeUndefined()
+    expect(store.getState().current).toBe(0)
+    expect(previousIndex([], 2, [0, 1, 2, 3])).toBe(1)
   })
 })
 
