@@ -34,6 +34,7 @@ import { EmailField, IdentifierField, TelField, UrlField } from './fields/Link.t
 import { LocalizedField } from './fields/Localized.tsx'
 import { ManyComboField, MultiComboField, SemiComboField } from './fields/Multi.tsx'
 import { NumberField, RoadHeightField, RoadSpeedField } from './fields/Number.tsx'
+import { partsOfFields } from './fields/part-fields-logic.ts'
 import { RadioField, StructureRadioField } from './fields/Radio.tsx'
 import { FieldRow } from './fields/Row.tsx'
 import type {
@@ -304,6 +305,9 @@ export function PresetFields(props: {
   // a field with a left and a right side is one block at its place, its sub fields (parking:both:orientation) as rows
   // under it
   const blocks = groupDirectionalFields(rows)
+  // a part of another field (`cycleway:width` of `width`) is a sub row under it, not a row at its own place
+  const parts = partsOfFields(rows)
+  const isPart = new Set([...parts.values()].flat().map((field) => field.id))
 
   if (rows.length === 0 && offer.length === 0) return null
   return (
@@ -351,31 +355,36 @@ export function PresetFields(props: {
               related={relatedOf}
             />
           </div>
-        ) : (
-          <div
-            key={single.id}
-            data-field-id={single.id}
-            // the row's own key, for the map; a directional side inside it has its own and is the innermost
-            data-focus-key={single.key}
-            // rounded for the ring that marks a row found from the search
-            className="rounded-md empty:hidden"
-          >
-            <FieldRow
-              field={single}
-              tags={tags}
-              combined={combined}
-              features={features}
-              baseTags={baseTags}
-              onChange={onChange}
-              onChangeTags={onChangeTags}
-              registry={registry}
-              related={relatedOf(single)}
-              loadReference={loadReference}
-              measure={measure}
-              address={address}
-              renderIcon={renderIcon}
-              excludedKeys={single.type === 'access' ? accessExcluded : undefined}
-            />
+        ) : isPart.has(single.id) ? null : (
+          <div key={single.id} className="flex flex-col gap-3 empty:hidden">
+            {[single, ...(parts.get(single.id) ?? [])].map((rowField) => (
+              <div
+                key={rowField.id}
+                data-field-id={rowField.id}
+                // the row's own key, for the map; a directional side inside it has its own and is the innermost
+                data-focus-key={rowField.key}
+                // rounded for the ring that marks a row found from the search
+                className="rounded-md empty:hidden"
+              >
+                <FieldRow
+                  field={rowField}
+                  tags={tags}
+                  combined={combined}
+                  features={features}
+                  baseTags={baseTags}
+                  onChange={onChange}
+                  onChangeTags={onChangeTags}
+                  registry={registry}
+                  related={relatedOf(rowField)}
+                  loadReference={loadReference}
+                  measure={measure}
+                  address={address}
+                  renderIcon={renderIcon}
+                  excludedKeys={rowField.type === 'access' ? accessExcluded : undefined}
+                  part={rowField !== single}
+                />
+              </div>
+            ))}
           </div>
         )
       })}

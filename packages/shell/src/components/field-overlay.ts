@@ -90,6 +90,17 @@ export function widthKeyTarget(
   return side ? { kind: 'side', side } : undefined
 }
 
+/**
+ * The widths of the parts of a segregated foot and cycle path (module-bike-infrastructure's part width fields). They
+ * have the measuring tape, but no band on the map: a band centred on the way would put the part in the wrong place.
+ */
+const PART_WIDTH_KEYS = new Set(['cycleway:width', 'footway:width'])
+
+/** Whether a width field has the "Measure on the map" button: a width the map draws, or a part width */
+export function canMeasureKey(key: string) {
+  return widthKeyTarget(key) !== undefined || PART_WIDTH_KEYS.has(key)
+}
+
 /** The side a width key names; the regex above only lets these three through */
 function sideChoiceOf(text: string | undefined) {
   if (text === 'left' || text === 'right' || text === 'both') return text

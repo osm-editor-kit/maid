@@ -38,6 +38,8 @@
   "field_sidepath": "Runs along a road",
   "field_sidepath_yes": "Yes, along a road",
   "field_sidepath_no": "No, on its own",
+  "field_cycleway_width": "Cycleway part (meters)",
+  "field_footway_width": "Footway part (meters)",
   "field_lane_kind": "Kind of lane",
   "field_lane_kind_exclusive": "Exclusive lane (solid line)",
   "field_lane_kind_advisory": "Advisory lane (dashed line)",

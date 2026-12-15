@@ -38,6 +38,8 @@
   "field_sidepath": "Verläuft entlang einer Straße",
   "field_sidepath_yes": "Ja, entlang einer Straße",
   "field_sidepath_no": "Nein, eigenständig",
+  "field_cycleway_width": "Radwegteil (Meter)",
+  "field_footway_width": "Gehwegteil (Meter)",
   "field_lane_kind": "Art des Streifens",
   "field_lane_kind_exclusive": "Radfahrstreifen (durchgezogene Linie)",
   "field_lane_kind_advisory": "Schutzstreifen (gestrichelte Linie)",

@@ -37,6 +37,60 @@ export const SIDEPATH_FIELD = 'bike_is_sidepath'
  */
 export const LANE_KIND_FIELD = 'cycleway/side/lane'
 
+/**
+ * The widths of the two parts of a segregated foot and cycle path (`cycleway:width`, `footway:width`; the package's
+ * `PART_WIDTH_KEYS`), right below the width of the whole way. A mapping rule, the same in every TILDA profile; a profile
+ * only decides which of the widths the checklist requires (Tobias, 2026-12-15). Shown where it makes sense: on the
+ * presets that offer `segregated` (iD's shared foot and cycle paths), and only when the way is segregated
+ * (`prerequisiteTag`) or a part width is tagged already (iD shows a field with a value), as the iD Radnetz fork does
+ * with the package's `partWidthMode`. Number fields like iD's `width`, so the measuring tape and the source line work.
+ */
+export const PART_WIDTH_FIELDS = ['bike_cycleway_width', 'bike_footway_width'] as const
+
+/** The field after which the part widths go, and the field that says a preset is for a shared foot and cycle path */
+const WIDTH_FIELD = 'width'
+const SEGREGATED_FIELD = 'segregated'
+
+function partWidthField(key: string, label: () => string): FieldDefinition {
+  return {
+    type: 'number',
+    get label() {
+      return label()
+    },
+    key,
+    minValue: 0,
+    prerequisiteTag: { key: 'segregated', value: 'yes' },
+    geometry: ['line'],
+  }
+}
+
+/** The part widths after `width`, when the list offers `segregated` and `width` and has no part width yet */
+export function withPartWidths(fields: readonly string[]): string[] {
+  if (!fields.includes(SEGREGATED_FIELD) || !fields.includes(WIDTH_FIELD)) return [...fields]
+  if (PART_WIDTH_FIELDS.some((id) => fields.includes(id))) return [...fields]
+  const at = fields.indexOf(WIDTH_FIELD) + 1
+  return [...fields.slice(0, at), ...PART_WIDTH_FIELDS, ...fields.slice(at)]
+}
+
+/** The ways a part width can be tagged on: paths of their own (a road's `cycleway:width` is a side, not a part) */
+const PATH_HIGHWAYS: ReadonlySet<string> = new Set(['path', 'cycleway', 'footway', 'bridleway'])
+
+/**
+ * The part widths among the more fields of a path preset that has `width` but no `segregated` field (a plain
+ * cycleway or footway): not offered, but a part width tagged there anyway shows its row instead of hiding the data
+ * (Tobias, 2026-12-15), under the width (the inspector's part rows).
+ */
+export function withPartWidthMoreFields(
+  fields: readonly string[],
+  moreFields: readonly string[],
+  highway: string | undefined,
+): string[] {
+  const shown = [...fields, ...moreFields]
+  if (highway === undefined || !PATH_HIGHWAYS.has(highway) || !fields.includes(WIDTH_FIELD))
+    return [...moreFields]
+  return [...moreFields, ...PART_WIDTH_FIELDS.filter((id) => !shown.includes(id))]
+}
+
 /** The parent field in iD's presets: the sub field goes into the more fields of every preset that has it */
 const CYCLEWAY_FIELD = 'cycleway'
 
@@ -59,6 +113,8 @@ export const BIKE_FIELDS: Record<string, FieldDefinition> = {
     customValues: false,
     geometry: ['line'],
   },
+  [PART_WIDTH_FIELDS[0]]: partWidthField('cycleway:width', () => m.field_cycleway_width()),
+  [PART_WIDTH_FIELDS[1]]: partWidthField('footway:width', () => m.field_footway_width()),
   [SIDEPATH_FIELD]: {
     type: 'radio',
     get label() {
@@ -92,7 +148,12 @@ type BikePreset = {
 
 const CYCLEWAY = { highway: 'cycleway' }
 const SHARED = { highway: 'path', bicycle: 'designated', foot: 'designated', segregated: 'no' }
-const SEGREGATED = { highway: 'path', bicycle: 'designated', foot: 'designated', segregated: 'yes' }
+const SEGREGATED = {
+  highway: 'path',
+  bicycle: 'designated',
+  foot: 'designated',
+  segregated: 'yes',
+}
 const FOOTWAY = { highway: 'footway', bicycle: 'yes' }
 const ROAD = { highway: 'residential', bicycle_road: 'yes' }
 const LANE = { highway: 'cycleway', cycleway: 'lane' }
@@ -293,7 +354,7 @@ function fieldListsOf(data: PresetData, id: string): FieldLists {
 
 function definition(preset: BikePreset, data: PresetData): PresetDefinition {
   const base = fieldListsOf(data, preset.base)
-  const fields = [...(base.fields ?? [])]
+  const fields = withPartWidths(base.fields ?? [])
   if (preset.sidepathField && !fields.includes(SIDEPATH_FIELD)) fields.push(SIDEPATH_FIELD)
   const terms = ['bicycle', 'cycle', 'tilda', 'radinfrastruktur']
   const german = tildaName(preset.category)
@@ -308,7 +369,7 @@ function definition(preset: BikePreset, data: PresetData): PresetDefinition {
     icon: preset.icon,
     terms,
     fields,
-    moreFields: [...(base.moreFields ?? [])],
+    moreFields: withPartWidthMoreFields(fields, base.moreFields ?? [], preset.tags.highway),
   }
 }
 
@@ -322,8 +383,52 @@ export function bikePresetChanges(data: PresetData): PresetChanges {
     presets: Object.fromEntries(
       BIKE_PRESET_LIST.map((preset) => [presetId(preset), definition(preset, data)]),
     ),
-    presetEdits: laneKindEdits(data),
+    presetEdits: mergeEdits(partWidthEdits(data), laneKindEdits(data)),
   }
+}
+
+type Edits = NonNullable<PresetChanges['presetEdits']>
+
+/** Two sets of edits; a preset in both gets the edits of both, the lists of both joined */
+function mergeEdits(a: Edits, b: Edits): Edits {
+  const merged: Record<string, Edits[string]> = { ...a }
+  for (const [id, edit] of Object.entries(b)) {
+    const before: Record<string, unknown> = { ...merged[id] }
+    for (const [name, value] of Object.entries(edit ?? {}))
+      before[name] =
+        Array.isArray(value) && Array.isArray(before[name]) ? [...before[name], ...value] : value
+    merged[id] = before as Edits[string]
+  }
+  return merged
+}
+
+/** The part widths after `width` in every preset of the data for a shared foot and cycle path */
+function partWidthEdits(data: PresetData): NonNullable<PresetChanges['presetEdits']> {
+  const edits: Record<string, NonNullable<PresetChanges['presetEdits']>[string]> = {}
+  for (const id of Object.keys(data.presets)) {
+    const { fields = [], moreFields = [] } = fieldListsOf(data, id)
+    if (withPartWidths(fields).length !== fields.length) {
+      edits[id] = {
+        addFields: PART_WIDTH_FIELDS.map((field, i) => ({
+          id: field,
+          after: i === 0 ? WIDTH_FIELD : PART_WIDTH_FIELDS[0],
+        })),
+      }
+      continue
+    }
+    const more = withPartWidthMoreFields(fields, moreFields, highwayOf(data, id))
+    if (more.length !== moreFields.length)
+      edits[id] = { addMoreFields: more.slice(moreFields.length) }
+  }
+  return edits
+}
+
+/** The `highway` tag of a preset of the data */
+function highwayOf(data: PresetData, id: string): string | undefined {
+  const raw = data.presets[id]
+  if (typeof raw !== 'object' || raw === null) return undefined
+  const tags = (raw as { tags?: Record<string, string> }).tags
+  return tags?.highway
 }
 
 /** The kind of lane after `cycleway` in the more fields of every preset of the data that offers `cycleway` */

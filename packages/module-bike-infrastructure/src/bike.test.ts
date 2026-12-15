@@ -21,6 +21,7 @@ import {
   BIKE_PRESET_LIST,
   bikePresetChanges,
   LANE_KIND_FIELD,
+  PART_WIDTH_FIELDS,
   presetId,
   SIDEPATH_FIELD,
 } from './presets.ts'
@@ -438,6 +439,56 @@ describe('the kind of lane on a road side', () => {
       'exclusive',
       'advisory',
       'pictogram',
+    ])
+  })
+})
+
+describe('the widths of the parts of a segregated foot and cycle path', () => {
+  const presets = createPresets(
+    withChanges(defaultPresetData, bikePresetChanges(defaultPresetData)),
+  )
+  const widthFields = (tags: Record<string, string>) =>
+    presets
+      .fieldsFor(presets.match(tags, 'line'), tags, 'line')
+      .map((field) => field.id)
+      .filter((id) => id === 'width' || (PART_WIDTH_FIELDS as readonly string[]).includes(id))
+  const PATH = { highway: 'path', bicycle: 'designated', foot: 'designated' }
+
+  test('segregated: right below the width of the whole way, iD preset and bike preset alike', () => {
+    expect(widthFields({ ...PATH, segregated: 'yes' })).toEqual(['width', ...PART_WIDTH_FIELDS])
+    expect(widthFields({ ...PATH, segregated: 'yes', is_sidepath: 'yes' })).toEqual([
+      'width',
+      ...PART_WIDTH_FIELDS,
+    ])
+    expect(widthFields({ highway: 'cycleway', foot: 'designated', segregated: 'yes' })).toEqual([
+      'width',
+      ...PART_WIDTH_FIELDS,
+    ])
+  })
+
+  test('not segregated, or no foot and cycle path: only the width', () => {
+    expect(widthFields({ ...PATH, segregated: 'no' })).toEqual(['width'])
+    expect(widthFields(PATH)).toEqual(['width'])
+    expect(widthFields({ highway: 'cycleway' })).toEqual(['width'])
+    expect(widthFields({ highway: 'footway' })).toEqual(['width'])
+  })
+
+  test('a part width tagged on a way that is not segregated still shows, under the width', () => {
+    expect(widthFields({ ...PATH, segregated: 'no', 'cycleway:width': '2' })).toEqual([
+      'width',
+      'bike_cycleway_width',
+    ])
+    const cycleway = { highway: 'cycleway', 'footway:width': '1.5' }
+    expect(widthFields(cycleway)).toContain('bike_footway_width')
+    expect(
+      widthFields({ highway: 'cycleway', is_sidepath: 'yes', 'cycleway:width': '2' }),
+    ).toContain('bike_cycleway_width')
+  })
+
+  test('a part width tagged already shows its field', () => {
+    expect(widthFields({ ...PATH, 'cycleway:width': '2' })).toEqual([
+      'width',
+      'bike_cycleway_width',
     ])
   })
 })

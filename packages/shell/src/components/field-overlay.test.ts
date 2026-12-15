@@ -5,6 +5,7 @@ import {
   parseWidthMetres,
   roadWidthMetres,
   widthKeyTarget,
+  canMeasureKey,
 } from './field-overlay'
 
 const focus = (key: string, value: string | undefined, side?: 'left' | 'right' | 'both') => ({
@@ -45,6 +46,17 @@ describe('widthKeyTarget (the fork: width_tags.ts)', () => {
     expect(widthKeyTarget('surface')).toBeUndefined()
     expect(widthKeyTarget('cycleway:width')).toBeUndefined()
     expect(widthKeyTarget('width:effective')).toBeUndefined()
+  })
+})
+
+describe('canMeasureKey', () => {
+  test('the width keys the map draws and the parts of a segregated path have the tape', () => {
+    expect(canMeasureKey('width')).toBe(true)
+    expect(canMeasureKey('cycleway:right:width')).toBe(true)
+    expect(canMeasureKey('cycleway:width')).toBe(true)
+    expect(canMeasureKey('footway:width')).toBe(true)
+    expect(canMeasureKey('width:effective')).toBe(false)
+    expect(canMeasureKey('surface')).toBe(false)
   })
 })
 

@@ -24,7 +24,7 @@ import type {
   FieldProps,
   IconRenderer,
 } from './shared.ts'
-import { HINT, REVEAL, ROW_BUTTON, TITLE, writeEdits } from './shared.ts'
+import { HINT, LABEL, REVEAL, ROW_BUTTON, TITLE, writeEdits } from './shared.ts'
 
 /**
  * The "i" among the row's buttons, in their square look. It fades in while the pointer or the
@@ -110,6 +110,8 @@ export function FieldRow(props: {
   renderIcon?: IconRenderer
   /** Keys the control must not take (FieldProps.excludedKeys). Absent: none. */
   excludedKeys?: readonly string[]
+  /** A part of the field above (`cycleway:width` under `width`, part-fields-logic.ts): a sub row, `↳` and the name */
+  part?: boolean
 }) {
   const {
     field,
@@ -126,6 +128,7 @@ export function FieldRow(props: {
     address,
     renderIcon,
     excludedKeys,
+    part,
   } = props
   const id = useId()
   const labelId = useId()
@@ -197,12 +200,17 @@ export function FieldRow(props: {
         }
       >
         <div className={`flex min-w-0 items-center gap-1 ${compact ? 'shrink-0' : ''}`}>
+          {part ? (
+            <span aria-hidden="true" className="shrink-0 pr-0.5 text-zinc-400 dark:text-zinc-500">
+              ↳
+            </span>
+          ) : null}
           {key === undefined ? (
-            <span id={labelId} className={TITLE}>
+            <span id={labelId} className={part ? LABEL : TITLE}>
               {field.label}
             </span>
           ) : (
-            <label htmlFor={id} className={TITLE}>
+            <label htmlFor={id} className={part ? LABEL : TITLE}>
               {field.label}
             </label>
           )}

@@ -38,7 +38,7 @@ import { useNewFeatureId } from '../new-feature'
 import { useSelection } from '../selection'
 import { useEngine, useShell } from '../shell-context'
 import { pickerTexts } from './favourite-texts'
-import { fieldOverlayFor, widthKeyTarget } from './field-overlay'
+import { canMeasureKey, fieldOverlayFor } from './field-overlay'
 import { geometryLabel } from './geometry-label'
 import { measureTags } from './measure-tags'
 import { MultiInspector } from './MultiInspector'
@@ -371,9 +371,7 @@ export function Inspector() {
                     // a width field of a single way has the "Measure on the map" button
                     measure={{
                       can: (key) =>
-                        onChange !== undefined &&
-                        id.startsWith('w') &&
-                        widthKeyTarget(key) !== undefined,
+                        onChange !== undefined && id.startsWith('w') && canMeasureKey(key),
                       start: startMeasure,
                       active: measureKey,
                     }}

@@ -12,6 +12,7 @@ which splits it into the way itself and its road sides and gives each part a cat
 | The traffic sign of a part as its image (main sign above the additional signs), the bundled SVGs of the traffic sign field | `src/sign-images.ts` |
 | Drawn only with the lens "Bicycle infrastructure" (legend, rest dimmed); Maid standard and any other lens hide it | `src/shown.ts`, `src/lens.ts` |
 | A preset per category and per subcategory a mapper chooses, with TILDA's German names as search terms; each preset's tags give its category (tested) | `src/presets.ts` |
+| The widths of the two parts of a segregated foot and cycle path (`cycleway:width`, `footway:width`) right below `width`, on the presets that offer `segregated`, shown when `segregated=yes` or a part is tagged; with the measuring tape. A mapping rule, the same in every TILDA profile (Tobias, 2026-12-15) | `src/presets.ts` `PART_WIDTH_FIELDS` |
 
 The app applies it in `apps/maid-bicycle/src/maid.config.ts` (`bikeInfrastructure({ lenses: lensChoice })`, the lens in
 `lenses({ lenses: [bikeInfrastructureLens] })`) and `presets.ts` (`bikePresetChanges(data)` after the traffic signs).

@@ -38,6 +38,8 @@
   "field_sidepath": "Longe une route",
   "field_sidepath_yes": "Oui, le long d'une route",
   "field_sidepath_no": "Non, indépendante",
+  "field_cycleway_width": "Partie cyclable (mètres)",
+  "field_footway_width": "Partie piétonne (mètres)",
   "field_lane_kind": "Type de bande",
   "field_lane_kind_exclusive": "Bande exclusive (ligne continue)",
   "field_lane_kind_advisory": "Bande suggérée (ligne discontinue)",
