@@ -210,3 +210,67 @@ describe('TasksView', () => {
     expect(out).toContain('features[0].properties.osm[0]')
   })
 })
+
+describe('TaskContent: a feature that is not in OSM', () => {
+  const props = { website: 'https://www.openstreetmap.org', onRetry: () => {} }
+  it('says it was deleted, by whom and when, links its history and offers to ignore the task', () => {
+    const store = openedStore(file)
+    const out = render(
+      <TaskContent
+        store={store}
+        index={0}
+        editor={editor}
+        hasRefs
+        {...props}
+        absent={[
+          {
+            id: 'w1',
+            absence: {
+              kind: 'deleted',
+              user: 'mock-remapper',
+              timestamp: '2026-12-10T09:14:00Z',
+              changeset: 170000001,
+              version: 2,
+            },
+          },
+        ]}
+      />,
+    )
+    expect(out).toContain('This feature was deleted in OpenStreetMap.')
+    expect(out).toContain('Deleted by mock-remapper on')
+    expect(out).toContain('href="https://www.openstreetmap.org/way/1/history"')
+    expect(out).toContain('href="https://www.openstreetmap.org/changeset/170000001"')
+    expect(out).toContain('data-testid="tasks-absence-ignore"')
+    // no "select the feature on the map": there is none to select
+    expect(out).not.toContain('Select the feature on the map')
+  })
+
+  it('has its own text for an id that is not in OSM, and "Try again" after an error', () => {
+    const store = openedStore(file)
+    const notFound = render(
+      <TaskContent
+        store={store}
+        index={0}
+        editor={editor}
+        hasRefs
+        {...props}
+        absent={[{ id: 'w1', absence: { kind: 'not-found' } }]}
+      />,
+    )
+    expect(notFound).toContain('This feature does not exist in OpenStreetMap.')
+    expect(notFound).toContain('data-testid="tasks-absence-ignore"')
+    const failed = render(
+      <TaskContent
+        store={store}
+        index={0}
+        editor={editor}
+        hasRefs
+        {...props}
+        absent={[{ id: 'w1', absence: { kind: 'failed', reason: 'OSM API answered 503' } }]}
+      />,
+    )
+    expect(failed).toContain('The feature could not be loaded: OSM API answered 503')
+    expect(failed).toContain('data-testid="tasks-absence-retry-w1"')
+    expect(failed).not.toContain('data-testid="tasks-absence-ignore"')
+  })
+})

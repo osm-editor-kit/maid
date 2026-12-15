@@ -91,5 +91,20 @@
   "tasks_key_apply": "{keys} aplica esta acción",
   "tasks_key_apply_again": "{count}× {keys} aplica esta acción",
   "tasks_key_next": "Siguiente tarea abierta: {keys}",
-  "tasks_not_for_feature": "{operation}: no es para este elemento"
+  "tasks_not_for_feature": "{operation}: no es para este elemento",
+  "tasks_gone_deleted": "Este elemento se eliminó en OpenStreetMap.",
+  "tasks_gone_deleted_by": "Eliminado por {user} el {date}.",
+  "tasks_gone_history": "Historial",
+  "tasks_gone_changeset": "Conjunto de cambios {id}",
+  "tasks_gone_advice": "La tarea ya no se puede hacer en él. Si algo lo sustituyó, compruébalo en el mapa; si no, ignora la tarea.",
+  "tasks_gone_ignore": "Ignorar tarea",
+  "tasks_gone_not_found": "Este elemento no existe en OpenStreetMap. Puede que el archivo de tareas indique un id erróneo.",
+  "tasks_gone_not_found_advice": "Comprueba el lugar en el mapa o ignora la tarea.",
+  "tasks_gone_failed": "No se pudo cargar el elemento: {reason}",
+  "tasks_gone_retry": "Reintentar",
+  "tasks_gone_checking": "Buscando el elemento en OpenStreetMap…",
+  "tasks_row_deleted": "eliminado",
+  "tasks_row_deleted_hint": "El elemento de esta tarea se eliminó en OpenStreetMap",
+  "tasks_row_not_found": "no encontrado",
+  "tasks_row_not_found_hint": "El elemento de esta tarea no existe en OpenStreetMap"
 }

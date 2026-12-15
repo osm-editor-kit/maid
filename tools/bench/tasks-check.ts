@@ -9,6 +9,9 @@
  * - undo takes the tags back;
  * - a "create" option adds a tagged node at the task's point, a "delete" option deletes the task's node; each is
  *   one undo step, and undo also takes the done status back;
+ * - a task whose way is deleted in OSM (the mock's 410 for w9900000001, history/README.md) says so, with who deleted
+ *   it and a link to its history, marks its row and is ignored with one click; a way that is nowhere (404) and one
+ *   whose load fails (a 503 routed here) have their own texts, and "Try again" asks again;
  * - performance: a list of 20 000 tasks, from the URL to the counts, and a status click to the new count
  *   (`reports/tasks-perf.json`).
  *
@@ -29,6 +32,8 @@ const TASKS_URL = `${MOCK}/tasks/small.tasks.geojson`
 const BIG_URL = `${MOCK}/tasks-big/synthetic-20000.geojson`
 /** A list with a "create" and a "delete" option, served the same way */
 const EDIT_URL = `${MOCK}/tasks-edit/create-delete.geojson`
+/** A list whose ways are not in OSM: deleted, never there, and one whose load fails */
+const GONE_URL = `${MOCK}/tasks-gone/gone.geojson`
 const REPORT = join(import.meta.dir, '../../reports/tasks-perf.json')
 
 const timings: Record<string, number> = {}
@@ -278,6 +283,102 @@ const code = await runCheck(
       [true, 0],
       [await exists(), await count('done')],
     )
+
+    // --- tasks whose way is not in OSM ---
+    // along a street of the small scene, so the map loads its place first
+    const street = {
+      type: 'LineString',
+      coordinates: [
+        [13.3986378, 52.3866848],
+        [13.3986777, 52.3864576],
+      ],
+    }
+    const goneTask = (id: string, way: string) => ({
+      type: 'Feature',
+      geometry: street,
+      properties: {
+        task_id: id,
+        title: `Way ${way}`,
+        description: '',
+        osm: [`way/${way}`],
+        options: [{ id: 'fix', label: 'Fix', set: { surface: 'asphalt' } }],
+      },
+    })
+    const goneFile = {
+      type: 'FeatureCollection',
+      maid_tasks: { version: 1, list_id: 'check-gone', title: 'Gone', description: '' },
+      features: [
+        goneTask('deleted', '9900000001'),
+        goneTask('unknown', '9900000002'),
+        goneTask('failing', '9900000003'),
+      ],
+    }
+    await page.route(GONE_URL, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/geo+json',
+        body: JSON.stringify(goneFile),
+        headers: { 'Access-Control-Allow-Origin': '*' },
+      }),
+    )
+    let failingStatus = 503
+    await page.route('**/api/0.6/way/9900000003/full.json', (route) =>
+      route.fulfill({
+        status: failingStatus,
+        body: 'mock failure',
+        headers: { 'Access-Control-Allow-Origin': '*' },
+      }),
+    )
+    const goneUrl = new URL(page.url())
+    goneUrl.searchParams.set('tasks', GONE_URL)
+    goneUrl.searchParams.delete('id')
+    await page.goto(goneUrl.toString())
+    await ready()
+    await byId('tasks-view').waitFor({ timeout: 15_000 })
+    const absenceKind = async (id: string) => {
+      const line = byId(`tasks-absence-${id}`)
+      await page
+        .waitForFunction(
+          (testId) => {
+            const kind = document
+              .querySelector(`[data-testid="${testId}"]`)
+              ?.getAttribute('data-kind')
+            return kind !== undefined && kind !== null && kind !== 'checking'
+          },
+          `tasks-absence-${id}`,
+          { timeout: 15_000 },
+        )
+        .catch(() => undefined)
+      return (await line.count()) ? line.getAttribute('data-kind') : null
+    }
+    await byId('tasks-row-deleted').click()
+    report('a deleted way says so', 'deleted', await absenceKind('w9900000001'))
+    report(
+      'with who deleted it, and a link to its history',
+      [true, 'https://www.openstreetmap.org/way/9900000001/history'],
+      [
+        ((await byId('tasks-absence-by-w9900000001').textContent()) ?? '').includes(
+          'mock-remapper',
+        ),
+        await byId('tasks-absence-history-w9900000001').getAttribute('href'),
+      ],
+    )
+    report(
+      'its row is marked as deleted',
+      'deleted',
+      await byId('tasks-row-deleted')
+        .locator('[data-testid="tasks-row-absence"]')
+        .getAttribute('data-kind'),
+    )
+    await byId('tasks-absence-ignore').click()
+    report('"Ignore task" ignores it', 1, await count('ignored'))
+    await byId('tasks-row-unknown').click()
+    report('a way that is nowhere is "not found"', 'not-found', await absenceKind('w9900000002'))
+    await byId('tasks-row-failing').click()
+    report('a failed load says so, with "Try again"', 'failed', await absenceKind('w9900000003'))
+    failingStatus = 404
+    await byId('tasks-absence-retry-w9900000003').click()
+    report('"Try again" asks again', 'not-found', await absenceKind('w9900000003'))
 
     // --- performance: 20 000 tasks ---
     const big = JSON.stringify(syntheticTasks(20_000, 7))

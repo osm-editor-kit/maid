@@ -91,5 +91,20 @@
   "tasks_key_apply": "{keys} wendet diese Aktion an",
   "tasks_key_apply_again": "{count}× {keys} wendet diese Aktion an",
   "tasks_key_next": "Nächste offene Aufgabe: {keys}",
-  "tasks_not_for_feature": "{operation}: nicht für dieses Objekt"
+  "tasks_not_for_feature": "{operation}: nicht für dieses Objekt",
+  "tasks_gone_deleted": "Dieses Objekt wurde in OpenStreetMap gelöscht.",
+  "tasks_gone_deleted_by": "Gelöscht von {user} am {date}.",
+  "tasks_gone_history": "Historie",
+  "tasks_gone_changeset": "Änderungssatz {id}",
+  "tasks_gone_advice": "Die Aufgabe lässt sich daran nicht mehr erledigen. Hat etwas anderes es ersetzt, prüfe das auf der Karte; sonst ignoriere die Aufgabe.",
+  "tasks_gone_ignore": "Aufgabe ignorieren",
+  "tasks_gone_not_found": "Dieses Objekt gibt es in OpenStreetMap nicht. Die Aufgabendatei nennt vielleicht eine falsche ID.",
+  "tasks_gone_not_found_advice": "Prüfe den Ort auf der Karte oder ignoriere die Aufgabe.",
+  "tasks_gone_failed": "Das Objekt konnte nicht geladen werden: {reason}",
+  "tasks_gone_retry": "Erneut versuchen",
+  "tasks_gone_checking": "Suche das Objekt in OpenStreetMap…",
+  "tasks_row_deleted": "gelöscht",
+  "tasks_row_deleted_hint": "Das Objekt dieser Aufgabe wurde in OpenStreetMap gelöscht",
+  "tasks_row_not_found": "nicht gefunden",
+  "tasks_row_not_found_hint": "Das Objekt dieser Aufgabe gibt es in OpenStreetMap nicht"
 }

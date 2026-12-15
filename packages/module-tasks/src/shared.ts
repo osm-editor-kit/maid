@@ -1,11 +1,29 @@
 import type { MaidEngine } from '@osm-editor-kit/maid-renderer'
 import { useSyncExternalStore } from 'react'
+import { type Absence, Absences } from './absence.ts'
 
 /** What the module's parts hand each other at run time: the map engine, once the map is up */
 export type Shared = {
   engine?: MaidEngine
   /** Told when `engine` changes (setSharedEngine); a component reads the engine with useSharedEngine */
   engineListeners?: Set<() => void>
+  /** The task elements that are not in OSM or could not be loaded, for the session (absence.ts); see absencesOf */
+  absences?: Absences
+}
+
+/** The absent elements of the session, made on first use */
+export function absencesOf(shared: Shared): Absences {
+  shared.absences ??= new Absences()
+  return shared.absences
+}
+
+/**
+ * The absent elements for a component, by element id, as an external store: a new map after each change, so the
+ * component renders again
+ */
+export function useAbsences(shared: Shared): ReadonlyMap<string, Absence> {
+  const absences = absencesOf(shared)
+  return useSyncExternalStore(absences.subscribe, absences.snapshot, absences.snapshot)
 }
 
 /** Sets the map engine and tells the components that read it: the controller calls it when the map comes and goes */

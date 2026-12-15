@@ -23,6 +23,8 @@ import {
 import { formatShortcut, isApplePlatform } from '@osm-editor-kit/maid-ui'
 import { Markdown, type MarkdownContext, type OnOsmRef } from '@osm-editor-kit/maid-ui'
 import { useState } from 'react'
+import type { Absence } from './absence.ts'
+import { AbsenceNotice } from './AbsenceNotice.tsx'
 import {
   applyTaskOption,
   operationLabel,
@@ -205,6 +207,12 @@ type TaskContentProps = {
   onNext?: () => void
   /** Whether there is another open task for `onNext` */
   hasNext?: boolean
+  /** The task's elements that are not in the data, with why (absence.ts); the dock passes them */
+  absent?: readonly { id: string; absence: Absence }[]
+  /** The OSM website of the links to a deleted element's history */
+  website?: string
+  /** Looks an element up again after a failed load */
+  onRetry?: (id: string) => void
 }
 
 /**
@@ -232,6 +240,9 @@ function TaskBody({
   headed = true,
   onNext,
   hasNext = false,
+  absent = [],
+  website,
+  onRetry,
   task,
   status,
 }: TaskContentProps & { task: Task; status: TaskStatus }) {
@@ -356,6 +367,20 @@ function TaskBody({
           </span>
         </header>
       )}
+      {website && onRetry && (
+        <AbsenceNotice
+          absent={absent}
+          status={status}
+          website={website}
+          several={(p.osm?.length ?? 0) > 1}
+          onIgnore={() => {
+            setStatus('ignored')
+            // as the footer's Ignore: its place offers the next task
+            setClosedHere('ignored')
+          }}
+          onRetry={onRetry}
+        />
+      )}
       {p.description && (
         <TaskDescription store={store} text={p.description} context={p} onOsm={onOsm} />
       )}
@@ -364,7 +389,7 @@ function TaskBody({
           <h4 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
             {m.tasks_options()}
           </h4>
-          {!entity && hasTagOption && (
+          {!entity && hasTagOption && absent.length === 0 && (
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               {hasRefs ? m.tasks_select_feature() : m.tasks_no_feature()}
             </p>

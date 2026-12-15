@@ -91,5 +91,20 @@
   "tasks_key_apply": "{keys} applies this action",
   "tasks_key_apply_again": "{count}× {keys} applies this action",
   "tasks_key_next": "Next open task: {keys}",
-  "tasks_not_for_feature": "{operation}: not for this feature"
+  "tasks_not_for_feature": "{operation}: not for this feature",
+  "tasks_gone_deleted": "This feature was deleted in OpenStreetMap.",
+  "tasks_gone_deleted_by": "Deleted by {user} on {date}.",
+  "tasks_gone_history": "History",
+  "tasks_gone_changeset": "Changeset {id}",
+  "tasks_gone_advice": "The task can no longer be done on it. If something replaced it, check that on the map; else ignore the task.",
+  "tasks_gone_ignore": "Ignore task",
+  "tasks_gone_not_found": "This feature does not exist in OpenStreetMap. The task file may name a wrong id.",
+  "tasks_gone_not_found_advice": "Check the place on the map, or ignore the task.",
+  "tasks_gone_failed": "The feature could not be loaded: {reason}",
+  "tasks_gone_retry": "Try again",
+  "tasks_gone_checking": "Looking for the feature in OpenStreetMap…",
+  "tasks_row_deleted": "deleted",
+  "tasks_row_deleted_hint": "The feature of this task was deleted in OpenStreetMap",
+  "tasks_row_not_found": "not found",
+  "tasks_row_not_found_hint": "The feature of this task does not exist in OpenStreetMap"
 }

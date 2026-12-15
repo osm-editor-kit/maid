@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { linkKind } from './links.ts'
+import { linkKind, websiteOfApi } from './links.ts'
 
 describe('linkKind', () => {
   it('names elements on openstreetmap.org', () => {
@@ -33,5 +33,16 @@ describe('linkKind', () => {
       label: 'tilda-geo.de',
     })
     expect(linkKind('not a link')).toEqual({ kind: 'other', label: 'not a link' })
+  })
+})
+
+describe('websiteOfApi', () => {
+  it('links the development server for its API, else openstreetmap.org', () => {
+    expect(websiteOfApi('https://master.apis.dev.openstreetmap.org')).toBe(
+      'https://master.apis.dev.openstreetmap.org',
+    )
+    expect(websiteOfApi('https://api.openstreetmap.org')).toBe('https://www.openstreetmap.org')
+    expect(websiteOfApi('http://localhost:8090/s/small')).toBe('https://www.openstreetmap.org')
+    expect(websiteOfApi('')).toBe('https://www.openstreetmap.org')
   })
 })

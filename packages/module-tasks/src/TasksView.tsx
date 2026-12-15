@@ -6,7 +6,10 @@ import {
 import type { EntityInfo } from '@osm-editor-kit/maid-renderer'
 import { type DockViewProps, Flyout, notify, TASKS_SURFACE } from '@osm-editor-kit/maid-ui'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { isGone, isOsmElement, lookUp, whenTilesSettled } from './absence.ts'
+import { AbsenceMark } from './AbsenceNotice.tsx'
 import { TASK_KEYS } from './keys.ts'
+import { websiteOfApi } from './links.ts'
 import {
   countStatuses,
   entityIdsOfTask,
@@ -21,7 +24,7 @@ import { goToTask } from './navigate.ts'
 import { nextNearIndex, taskShape } from './next.ts'
 import { forgetList, type OpenDeps } from './open.ts'
 import { refreshKept, setBrowsing, useOverview } from './overview.ts'
-import { type Shared, useSharedEngine } from './shared.ts'
+import { absencesOf, type Shared, useAbsences, useSharedEngine } from './shared.ts'
 import type { TaskStatus } from './status.ts'
 import { type TasksStore, useTasks } from './store.ts'
 import {
@@ -382,6 +385,7 @@ function Rows({
   const statuses = useTasks(store, (state) => state.statuses)
   const filter = useTasks(store, (state) => state.filter)
   const current = useTasks(store, (state) => state.current)
+  const absences = useAbsences(shared)
   const [limit, setLimit] = useState({ key: '', rows: ROW_LIMIT })
   const currentRow = useRef<HTMLButtonElement>(null)
   // the current task's row stays in view in the scrolling list: a pick on the map or "Next open task" moves it there
@@ -423,11 +427,24 @@ function Rows({
                 data-status={status}
                 aria-current={current === index ? 'true' : undefined}
                 ref={current === index ? currentRow : undefined}
-                onClick={() => goToTask({ store, select, engine: shared.engine }, index)}
+                onClick={() =>
+                  goToTask(
+                    {
+                      store,
+                      select,
+                      engine: shared.engine,
+                      gone: (each) => isGone(absencesOf(shared).get(each)),
+                    },
+                    index,
+                  )
+                }
                 className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1 text-left focus-visible:outline-2 focus-visible:outline-blue-500 ${current === index ? CURRENT_ROW : 'hover:bg-zinc-950/5 dark:hover:bg-white/5'}`}
               >
                 <span className="min-w-0 truncate">{task.properties.title}</span>
-                <StatusBadge status={status} />
+                <span className="flex shrink-0 items-center gap-1">
+                  <AbsenceMark absences={entityIdsOfTask(task).map((each) => absences.get(each))} />
+                  <StatusBadge status={status} />
+                </span>
               </button>
             </li>
           )
@@ -505,9 +522,43 @@ function Detail({
   const current = useTasks(store, (state) => state.current)
   const engine = useSharedEngine(shared)
   const version = useEngineVersion(engine)
+  const absences = useAbsences(shared)
+  const task = current === null ? undefined : list?.file.features[current]
+  const ids = task ? entityIdsOfTask(task) : []
+  const idsKey = ids.join(' ')
+  // the task's elements that the map's data did not bring: looked up by themselves, so a deleted one says so
+  useEffect(
+    function lookUpAbsentElements() {
+      const source = shared.engine
+      if (!source || idsKey === '') return
+      const wanted = idsKey.split(' ').filter(isOsmElement)
+      if (wanted.every((id) => source.entity(id) !== undefined)) return
+      return whenTilesSettled(source, () => {
+        for (const id of wanted) {
+          void lookUp(absencesOf(shared), source, id).then(() => {
+            // a selected element that is gone would wait in the inspector for data that never comes
+            const selection = source.selection
+            if (!selection.includes(id) || !isGone(absencesOf(shared).get(id))) return
+            const rest = selection.filter((each) => each !== id)
+            select(rest.length > 0 ? rest : null)
+          })
+        }
+      })
+    },
+    [engine, idsKey, select, shared, shared.engine],
+  )
   // whether another task is open; which one is worked out on the click (next.ts), with the edits of that moment
   const next = nextOpenIndex(statuses, current)
-  const go = (index: number) => goToTask({ store, select, engine: shared.engine }, index)
+  const go = (index: number) =>
+    goToTask(
+      {
+        store,
+        select,
+        engine: shared.engine,
+        gone: (each) => isGone(absencesOf(shared).get(each)),
+      },
+      index,
+    )
   const goNext = () => {
     const files = list?.file.features
     const graph = editor?.history.staging.graph
@@ -536,7 +587,6 @@ function Detail({
       <ShortcutKey shortcut={TASK_KEYS.next} />
     </button>
   )
-  const task = current === null ? undefined : list?.file.features[current]
   const status = current === null ? undefined : statuses[current]
   if (current === null || !task || status === undefined) {
     return (
@@ -546,8 +596,11 @@ function Detail({
       </div>
     )
   }
-  const ids = entityIdsOfTask(task)
   const target = taskTarget(engine, ids, selected, version)
+  const absent = ids.flatMap((id) => {
+    const absence = absences.get(id)
+    return absence && !engine?.entity(id) ? [{ id, absence }] : []
+  })
   const onTask = ids.length > 0 && ids.every((id) => selected.includes(id))
   return (
     <div data-testid="tasks-current" className="flex min-h-0 flex-1 flex-col">
@@ -591,6 +644,11 @@ function Detail({
           headed={false}
           onNext={goNext}
           hasNext={next !== undefined}
+          absent={absent}
+          website={websiteOfApi(engine?.options.apiUrl ?? '')}
+          onRetry={(id) => {
+            if (shared.engine) void lookUp(absencesOf(shared), shared.engine, id)
+          }}
         />
       </div>
     </div>

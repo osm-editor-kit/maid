@@ -91,5 +91,20 @@
   "tasks_key_apply": "{keys} applique cette action",
   "tasks_key_apply_again": "{count}× {keys} applique cette action",
   "tasks_key_next": "Tâche ouverte suivante : {keys}",
-  "tasks_not_for_feature": "{operation} : pas pour cet objet"
+  "tasks_not_for_feature": "{operation} : pas pour cet objet",
+  "tasks_gone_deleted": "Cet objet a été supprimé dans OpenStreetMap.",
+  "tasks_gone_deleted_by": "Supprimé par {user} le {date}.",
+  "tasks_gone_history": "Historique",
+  "tasks_gone_changeset": "Groupe de modifications {id}",
+  "tasks_gone_advice": "La tâche ne peut plus être faite sur cet objet. Si quelque chose l’a remplacé, vérifiez-le sur la carte ; sinon, ignorez la tâche.",
+  "tasks_gone_ignore": "Ignorer la tâche",
+  "tasks_gone_not_found": "Cet objet n’existe pas dans OpenStreetMap. Le fichier de tâches indique peut-être un mauvais identifiant.",
+  "tasks_gone_not_found_advice": "Vérifiez l’endroit sur la carte ou ignorez la tâche.",
+  "tasks_gone_failed": "L’objet n’a pas pu être chargé : {reason}",
+  "tasks_gone_retry": "Réessayer",
+  "tasks_gone_checking": "Recherche de l’objet dans OpenStreetMap…",
+  "tasks_row_deleted": "supprimé",
+  "tasks_row_deleted_hint": "L’objet de cette tâche a été supprimé dans OpenStreetMap",
+  "tasks_row_not_found": "introuvable",
+  "tasks_row_not_found_hint": "L’objet de cette tâche n’existe pas dans OpenStreetMap"
 }

@@ -1,3 +1,5 @@
+import { osmProdUrl } from '@osm-editor-kit/osm-editor-links'
+
 /**
  * What a task's link points to, for a label instead of a bare icon (Tobias, 2026-11-26): task files mostly link the
  * element on openstreetmap.org and a page of the OSM wiki, sometimes something else.
@@ -31,4 +33,21 @@ export function linkKind(link: string): LinkKind {
     return { kind: 'wiki', label: title }
   }
   return { kind: 'other', label: url.hostname.replace(/^www\./, '') }
+}
+
+/** The development server's API, which is also its website (as the shell's config has it) */
+const DEV_HOST = 'master.apis.dev.openstreetmap.org'
+
+/**
+ * The OSM website for an element's links, from the API the map loads from: the development server's own, else
+ * openstreetmap.org (the mock serves real ids from its fixtures, so its links go there too, as the shell's do)
+ */
+export function websiteOfApi(apiUrl: string): string {
+  try {
+    const url = new URL(apiUrl)
+    if (url.hostname === DEV_HOST) return url.origin
+  } catch {
+    // not an address: the default
+  }
+  return osmProdUrl
 }
