@@ -2,12 +2,12 @@ import { describe, expect, it } from 'bun:test'
 import { HttpError, type RemoteFetch } from '@osm-editor-kit/maid-core'
 import type { OsmJsonElement } from '@osm-editor-kit/maid-model'
 import type { EngineMetrics } from './engine'
-import { TileLoader, type TileHost } from './tile-loader'
+import { ElementLoadError, TileLoader, type TileHost } from './tile-loader'
 
 const API = 'http://mock.test/s/scene'
 
 /** The elements a fake server answers, by path under `/api/0.6/`; a path that is not listed is a 404 */
-type Routes = Record<string, OsmJsonElement[] | 'network-error'>
+type Routes = Record<string, OsmJsonElement[] | 'network-error' | 'gone'>
 
 function fakeServer(routes: Routes) {
   const asked: string[] = []
@@ -17,6 +17,7 @@ function fakeServer(routes: Routes) {
     asked.push(path)
     const answer = routes[path]
     if (answer === 'network-error') throw new TypeError('fetch failed')
+    if (answer === 'gone') throw new HttpError(410, href)
     if (answer === undefined) throw new HttpError(404, href)
     return new Response(JSON.stringify({ version: '0.6', elements: answer }))
   }
@@ -149,6 +150,34 @@ describe('loading an entity with its parent relations (iD loadEntity)', () => {
     const loader = new TileLoader(hostOf([]), server.remote)
     const failure = await loader.loadEntity('w5').catch((error: unknown) => error)
     expect((failure as Error).message).toBe('OSM API answered 404')
+  })
+
+  it('keeps the status of a refusal and leaves it out when no answer came', async () => {
+    const server = fakeServer({ 'way/5/full.json': 'gone', 'way/6/full.json': 'network-error' })
+    const loader = new TileLoader(hostOf([]), server.remote)
+    const gone = await loader.loadEntity('w5').catch((error: unknown) => error)
+    const silent = await loader.loadEntity('w6').catch((error: unknown) => error)
+    expect(gone).toBeInstanceOf(ElementLoadError)
+    expect((gone as ElementLoadError).status).toBe(410)
+    expect(silent).toBeInstanceOf(ElementLoadError)
+    expect((silent as ElementLoadError).status).toBeUndefined()
+  })
+})
+
+describe('the history of an element', () => {
+  it('answers every version and merges nothing', async () => {
+    const deleted = { type: 'way', id: 5, version: 2, visible: false, user: 'a' } as OsmJsonElement
+    const server = fakeServer({ 'way/5/history.json': [way5, deleted] })
+    const merged: OsmJsonElement[][] = []
+    const loader = new TileLoader(hostOf(merged), server.remote)
+    expect(await loader.elementHistory('w5')).toEqual([way5, deleted])
+    expect(merged).toEqual([])
+  })
+
+  it('fails with the status of a refusal', async () => {
+    const loader = new TileLoader(hostOf([]), fakeServer({}).remote)
+    const failure = await loader.elementHistory('n7').catch((error: unknown) => error)
+    expect((failure as ElementLoadError).status).toBe(404)
   })
 })
 

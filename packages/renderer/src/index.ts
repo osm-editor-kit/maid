@@ -8,6 +8,7 @@ export {
   type EntityInfo,
   type Mode,
 } from './engine'
+export { ElementLoadError } from './tile-loader'
 export type { ChangeTagsResult, TagChangeRequest } from './change-tags'
 // the map the engine draws on, for code outside the workspace packages that cannot resolve maplibre-gl itself
 export type { Map as MapLibreMap } from 'maplibre-gl'

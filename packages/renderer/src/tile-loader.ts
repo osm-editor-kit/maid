@@ -33,6 +33,20 @@ import {
   type TileLoads,
 } from './tile-loading'
 
+/**
+ * A load of one element or relation that the OSM API refused or never answered. `status` is the HTTP status of a
+ * refusal (410: the element is deleted, 404: there is no such element), absent when no answer came. The message is
+ * the one shown before, for the notices that show it.
+ */
+export class ElementLoadError extends Error {
+  readonly status?: number
+  constructor(message: string, status?: number) {
+    super(message)
+    this.name = 'ElementLoadError'
+    this.status = status
+  }
+}
+
 export interface TileHost {
   apiUrl: string
   minDataZoom: number
@@ -233,6 +247,29 @@ export class TileLoader {
     return { added }
   }
 
+  /**
+   * Every version of an element, oldest first, as `/api/0.6/[node|way|relation]/ID/history` answers: for a deleted
+   * element the last one has `visible: false` and says who deleted it, when and in which changeset. Not merged into
+   * the data. Fails as `loadEntity` does.
+   */
+  async elementHistory(id: string): Promise<OsmJsonElement[]> {
+    const match = /^([nwr])(\d+)$/.exec(id)
+    if (!match) throw new Error(`Not an OSM element: ${id}`)
+    const type = match[1] === 'n' ? 'node' : match[1] === 'w' ? 'way' : 'relation'
+    const url = `${this.host.apiUrl}/api/0.6/${type}/${match[2]}/history.json`
+    const res = await this.remote(url, {}).catch((error: unknown) => {
+      if (error instanceof HttpError || error instanceof RateLimitedError)
+        throw new ElementLoadError(m.load_api_answered({ status: error.status }), error.status)
+      throw new ElementLoadError(
+        m.load_api_no_answer({ reason: error instanceof Error ? error.message : String(error) }),
+      )
+    })
+    if (!res.ok) throw new ElementLoadError(m.load_api_answered({ status: res.status }), res.status)
+    const text = await res.text()
+    this.host.metrics.bytes += text.length
+    return (JSON.parse(text) as { elements: OsmJsonElement[] }).elements
+  }
+
   private fetchRelation(id: string, signal: AbortSignal) {
     const match = /^r(\d+)$/.exec(id)
     if (!match) throw new Error(`Not a relation: ${id}`)
@@ -289,18 +326,19 @@ export class TileLoader {
     const url = `${host.apiUrl}/api/0.6/${path}`
     const t0 = performance.now()
     const res = await this.remote(url, { signal }).catch((error: unknown) => {
-      if (error instanceof HttpError) throw new Error(m.load_api_answered({ status: error.status }))
+      if (error instanceof HttpError)
+        throw new ElementLoadError(m.load_api_answered({ status: error.status }), error.status)
       if (error instanceof RateLimitedError) {
         // the service is paused: the map's tiles wait for the same pause
         notePause(this.loads, error.until)
         this.loadVisibleTiles()
-        throw new Error(m.load_api_answered({ status: error.status }))
+        throw new ElementLoadError(m.load_api_answered({ status: error.status }), error.status)
       }
-      throw new Error(
+      throw new ElementLoadError(
         m.load_api_no_answer({ reason: error instanceof Error ? error.message : String(error) }),
       )
     })
-    if (!res.ok) throw new Error(m.load_api_answered({ status: res.status }))
+    if (!res.ok) throw new ElementLoadError(m.load_api_answered({ status: res.status }), res.status)
     const text = await res.text()
     const t1 = performance.now()
     const json = JSON.parse(text) as { elements: OsmJsonElement[] }

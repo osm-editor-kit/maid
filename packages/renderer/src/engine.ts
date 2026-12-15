@@ -419,6 +419,10 @@ export class MaidEngine {
   loadEntity(id: string) {
     return this.tiles.loadEntity(id)
   }
+  /** Every version of an element from the API, oldest first, not merged (TileLoader.elementHistory) */
+  elementHistory(id: string) {
+    return this.tiles.elementHistory(id)
+  }
 
   /** Merges elements of the API into the data and the map. Returns how many entities were new. */
   merge(elements: OsmJsonElement[]) {
