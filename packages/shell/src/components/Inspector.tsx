@@ -12,6 +12,7 @@ import {
 import type { EntityInfo, MaidEngine } from '@osm-editor-kit/maid-renderer'
 import {
   type FieldFocus,
+  fieldKeys,
   InfoPopover,
   InspectorSections,
   PresetFields,
@@ -120,6 +121,8 @@ export function Inspector() {
   const [picker, setPicker] = useState<{ id: string; open: boolean } | null>(null)
   // the key whose width is being measured on the map: state here, not a module variable
   const [measureKey, setMeasureKey] = useState<string>()
+  // the field a section asked to show, until it is shown; it belongs to the feature it was asked on
+  const [reveal, setReveal] = useState<{ id: string; key: string }>()
   // a measure is about the features it began on: a change of the selection (or leaving the inspector) ends it
   const selectionKey = ids.join(',')
   useEffect(() => () => engine.cancelMeasure(), [selectionKey, engine])
@@ -188,6 +191,15 @@ export function Inspector() {
     onChange && entity?.preset && presets
       ? presets.moreFieldsFor(entity.preset, entity.tags, entity.geometry, loc)
       : []
+  const keysWithField = new Set(
+    [...fields, ...moreFields].flatMap((field) => fieldKeys(field, entity?.tags ?? {})),
+  )
+  const revealField = (keys: readonly string[]) => {
+    const key = keys.find((each) => keysWithField.has(each))
+    if (key !== undefined) setReveal({ id, key })
+    return key !== undefined
+  }
+  const wanted = reveal?.id === id ? reveal : undefined
   // the address field's country and the features near this one: found only when an address field is shown
   const address =
     presets && loc && [...fields, ...moreFields].some((field) => field.type === 'address')
@@ -323,11 +335,18 @@ export function Inspector() {
                 editor={editor}
                 select={select}
                 readOnly={(id) => engine.isReadOnly(id)}
+                revealField={revealField}
+                fieldKeys={keysWithField}
                 onFieldFocus={(focus) => showFieldFocus(engine, focus)}
                 onHover={(id) => engine.setHover(id)}
               />
               {(fields.length > 0 || moreFields.length > 0) && (
-                <SidebarDisclosure title={m.shell_fields()} defaultOpen remember="fields">
+                <SidebarDisclosure
+                  title={m.shell_fields()}
+                  defaultOpen
+                  remember="fields"
+                  openFor={wanted}
+                >
                   <PresetFields
                     // picked fields belong to the feature: a new feature starts with none
                     key={id}
@@ -342,6 +361,8 @@ export function Inspector() {
                     before={before}
                     onChange={onChange}
                     onChangeTags={onChangeTags}
+                    reveal={wanted}
+                    onRevealed={() => setReveal(undefined)}
                     {...fieldWiring}
                     onFieldFocus={(focus) => showFieldFocus(engine, focus)}
                     // a width field of a single way has the "Measure on the map" button
@@ -392,6 +413,8 @@ export function Inspector() {
                 editor={editor}
                 select={select}
                 readOnly={(id) => engine.isReadOnly(id)}
+                revealField={revealField}
+                fieldKeys={keysWithField}
                 onFieldFocus={(focus) => showFieldFocus(engine, focus)}
                 onRelated={(ids) => engine.setRelated(ids)}
                 onHover={(id) => engine.setHover(id)}

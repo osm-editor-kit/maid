@@ -3,6 +3,7 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type LazyExoticComponent,
@@ -52,7 +53,7 @@ import { SidedFieldBlock } from './fields/SidedField.tsx'
 import { TextField, TextareaField } from './fields/Text.tsx'
 import { fieldKeys } from './logic.ts'
 import { assignRelatedTags, relatedBaseKeys, relatedButtonKeys } from './related-logic.ts'
-import { revealFieldRow } from './reveal-row.ts'
+import { revealFieldRow, rowForKey } from './reveal-row.ts'
 
 // The Wikipedia and Wikidata fields are loaded on first use, not on the start path. Until the chunk is in, the
 // key is a plain text input (FallbackField), as it is when no lookup source is given.
@@ -161,6 +162,12 @@ export function PresetFields(props: {
    * access row). Absent: none, as for several features.
    */
   presetTags?: Tags
+  /**
+   * A key whose field is to be shown (a jump from a module's section): its row comes into view, takes the focus and
+   * flashes; a field of `moreFields` becomes a row first. `onRevealed` is called when that is done.
+   */
+  reveal?: { readonly key: string }
+  onRevealed?: () => void
 }) {
   const {
     tags,
@@ -308,6 +315,22 @@ export function PresetFields(props: {
   const changes = earlier && tagChangesOf(earlier, now)
   const changeOf = (field: Field) =>
     changes && fieldChangeOf(field, fieldKeys(field, ...earlier, ...now), changes, now)
+
+  const { reveal: wanted, onRevealed } = props
+  const revealWanted = useEffectEvent(() => {
+    if (!wanted || !containerRef.current) return
+    const holds = (field: Field) => fieldKeys(field, tags).includes(wanted.key)
+    const field = rows.find(holds) ?? moreFields.find(holds)
+    const row = rowForKey(containerRef.current, wanted.key, field?.id)
+    if (!row && field && !picked.includes(field.id)) {
+      // not a row yet: it becomes one, and this runs again with it
+      setPicked((ids) => addPicked(ids, field.id))
+      return
+    }
+    if (row) revealFieldRow(row)
+    onRevealed?.()
+  })
+  useEffect(() => revealWanted(), [wanted, picked])
 
   // a field with a left and a right side is one block at its place, its sub fields (parking:both:orientation) as rows
   // under it

@@ -317,7 +317,7 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
   },
   'multi-fields': {
     maid: 0,
-    bicycle: 27,
+    bicycle: 36,
     parking: 0,
     indoor: 0,
     lanes: 0,

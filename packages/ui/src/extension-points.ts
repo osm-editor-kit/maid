@@ -35,6 +35,14 @@ export type InspectorSectionProps = {
    * The turn restrictions section shows its FROM, TO and via ways with it.
    */
   onRelated?: (ids: readonly string[] | null) => void
+  /**
+   * Shows the field of the first of these keys that has one: brings its row into view and focuses it, with the fields
+   * unfolded and a field of the "Add field" list added as a row first. False when the type has no field for any of them.
+   * Absent where the shell has no fields of one feature (several features).
+   */
+  revealField?: (keys: readonly string[]) => boolean
+  /** The keys `revealField` finds a field for */
+  fieldKeys?: ReadonlySet<string>
   /** Give a feature the map's hover, as if the pointer were on it (a reference in a section); null clears it */
   onHover?: (id: string | null) => void
 }

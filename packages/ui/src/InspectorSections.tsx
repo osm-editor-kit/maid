@@ -21,6 +21,8 @@ export function InspectorSections({
   onRelated,
   onHover,
   readOnly,
+  revealField,
+  fieldKeys,
   placement,
 }: InspectorSectionProps & { placement?: 'top'; refresh?: unknown }) {
   'use no memo'
@@ -48,6 +50,8 @@ export function InspectorSections({
               onRelated={onRelated}
               onHover={onHover}
               readOnly={readOnly}
+              revealField={revealField}
+              fieldKeys={fieldKeys}
             />
           )
           if (section.frame === 'none') return <Fragment key={section.id}>{content}</Fragment>

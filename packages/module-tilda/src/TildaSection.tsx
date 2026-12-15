@@ -15,7 +15,6 @@ import {
   FIELD_ROW_BUTTON,
   INPUT_CLASS,
   notify,
-  revealFieldKey,
   TagDiff,
   type InspectorSectionProps,
   useBearing,
@@ -205,6 +204,8 @@ function TildaBox({
   editor,
   readOnly,
   onFieldFocus,
+  revealField,
+  fieldKeys,
   profiles,
   defaultProfile,
 }: TildaSectionProps) {
@@ -419,6 +420,8 @@ function TildaBox({
                     checkDisabled={checkDisabled}
                     onChange={change}
                     onCheck={toggleCheck}
+                    revealField={revealField}
+                    fieldKeys={fieldKeys}
                   />
                   <Checklist
                     attributes={card.roadAttributes}
@@ -431,6 +434,8 @@ function TildaBox({
                     checkDisabled={checkDisabled}
                     onChange={change}
                     onCheck={toggleCheck}
+                    revealField={revealField}
+                    fieldKeys={fieldKeys}
                   />
                   {card.reminders.map((id) => (
                     <Reminder
@@ -896,6 +901,8 @@ function Checklist({
   checkDisabled,
   onChange,
   onCheck,
+  revealField,
+  fieldKeys,
 }: {
   attributes: RequiredAttribute[]
   card: SideCard
@@ -908,7 +915,7 @@ function Checklist({
   checkDisabled: string | undefined
   onChange: (update: TagsUpdate) => void
   onCheck: (check: string, answer: string) => void
-}) {
+} & FieldJump) {
   if (attributes.length === 0) return null
   const open = attributes
     .filter((attribute) => !attributeDone(attribute, checkOf))
@@ -929,6 +936,8 @@ function Checklist({
           checkDisabled={checkDisabled}
           onChange={onChange}
           onCheck={onCheck}
+          revealField={revealField}
+          fieldKeys={fieldKeys}
         />
       ))}
       {done.length > 0 && (
@@ -946,6 +955,14 @@ function Checklist({
   )
 }
 
+/** The way from a checklist row to its field in the inspector */
+type FieldJump = Pick<InspectorSectionProps, 'revealField' | 'fieldKeys'>
+
+/** `traffic_sign=none`, on the way or a side: "there is no sign" as an answer */
+function isNoSign(key: string, value: string) {
+  return value === 'none' && /(^|:)traffic_sign$/.test(key)
+}
+
 function AttributeRow({
   attribute,
   twin,
@@ -955,6 +972,8 @@ function AttributeRow({
   checkDisabled,
   onChange,
   onCheck,
+  revealField,
+  fieldKeys,
 }: {
   attribute: RequiredAttribute
   twin: RequiredAttribute | undefined
@@ -964,7 +983,7 @@ function AttributeRow({
   checkDisabled: string | undefined
   onChange: (update: TagsUpdate) => void
   onCheck: (check: string, answer: string) => void
-}) {
+} & FieldJump) {
   const lang = packageLanguage()
   const check = confirmed(attribute, checkOf)
   const severity = attributeSeverity(attribute)
@@ -1013,6 +1032,22 @@ function AttributeRow({
     write(normalizeWidthInput(attribute.key, value))
     event.currentTarget.value = ''
   }
+  // a card for both sides: the field for both first, so the value goes to both
+  const jumpKeys = twin ? [...(bothKey ? [bothKey] : []), attribute.key, twin.key] : [attribute.key]
+  const toField = () => {
+    if (!revealField?.(jumpKeys)) notify.info(m.tilda_no_field({ key: bothKey ?? attribute.key }))
+  }
+  // the buttons are only the short answers: the way to every other value is said in words
+  const linkText =
+    tagged.length > 0 || check || !jumpKeys.some((key) => fieldKeys?.has(key))
+      ? undefined
+      : attribute.state === 'missing'
+        ? attribute.optional
+          ? m.tilda_fill_field_optional()
+          : m.tilda_fill_field()
+        : attribute.state === 'assumed'
+          ? m.tilda_to_field()
+          : undefined
   const listId = `tilda-options-${attribute.key.replace(/[^\w-]/g, '_')}`
 
   return (
@@ -1031,17 +1066,7 @@ function AttributeRow({
             type="button"
             className="cursor-pointer text-left font-medium hover:underline"
             title={m.tilda_to_field()}
-            onClick={() => {
-              // the field's row in the inspector, as a pick from the field search shows one; a key without a row
-              // (no field of the type offers it) says so
-              const keys = [
-                attribute.key,
-                ...(bothKey ? [bothKey] : []),
-                ...(twin ? [twin.key] : []),
-              ]
-              if (!keys.some((key) => revealFieldKey(key)))
-                notify.info(m.tilda_no_field({ key: bothKey ?? attribute.key }))
-            }}
+            onClick={toField}
           >
             {attributeLabel(attribute, lang)}
           </button>
@@ -1050,6 +1075,19 @@ function AttributeRow({
               {' '}
               {stateText(attribute.state === 'assumed' ? 'not_tagged' : 'missing')}
             </span>
+          )}
+          {linkText && (
+            <>
+              {' · '}
+              <button
+                type="button"
+                className="cursor-pointer text-blue-700 underline dark:text-blue-400"
+                data-tilda-to-field
+                onClick={toField}
+              >
+                {linkText}
+              </button>
+            </>
           )}
         </span>
         <span className="flex flex-wrap gap-1 font-mono text-xs break-all">
@@ -1109,6 +1147,8 @@ function AttributeRow({
                 key={value}
                 value={value}
                 moved={moved === value ? attribute.key : undefined}
+                label={isNoSign(attribute.key, value) ? m.tilda_no_sign() : undefined}
+                tag={`${bothKey ?? attribute.key}=${value}`}
                 onClick={() => write(value)}
               />
             ))}
@@ -1180,11 +1220,17 @@ function DrawnDirection() {
 function ValueButton({
   value,
   moved,
+  label,
+  tag: written,
   onClick,
 }: {
   value: string
   /** The key `oneway` moves to, when this button moves it */
   moved: string | undefined
+  /** The value in words, where the bare value says too little (`none` for a sign) */
+  label: string | undefined
+  /** The tag a click writes: the tooltip of a button with a `label` */
+  tag: string
   onClick: () => void
 }): ReactNode {
   const tag = moved ? `${moved}=${value}` : undefined
@@ -1192,10 +1238,16 @@ function ValueButton({
     <button
       type="button"
       className={FIELD_OPTION}
-      title={tag ? m.tilda_move_oneway_tooltip({ tag, old: `oneway=${value}` }) : undefined}
+      title={
+        tag
+          ? m.tilda_move_oneway_tooltip({ tag, old: `oneway=${value}` })
+          : label
+            ? written
+            : undefined
+      }
       onClick={onClick}
     >
-      <span className="truncate">{tag ? m.tilda_move_oneway({ tag }) : value}</span>
+      <span className="truncate">{tag ? m.tilda_move_oneway({ tag }) : (label ?? value)}</span>
     </button>
   )
 }

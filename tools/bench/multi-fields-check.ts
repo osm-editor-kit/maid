@@ -276,6 +276,52 @@ const failed = await runCheck(sceneName, async ({ page, report, settle }) => {
   )
   await shots('maxspeed-mixed', 'maxspeed')
   report('and nothing is written', [null, RULE, null, null], await valuesOf('maxspeed:conditional'))
+
+  // --- the TILDA checklist of one road: from a missing sign to its field, which is not a row yet ---
+  const SIGN_KEY = 'cycleway:right:traffic_sign'
+  await setup([{}, {}, {}, {}])
+  await page.evaluate((id) => {
+    window.__maid.engine.changeTagsEach(
+      [{ id, set: { 'cycleway:right': 'lane', 'cycleway:right:lane': 'exclusive' }, remove: [] }],
+      'Lane',
+    )
+  }, ids[0]!)
+  await select([ids[0]!])
+  const attribute = sidebar.locator(`[data-tilda-attribute="${SIGN_KEY}"]`)
+  const laneSign = row('cycleway_right_traffic_sign')
+  const toField = attribute.locator('[data-tilda-to-field]')
+  await attribute.waitFor()
+  report('a missing sign of a lane links to its field', 1, await toField.count())
+  report(
+    'and its one quick answer is in words',
+    1,
+    await attribute.getByRole('button', { name: 'No sign' }).count(),
+  )
+  report('the field is not shown yet', 0, await laneSign.count())
+  await attribute.scrollIntoViewIfNeeded()
+  await sidebar.screenshot({ path: `${OUT}/tilda-missing-sign.png` })
+  const focused = () =>
+    page.waitForFunction(
+      () => !!document.activeElement?.closest('[data-field-id="cycleway_right_traffic_sign"]'),
+      undefined,
+      { timeout: 5000 },
+    )
+  await toField.click()
+  await focused()
+  report('the link shows the field and focuses it', 1, await laneSign.count())
+  report('and writes nothing', null, (await tagsOf())[0]![SIGN_KEY] ?? null)
+  await page.waitForTimeout(800)
+  await sidebar.screenshot({ path: `${OUT}/tilda-sign-field.png` })
+  await sidebar.getByRole('button', { name: 'Fields', exact: true }).press('Enter')
+  report('with the fields folded the field is not shown', false, await laneSign.isVisible())
+  await toField.click()
+  await focused()
+  report('the link unfolds them', true, await laneSign.isVisible())
+  await laneSign.getByRole('combobox').fill('DE:237')
+  await page.keyboard.press('Enter')
+  await settle()
+  report('a sign entered there is tagged', 'DE:237', (await tagsOf())[0]![SIGN_KEY])
+  report('and the checklist no longer asks for it', 0, await toField.count())
 })
 
 process.exit(failed ? 1 : 0)

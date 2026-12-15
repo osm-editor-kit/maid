@@ -21,16 +21,16 @@ export function revealFieldRow(row: HTMLElement) {
 }
 
 /**
- * The row of the field for `key` in `within` (the inspector), revealed; false when no shown row has the key (a row in a
- * folded section is not shown). The first in the inspector's order: a field's own row comes before the sides of a
- * later one.
+ * The shown row for `key` in `within` (the fields of the inspector): the row with that key, else the row of the field
+ * that has it among its keys (`fieldId`). The first in the inspector's order: a field's own row comes before the sides
+ * of a later one.
  */
-export function revealFieldKey(key: string, within: ParentNode = document): boolean {
-  const rows = within.querySelectorAll<HTMLElement>('[data-focus-key]')
-  const row = [...rows].find(
-    (element) => element.dataset.focusKey === key && element.getClientRects().length > 0,
+export function rowForKey(within: ParentNode, key: string, fieldId: string | undefined) {
+  const shown = (element: HTMLElement) => element.getClientRects().length > 0
+  const keyed = [...within.querySelectorAll<HTMLElement>('[data-focus-key]')]
+  const rows = [...within.querySelectorAll<HTMLElement>('[data-field-id]')]
+  return (
+    keyed.find((element) => element.dataset.focusKey === key && shown(element)) ??
+    rows.find((element) => element.dataset.fieldId === fieldId && shown(element))
   )
-  if (!row) return false
-  revealFieldRow(row)
-  return true
 }

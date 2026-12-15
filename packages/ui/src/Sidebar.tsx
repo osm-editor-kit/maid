@@ -306,6 +306,8 @@ export function SidebarDisclosure(props: {
    * mapper folded stays folded on the next feature (Tobias, 2026-11-26). Absent: every mount starts at `defaultOpen`.
    */
   remember?: string
+  /** Opens the section each time this becomes another value that is not undefined (a jump to something inside it) */
+  openFor?: unknown
   /** An icon before the title, drawn for the open or folded state (the relation sections' icon) */
   icon?: (open: boolean) => ReactNode
   /** Extra classes for the heading, merged last (for example a tinted background) */
@@ -321,6 +323,11 @@ export function SidebarDisclosure(props: {
     () =>
       (props.remember ? rememberedOpen(props.remember) : undefined) ?? props.defaultOpen ?? false,
   )
+  const [openedFor, setOpenedFor] = useState(props.openFor)
+  if (props.openFor !== openedFor) {
+    setOpenedFor(props.openFor)
+    if (props.openFor !== undefined) setOpen(true)
+  }
   const id = useId()
   const headingId = `${id}-heading`
   const panelId = `${id}-panel`
