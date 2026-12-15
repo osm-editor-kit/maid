@@ -62,6 +62,7 @@ export function BottomDock() {
     },
     [engine],
   )
+  const centerOn = useCallback((id: string) => void engine.centerOn(id), [engine])
   const readOnly = useCallback((id: string) => engine.isReadOnly(id), [engine])
   // what the map shows: a view can follow and set it (the way table's "Highlight changes" is the map's G)
   const display = useSyncExternalStore(engine.subscribe, () => engine.display)
@@ -84,6 +85,7 @@ export function BottomDock() {
             selected={ids}
             highlight={highlight}
             readOnly={readOnly}
+            centerOn={centerOn}
             display={display}
             setDisplay={setDisplay}
             tagSuggest={tagSuggest}

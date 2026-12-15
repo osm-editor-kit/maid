@@ -102,8 +102,18 @@ function orderText(order: TableView['order']): string | undefined {
  * staging graph and writes through the history, one undo step per change.
  */
 export function WayTableView(props: WayTableViewProps) {
-  const { editor, select, selected, highlight, store, readOnly, display, setDisplay, tagSuggest } =
-    props
+  const {
+    editor,
+    select,
+    centerOn,
+    selected,
+    highlight,
+    store,
+    readOnly,
+    display,
+    setDisplay,
+    tagSuggest,
+  } = props
   const graph = useTableGraph(editor, selected)
   // the reference is the table's own: the first selected way, whatever is selected before it
   const reference = referenceOf(graph, selected) ?? ''
@@ -303,7 +313,11 @@ export function WayTableView(props: WayTableViewProps) {
           limit={limit}
           actions={actions}
           onApply={apply}
-          onSelect={(id) => select(id)}
+          // every step to another way (buttons, Ctrl+←/→, a click on a header) centres it on the map
+          onSelect={(id) => {
+            select(id)
+            centerOn?.(id)
+          }}
           onHighlight={highlight}
           suggest={tagSuggest?.(table.mode === 'area' ? 'area' : 'line')}
         />

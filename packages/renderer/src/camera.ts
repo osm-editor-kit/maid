@@ -4,6 +4,7 @@
  * prop for a one-off camera move, and the map is uncontrolled (MapView passes initialViewState once).
  */
 import type { Map as MapLibreMap } from 'maplibre-gl'
+import { centerTarget } from './center-target'
 import type { OsmData } from './data'
 import { boundsOf, type MembersOf } from './related'
 import type { Point } from './snap'
@@ -18,6 +19,8 @@ export interface CameraHost {
   map(): MapLibreMap | undefined
   data: OsmData
   membersOf: MembersOf
+  /** The lowest zoom of the map (512 px) at which OSM data loads */
+  minDataMapZoom: number
 }
 
 export class Camera {
@@ -138,6 +141,31 @@ export class Camera {
         { padding: 80, maxZoom: FIT_MAX_ZOOM, bearing: map.getBearing(), duration: 400 },
       )
     }
+    return true
+  }
+
+  /**
+   * Centres one way on the map in a short ease (centerTarget: keeps the zoom when it fits, zooms out at most one level,
+   * else its start). The map is the visible area: the sidebar and the dock are not on it. False without a map or data.
+   */
+  centerOn(id: string) {
+    const map = this.host.map()
+    const bounds = this.boundsOf([id])
+    const first = this.host.data.way(id)?.nodes[0]
+    const start = first ? this.host.data.node(first)?.loc : undefined
+    if (!map || !bounds || !start) return false
+    const { clientWidth, clientHeight } = map.getContainer()
+    const here = map.getCenter()
+    const target = centerTarget({
+      bounds,
+      start,
+      viewport: { width: clientWidth, height: clientHeight },
+      zoom: map.getZoom(),
+      center: [here.lng, here.lat],
+      bearing: map.getBearing(),
+      minZoom: this.host.minDataMapZoom,
+    })
+    if (target) map.easeTo({ center: [...target.center], zoom: target.zoom, duration: 300 })
     return true
   }
 }

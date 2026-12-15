@@ -76,6 +76,8 @@ export type DockViewProps = {
    * calm halo of related features (the engine's setRelated); null clears it.
    */
   highlight: (ids: readonly string[] | null) => void
+  /** Moves the map to centre one way: keeps the zoom when it fits, else zooms out a little or goes to its start */
+  centerOn?: (id: string) => void
   /** Whether a filter makes this feature read-only: a view must not write it (the engine's isReadOnly) */
   readOnly: (id: string) => boolean
   /** What the map shows of the data now (the engine's display: normal, wireframe, or the edits in colour, key G) */

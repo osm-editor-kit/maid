@@ -3,6 +3,7 @@ import {
   createRemoteFetch,
   type Editor,
   type RemoteFetch,
+  toMapZoom,
 } from '@osm-editor-kit/maid-core'
 /**
  * Loads OSM data for the viewport and keeps MapLibre's sources in sync.
@@ -255,7 +256,12 @@ export class MaidEngine {
       },
       options.fetch ?? standaloneFetch,
     )
-    this.camera = new Camera({ map: () => this.map, data: this.data, membersOf: this.membersOf })
+    this.camera = new Camera({
+      map: () => this.map,
+      data: this.data,
+      membersOf: this.membersOf,
+      minDataMapZoom: toMapZoom(options.minDataZoom),
+    })
     this.sender = new Sender({
       editor: options.editor,
       metrics: this.metrics,
@@ -1768,6 +1774,10 @@ export class MaidEngine {
   }
   fitTo(ids: readonly string[]) {
     return this.camera.fitTo(ids)
+  }
+  /** Centres one way (Camera.centerOn) */
+  centerOn(id: string) {
+    return this.camera.centerOn(id)
   }
   /** Whether any of these entities is in the view (Camera.inView); read again after the map moved */
   inView(ids: readonly string[]) {

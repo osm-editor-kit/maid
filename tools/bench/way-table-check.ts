@@ -97,6 +97,44 @@ process.exit(
       report('the selected way is a column marked "Selected"', true, first.referenceMarked)
       report('at least one neighbour column', true, neighbours.length >= 1)
 
+      // --- stepping to a neighbour (a click on its header) centres it: its middle, or its start for a long way ---
+      const step = neighbours[0]
+      if (step) {
+        await panel.locator(`thead button[title="${step.id}"]`).click()
+        await page.waitForTimeout(900)
+        const centred = await page.evaluate((id) => {
+          const { map, engine } = window.__maid
+          const way = engine.data.way(id)
+          const locs = (way?.nodes ?? []).flatMap((n: string) => {
+            const loc = engine.data.node(n)?.loc
+            return loc ? [loc] : []
+          })
+          if (locs.length === 0) return undefined
+          const px = (lngLat: readonly [number, number]) => {
+            const p = map.project([lngLat[0], lngLat[1]])
+            return [p.x, p.y] as const
+          }
+          const middle = px([map.getCenter().lng, map.getCenter().lat])
+          const west = Math.min(...locs.map((l: readonly number[]) => l[0]!))
+          const east = Math.max(...locs.map((l: readonly number[]) => l[0]!))
+          const south = Math.min(...locs.map((l: readonly number[]) => l[1]!))
+          const north = Math.max(...locs.map((l: readonly number[]) => l[1]!))
+          const boxMiddle = px([(west + east) / 2, (south + north) / 2])
+          const startPoint = px([locs[0]![0]!, locs[0]![1]!])
+          return {
+            toMiddle: Math.hypot(middle[0] - boxMiddle[0], middle[1] - boxMiddle[1]),
+            toStart: Math.hypot(middle[0] - startPoint[0], middle[1] - startPoint[1]),
+          }
+        }, step.id)
+        report(
+          'a step centres the selected way on the map (its middle, or its start for a long way)',
+          true,
+          centred !== undefined && (centred.toMiddle < 6 || centred.toStart < 6),
+        )
+        await page.evaluate((id) => window.__bench.select(id), WAY)
+        await settle()
+      }
+
       // --- the state of a cell: its words and its mark ---
       const differing = first.states.filter((state) => state.words.startsWith('Different'))
       report(
