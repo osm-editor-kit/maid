@@ -92,7 +92,8 @@ keep their ids). An undo of the merge step puts the old versions back; the next 
 `osm-api` keeps the changeset id to itself, so Maid cannot compare what was sent with the changeset as Mapache does.
 The guard is simpler: an upload that fails without an answer of the server (no HTTP status: the network dropped)
 blocks saving with a sentence and a link to the mapper's changesets, until they press "I checked: they are not there".
-An upload that goes through clears it. Kept in memory: a reload loads the data again anyway.
+An upload that goes through clears it. Kept in memory only: a reload forgets it, while the journal
+can restore the edits (open, below).
 
 ### The mock
 
@@ -105,6 +106,10 @@ lists what the trial received, for the check. A made-up mapper is logged in, wit
 
 ## Not done, and open
 
+- **The guard does not survive a reload.** The journal restores the unsaved edits, the guard is gone: after a lost
+  answer, a reload and an upload could create new elements twice. The mark belongs into the journal.
+- **Not tried on a real server**: the flow ran against the mock only. That the multi fetch answers deleted elements
+  with `visible: false` is taken from iD's code.
 - **The unsure-upload guard by comparison** (Mapache's `recover`): needs the changeset id from `osm-api`
   (`uploadChangeset` creates and closes it inside). A follow-up could ask the user's open changesets
   (`/changesets?user=…&open=true`) and compare the download.

@@ -969,6 +969,12 @@ Decision: [ADR 0017](../adr/0017-line-direction-glyphs.md), overview: [docs/desi
       `material=wood` to the bench node 7599871980, set `lit=no` on footway 25397511. Save, write a comment, upload:
       the flyout lists the toilets' `fee` and the footway's `surface` as merged by itself and asks about `wheelchair`
       and the bench (deleted on the server). Answer, "Merge and upload": the edits are saved.
+- [ ] The guard after an upload without an answer survives a reload (the journal restores the edits, the guard is
+      gone), and a split upload (over 10 000 elements) does not create the first part's new elements again after a
+      conflict in the second.
+- [ ] A question of the save conflict shows its element on the map.
+- [ ] Tobias: try a conflict on the development server (two tabs, the same object), so far only the mock was used.
+- [ ] Tobias decides: should an osmChange file ask, as the save does, when the server deleted an element it changes?
 
 ### Task statuses survive a save (2026-12-15)
 
