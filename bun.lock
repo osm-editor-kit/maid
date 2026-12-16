@@ -803,7 +803,7 @@
         "@osm-editor-kit/maid-renderer": "workspace:*",
         "@osm-editor-kit/maid-ui": "workspace:*",
         "@osm-editor-kit/street-imagery": "1.0.0",
-        "@osm-editor-kit/street-imagery-react": "1.4.0",
+        "@osm-editor-kit/street-imagery-react": "1.5.0",
         "@panoramax/web-viewer": "^5",
         "@tanstack/react-query": "^5.105.0",
         "mapillary-js": "^4",
@@ -1443,7 +1443,7 @@
 
     "@osm-editor-kit/street-imagery": ["@osm-editor-kit/street-imagery@1.0.0", "", { "dependencies": { "@mapbox/vector-tile": "^3.0.0", "@types/geojson": "^7946.0.16", "date-fns": "^4.4.0", "pbf": "^5.1.0" }, "peerDependencies": { "maplibre-gl": "^6" }, "optionalPeers": ["maplibre-gl"] }, "sha512-809xPDBFvU/kOH4xc5gSjaxzF/pTNCehjYltrBP1/C5PIR0IcE/rXXMXQEhS2038lZFeMwMGK30cDxFrMoGAAw=="],
 
-    "@osm-editor-kit/street-imagery-react": ["@osm-editor-kit/street-imagery-react@1.4.0", "", { "dependencies": { "@types/geojson": "^7946.0.16" }, "peerDependencies": { "@osm-editor-kit/street-imagery": "^1.0.0", "@panoramax/web-viewer": "^5", "@tanstack/react-query": "^5", "mapillary-js": "^4", "maplibre-gl": "^6", "react": "^19", "react-dom": "^19", "react-map-gl": "^8", "zustand": "^5" }, "optionalPeers": ["@panoramax/web-viewer", "mapillary-js"] }, "sha512-4YmH0cT+QyNKtTq2+yqmm/PyyKIh5CeFYTtoy8l6NO4557xeFSmi+yQU7otJLHnFI2gssWyH5qJjKk5n8/T5zQ=="],
+    "@osm-editor-kit/street-imagery-react": ["@osm-editor-kit/street-imagery-react@1.5.0", "", { "dependencies": { "@types/geojson": "^7946.0.16" }, "peerDependencies": { "@osm-editor-kit/street-imagery": "^1.0.0", "@panoramax/web-viewer": "^5", "@tanstack/react-query": "^5", "mapillary-js": "^4", "maplibre-gl": "^6", "react": "^19", "react-dom": "^19", "react-map-gl": "^8", "zustand": "^5" }, "optionalPeers": ["@panoramax/web-viewer", "mapillary-js"] }, "sha512-GWmxHBL4jL6AH23jzWlcjDI12P0qb0bXqufThDzeC7LHjzTz+XF/vZooq1LR3ubgCeporBp1MK2BbRDfYZC6zw=="],
 
     "@osm-editor-kit/surface-smoothness-data": ["@osm-editor-kit/surface-smoothness-data@1.0.0", "", {}, "sha512-QLo9U3qw40j5qKRv36YtEgCl4tfU999WNqka2Afc48njB7rNR9LV0GkpGEQt8Cke+uBkDs04WcmhRl7qyxIWbw=="],
 
