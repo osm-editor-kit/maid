@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test'
 import { AREA_LAYERS } from './areas.ts'
 import { blocksOf, edgesOf, segmentDistance } from './blocks.ts'
 import { zoneStreetsFilter } from './filters.ts'
-import { applyFix, hintsOf, joinTags, majorityScheme, wayRole } from './hints.ts'
-import { analyse, neighbourComponent, type GraphEntity, type GraphLike } from './network.ts'
+import { applyFix, exceptionOf, hintOf, joinTags, wayRole, type Fix } from './hints.ts'
+import { analyse, type GraphEntity, type GraphLike } from './network.ts'
 import {
   hasZoneClass,
   isPublicService,
@@ -15,29 +15,27 @@ import {
 
 describe('zoneSignals: the rules of TILDA zone_signals.lua', () => {
   test.each([
-    [{ highway: 'residential', 'maxspeed:type': 'DE:zone30' }, '30', ['type']],
-    [{ highway: 'residential', 'zone:maxspeed': 'DE:20' }, '20', ['zone']],
-    [{ highway: 'residential', 'zone:maxspeed': '10' }, '10', ['zone']],
-    [{ highway: 'residential', 'source:maxspeed': 'DE:zone30' }, '30', ['source']],
-    [{ highway: 'residential', 'source:maxspeed': 'DE:zone:20' }, '20', ['source']],
+    [{ highway: 'residential', 'maxspeed:type': 'DE:zone30' }, '30'],
+    [{ highway: 'residential', 'zone:maxspeed': 'DE:20' }, '20'],
+    [{ highway: 'residential', 'zone:maxspeed': '10' }, '10'],
+    [{ highway: 'residential', 'source:maxspeed': 'DE:zone30' }, '30'],
+    [{ highway: 'residential', 'source:maxspeed': 'DE:zone:20' }, '20'],
     // both keys count the same, in every spelling (Tobias, 2026-12-15)
-    [{ highway: 'residential', 'maxspeed:type': 'DE:zone:30' }, '30', ['type']],
-    [{ highway: 'residential', 'source:maxspeed': 'de:zone30' }, '30', ['source']],
-    [{ highway: 'residential', 'zone:maxspeed': 'DE:zone30' }, '30', ['zone']],
-    [{ highway: 'residential', maxspeed: '20', 'source:maxspeed': 'DE:zone' }, '20', ['source']],
+    [{ highway: 'residential', 'maxspeed:type': 'DE:zone:30' }, '30'],
+    [{ highway: 'residential', 'source:maxspeed': 'de:zone30' }, '30'],
+    [{ highway: 'residential', 'zone:maxspeed': 'DE:zone30' }, '30'],
+    [{ highway: 'residential', maxspeed: '20', 'source:maxspeed': 'DE:zone' }, '20'],
     [
       { highway: 'residential', 'maxspeed:type': 'DE:zone30', 'source:maxspeed': 'DE:zone:30' },
       '30',
-      ['type', 'source'],
     ],
-    [{ highway: 'residential', traffic_sign: 'DE:274.1' }, '30', ['sign']],
-    [{ highway: 'residential', traffic_sign: 'DE:274.1-20' }, '20', ['sign']],
-    [{ highway: 'residential', traffic_sign: 'DE:274.1[10]' }, '10', ['sign']],
-  ])('a tempo zone from %o', (tags, speed, schemes) => {
+    [{ highway: 'residential', traffic_sign: 'DE:274.1' }, '30'],
+    [{ highway: 'residential', traffic_sign: 'DE:274.1-20' }, '20'],
+    [{ highway: 'residential', traffic_sign: 'DE:274.1[10]' }, '10'],
+  ])('a tempo zone from %o', (tags, speed) => {
     const signals = zoneSignals(tags)
     expect(signals.speed).toBe(speed)
     expect(signals.speedSource).toBe('tag')
-    expect(signals.schemes).toEqual(schemes as never)
   })
 
   test('a bicycle zone from either key; a free-text source and DE:zone without a speed are none', () => {
@@ -54,10 +52,9 @@ describe('zoneSignals: the rules of TILDA zone_signals.lua', () => {
     )
   })
 
-  test('maxspeed:type wins over zone:maxspeed, and both schemes are listed', () => {
+  test('maxspeed:type wins over zone:maxspeed', () => {
     const signals = zoneSignals({ 'maxspeed:type': 'DE:zone20', 'zone:maxspeed': 'DE:30' })
     expect(signals.speed).toBe('20')
-    expect(signals.schemes).toEqual(['type', 'zone'])
   })
 
   test('a bicycle zone from source:maxspeed or the sign 244.3', () => {
@@ -201,7 +198,7 @@ describe('analyse: roles on the road network', () => {
     const alone = graphOf([{ id: 'w2', nodes: ['n2', 'n3'], tags: assumed }])
     const result = analyse(alone).byWay.get('w2')!
     expect(result.segments[0]!.role).toBeUndefined()
-    expect(hintsOf(result).map((hint) => hint.kind)).toEqual(['limit'])
+    expect(hintOf(result)?.kind).toBe('limit')
   })
 
   // a block of about 70 × 55 m at 13.36 / 52.6
@@ -285,95 +282,132 @@ describe('analyse: roles on the road network', () => {
     expect(byWay.get('w2')!.segments[0]!.role).toBe('bicycle')
     expect(byWay.get('w3')!.segments[0]!.role).toBe('pedestrian')
   })
-
-  test('the connected ways of a zone are one component that counts its schemes (Rixdorf)', () => {
-    const graph = graphOf([
-      { id: 'w1', nodes: ['n1', 'n2'], tags: zone30 },
-      { id: 'w2', nodes: ['n2', 'n3'], tags: zone30 },
-      {
-        id: 'w3',
-        nodes: ['n3', 'n4'],
-        tags: { highway: 'residential', maxspeed: '30', 'maxspeed:type': 'DE:zone30' },
-      },
-      { id: 'w4', nodes: ['n8', 'n9'], tags: zone30 },
-    ])
-    const { byWay } = analyse(graph)
-    const component = byWay.get('w3')!.component!
-    expect(component).toBe(byWay.get('w1')!.component!)
-    expect(component).toMatchObject({ zone: 'speed:30', ways: 3, schemes: { zone: 2, type: 1 } })
-    expect(byWay.get('w4')!.component).not.toBe(component)
-  })
 })
 
 describe('hints', () => {
-  test('a gap asks to join the zone in the scheme of its neighbours, or to say it is not part of it', () => {
-    const graph = graphOf([
-      {
-        id: 'w1',
-        nodes: ['n1', 'n2'],
-        tags: { highway: 'residential', maxspeed: '30', 'source:maxspeed': 'DE:zone30' },
-      },
-      { id: 'w2', nodes: ['n2', 'n3'], tags: { highway: 'residential' } },
-      {
-        id: 'w3',
-        nodes: ['n3', 'n4'],
-        tags: { highway: 'residential', maxspeed: '30', 'source:maxspeed': 'DE:zone30' },
-      },
-    ])
-    const analysis = analyse(graph)
-    const result = analysis.byWay.get('w2')!
-    expect(wayRole(result)).toBe('gap')
-    const scheme = (zone: string) =>
-      majorityScheme(neighbourComponent(analysis, 'w2', ['n2', 'n3'], zone)?.schemes ?? {}).scheme
-    const [hint] = hintsOf(result, scheme)
-    expect(hint).toMatchObject({ kind: 'gap', zone: 'speed:30' })
-    expect(hint!.fixes.map((fix) => fix.set)).toEqual([
-      { maxspeed: '30', 'source:maxspeed': 'DE:zone30' },
-      { 'maxspeed:type': 'sign' },
-    ])
+  const street = { highway: 'residential' }
+  const typed = { ...street, maxspeed: '30', 'maxspeed:type': 'DE:zone30' }
+  const sourced = { ...street, maxspeed: '30', 'source:maxspeed': 'DE:zone30' }
+  /** A street between two streets of a zone */
+  const inside = (tags: Record<string, string>, neighbour: Record<string, string> = typed) =>
+    analyse(
+      graphOf([
+        { id: 'w1', nodes: ['n1', 'n2'], tags: neighbour },
+        { id: 'w2', nodes: ['n2', 'n3'], tags },
+        { id: 'w3', nodes: ['n3', 'n4'], tags: neighbour },
+      ]),
+    ).byWay.get('w2')!
+  const answers = (tags: Record<string, string>, neighbour?: Record<string, string>) =>
+    hintOf(inside(tags, neighbour))?.fixes.map(({ set, pick }) => (pick ? { set, pick } : { set }))
+
+  test('a gap: the zone, or a sign in it with a speed to pick, whatever keys the neighbours use', () => {
+    for (const neighbour of [typed, zone30, sourced]) {
+      expect(hintOf(inside(street, neighbour))).toMatchObject({ kind: 'gap', zone: 'speed:30' })
+      expect(answers(street, neighbour)).toEqual([
+        { set: { maxspeed: '30', 'maxspeed:type': 'DE:zone30' } },
+        { set: { 'maxspeed:type': 'sign', 'zone:maxspeed': 'DE:30' }, pick: ['10', '20'] },
+      ])
+    }
   })
 
-  test('a way of the zone in another scheme than most of it gets the majority scheme added', () => {
-    const graph = graphOf([
-      { id: 'w1', nodes: ['n1', 'n2'], tags: zone30 },
-      { id: 'w2', nodes: ['n2', 'n3'], tags: zone30 },
-      {
-        id: 'w3',
-        nodes: ['n3', 'n4'],
-        tags: { highway: 'residential', 'maxspeed:type': 'DE:zone30' },
-      },
-    ])
-    const hints = hintsOf(analyse(graph).byWay.get('w3')!)
-    expect(hints.map((hint) => hint.kind)).toEqual(['maxspeed-missing', 'scheme'])
-    expect(hints[1]).toMatchObject({ scheme: 'zone', count: 2, ways: 3 })
-    expect(applyFix({ highway: 'residential' }, hints[1]!.fixes[0]!)).toEqual({
-      highway: 'residential',
-      'zone:maxspeed': 'DE:30',
+  test("a sign with the zone's own speed is no exception: no zone:maxspeed", () => {
+    expect(answers({ ...street, maxspeed: '30' })?.[1]).toEqual({
+      set: { 'maxspeed:type': 'sign' },
     })
+    const signed = { ...street, maxspeed: '30', 'maxspeed:type': 'sign' }
+    expect(exceptionOf(inside(signed))).toBeUndefined()
+    expect(answers(signed)).toEqual([])
   })
 
-  test('a zone tag with another maxspeed is a conflict, without a fix', () => {
-    const graph = graphOf([
-      {
-        id: 'w1',
-        nodes: ['n1', 'n2'],
-        tags: { highway: 'residential', maxspeed: '50', 'zone:maxspeed': 'DE:30' },
-      },
+  test('a road that says what holds on it gets no hint, however the zone around it is tagged', () => {
+    for (const neighbour of [typed, zone30, sourced])
+      for (const tags of [typed, sourced]) expect(hintOf(inside(tags, neighbour))).toBeUndefined()
+  })
+
+  test('a zone tag without the kind of limit or the speed gets what is missing', () => {
+    expect(answers(zone30)).toEqual([{ set: { 'maxspeed:type': 'DE:zone30' } }])
+    expect(answers({ ...street, 'maxspeed:type': 'DE:zone30' })).toEqual([
+      { set: { maxspeed: '30' } },
     ])
-    expect(hintsOf(analyse(graph).byWay.get('w1')!)).toEqual([
-      { kind: 'maxspeed-conflict', speed: '30', maxspeed: 50, fixes: [] },
+    expect(answers({ ...street, 'zone:maxspeed': 'DE:30' })).toEqual([
+      { set: { maxspeed: '30', 'maxspeed:type': 'DE:zone30' } },
     ])
   })
 
-  test('without a majority the scheme is maxspeed:type, the key the speed limit field writes', () => {
-    expect(majorityScheme({}).scheme).toBe('type')
-    expect(majorityScheme({ zone: 2, type: 2, source: 2 }).scheme).toBe('type')
-    expect(majorityScheme({ zone: 3, type: 2 }).scheme).toBe('zone')
-    expect(joinTags('speed:30')).toEqual({ maxspeed: '30', 'maxspeed:type': 'DE:zone30' })
+  test('a sign in the zone: the zone around it is added, and then nothing', () => {
+    const signed = { ...street, maxspeed: '10', 'maxspeed:type': 'sign' }
+    expect(exceptionOf(inside(signed))).toEqual({ kind: 'sign', zone: 'speed:30' })
+    expect(answers(signed)).toEqual([{ set: { 'zone:maxspeed': 'DE:30' } }])
+    const full = { ...signed, 'zone:maxspeed': 'DE:30' }
+    expect(exceptionOf(inside(full))).toEqual({ kind: 'sign', zone: 'speed:30' })
+    expect(hintOf(inside(full))).toBeUndefined()
+    // the sign without its speed: to pick
+    expect(answers({ ...street, 'maxspeed:type': 'sign', 'zone:maxspeed': 'DE:30' })).toEqual([
+      { set: {}, pick: ['10', '20'] },
+    ])
+  })
+
+  test('another maxspeed without a kind of limit: one question with two answers', () => {
+    const sign = { set: { 'maxspeed:type': 'sign', 'zone:maxspeed': 'DE:30' } }
+    const join = { set: { maxspeed: '30', 'maxspeed:type': 'DE:zone30' } }
+    expect(hintOf(inside({ ...street, maxspeed: '10' }))?.kind).toBe('conflict')
+    expect(answers({ ...street, maxspeed: '10' })).toEqual([sign, join])
+    expect(answers({ ...street, maxspeed: '50', 'zone:maxspeed': 'DE:30' })).toEqual([join, sign])
+  })
+
+  test('a bicycle road keeps its kind of limit; the zone around it is added, and then nothing', () => {
+    const road = { ...street, bicycle_road: 'yes', maxspeed: '30' }
+    const tagged = { ...road, 'maxspeed:type': 'DE:bicycle_road' }
+    expect(exceptionOf(inside(tagged))).toEqual({ kind: 'bicycle-road', zone: 'speed:30' })
+    expect(answers(tagged)).toEqual([{ set: { 'zone:maxspeed': 'DE:30' } }])
+    expect(answers(road)).toEqual([
+      { set: { 'zone:maxspeed': 'DE:30', 'maxspeed:type': 'DE:bicycle_road' } },
+    ])
+    expect(hintOf(inside({ ...tagged, 'zone:maxspeed': 'DE:30' }))).toBeUndefined()
+    // next to a zone, not in it
+    const alone = (tags: Record<string, string>) =>
+      hintOf(analyse(graphOf([{ id: 'w1', nodes: ['n1', 'n2'], tags }])).byWay.get('w1')!)
+    expect(alone(tagged)).toBeUndefined()
+    expect(alone(road)?.fixes[0]!.set).toEqual({ 'maxspeed:type': 'DE:bicycle_road' })
+  })
+
+  test('no suggestion replaces a sign or a bicycle road', () => {
+    const speeds: Record<string, string>[] = [
+      {},
+      { maxspeed: '10' },
+      { maxspeed: '30' },
+      { maxspeed: '50' },
+    ]
+    for (const type of ['sign', 'DE:bicycle_road'])
+      for (const speed of speeds)
+        for (const zone of [{}, { 'zone:maxspeed': 'DE:30' }] as Record<string, string>[])
+          for (const neighbour of [typed, zone30, { ...street, 'zone:parking': 'A' }]) {
+            const tags: Record<string, string> = {
+              ...street,
+              ...speed,
+              ...zone,
+              'maxspeed:type': type,
+            }
+            for (const fix of hintOf(inside(tags, neighbour))?.fixes ?? [])
+              expect(applyFix(tags, fix, '20')['maxspeed:type']).toBe(type)
+          }
+  })
+
+  test('after any answer the road is complete: no second question', () => {
+    for (const tags of [
+      street,
+      { ...street, maxspeed: '10' },
+      { ...street, maxspeed: '30' },
+      { ...street, bicycle_road: 'yes' },
+      { ...street, 'maxspeed:type': 'sign' },
+      { ...street, maxspeed: '50', 'zone:maxspeed': 'DE:30' },
+    ] as Record<string, string>[])
+      for (const fix of hintOf(inside(tags))!.fixes)
+        expect(hintOf(inside(applyFix(tags, fix, '20')))?.fixes ?? []).toEqual([])
   })
 
   test('a fix with maxspeed:type takes an opposite kind of limit out of source:maxspeed, nothing else', () => {
-    const fix = { kind: 'join' as const, set: joinTags('speed:30')! }
+    const fix: Fix = { kind: 'join', set: joinTags('speed:30')! }
     expect(applyFix({ 'source:maxspeed': 'DE:urban' }, fix)).not.toHaveProperty('source:maxspeed')
     for (const source of ['survey', 'DE:zone:30'])
       expect(applyFix({ 'source:maxspeed': source }, fix)).toMatchObject({
@@ -382,7 +416,7 @@ describe('hints', () => {
   })
 
   test('the tags that join a zone', () => {
-    expect(joinTags('speed:20', 'type')).toEqual({ maxspeed: '20', 'maxspeed:type': 'DE:zone20' })
+    expect(joinTags('speed:20')).toEqual({ maxspeed: '20', 'maxspeed:type': 'DE:zone20' })
     expect(joinTags('bicycle')).toEqual({ maxspeed: '30', 'maxspeed:type': 'DE:bicycle_zone' })
     expect(joinTags('parking:yes')).toBeUndefined()
   })

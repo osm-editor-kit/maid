@@ -62,15 +62,7 @@ export function trafficSignZones(options: TrafficSignZonesOptions = {}) {
 export { AREA_COLOURS, AREA_LAYERS, TILDA_ZONE_AREAS } from './areas.ts'
 export { zoneCollection, type ZoneLineProperties } from './features.ts'
 export { zoneFilters, zoneStreetsFilter, trafficSignsFilter } from './filters.ts'
-export {
-  applyFix,
-  hintsOf,
-  joinTags,
-  majorityScheme,
-  wayRole,
-  type Fix,
-  type Hint,
-} from './hints.ts'
+export { applyFix, exceptionOf, hintOf, joinTags, wayRole, type Fix, type Hint } from './hints.ts'
 export { ZONE_LAYERS } from './layers.ts'
 export { roleLabel, zonesLegend, zonesLens } from './lens.ts'
 export {

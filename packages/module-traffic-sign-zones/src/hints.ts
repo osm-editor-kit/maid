@@ -1,77 +1,67 @@
 /**
- * What a person can add to a road so that it joins its zone, or says it does not: the hints of the inspector section,
- * from the analysis of the loaded data (network.ts). Pure: the texts are made in the section.
+ * What a person can say about a road and its zone: the suggestions of the inspector section, from the analysis of the
+ * loaded data (network.ts). Pure: the texts are made in the section.
  *
- * Tagging a speed zone in one way matters where several are mixed (Rixdorf in Neukölln): TILDA reads all of them, but
- * other tools read one. The hint names the scheme most ways of the connected zone use, and adds it; without a majority
- * `maxspeed:type=DE:zone30` with `maxspeed=30`, the key Maid's speed limit field writes.
+ * The rule (Tobias, 2026-12-16; docs/research/maxspeed-type-keys-discourse.md):
+ * - `maxspeed:type` says what holds on the road itself. Every suggestion sees to it that it is set, whatever keys the
+ *   neighbours use.
+ * - `zone:maxspeed` only comes with an exception inside a speed zone: a sign with another speed, or a bicycle road.
+ * - No suggestion replaces `maxspeed:type=sign` or `DE:bicycle_road`, and a road with all of it gets none.
  */
 import { isTypeValue, normalizeType } from '@osm-editor-kit/maid-maxspeed'
-import type { OutsideReason, WayResult, ZoneRole } from './network.ts'
-import type { SpeedScheme } from './signals.ts'
+import type { WayResult, ZoneRole } from './network.ts'
+import type { ZoneSignals } from './signals.ts'
 
-/** A set of tags to add (or replace) on the way, with what it does */
+/** One answer: its tags, and the speeds a person picks `maxspeed` from when only the sign in the street tells it */
 export type Fix = {
-  kind: 'join' | 'scheme' | 'maxspeed' | 'sign'
+  /**
+   * `join` the zone holds on the road, `sign` a sign along it states its speed, `around` the zone around an exception,
+   * `limit` the missing kind of limit or speed of a road whose zone is clear
+   */
+  kind: 'join' | 'sign' | 'around' | 'limit'
   set: Record<string, string>
+  pick?: readonly string[]
 }
 
-export type Hint =
-  /** A gap or candidate: the zone it most likely belongs to */
-  | { kind: 'gap' | 'candidate'; zone: string; fixes: Fix[] }
-  /** Only `maxspeed`: no zone tag, around a whole block */
-  | { kind: 'assumed'; speed: string; fixes: Fix[] }
+export type HintKind =
+  /** In no zone, with both ends at the same zone */
+  | 'gap'
+  /** Only `maxspeed`, near a zone of that speed */
+  | 'candidate'
+  /** Only `maxspeed`, around a whole block */
+  | 'assumed'
   /** Only `maxspeed`, no whole block and no zone nearby: a street with a speed limit */
-  | { kind: 'limit'; speed: string; fixes: Fix[] }
-  /** The tags say the street is not part of the zone it lies in */
-  | { kind: 'outside'; zone: string; reason: OutsideReason; fixes: Fix[] }
-  /** The zone uses another scheme than this way, mostly */
-  | { kind: 'scheme'; scheme: SpeedScheme; count: number; ways: number; fixes: Fix[] }
-  /** A speed zone without `maxspeed` */
-  | { kind: 'maxspeed-missing'; speed: string; fixes: Fix[] }
-  /** `maxspeed` differs from the speed of the zone */
-  | { kind: 'maxspeed-conflict'; speed: string; maxspeed: number; fixes: Fix[] }
+  | 'limit'
+  /** Another `maxspeed` than the zone around it or its own zone tag, and no kind of limit that explains it */
+  | 'conflict'
+  /** A sign states the speed, inside a speed zone */
+  | 'sign'
+  /** A bicycle road inside a speed zone */
+  | 'bicycle-road'
+  /** In a zone, but `maxspeed` or the kind of limit is missing */
+  | 'incomplete'
 
-/** The tag of a scheme for a speed: `zone` gives `zone:maxspeed=DE:30` */
-export function schemeTag(scheme: SpeedScheme, speed: string): Record<string, string> {
-  switch (scheme) {
-    case 'type':
-      return { 'maxspeed:type': `DE:zone${speed}` }
-    case 'source':
-      return { 'source:maxspeed': `DE:zone${speed}` }
-    case 'sign':
-    case 'zone':
-      return { 'zone:maxspeed': `DE:${speed}` }
-  }
+export type Hint = {
+  kind: HintKind
+  /** The zone it is about (`speed:30`); none for a bicycle road outside a zone */
+  zone?: string
+  /** The road's own speed, when `maxspeed` has one */
+  speed?: string
+  fixes: Fix[]
 }
 
-/**
- * The scheme most ways of a zone use. `type` when there is none, only the sign (no tag to copy), or as many of another:
- * the three are used about as much in Germany, and Maid writes `maxspeed:type` (Tobias, 2026-12-08 and 2026-12-15;
- * docs/research/maxspeed-tagging-wiki.md)
- */
-export function majorityScheme(schemes: Partial<Record<SpeedScheme, number>>): {
-  scheme: SpeedScheme
-  count: number
-} {
-  let best: { scheme: SpeedScheme; count: number } = { scheme: 'type', count: 0 }
-  for (const scheme of ['type', 'zone', 'source'] as const) {
-    const count = schemes[scheme] ?? 0
-    if (count > best.count) best = { scheme, count }
-  }
-  return best
+const SPEEDS = ['10', '20', '30'] as const
+
+/** The speed of a speed zone's key: `speed:30` gives `30` */
+function zoneSpeed(zone: string): string | undefined {
+  return zone.startsWith('speed:') ? zone.slice('speed:'.length) : undefined
 }
 
 /** The tags that put a way into a zone (`speed:30`, `bicycle`, `living`, `pedestrian`, `parking:A`) */
-export function joinTags(
-  zone: string,
-  scheme: SpeedScheme = 'type',
-): Record<string, string> | undefined {
-  if (zone.startsWith('speed:')) {
-    const speed = zone.slice('speed:'.length)
-    return { maxspeed: speed, ...schemeTag(scheme, speed) }
-  }
-  // as a bicycle road and a tempo 30 zone are tagged; there are too few bicycle zones yet to follow a majority (Tobias, 2026-12-16)
+export function joinTags(zone: string): Record<string, string> | undefined {
+  const speed = zoneSpeed(zone)
+  if (speed !== undefined) return { maxspeed: speed, 'maxspeed:type': `DE:zone${speed}` }
+  // as a bicycle road and a tempo 30 zone are tagged (Tobias, 2026-12-16)
   if (zone === 'bicycle') return { maxspeed: '30', 'maxspeed:type': 'DE:bicycle_zone' }
   if (zone === 'living') return { highway: 'living_street' }
   if (zone === 'pedestrian') return { highway: 'pedestrian' }
@@ -82,9 +72,6 @@ export function joinTags(
   return undefined
 }
 
-/** The fix that says a street is not part of the zone: a sign along it states the speed (TILDA reads it) */
-const NOT_IN_ZONE: Fix = { kind: 'sign', set: { 'maxspeed:type': 'sign' } }
-
 /** The roles of a way's segments, most pressing first: a way with one gap segment is a gap */
 const PRESSING: readonly ZoneRole[] = ['gap', 'candidate', 'outside', 'assumed']
 
@@ -94,92 +81,131 @@ export function wayRole(result: WayResult): ZoneRole | undefined {
   return result.segments.find((s) => s.role !== undefined)?.role
 }
 
+/** Why a road inside a speed zone does not follow the zone: a bicycle road, or a sign with another speed */
+export type Exception = { kind: 'sign' | 'bicycle-road'; zone: string }
+
 /**
- * The hints for one way. The scheme of a fix that adds a speed zone is the one the neighbouring zone uses most (`neighbourScheme`).
+ * The exception a road is in the speed zone it lies in or names in `zone:maxspeed`. A sign with the zone's own speed
+ * is none.
  */
-export function hintsOf(
-  result: WayResult,
-  neighbourScheme: (zone: string) => SpeedScheme = () => 'type',
-): Hint[] {
-  const hints: Hint[] = []
-  const { signals, component } = result
-  const segment = (role: ZoneRole) => result.segments.find((s) => s.role === role)
-  const join = (zone: string): Fix[] => {
-    const set = joinTags(zone, neighbourScheme(zone))
-    return set ? [{ kind: 'join', set }] : []
-  }
-
-  const gap = segment('gap')
-  if (gap?.zone)
-    hints.push({
-      kind: 'gap',
-      zone: gap.zone,
-      fixes: [...join(gap.zone), NOT_IN_ZONE],
-    })
-  const candidate = segment('candidate')
-  if (candidate?.zone && !gap)
-    hints.push({
-      kind: 'candidate',
-      zone: candidate.zone,
-      fixes: [...join(candidate.zone), NOT_IN_ZONE],
-    })
-  const outside = segment('outside')
-  if (outside?.zone && outside.reason)
-    hints.push({ kind: 'outside', zone: outside.zone, reason: outside.reason, fixes: [] })
-  if (segment('assumed') && !gap && !candidate && signals.speed !== undefined)
-    hints.push({
-      kind: 'assumed',
-      speed: signals.speed,
-      fixes: [...join(`speed:${signals.speed}`), NOT_IN_ZONE],
-    })
-  if (
-    signals.speedSource === 'maxspeed' &&
-    signals.speed !== undefined &&
-    !result.segments.some((s) => s.role === 'gap' || s.role === 'candidate' || s.role === 'assumed')
-  )
-    hints.push({
-      kind: 'limit',
-      speed: signals.speed,
-      fixes: [...join(`speed:${signals.speed}`), NOT_IN_ZONE],
-    })
-
-  if (signals.speedSource === 'tag' && signals.speed !== undefined) {
-    const speed = signals.speed
-    if (signals.speedLimit === undefined)
-      hints.push({
-        kind: 'maxspeed-missing',
-        speed,
-        fixes: [{ kind: 'maxspeed', set: { maxspeed: speed } }],
-      })
-    else if (String(signals.speedLimit) !== speed)
-      hints.push({ kind: 'maxspeed-conflict', speed, maxspeed: signals.speedLimit, fixes: [] })
-    if (component && component.ways > 1) {
-      const { scheme, count } = majorityScheme(component.schemes)
-      if (count > 0 && !signals.schemes.includes(scheme))
-        hints.push({
-          kind: 'scheme',
-          scheme,
-          count,
-          ways: component.ways,
-          fixes: [{ kind: 'scheme', set: schemeTag(scheme, speed) }],
-        })
-    }
-  }
-  return hints
+export function exceptionOf(result: WayResult): Exception | undefined {
+  const { signals } = result
+  const tagged = signals.speedSource === 'tag' ? `speed:${signals.speed}` : undefined
+  const role = wayRole(result)
+  const around =
+    role === 'gap' || role === 'outside'
+      ? result.segments.find((segment) => segment.role === role)?.zone
+      : undefined
+  const zone = tagged ?? around
+  const speed = zone === undefined ? undefined : zoneSpeed(zone)
+  if (zone === undefined || speed === undefined) return undefined
+  // the kind of limit says that the zone holds
+  if (tagged !== undefined && signals.limit?.startsWith('DE:zone')) return undefined
+  if (signals.bicycleRoad) return { kind: 'bicycle-road', zone }
+  if (signals.speedBySign && String(signals.speedLimit) !== speed) return { kind: 'sign', zone }
+  return undefined
 }
 
-/** The tags of the way after a fix: the fix's tags replace or add, nothing is removed */
-export function applyFix(tags: Readonly<Record<string, string>>, fix: Fix): Record<string, string> {
+/** "A sign along the road states its speed": inside a speed zone with another speed, the zone is kept too */
+function signFix(signals: ZoneSignals, around?: string): Fix {
+  const speed = around === undefined ? undefined : zoneSpeed(around)
+  const set: Record<string, string> = { 'maxspeed:type': 'sign' }
+  if (speed !== undefined && String(signals.speedLimit) !== speed)
+    set['zone:maxspeed'] = `DE:${speed}`
+  return { kind: 'sign', set, ...pickOf(signals, around) }
+}
+
+/** The speeds to pick when `maxspeed` has none, without the zone's own: a sign with that speed is no exception */
+function pickOf(signals: ZoneSignals, around?: string): Pick<Fix, 'pick'> {
+  if (signals.speedLimit !== undefined) return {}
+  const own = around === undefined ? undefined : joinTags(around)?.maxspeed
+  return { pick: SPEEDS.filter((speed) => speed !== own) }
+}
+
+function joinFix(zone: string): Fix[] {
+  const set = joinTags(zone)
+  return set ? [{ kind: 'join', set }] : []
+}
+
+/** What an exception inside a speed zone still misses: the zone, the kind of limit, the speed */
+function exceptionHint({ kind, zone }: Exception, signals: ZoneSignals): Hint | undefined {
+  const set: Record<string, string> = {}
+  if (signals.speedSource !== 'tag') set['zone:maxspeed'] = `DE:${zoneSpeed(zone)}`
+  // a kind of limit in `source:maxspeed` is enough on its own; with the zone it is written out
+  if (!signals.hasType && (signals.limit === undefined || 'zone:maxspeed' in set))
+    set['maxspeed:type'] = kind === 'sign' ? 'sign' : 'DE:bicycle_road'
+  if (kind === 'bicycle-road' && signals.speedLimit === undefined) set.maxspeed = '30'
+  const pick = kind === 'sign' ? pickOf(signals, zone) : {}
+  if (Object.keys(set).length === 0 && pick.pick === undefined) return undefined
+  const fix: Fix = { kind: 'zone:maxspeed' in set ? 'around' : 'limit', set, ...pick }
+  return hint(kind, zone, signals, [fix])
+}
+
+function hint(kind: HintKind, zone: string | undefined, signals: ZoneSignals, fixes: Fix[]): Hint {
+  return {
+    kind,
+    ...(zone === undefined ? {} : { zone }),
+    ...(signals.speedLimit === undefined ? {} : { speed: String(signals.speedLimit) }),
+    fixes,
+  }
+}
+
+/** The suggestion for one way: one question at most, in the order of `wayRole`. Undefined when nothing is missing. */
+export function hintOf(result: WayResult): Hint | undefined {
+  const { signals } = result
+  const exception = exceptionOf(result)
+  if (exception) return exceptionHint(exception, signals)
+
+  if (signals.speedSource === 'tag') {
+    const zone = `speed:${signals.speed}`
+    const speed = signals.speed!
+    if (signals.speedLimit !== undefined && String(signals.speedLimit) !== speed)
+      return hint('conflict', zone, signals, [...joinFix(zone), signFix(signals, zone)])
+    const set: Record<string, string> = {}
+    if (signals.speedLimit === undefined) set.maxspeed = speed
+    if (signals.limit === undefined) set['maxspeed:type'] = `DE:zone${speed}`
+    if (Object.keys(set).length === 0) return undefined
+    return hint('incomplete', zone, signals, [{ kind: 'limit', set }])
+  }
+
+  const role = wayRole(result)
+  const zone = result.segments.find((segment) => segment.role === role)?.zone
+  if (signals.bicycleRoad) {
+    // no speed zone around it: a parking zone can cover it, and the kind of limit can be missing
+    if (role === 'gap' && zone?.startsWith('parking:'))
+      return hint('gap', zone, signals, joinFix(zone))
+    if (signals.limit !== undefined) return undefined
+    const set = { 'maxspeed:type': 'DE:bicycle_road' }
+    return hint('bicycle-road', undefined, signals, [{ kind: 'limit', set }])
+  }
+  if (role === 'gap' && zone !== undefined)
+    return hint('gap', zone, signals, [...joinFix(zone), signFix(signals, zone)])
+  if (role === 'candidate' && zone !== undefined)
+    return hint('candidate', zone, signals, [...joinFix(zone), signFix(signals)])
+  if (role === 'outside' && zone !== undefined) {
+    if (signals.speedBySign) return hint('sign', zone, signals, [])
+    return hint('conflict', zone, signals, [signFix(signals, zone), ...joinFix(zone)])
+  }
+  if (signals.speedSource === 'maxspeed') {
+    const own = `speed:${signals.speed}`
+    const kind = role === 'assumed' ? 'assumed' : 'limit'
+    return hint(kind, own, signals, [...joinFix(own), signFix(signals)])
+  }
+  return undefined
+}
+
+/** The tags of the way after a fix, with the speed picked for it: they replace or add, nothing else is removed */
+export function applyFix(
+  tags: Readonly<Record<string, string>>,
+  fix: Fix,
+  picked?: string,
+): Record<string, string> {
   const after = { ...tags, ...fix.set }
+  if (fix.pick && picked !== undefined) after.maxspeed = picked
   // a kind of limit in `source:maxspeed` would say the same or the opposite of the new one; a free-text source stays
   const source = after['source:maxspeed']
   if (fix.set['maxspeed:type'] !== undefined && source !== undefined && isTypeValue(source)) {
     if (normalizeType(source) !== fix.set['maxspeed:type']) delete after['source:maxspeed']
   }
   return after
-}
-
-/** Whether the way already has every tag of the fix */
-export function fixDone(tags: Readonly<Record<string, string | undefined>>, fix: Fix) {
-  return Object.entries(fix.set).every(([key, value]) => tags[key] === value)
 }

@@ -25,7 +25,7 @@ optional areas (`areas`) come from TILDA's public vector tiles, never under auto
   | Not part of the zone | `#475569` dashed (Maid's) | a would-be gap with `maxspeed:type=sign`, `source:maxspeed=sign` or another `maxspeed` |
 
   A street with speed 30, 20 or 10 from `maxspeed` only, with no whole block and no zone nearby, has no role: a street
-  with a speed limit. Its section says so and offers the zone tag and "A sign states the speed".
+  with a speed limit. Its section says so and offers the zone and its own sign.
 - Blocks (`blocks.ts`): the faces of the loaded road network, dead ends dropped, below 250,000 m², as TILDA's
   `ST_Polygonize`. Parts of an assumed zone are joined through shared nodes; TILDA also joins parts whose 15 m bands
   touch.
@@ -36,24 +36,31 @@ optional areas (`areas`) come from TILDA's public vector tiles, never under auto
 
 - Roads are cut into segments where two roads meet (as TILDA's segments), so only the part of a long street between the
   zone streets is a gap.
-- The section "Traffic sign zones" above the fields of a road: its role, and hints with buttons, each one undo step, the
-  tags they add shown before the click:
-  - Gap or candidate: "Add to the zone" (`maxspeed` and the zone tag in the scheme the neighbouring zone uses most),
-    "A sign states the speed" (`maxspeed:type=sign`). `check_date:maxspeed` no longer says anything: the sign tag is
-    the better tagging (Tobias, 2026-12-05).
-  - Assumed: "Add to the zone" and "A sign states the speed".
-  - A street of a zone whose connected zone mostly uses another way of tagging (Rixdorf in Neukölln): "{count} of the
-    {ways} connected streets use …", with a button that adds that tag (nothing is removed).
-  - A zone tag without `maxspeed` ("Add maxspeed"), or with another `maxspeed` (no button: check which is right).
+- The section "Traffic sign zones" above the fields of a road: its role, one question at most, and a card per answer: a
+  heading with "Apply", the tags it changes below, each one undo step (Tobias, 2026-12-16). The rule: `maxspeed:type` says
+  what holds on the road, whatever keys the neighbours use; `zone:maxspeed` only comes with an exception inside a speed
+  zone; no card replaces `maxspeed:type=sign` or `DE:bicycle_road`, and a road with all of it gets none.
+
+  | The road | Cards |
+  | --- | --- |
+  | Gap | "Part of the zone" (`maxspeed`, `maxspeed:type=DE:zone30`); "Its own sign in the zone" (`maxspeed:type=sign`, `zone:maxspeed=DE:30`, the speed to pick) |
+  | Candidate, assumed, only a speed limit | the zone (`maxspeed:type=DE:zone30`); its own sign (`maxspeed:type=sign`) |
+  | Another `maxspeed` than the zone, no sign | the same two as a gap, with `maxspeed` as it is for the sign |
+  | A sign or a bicycle road in the zone, without the zone | "Add the zone around it" (`zone:maxspeed`, and the kind of limit if it is missing) |
+  | `zone:maxspeed` or sign 274.1 without a kind of limit | "The zone holds on this street" (`maxspeed:type`). Only here, not on the map. A kind of limit in `source:maxspeed` is enough |
+  | A zone tag without `maxspeed` | "Add the speed of the zone" |
+
+  The speeds to pick are 10, 20 and 30 without the zone's own: a sign with the zone's speed is no exception, so it gets
+  no `zone:maxspeed` either. Other speeds go into the speed limit field.
 - Filters (`zoneFilters`, the app's): the streets of zones (residential, living street, pedestrian, unclassified, road,
   public service roads) and traffic signs editable; main roads, other service roads, buildings, water and rail
   read-only; the rest hidden.
 - `maxspeed:type` and `source:maxspeed` count the same and can both be set: OSM has no standard for which to use
   (Tobias, 2026-12-15). `source:maxspeed=DE:zone` without a number takes the speed from `maxspeed`. TILDA reads them
   the same way since 2026-12-16 (`c2bd2a465`), and some rare spellings more: `maxspeed=DE:zone30`, `maxspeed:type=DE:30`,
-  `zone30` without a country, `DE:sign`. "Add to the zone" writes the tag most of
-  the neighbouring zone uses, else `maxspeed:type=DE:zone30`; a bicycle zone always gets `maxspeed=30` and
-  `maxspeed:type=DE:bicycle_zone`, as a bicycle road does (Tobias, 2026-12-16). A contradicting kind of limit in
+  `zone30` without a country, `DE:sign`. The cards always write
+  `maxspeed:type`; a bicycle zone gets `maxspeed=30` and `maxspeed:type=DE:bicycle_zone`, as a bicycle road does (Tobias,
+  2026-12-16). A contradicting kind of limit in
   `source:maxspeed` goes, a free-text source stays ([counts](../../docs/research/maxspeed-tagging-wiki.md)).
 - Public service roads (`highway=service` without `service=driveway|parking_aisle|drive-through` and without private
   access) belong to the zone (Tobias, 2026-12-05): they are part of the road network, can be gaps and assumed zones.
@@ -81,8 +88,8 @@ Which apps call it: [docs/features.md](../../docs/features.md).
 | File | What it does |
 | --- | --- |
 | `src/signals.ts` | The zones of one way from its tags (port of `zone_signals.lua`, `zone_signs.lua`). Pure |
-| `src/network.ts` | Segments, the role of each, the connected zones and their schemes; `analysisOf` caches per graph version |
-| `src/hints.ts` | The hints and the tags of their fixes. Pure |
+| `src/network.ts` | Segments, the role of each; `analysisOf` caches per graph version |
+| `src/hints.ts` | The question about a road, its answers and their tags, the exceptions. Pure |
 | `src/roles.ts`, `src/layers.ts`, `src/features.ts` | Colours, MapLibre layers as data, the GeoJSON of the segments |
 | `src/ZonesOnMap.tsx`, `src/shown.ts` | The map content, drawn while the lens is on |
 | `src/lens.ts` | The lens and its legend |
@@ -91,7 +98,7 @@ Which apps call it: [docs/features.md](../../docs/features.md).
 
 ## Tests
 
-`bun test packages/module-traffic-sign-zones`: the rules per way, gaps, candidates, outside, segments, components and the
+`bun test packages/module-traffic-sign-zones`: the rules per way, gaps, candidates, outside, segments and the
 hints. The made-up scene `zones` (`bun run fixtures-zones`, `tools/fixtures/zones.ts`) has one row per case; the script
 fails when a case does not get its role.
 

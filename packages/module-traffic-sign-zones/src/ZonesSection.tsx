@@ -1,34 +1,31 @@
 /**
- * The inspector section "Traffic sign zones" of a road: its role (the same analysis the map colours), and the hints of
- * hints.ts with buttons that add their tags, each one undo step. The tags a button adds are shown before the click.
+ * The inspector section "Traffic sign zones" of a road: its role (the same analysis the map colours), and the question
+ * of hints.ts with a card per answer: a heading with "Apply", the tags it changes below, each one undo step (Tobias,
+ * 2026-12-16). Where only the sign in the street tells the speed, the `maxspeed` row has the usual speeds to pick.
  */
 import type { Editor } from '@osm-editor-kit/maid-core'
 import { actionChangeTags } from '@osm-editor-kit/maid-model'
 import {
+  FIELD_OPTION,
+  FIELD_OPTION_GROUP,
   notify,
   SidebarSection,
   TagDiff,
   type InspectorSectionProps,
 } from '@osm-editor-kit/maid-ui'
-import { useSyncExternalStore } from 'react'
-import {
-  applyFix,
-  fixDone,
-  hintsOf,
-  majorityScheme,
-  schemeTag,
-  wayRole,
-  type Fix,
-  type Hint,
-} from './hints.ts'
+import { useState, useSyncExternalStore } from 'react'
+import { applyFix, exceptionOf, hintOf, wayRole, type Fix, type Hint } from './hints.ts'
 import { roleLabel } from './lens.ts'
 import { m } from './messages.ts'
-import { analysisOf, neighbourComponent, type GraphLike } from './network.ts'
+import { analysisOf, type GraphLike, type WayResult, type ZoneRole } from './network.ts'
 import { ROLE_LOOK } from './roles.ts'
 import { useZonesShown } from './shown.ts'
 
-const BUTTON =
-  'rounded-md bg-white px-2 py-0.5 text-xs font-medium text-zinc-800 shadow-xs ring-1 ring-zinc-950/10 hover:bg-zinc-50 disabled:opacity-50 dark:bg-zinc-800 dark:text-zinc-100 dark:ring-white/10 dark:hover:bg-zinc-700'
+/** The button of a card, as on the cards of a task list (docs/design/buttons.md, rule 4) */
+const APPLY =
+  'shrink-0 cursor-pointer rounded-lg bg-blue-600 px-2 py-0.5 text-xs font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 disabled:cursor-default disabled:opacity-50'
+const CARD =
+  'flex flex-col gap-1.5 rounded-lg border border-zinc-950/10 bg-white p-2.5 dark:border-white/10 dark:bg-white/5'
 const MUTED = 'text-xs text-zinc-500 dark:text-zinc-400'
 
 /** The staging graph and its version: the section reads the analysis again after any change */
@@ -56,52 +53,55 @@ export function zoneName(zone: string): string {
   return m.zone_parking({ name: zone.slice('parking:'.length) })
 }
 
-function tagText(set: Record<string, string>) {
-  return Object.entries(set)
-    .map(([key, value]) => `${key}=${value}`)
-    .join(' + ')
-}
-
-function hintText(hint: Hint): string {
-  switch (hint.kind) {
+/** The question above the cards; none where the card says it all */
+function hintText({ kind, zone = '', speed, fixes }: Hint): string | undefined {
+  const name = zone === '' ? '' : zoneName(zone)
+  switch (kind) {
     case 'gap':
-      return m.hint_gap({ zone: zoneName(hint.zone) })
+      return m.hint_gap({ zone: name })
     case 'candidate':
-      return m.hint_candidate({ zone: zoneName(hint.zone) })
+      return m.hint_candidate({ zone: name })
     case 'assumed':
-      return m.hint_assumed({ speed: hint.speed })
+      return m.hint_assumed({ speed: speed ?? '' })
     case 'limit':
-      return m.hint_limit({ speed: hint.speed })
-    case 'outside': {
-      const zone = zoneName(hint.zone)
-      return hint.reason === 'sign'
-        ? m.hint_outside_sign({ zone })
-        : m.hint_outside_maxspeed({ zone })
-    }
-    case 'scheme':
-      return m.hint_scheme({
-        count: String(hint.count),
-        ways: String(hint.ways),
-        tag: tagText(schemeTag(hint.scheme, '30')).replace('30', '…'),
-      })
-    case 'maxspeed-missing':
-      return m.hint_maxspeed_missing({ speed: hint.speed })
-    case 'maxspeed-conflict':
-      return m.hint_maxspeed_conflict({ speed: hint.speed, maxspeed: String(hint.maxspeed) })
+      return m.hint_limit({ speed: speed ?? '' })
+    case 'conflict':
+      return m.hint_conflict({ speed: speed ?? '', zone: name })
+    case 'sign':
+      return speed === undefined ? m.hint_sign_no_speed() : m.hint_sign({ speed })
+    case 'bicycle-road':
+      return zone === '' ? m.hint_bicycle_road_kind() : m.hint_bicycle_road({ zone: name })
+    case 'incomplete':
+      return fixes.some((fix) => fix.set['maxspeed:type']) ? m.hint_kind_missing() : undefined
   }
 }
 
-function fixLabel(fix: Fix): string {
+/** The heading of a card: what the person says about the street with it */
+function fixTitle(hint: Hint, fix: Fix): string {
+  const onSite = hint.kind === 'assumed' || hint.kind === 'limit'
   switch (fix.kind) {
     case 'join':
-      return m.fix_join()
-    case 'scheme':
-      return m.fix_scheme({ tag: tagText(fix.set) })
-    case 'maxspeed':
-      return m.fix_maxspeed()
+      return onSite ? m.fix_join_sign() : m.fix_join()
     case 'sign':
-      return m.fix_sign()
+      if (onSite) return m.fix_sign_street()
+      return hint.kind === 'candidate' ? m.fix_sign() : m.fix_sign_in_zone()
+    case 'around':
+      return m.fix_around()
+    case 'limit':
+      if (hint.kind === 'sign') return m.fix_sign_speed()
+      if (hint.kind === 'bicycle-road') return m.fix_bicycle_road()
+      return fix.set['maxspeed:type'] ? m.fix_zone_holds() : m.fix_maxspeed()
   }
+}
+
+/** The role as the section names it: an exception inside a speed zone says which zone */
+function roleText(result: WayResult, role: ZoneRole): string {
+  const exception = exceptionOf(result)
+  if (!exception) return roleLabel(role)
+  if (exception.kind === 'sign') return m.role_exception({ zone: zoneName(exception.zone) })
+  return role === 'gap'
+    ? m.role_bicycle_road_gap()
+    : m.role_bicycle_road({ zone: zoneName(exception.zone) })
 }
 
 /** The section with its own frame, only while the zone lines show */
@@ -122,20 +122,18 @@ export function ZonesSection({ entity, editor, readOnly }: InspectorSectionProps
   const tags = entity.tags
   if (!result) return <p className={MUTED}>{m.section_none()}</p>
   const role = wayRole(result)
-  const nodes = graph.hasEntity(entity.id)?.nodes ?? []
-  const scheme = (zone: string) =>
-    majorityScheme(neighbourComponent(analysis, entity.id, nodes, zone)?.schemes ?? {}).scheme
-  const hints = hintsOf(result, scheme)
+  const hint = hintOf(result)
+  const text = hint && hintText(hint)
   const locked = readOnly?.(entity.id) ?? entity.readOnly
 
-  const apply = (fix: Fix) => {
+  const apply = (fix: Fix, picked?: string) => {
     if (locked) {
       notify.failed(m.read_only())
       return
     }
     const latest = editor.history.staging.graph.hasEntity(entity.id)
     if (!latest) return
-    editor.history.perform(actionChangeTags(entity.id, applyFix(latest.tags, fix)))
+    editor.history.perform(actionChangeTags(entity.id, applyFix(latest.tags, fix, picked)))
     editor.history.commit({ annotation: m.annotation(), selectedIDs: [entity.id] })
   }
 
@@ -152,38 +150,86 @@ export function ZonesSection({ entity, editor, readOnly }: InspectorSectionProps
                 : ROLE_LOOK[role].colour,
             }}
           />
-          <span>{m.section_role({ role: roleLabel(role) })}</span>
+          <span>{m.section_role({ role: roleText(result, role) })}</span>
         </p>
-      ) : (
+      ) : hint ? null : (
         <p className={MUTED}>{m.section_none()}</p>
       )}
-      {hints.map((hint) => (
-        <div key={hint.kind} className="grid gap-1.5 rounded-md bg-zinc-950/5 p-2 dark:bg-white/5">
-          <p>{hintText(hint)}</p>
-          {hint.fixes.map((fix) => {
-            const done = fixDone(tags, fix)
-            return (
-              <div key={fix.kind} className="grid gap-1">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    className={BUTTON}
-                    disabled={done || locked}
-                    onClick={() => apply(fix)}
-                  >
-                    {fixLabel(fix)}
-                  </button>
-                  {done ? <span className={MUTED}>{m.fix_done()}</span> : null}
-                </div>
-                {done ? null : (
-                  <TagDiff before={stringTags(tags)} after={applyFix(stringTags(tags), fix)} />
-                )}
-              </div>
-            )
-          })}
-        </div>
-      ))}
+      {text ? <p>{text}</p> : null}
+      {hint && hint.fixes.length > 0 ? (
+        <ul className="grid gap-2">
+          {hint.fixes.map((fix) => (
+            <FixCard
+              // a picked speed belongs to this road and answer
+              key={`${entity.id} ${hint.kind} ${fix.kind}`}
+              title={fixTitle(hint, fix)}
+              fix={fix}
+              tags={stringTags(tags)}
+              locked={locked}
+              onApply={(picked) => apply(fix, picked)}
+            />
+          ))}
+        </ul>
+      ) : null}
     </div>
+  )
+}
+
+/** One answer: its heading with "Apply", and the tags it changes, with the speeds to pick in the `maxspeed` row */
+function FixCard({
+  title,
+  fix,
+  tags,
+  locked,
+  onApply,
+}: {
+  title: string
+  fix: Fix
+  tags: Record<string, string>
+  locked: boolean
+  onApply: (picked?: string) => void
+}) {
+  const [picked, setPicked] = useState<string>()
+  const { pick } = fix
+  const toPick = pick !== undefined && picked === undefined
+  return (
+    <li className={CARD} data-testid={`zones-fix-${fix.kind}`}>
+      <div className="flex items-start justify-between gap-2">
+        <h4 className="min-w-0 text-sm font-medium break-words">{title}</h4>
+        <button
+          type="button"
+          className={APPLY}
+          disabled={locked || toPick}
+          title={toPick ? m.pick_speed() : undefined}
+          onClick={() => onApply(picked)}
+        >
+          {m.fix_apply()}
+        </button>
+      </div>
+      <TagDiff
+        before={tags}
+        after={applyFix(tags, fix, picked ?? '?')}
+        control={(key) =>
+          pick && key === 'maxspeed' ? (
+            <div role="radiogroup" aria-label={m.pick_speed()} className={FIELD_OPTION_GROUP}>
+              {pick.map((speed) => (
+                <button
+                  key={speed}
+                  type="button"
+                  role="radio"
+                  aria-checked={picked === speed}
+                  disabled={locked}
+                  className={`${FIELD_OPTION} font-sans`}
+                  onClick={() => setPicked(picked === speed ? undefined : speed)}
+                >
+                  {speed}
+                </button>
+              ))}
+            </div>
+          ) : null
+        }
+      />
+    </li>
   )
 }
 

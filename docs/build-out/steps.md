@@ -726,6 +726,12 @@ traffic sign zone map there (tilda-geo PR 442).
       `traffic-signs-processing`, its deploy and the first nightly run. Then look at the areas in Maid Zones.
 - [x] TILDA's zones read `maxspeed:type=DE:bicycle_zone`, `DE:zone` without a number and the other spellings too
       (tilda-geo `c2bd2a465`, 2026-12-16, not deployed yet).
+- [x] A card per answer in the section "Traffic sign zones" (2026-12-16, Tobias): heading with "Apply", the tags below, the
+      speed of a sign picked in the `maxspeed` row. The cards always write `maxspeed:type`; `zone:maxspeed` only with an
+      exception (a sign with another speed, a bicycle road). No card replaces `maxspeed:type=sign` or `DE:bicycle_road`, and
+      the hint to tag a zone in one way is gone. `check-zones` 44 ok.
+      **Test for Tobias:** <http://127.0.0.1:5185/?scene=zones&map=18/52.6015/13.3612>: select G1 (orange) and pick 10 on
+      "Eigenes Schild in der Zone"; O1 offers the zone around it; M1 asks nothing.
 - [ ] A screenshot for the overview page (`tools/deploy/showcase/shots/maid-zones.webp`).
 
 ### Buildings (started 2026-11-13)

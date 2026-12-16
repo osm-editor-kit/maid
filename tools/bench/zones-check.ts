@@ -1,13 +1,14 @@
 /**
  * Maid Zones (`--app zones`, `lens=traffic-sign-zones`, scene `zones`, the made-up cases of tools/fixtures/zones.ts):
  * every case way is drawn in the role the fixture script expects, nothing for the street in no zone; the app's filters
- * hide the footway and keep the main road and the building read-only; the section of the Rixdorf case asks for one way
- * of tagging; "Add to the zone" on the gap G1 turns it into a street of the tempo zone, and undo makes it a gap again.
+ * hide the footway and keep the main road and the building read-only; the section of the Rixdorf case asks nothing;
+ * on the gap G1 "Part of the zone" turns it into a street of the tempo zone, undo makes it a gap again, and "Its own sign
+ * in the zone" waits for a speed; the sign O1 gets the zone around it.
  * A screenshot of the scene goes to `reports/zones/`.
  *
  *   bun tools/bench/zones-check.ts zones --app zones
  *
- * Prints one line per check: `ok <check>`, or `FAIL <check>`. Exits 1 on any failure. Expected: 40 `ok` lines.
+ * Prints one line per check: `ok <check>`, or `FAIL <check>`. Exits 1 on any failure. Expected: 44 `ok` lines.
  */
 import { mkdirSync } from 'node:fs'
 import { ZONE_SOURCE } from '../../packages/module-traffic-sign-zones/src/layers.ts'
@@ -89,43 +90,77 @@ process.exit(
       report('filters: a public service road is editable', false, states.service)
       report('filters: a driveway is read-only', true, states.driveway)
 
-      // Rixdorf: one zone tagged three ways, the section asks for the scheme most of it uses
-      const m1 = (await idOf('M1'))!
-      await page.evaluate((id) => window.__bench.select(id), m1)
-      await settle()
       const sidebar = page.getByRole('complementary')
+      const choose = async (name: string) => {
+        const id = (await idOf(name))!
+        await page.evaluate((id) => window.__bench.select(id), id)
+        await settle()
+        return id
+      }
+      const tagsOf = (id: string) =>
+        page.evaluate(
+          (id) => window.__maid.editor.history.staging.graph.hasEntity(id)?.tags,
+          id,
+        ) as Promise<Record<string, string>>
+      const speedTags = async (id: string) => {
+        const tags = await tagsOf(id)
+        return ['maxspeed', 'maxspeed:type', 'zone:maxspeed'].map((key) => tags[key] ?? '')
+      }
+      const card = (kind: string) => sidebar.getByTestId(`zones-fix-${kind}`)
+      const applyOf = (kind: string) => card(kind).getByRole('button', { name: 'Apply' })
+
+      // Rixdorf: the zone is tagged two ways, but the street says what holds on it
+      await choose('M1')
       report(
-        'M1: the section asks for zone:maxspeed, the tag of 2 of the 3 connected streets',
-        true,
-        await sidebar
-          .getByText(/2 of the 3 connected streets of this zone use zone:maxspeed=DE:…/)
-          .isVisible(),
+        'M1: in the tempo zone, nothing to add',
+        [true, 0],
+        [
+          await sidebar.getByText(/Role: Tempo zone/).isVisible(),
+          await sidebar.getByTestId(/^zones-fix-/).count(),
+        ],
       )
 
-      // the gap G1: "Add to the zone" adds maxspeed and zone:maxspeed, the line turns blue; undo makes it a gap again
-      const g1 = (await idOf('G1'))!
-      await page.evaluate((id) => window.__bench.select(id), g1)
-      await settle()
+      // the gap G1: "Part of the zone" adds maxspeed and maxspeed:type, the line turns blue; undo makes it a gap again
+      const g1 = await choose('G1')
       report(
         'G1: the section says it is a gap',
         true,
         await sidebar.getByText(/Role: Gap/).isVisible(),
       )
-      await sidebar.getByRole('button', { name: 'Add to the zone' }).click()
+      await page.screenshot({ path: `${OUT}/section-gap.png` })
+      await applyOf('join').click()
       await settle()
-      const tags = (await page.evaluate(
-        (id) => window.__maid.editor.history.staging.graph.hasEntity(id)?.tags,
-        g1,
-      )) as Record<string, string>
-      report(
-        'G1: maxspeed and zone:maxspeed added',
-        ['30', 'DE:30'],
-        [tags.maxspeed, tags['zone:maxspeed']],
-      )
+      report('G1: the kind of limit added', ['30', 'DE:zone30', ''], await speedTags(g1))
       report('G1: drawn as a street of the tempo zone', ['speed'], (await drawn()).G1 ?? [])
       await page.evaluate(() => window.__maid.engine.undo())
       await settle()
       report('undo: G1 is a gap again', ['gap'], (await drawn()).G1 ?? [])
+
+      // its own sign: the speed is picked in the card, "Apply" waits for it
+      await choose('G1')
+      report('G1: its own sign waits for a speed', true, await applyOf('sign').isDisabled())
+      await card('sign').getByRole('radio', { name: '10' }).click()
+      await page.screenshot({ path: `${OUT}/section-sign.png` })
+      await applyOf('sign').click()
+      await settle()
+      report('G1: the sign with the zone around it', ['10', 'sign', 'DE:30'], await speedTags(g1))
+      report(
+        'G1: an exception in the zone, nothing to add',
+        [true, 0],
+        [
+          await sidebar.getByText('Role: Exception in the Tempo 30 zone').isVisible(),
+          await sidebar.getByTestId(/^zones-fix-/).count(),
+        ],
+      )
+      await page.evaluate(() => window.__maid.engine.undo())
+      await settle()
+
+      const o1 = await choose('O1')
+      await applyOf('around').click()
+      await settle()
+      report('O1: the sign stays, the zone is added', ['50', 'sign', 'DE:30'], await speedTags(o1))
+      await page.evaluate(() => window.__maid.engine.undo())
+      await settle()
 
       // the speed limit field edits the kind of limit next to the zone hints
       const z3 = (await idOf('Z3'))!

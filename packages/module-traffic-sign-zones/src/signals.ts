@@ -17,21 +17,22 @@
  * Germany). Counts: docs/research/maxspeed-tagging-wiki.md. Only TILDA also reads a zone value in `maxspeed` itself
  * (`maxspeed=DE:zone30`), `DE:30` in the two keys, `zone` and `zone30` without a country, and `DE:sign`.
  */
-import { normalizeType } from '@osm-editor-kit/maid-maxspeed'
+import { normalizeType, typeOf } from '@osm-editor-kit/maid-maxspeed'
 
 export type Tags = Readonly<Record<string, string | undefined>>
 
 export type ZoneClass = 'speed' | 'bicycle' | 'living' | 'pedestrian' | 'parking'
 
-/** Where the speed zone of a way comes from: the tag of its scheme, for the hint that asks for one way of tagging */
-export type SpeedScheme = 'type' | 'zone' | 'source' | 'sign'
-
 export type ZoneSignals = {
   /** The speed of the zone, `30`, `20` or `10`: stated by a zone signal (`speedSource` `tag`) or only assumed */
   speed?: string
   speedSource?: 'tag' | 'maxspeed'
-  /** The tags that state the speed zone, in the order TILDA reads them; empty without one */
-  schemes: SpeedScheme[]
+  /** The kind of limit, normalized: `maxspeed:type`, else a kind of limit in `source:maxspeed` (`sign`, `DE:zone30`) */
+  limit?: string
+  /** `maxspeed:type` is there, whatever it says */
+  hasType: boolean
+  /** A bicycle road (Fahrradstraße): it can lie in a speed zone, and its kind of limit stays */
+  bicycleRoad: boolean
   /** The plain `maxspeed` as a whole number */
   speedLimit?: number
   /** A sign along the road states the speed (`maxspeed:type=sign`, `source:maxspeed=sign`): not part of a zone */
@@ -157,11 +158,6 @@ export function zoneSignals(tags: Tags): ZoneSignals {
   const byZone = speedFromZone(tags['zone:maxspeed'])
   const bySource = speedFromType(tags['source:maxspeed'], speedLimit)
   const bySign = speedFromSign(values)
-  const schemes: SpeedScheme[] = []
-  if (byType) schemes.push('type')
-  if (byZone) schemes.push('zone')
-  if (bySource) schemes.push('source')
-  if (bySign) schemes.push('sign')
   const sign = speedBySign(tags)
   let speed = byType ?? byZone ?? bySource ?? bySign
   let speedSource: ZoneSignals['speedSource'] = speed === undefined ? undefined : 'tag'
@@ -178,12 +174,18 @@ export function zoneSignals(tags: Tags): ZoneSignals {
   let parking = parkingZoneName(tags['zone:parking'])
   if (parking === undefined && signsHave(values, 'parking')) parking = 'yes'
   const signals: ZoneSignals = {
-    schemes,
+    hasType: tags['maxspeed:type'] !== undefined,
+    bicycleRoad:
+      tags.bicycle_road === 'yes' ||
+      hasType(tags, 'DE:bicycle_road') ||
+      values.some((value) => value.split(/[,;]/).some((sign) => signNumber(sign) === '244.1')),
     speedBySign: sign,
     bicycle: hasType(tags, 'DE:bicycle_zone') || signsHave(values, 'bicycle'),
     living: tags.highway === 'living_street' || signsHave(values, 'living'),
     pedestrian: tags.highway === 'pedestrian' || signsHave(values, 'pedestrian'),
   }
+  const limit = typeOf(tags).value
+  if (limit !== '') signals.limit = limit
   if (speed !== undefined) signals.speed = speed
   if (speedSource !== undefined) signals.speedSource = speedSource
   if (speedLimit !== undefined) signals.speedLimit = speedLimit

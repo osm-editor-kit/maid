@@ -105,7 +105,7 @@ export const ZONE_CASES: ZoneCase[] = [
     east: zone30,
   },
   {
-    // Rixdorf: one zone tagged three ways; the case way gets the hint to add the scheme most of the zone uses
+    // Rixdorf: one zone tagged two ways; the case way says what holds on it, so it gets no hint
     id: 'M1',
     role: 'speed',
     tags: { ...residential, maxspeed: '30', 'maxspeed:type': 'DE:zone30' },

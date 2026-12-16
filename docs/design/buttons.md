@@ -38,6 +38,7 @@ Which button a control in the inspector uses, and how it looks: one look per pur
 | `module-maxspeed` `SignPhoto.tsx` (photos of the sign) | 5 |
 | `module-parking` `RestrictionField.tsx` (weekdays, add, remove) | 1, 2 |
 | `module-parking` `QuickTags.tsx` (picture options per side) | 1 |
+| `module-traffic-sign-zones` `ZonesSection.tsx`: the speed of a sign; "Apply" in the heading of each card | 1; 4 |
 | `module-tilda` `TildaSection.tsx`: values, answers, "Change to", "Checked"; ✎ of a card; "Apply" | 1; 3; 4 |
 
 ![TILDA section, light](buttons/tilda-light.png) ![TILDA section, dark](buttons/tilda-dark.png)

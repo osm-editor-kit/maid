@@ -19,7 +19,6 @@ import {
   isGapStreet,
   isCalmingZone,
   isRoad,
-  type SpeedScheme,
   type Tags,
   type ZoneSignals,
   zoneKeys,
@@ -69,23 +68,11 @@ export type WayResult = {
   signals: ZoneSignals
   keys: string[]
   segments: Segment[]
-  /** The connected ways of the same tagged zone, with this one: per zone key */
-  component?: ZoneComponent
-}
-
-/** The ways of one tagged zone that are connected to each other, and how they state the zone */
-export type ZoneComponent = {
-  zone: string
-  ways: number
-  /** How many of its ways use each scheme of tagging the speed (a way can use several) */
-  schemes: Partial<Record<SpeedScheme, number>>
 }
 
 export type Analysis = {
   segments: Segment[]
   byWay: Map<string, WayResult>
-  /** The road ways at each node */
-  waysAt: Map<string, string[]>
 }
 
 /** What the analysis reads of an entity: the model's entities have this shape */
@@ -142,17 +129,11 @@ function outsideReason(signals: ZoneSignals, zone: string): OutsideReason | unde
 export function analyse(graph: GraphLike): Analysis {
   const roads: { way: GraphEntity; signals: ZoneSignals; keys: string[] }[] = []
   const uses = new Map<string, number>()
-  const waysAt = new Map<string, string[]>()
   for (const way of waysOf(graph)) {
     if (!isRoad(way.tags)) continue
     const signals = signalsOf(way.tags)
     roads.push({ way, signals, keys: zoneKeys(signals) })
-    for (const id of way.nodes!) {
-      uses.set(id, (uses.get(id) ?? 0) + 1)
-      const at = waysAt.get(id)
-      if (at === undefined) waysAt.set(id, [way.id])
-      else if (!at.includes(way.id)) at.push(way.id)
-    }
+    for (const id of way.nodes!) uses.set(id, (uses.get(id) ?? 0) + 1)
   }
 
   // segments, cut where two road ways meet (or one way meets itself)
@@ -224,8 +205,7 @@ export function analyse(graph: GraphLike): Analysis {
   }
 
   assumedZones(graph, roads, byWay)
-  connectZones(roads, byWay)
-  return { segments, byWay, waysAt }
+  return { segments, byWay }
 }
 
 /** TILDA's 50 m between zone areas, and the 15 m band each area reaches beyond its streets */
@@ -346,74 +326,6 @@ function assumedZones(
       if (role !== undefined) segment.role = role
       else if (signals.parking !== undefined) segment.role = 'parking'
     }
-  }
-}
-
-/**
- * The connected zone `zone` next to a way: the component of a way of that zone that shares a node with it (the
- * largest, when several touch). For a gap or candidate, it says how the zone it should join is tagged.
- */
-export function neighbourComponent(
-  analysis: Analysis,
-  wayId: string,
-  nodes: readonly string[],
-  zone: string,
-): ZoneComponent | undefined {
-  let best: ZoneComponent | undefined
-  for (const node of nodes)
-    for (const other of analysis.waysAt.get(node) ?? []) {
-      if (other === wayId) continue
-      const component = analysis.byWay.get(other)?.component
-      if (component?.zone === zone && (!best || component.ways > best.ways)) best = component
-    }
-  return best
-}
-
-/** Joins the ways of each tagged zone that share a node into components, and counts how each states the zone */
-function connectZones(
-  roads: readonly { way: GraphEntity; keys: string[]; signals: ZoneSignals }[],
-  byWay: Map<string, WayResult>,
-) {
-  // per zone key: union-find over the ways of that zone, joined through their nodes
-  const parent = new Map<string, string>()
-  const find = (id: string): string => {
-    let root = id
-    while (parent.get(root) !== root) root = parent.get(root)!
-    let node = id
-    while (node !== root) {
-      const next = parent.get(node)!
-      parent.set(node, root)
-      node = next
-    }
-    return root
-  }
-  const firstAt = new Map<string, string>()
-  for (const { way, keys } of roads) {
-    for (const key of keys) {
-      if (!isCalmingZone(key)) continue
-      const id = `${key}|${way.id}`
-      if (!parent.has(id)) parent.set(id, id)
-      for (const node of way.nodes!) {
-        const at = `${key}|${node}`
-        const other = firstAt.get(at)
-        if (other === undefined) firstAt.set(at, id)
-        else parent.set(find(id), find(other))
-      }
-    }
-  }
-  const components = new Map<string, ZoneComponent>()
-  for (const { way, keys, signals } of roads) {
-    // the component of the way's main tagged zone: its speed zone, else its first calming zone
-    const key = keys.find((k) => k.startsWith('speed:')) ?? keys.find(isCalmingZone)
-    if (key === undefined) continue
-    const root = find(`${key}|${way.id}`)
-    let component = components.get(root)
-    if (!component) components.set(root, (component = { zone: key, ways: 0, schemes: {} }))
-    component.ways++
-    if (key.startsWith('speed:'))
-      for (const scheme of signals.schemes)
-        component.schemes[scheme] = (component.schemes[scheme] ?? 0) + 1
-    byWay.get(way.id)!.component = component
   }
 }
 
