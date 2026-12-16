@@ -87,6 +87,11 @@ export {
   type PhotoProvider,
 } from './fetching/query-client.ts'
 export {
+  tileEncodingOfContentType,
+  tileEncodingOfUrl,
+  type TileEncoding,
+} from './fetching/tile-encoding.ts'
+export {
   createServiceRegistry,
   isLocalUrl,
   SERVICE_IDS,

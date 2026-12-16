@@ -112,6 +112,20 @@ describe('layerDraw', () => {
     ).toBe(true)
   })
 
+  test('MapLibre Tiles: the source says so, from the address or from the layer', () => {
+    const tiles: Partial<DataLayer> = { kind: 'vector', sourceLayers: ['roads'] }
+    const encodingOf = (overrides: Partial<DataLayer>) => {
+      const source = layerDraw(layer({ ...tiles, ...overrides }))?.source
+      return source?.type === 'vector' ? source.encoding : undefined
+    }
+    expect(encodingOf({ url: 'https://t.org/{z}/{x}/{y}.mlt' })).toBe('mlt')
+    expect(encodingOf({ url: 'https://t.org/{z}/{x}/{y}', encoding: 'mlt' })).toBe('mlt')
+    expect(encodingOf({ url: 'https://t.org/{z}/{x}/{y}' })).toBeUndefined()
+    expect(encodingOf({ kind: 'pmtiles', url: 'https://t.org/a.pmtiles', encoding: 'mlt' })).toBe(
+      'mlt',
+    )
+  })
+
   test('PMTiles: the source is the pmtiles protocol, and the source layers come from the file', () => {
     const draw = layerDraw(
       layer({

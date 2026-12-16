@@ -16,17 +16,17 @@ import { pmtilesLayersOptions } from './pmtiles.ts'
 import type { LinkedLayer } from './url.ts'
 
 /**
- * The layer names a PMTiles layer draws. Given in the config, they are used as they are; otherwise
- * they are read from the archive once it is shown. `undefined` while they are being read.
+ * The layer names a PMTiles layer draws, and the format of its tiles. Given in the config, they are used as they are;
+ * otherwise they are read from the archive once it is shown. No names while they are being read.
  */
-function useSourceLayerNames(layer: DataLayer, send: RemoteFetch) {
-  const { url, kind, sourceLayers } = layer
+function useTileInfo(layer: DataLayer, send: RemoteFetch) {
+  const { url, kind, sourceLayers, encoding } = layer
   const readNames = kind === 'pmtiles' && sourceLayers === undefined
   // a query per archive address; disabled when the names are given or the layer is not a PMTiles one.
   // A failure is the query's error: the panel reads it from the same query (see `useLayerProblems`).
   const read = useQuery({ ...pmtilesLayersOptions(url, send), enabled: readNames })
-  if (!readNames) return sourceLayers
-  return read.data
+  if (!readNames) return { sourceLayers, encoding }
+  return { sourceLayers: read.data?.sourceLayers, encoding: encoding ?? read.data?.encoding }
 }
 
 /**
@@ -50,11 +50,11 @@ function DataLayerDrawing({
   beforeId: string
   send: RemoteFetch
 }) {
-  const names = useSourceLayerNames(layer, send)
+  const { sourceLayers, encoding } = useTileInfo(layer, send)
   const gpx = useGpxData(layer, send)
   const draw = useMemo(
-    () => layerDraw({ ...layer, sourceLayers: names, data: layer.data ?? gpx }),
-    [layer, names, gpx],
+    () => layerDraw({ ...layer, sourceLayers, encoding, data: layer.data ?? gpx }),
+    [layer, sourceLayers, encoding, gpx],
   )
   if (!draw) return null
   return (

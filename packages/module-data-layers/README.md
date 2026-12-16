@@ -1,6 +1,6 @@
 # Data layers module (`@osm-editor-kit/maid-module-data-layers`)
 
-Other data drawn under the OSM data: GeoJSON, GPX, PMTiles and vector tiles. A "Data layers" flyout in the top bar lists the layers, switches them on and off, and adds new ones. The editor's config can bring layers of its own.
+Other data drawn under the OSM data: GeoJSON, GPX, PMTiles and vector tiles (Mapbox Vector Tiles and MapLibre Tiles). A "Data layers" flyout in the top bar lists the layers, switches them on and off, and adds new ones. The editor's config can bring layers of its own.
 
 `dataLayers(options?)` is the module. `options.layers` takes layers the config brings (`DataLayerConfig[]`). They are shown first, cannot be removed, and can be hidden. A broken one stops the start with every problem named.
 
@@ -8,6 +8,9 @@ Other data drawn under the OSM data: GeoJSON, GPX, PMTiles and vector tiles. A "
 
 - "Data layers" in the top bar. Each layer has a switch (shown or hidden) and a row with its kind, its colour and a remove button.
 - "Add a layer" (a link next to the heading "Layers"; the form opens in the flyout only then, as the background panel's custom form, and closes after adding or on Cancel): a name, a kind (GeoJSON, GPX, PMTiles or vector tiles), an address (`https://`, or a path on the same server) or a GeoJSON or GPX file from the computer, a colour from five swatches or any hex colour, and for vector tiles and PMTiles the source layer names.
+- Vector tiles are Mapbox Vector Tiles (MVT) or MapLibre Tiles (MLT). An address that ends in `.mlt` is MLT; without it the
+  content type of the test tile (0/0/0) tells, if the server has one there, else it is read as MVT. For PMTiles the header
+  of the archive tells. A config layer can say it (`encoding: 'mlt'`).
 - Other modules add blocks below the layers at the point `data-layers.section` (`src/extension-points.ts`): the imagery module lists the overlays of the imagery index there.
 - A file is read in the browser and is not kept after a reload. An address is kept in the browser until it is removed.
 - KML is refused with a sentence that says to use GPX or GeoJSON.

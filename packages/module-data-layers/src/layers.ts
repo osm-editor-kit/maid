@@ -2,7 +2,7 @@
  * The map layers of a data layer, as plain objects the renderer's `<Source>` and `<Layer>` take.
  * Pure: the component in MapLayers.tsx renders them, the tests check them.
  */
-import { isLocalUrl } from '@osm-editor-kit/maid-core'
+import { isLocalUrl, tileEncodingOfUrl } from '@osm-editor-kit/maid-core'
 import type { MapLayerItem } from '@osm-editor-kit/maid-renderer'
 import {
   PALETTE,
@@ -19,8 +19,8 @@ export type LayerSpec = MapLayerItem['layers'][number]
 
 export type SourceSpec =
   | { type: 'geojson'; data: string | GeoJsonData }
-  | { type: 'vector'; url: string }
-  | { type: 'vector'; tiles: string[] }
+  | { type: 'vector'; url: string; encoding?: 'mlt' }
+  | { type: 'vector'; tiles: string[]; encoding?: 'mlt' }
 
 /**
  * The draw of one data layer: one source, and for each source layer of vector tiles a fill, a line
@@ -125,10 +125,13 @@ export function layerDraw(layer: DataLayer): DataLayerDraw | undefined {
   }
   const names = layer.sourceLayers ?? []
   if (names.length === 0) return undefined
+  // MapLibre has to be told that tiles are MLT; MVT is its default
+  const mlt = (layer.encoding ?? tileEncodingOfUrl(layer.url)) === 'mlt'
+  const format = mlt ? { encoding: 'mlt' as const } : {}
   const source: SourceSpec =
     layer.kind === 'pmtiles'
-      ? { type: 'vector', url: `pmtiles://${layer.url}` }
-      : { type: 'vector', tiles: [layer.url] }
+      ? { type: 'vector', url: `pmtiles://${layer.url}`, ...format }
+      : { type: 'vector', tiles: [layer.url], ...format }
   return {
     sourceId,
     source,

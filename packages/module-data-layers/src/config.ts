@@ -2,6 +2,7 @@
  * What a data layer is, whether the editor's config brings it or a person adds it by URL or file:
  * the kinds, the one schema every layer is checked with, and the colours. Pure: no network, no React.
  */
+import type { TileEncoding } from '@osm-editor-kit/maid-core'
 import { z } from 'zod'
 import { dataLayerFilterSchema, type DataLayerFilter } from './filter.ts'
 import type { GeoJsonData } from './geojson.ts'
@@ -122,6 +123,12 @@ function sourceLayerList(missing: () => string) {
     .transform((items) => parseSourceLayers(items.join(',')))
 }
 
+/**
+ * The format of the tiles where the address does not tell: MapLibre Tiles (`mlt`) or Mapbox Vector Tiles (`mvt`). Absent:
+ * `.mlt` at the end of the address is MLT, else MVT.
+ */
+const encoding = z.enum(['mvt', 'mlt']).optional()
+
 /** The fields every kind of layer has */
 const layerFields = {
   id: z
@@ -168,11 +175,13 @@ export const dataLayerSchema = z
           ...layerFields,
           kind: z.literal('pmtiles'),
           url: address,
+          encoding,
         }),
         z.object({
           ...layerFields,
           kind: z.literal('vector'),
           url: vectorAddress,
+          encoding,
           sourceLayers: sourceLayerList(() => m.data_layers_error_need_source_layers()).refine(
             (names) => names.length > 0,
             {
@@ -206,6 +215,8 @@ export type DataLayer = {
   url: string
   color: string
   sourceLayers?: string[]
+  /** The format of vector tiles, where the address does not tell (`encoding` of the schema) */
+  encoding?: TileEncoding | undefined
   filter?: DataLayerFilter
   /** `link`: an address the URL names (`?data=`); not stored, shown while the URL names it */
   origin: 'config' | 'added' | 'file' | 'link'

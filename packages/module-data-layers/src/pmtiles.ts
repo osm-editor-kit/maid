@@ -2,7 +2,7 @@
  * PMTiles: reading the layer names of an archive, and registering the protocol that lets MapLibre
  * read `pmtiles://` sources.
  */
-import type { RemoteFetch } from '@osm-editor-kit/maid-core'
+import type { RemoteFetch, TileEncoding } from '@osm-editor-kit/maid-core'
 import { queryOptions } from '@tanstack/react-query'
 import { addProtocol } from 'maplibre-gl'
 import { EtagMismatch, PMTiles, Protocol, TileType, type RangeResponse, type Source } from 'pmtiles'
@@ -80,22 +80,30 @@ class EditorSource implements Source {
   }
 }
 
-async function readArchive(url: string, send: RemoteFetch, signal: AbortSignal | undefined) {
+/** What an archive says about itself: its layer names and the format of its tiles */
+export type PmtilesInfo = { sourceLayers: string[]; encoding: TileEncoding }
+
+async function readArchive(
+  url: string,
+  send: RemoteFetch,
+  signal: AbortSignal | undefined,
+): Promise<PmtilesInfo> {
   const archive = new PMTiles(new EditorSource(url, send, signal))
   const header = await archive.getHeader()
-  if (header.tileType !== TileType.Mvt) throw new Error(m.data_layers_pmtiles_not_vector())
+  const mlt = header.tileType === TileType.Mlt
+  if (!mlt && header.tileType !== TileType.Mvt) throw new Error(m.data_layers_pmtiles_not_vector())
   const names = sourceLayerNames(await archive.getMetadata())
   if (names.length === 0) throw new Error(m.data_layers_pmtiles_no_layers())
-  return names
+  return { sourceLayers: names, encoding: mlt ? 'mlt' : 'mvt' }
 }
 
-/** The layer names of a PMTiles archive. Makes requests (ranges of the archive) through `send`. */
+/** The layer names and the tile format of a PMTiles archive. Makes requests (ranges of the archive) through `send`. */
 export function readPmtilesLayers(url: string, send: RemoteFetch, signal?: AbortSignal) {
   return readArchive(url, send, signal)
 }
 
 /**
- * The layer names of an archive, as a query per address. The header is read once per session; a failed
+ * The layer names and the tile format of an archive, as a query per address. The header is read once per session; a failed
  * read is not retried. It is tried again when the layer is shown again.
  */
 export function pmtilesLayersOptions(url: string, send: RemoteFetch) {

@@ -7,7 +7,12 @@
  * address through the editor's fetch, so the `data` gate and the time limit apply), as a TanStack Query on the
  * editor's client. The map draws it when the query has a result.
  */
-import { isAutomated, type RemoteFetch, type UrlParamHandle } from '@osm-editor-kit/maid-core'
+import {
+  isAutomated,
+  type RemoteFetch,
+  type UrlParamHandle,
+  type TileEncoding,
+} from '@osm-editor-kit/maid-core'
 import { useUrlParam } from '@osm-editor-kit/maid-core/react'
 import { queryOptions, useQueries } from '@tanstack/react-query'
 import { useMemo } from 'react'
@@ -24,8 +29,10 @@ export function linkMayLoad(layer: Pick<LinkedLayer, 'hidden'>, automated: boole
   return !automated && layer.hidden !== true
 }
 
-/** What reading the address tells about a layer: the kind it really has, and its source layers */
-export type LoadedLink = Pick<DataLayerConfig, 'kind' | 'sourceLayers'>
+/** What reading the address tells about a layer: the kind it really has, its source layers and the format of its tiles */
+export type LoadedLink = Pick<DataLayerConfig, 'kind' | 'sourceLayers'> & {
+  encoding?: TileEncoding | undefined
+}
 
 /**
  * Checks the address of a linked layer through `send` (one request for GeoJSON, the header for PMTiles). Throws with the
@@ -49,7 +56,12 @@ export async function loadLinkedLayer(
   )
   if (!result.ok) throw new Error(result.errors.join(' '))
   if (result.value.kind !== 'url') throw new Error(m.data_layers_error_link_not_file())
-  return { kind: result.value.layer.kind, sourceLayers: result.value.layer.sourceLayers }
+  const { layer } = result.value
+  return {
+    kind: layer.kind,
+    sourceLayers: layer.sourceLayers,
+    ...('encoding' in layer && layer.encoding ? { encoding: layer.encoding } : {}),
+  }
 }
 
 /** The query of one address. Kept for the session, like the PMTiles reads (`pmtilesLayersOptions`). */
@@ -76,6 +88,7 @@ export function linkedConfig(layer: LinkedLayer, loaded: LoadedLink | undefined)
     ...(layer.color ? { color: layer.color } : {}),
     ...(layer.filter ? { filter: layer.filter } : {}),
     ...(sourceLayers && (kind === 'vector' || kind === 'pmtiles') ? { sourceLayers } : {}),
+    ...(loaded?.encoding ? { encoding: loaded.encoding } : {}),
   } as DataLayerConfig
 }
 

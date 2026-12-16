@@ -97,6 +97,24 @@ describe('addDataLayer makes no request for input the form already refuses', () 
     if (!result.ok) expect(result.errors[0]).toContain('could not be reached from this page')
   })
 
+  test('vector tiles are stored as MLT when the tile says so, and without a format otherwise', async () => {
+    const tiles = {
+      ...BASE,
+      kind: 'vector' as const,
+      url: 'https://t.example.org/{z}/{x}/{y}',
+      sourceLayers: 'roads',
+    }
+    const encodingOf = async (type: string) => {
+      respond = () => Promise.resolve(new Response('', { headers: { 'Content-Type': type } }))
+      const result = await addDataLayer(tiles, send)
+      return result.ok && result.value.kind === 'url' ? result.value.layer : undefined
+    }
+    expect(await encodingOf('application/vnd.maplibre-vector-tile')).toMatchObject({
+      encoding: 'mlt',
+    })
+    expect(await encodingOf('application/x-protobuf')).not.toHaveProperty('encoding')
+  })
+
   test('an HTTP error answer is read as the answer it is', async () => {
     respond = () => Promise.reject(new HttpError(404, BASE.url))
     const result = await addDataLayer(BASE, send)

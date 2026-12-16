@@ -2,7 +2,14 @@
  * Adding a layer from the form: the checks of the form (no network), then the checks that need the
  * data (one request per layer, made only when a person adds it). Errors are plain sentences.
  */
-import { HttpError, RateLimitedError, type RemoteFetch } from '@osm-editor-kit/maid-core'
+import {
+  HttpError,
+  RateLimitedError,
+  type RemoteFetch,
+  tileEncodingOfContentType,
+  tileEncodingOfUrl,
+  type TileEncoding,
+} from '@osm-editor-kit/maid-core'
 import { queryOptions } from '@tanstack/react-query'
 import {
   checkDataLayerConfig,
@@ -114,16 +121,15 @@ async function readText(
   return geojson.ok ? { ok: true, value: { kind: 'geojson', data: geojson.value } } : geojson
 }
 
+/** What the address told: the kind the layer has, its source layers and the format of its tiles */
+type Found = { kind: DataLayerKind; sourceLayers?: string[]; encoding?: TileEncoding | undefined }
+
 /**
  * The checks that need the data: GeoJSON and GPX are fetched and read (a GeoJSON address that answers with GPX is
  * a GPX layer), PMTiles has its header and layer names read, vector tiles get one test tile. Returns the kind the
- * layer has and the source layers it needs.
+ * layer has, the source layers it needs and the format of its tiles (MVT or MLT).
  */
-async function checkRemote(
-  send: RemoteFetch,
-  input: AddInput,
-  url: string,
-): Promise<{ kind: DataLayerKind; sourceLayers?: string[] }> {
+async function checkRemote(send: RemoteFetch, input: AddInput, url: string): Promise<Found> {
   if (input.kind === 'geojson' || input.kind === 'gpx') {
     const response = await probe(send, url)
     if (!response.ok)
@@ -134,7 +140,7 @@ async function checkRemote(
   }
   if (input.kind === 'pmtiles') {
     try {
-      return { kind: 'pmtiles', sourceLayers: await readPmtilesLayers(url, send) }
+      return { kind: 'pmtiles', ...(await readPmtilesLayers(url, send)) }
     } catch (error) {
       throw describeFailure(error, 'pmtiles')
     }
@@ -143,7 +149,15 @@ async function checkRemote(
   const tile = url.replaceAll('{z}', '0').replaceAll('{x}', '0').replaceAll('{y}', '0')
   const response = await probe(send, tile)
   await response.body?.cancel()
-  return { kind: 'vector', sourceLayers: parseSourceLayers(input.sourceLayers) }
+  return {
+    kind: 'vector',
+    sourceLayers: parseSourceLayers(input.sourceLayers),
+    // the address says it, else the content type of the tile
+    encoding:
+      tileEncodingOfUrl(url) === 'mlt'
+        ? 'mlt'
+        : tileEncodingOfContentType(response.ok ? response.headers.get('Content-Type') : null),
+  }
 }
 
 /**
@@ -206,7 +220,7 @@ export async function addDataLayer(input: AddInput, send: RemoteFetch): Promise<
   }
 
   const url = input.url.trim()
-  let found: { kind: DataLayerKind; sourceLayers?: string[] }
+  let found: Found
   try {
     found = await checkRemote(send, input, url)
   } catch (error) {
@@ -220,6 +234,8 @@ export async function addDataLayer(input: AddInput, send: RemoteFetch): Promise<
     color: input.color,
     ...(filter ? { filter } : {}),
     ...(found.sourceLayers !== undefined ? { sourceLayers: found.sourceLayers } : {}),
+    // MVT is the default and is not stored
+    ...(found.encoding === 'mlt' ? { encoding: 'mlt' } : {}),
   })
   if (!checked.ok) return { ok: false, errors: checked.errors }
   return { ok: true, value: { kind: 'url', layer: checked.value } }

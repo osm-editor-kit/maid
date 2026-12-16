@@ -45,7 +45,10 @@ describe('reading a PMTiles archive', () => {
       const first = sent.get('Range')?.startsWith('bytes=0-')
       return new Response(first ? bytes : metadata, { status: 206, headers: { ETag: '"a"' } })
     }
-    expect(await readPmtilesLayers(ARCHIVE, send)).toEqual(['default'])
+    expect(await readPmtilesLayers(ARCHIVE, send)).toEqual({
+      sourceLayers: ['default'],
+      encoding: 'mvt',
+    })
     expect(headers).toHaveLength(2)
     expect(headers.some((sent) => sent.has('If-Match'))).toBe(false)
   })
