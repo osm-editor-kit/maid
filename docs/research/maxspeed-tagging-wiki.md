@@ -180,11 +180,14 @@ maxspeed:conditional=30 @ (Mo-Fr 07:00-17:00; PH off; SH off)   # verify the hol
 
 Sources: [Key:source:maxspeed](https://wiki.openstreetmap.org/wiki/Key:source:maxspeed), [DE:Key:source:maxspeed](https://wiki.openstreetmap.org/wiki/DE:Key:source:maxspeed), [Key:maxspeed:type](https://wiki.openstreetmap.org/wiki/Key:maxspeed:type), [DE:Key:maxspeed:type](https://wiki.openstreetmap.org/wiki/DE:Key:maxspeed:type), [DE:Key:maxspeed](https://wiki.openstreetmap.org/wiki/DE:Key:maxspeed)
 
+How the community argues about these keys, where they really differ, and whether a deprecation discussion is worthwhile: [maxspeed-type-keys-discourse.md](maxspeed-type-keys-discourse.md) (2026-12-16). This section was checked against the pages that day and corrected.
+
 ### What each key means
 
-- `source:maxspeed` = **where the limit value came from**. Explicit value from a sign: `source:maxspeed=sign`. Implicit value: `source:maxspeed=<CC>:<zone>`.
+- `source:maxspeed` = **which sign or rule the limit comes from**, on the EN and DE pages. In the UK instead: how the mapper knows it (EN page). Explicit value from a sign: `source:maxspeed=sign`. Implicit value: `source:maxspeed=<CC>:<zone>`.
 - `maxspeed:type` = **how the limit was put into force** (sign, zone regulation, default for a road type). It is used mainly in some regions, such as the UK (EN page).
-- Both keys say that no project-wide consensus exists.
+- EN Key:maxspeed says that no project-wide consensus exists; the pages of the two keys do not say it.
+- The DE pages contradict each other: the `maxspeed:type` page says `source:maxspeed` tells the source of the information, the `source:maxspeed` page documents the kind of limit.
 
 ### Values documented for Germany
 
@@ -203,13 +206,13 @@ Sources: [Key:source:maxspeed](https://wiki.openstreetmap.org/wiki/Key:source:ma
 
 ### Which is preferred in Germany today
 
-**The pages do not settle this.** The DE pages for `source:maxspeed` and `maxspeed:type` both present the two keys as separate, neither recommended nor deprecated. The EN `maxspeed:type` page says most regions use `source:maxspeed`, and advises not to write both keys with identical values; use whichever is more common in the local editing area. The DE `source:maxspeed` page suggests `zone:maxspeed` as the alternative for zone limits, since `source` is meant for mapper attribution. The DE Key:maxspeed page says `maxspeed:type` is "increasingly used", partly because StreetComplete supports it, and that it avoids having to fix data when national defaults change.
+**The pages do not settle this.** The DE pages for `source:maxspeed` and `maxspeed:type` each describe their own key and call neither deprecated. The EN `maxspeed:type` page says most regions use `source:maxspeed`, and advises not to write both keys with identical values; use whichever is more common in the local editing area (a sentence of January 2026). The DE `source:maxspeed` page names `zone:maxspeed` as a nearly identical way to tag zones, with the advantage that `source` stays free for the mapper's source. The DE Key:maxspeed page says `maxspeed:type` is "increasingly used", partly because StreetComplete supports it, and that it avoids having to fix data when national defaults change.
 
 **Practical rule for the editor:** read the local tagging in the area first, then follow it. Do not write both `source:maxspeed` and `maxspeed:type` with identical values.
 
 ### Decision for Maid (Tobias, 2026-12-08)
 
-Maid **reads both and writes `maxspeed:type`**. `source:maxspeed` is also used as free text for where a value came from (`survey`, links, railway documents), so it is a poor home for the kind of limit. When `source:maxspeed` holds a kind-of-limit value and no `maxspeed:type` is set, the field shows it; a change in the field writes `maxspeed:type` and removes the kind-of-limit value from `source:maxspeed` (a free-text source stays). "Clean up" does not move `source:maxspeed` on its own.
+Maid **reads both and writes `maxspeed:type`**. `source:maxspeed` is also used as free text for where a value came from (`survey`, links, railway documents), so it is a poor home for the kind of limit. (Measured later: on German roads that is about 0.2 % of the values, 99.2 % are a kind of limit.) When `source:maxspeed` holds a kind-of-limit value and no `maxspeed:type` is set, the field shows it; a change in the field writes `maxspeed:type` and removes the kind-of-limit value from `source:maxspeed` (a free-text source stays). "Clean up" does not move `source:maxspeed` on its own.
 
 The `maxspeed=DE:…` question of section 1 is not pursued: about 2,000 ways in Germany on taginfo, and TILDA does not depend on it.
 
@@ -232,7 +235,7 @@ Counts from [taginfo.geofabrik.de/europe:germany](https://taginfo.geofabrik.de/e
 | `DE:bicycle_zone` | – | 463 |
 | `DE:zone10` | 368 | 253 |
 
-- `maxspeed:type` has 90 distinct values, `source:maxspeed` 5,492: the second is mostly free text (`survey`, `knowledge`, `mapillary`, long German railway notes with km and links, `DE-BOStrab:roadbed`).
+- `maxspeed:type` has 90 distinct values, `source:maxspeed` 5,492: most of the second's distinct values are free text (`survey`, `knowledge`, `mapillary`, long German railway notes with km and links, `DE-BOStrab:roadbed`). Counted by ways with `highway`, free text is under 1 %.
 - Misspellings worth fixing in `maxspeed:type`: `DEːurban` (236, a modifier letter instead of a colon), `DEːrural` (120), `DE:zone:30` (162), `DE;zone30` (31), `DE.zone30` (28), `DE:Zone30` (9), `DE.urban` (14); in `source:maxspeed` also `de:urban` (420), `de:rural` (198), `de:zone30` (173), `DEurban` (62). Maid reads all of them as the canonical `maxspeed:type` value (`normalizeType` in `packages/maxspeed`); "Clean up" rewrites them only in `maxspeed:type`.
 - Values that are not a kind of limit but appear in `maxspeed:type`: `DE:30`, `30`, `50`, `signals`, `weather;peak_traffic`, `DE:sign` (56). Left for a person.
 
@@ -252,7 +255,8 @@ Counted in the Geofabrik extract of Germany of 2026-10-25 (`osmium tags-filter`,
 - The single most used tag is `maxspeed:type=DE:zone30` (168,577 ways), before `zone:maxspeed=DE:30` (166,451) and
   `source:maxspeed=DE:zone30` (166,245, and 41,948 as `DE:zone:30`).
 - **So the decision stands (Tobias, 2026-12-15):** the use is about the same, Maid writes `maxspeed:type`. All three are
-  read as the same zone, each in its spellings; more than one on a way is fine.
+  read as the same zone, each in its spellings; more than one on a way is fine. "About the same" is true for zones only: over all kinds of limit, ways with one key have
+  `source:maxspeed` in 57 %, `maxspeed:type` in 32 %, `zone:maxspeed` in 11 %.
 - `source:maxspeed=DE:zone` without a number: 19,208 ways, nearly all with `maxspeed=30`. Maid's zones take the speed from
   `maxspeed`.
 - Bicycle zones: `source:maxspeed=DE:bicycle_zone` 462 ways, `maxspeed:type=DE:bicycle_zone` 2. There are too few bicycle
@@ -295,11 +299,11 @@ source:maxspeed=DE:bicycle_road
 
 ## 5. Zone tags (`zone:maxspeed`, `zone:traffic`)
 
-Sources: [Key:zone:maxspeed](https://wiki.openstreetmap.org/wiki/Key:zone:maxspeed), [DE:Key:maxspeed](https://wiki.openstreetmap.org/wiki/DE:Key:maxspeed), [Key:maxspeed](https://wiki.openstreetmap.org/wiki/Key:maxspeed)
+Sources: [Key:zone:maxspeed](https://wiki.openstreetmap.org/wiki/Key:zone:maxspeed), [DE:Key:zone:maxspeed](https://wiki.openstreetmap.org/wiki/DE:Key:zone:maxspeed), [DE:Key:maxspeed](https://wiki.openstreetmap.org/wiki/DE:Key:maxspeed), [Key:maxspeed](https://wiki.openstreetmap.org/wiki/Key:maxspeed)
 
 - `zone:maxspeed=<CC>:<speed>` marks *ways* that belong to a speed zone. Examples: `DE:30`, `DE:20`, `FR:30`, `BG:30`, `NL:30`, `PL:10` to `PL:40`. In use, not deprecated (EN page).
-- Use it on ways; avoid nodes, areas and most relations (multipolygon relations excepted). If a limit covers an entire area, tag both `maxspeed` and `zone:maxspeed`.
-- `zone:traffic` is a different key: it marks a legal traffic area (urban or rural). A 30 zone can sit inside either.
+- Use it on ways, not on nodes, areas or relations. If a limit covers an entire area, tag both `maxspeed` and `zone:maxspeed`.
+- `zone:traffic` is a different key: it marks a legal traffic area (urban or rural). Whether a 30 zone can lie out of town is disputed for Germany: § 45 (1c) StVO provides for them in town ([forum](https://community.openstreetmap.org/t/102689/102)).
 - Some countries prefer other tags: for Australia `AU:30` is usually replaced by `maxspeed:type`; for the UK, `GB:20_mph` is usually `maxspeed:type=GB:zone20`; Austria prefers `maxspeed` with `maxspeed:type` or `source:maxspeed`.
 - Serbia pairs `RS:10` and `RS:30` with a matching `maxspeed` (EN page).
 
