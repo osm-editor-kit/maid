@@ -724,8 +724,8 @@ traffic sign zone map there (tilda-geo PR 442).
       (`atlas_generalized_trafficsignzones`, all of Germany). Data layers read MapLibre Tiles as well as Mapbox Vector Tiles.
 - [ ] The zone tiles are not on tiles.tilda-geo.de yet (404 on 2026-12-16): they come with TILDA's branch
       `traffic-signs-processing`, its deploy and the first nightly run. Then look at the areas in Maid Zones.
-- [ ] `zone_signals.lua` in TILDA reads `maxspeed:type=DE:bicycle_zone`, `DE:zone` without a number and the other
-      spellings as no zone (tilda-geo `af60d9be2`): to change there, not here.
+- [x] TILDA's zones read `maxspeed:type=DE:bicycle_zone`, `DE:zone` without a number and the other spellings too
+      (tilda-geo `c2bd2a465`, 2026-12-16, not deployed yet).
 - [ ] A screenshot for the overview page (`tools/deploy/showcase/shots/maid-zones.webp`).
 
 ### Buildings (started 2026-11-13)

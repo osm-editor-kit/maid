@@ -49,8 +49,9 @@ optional areas (`areas`) come from TILDA's public vector tiles, never under auto
   public service roads) and traffic signs editable; main roads, other service roads, buildings, water and rail
   read-only; the rest hidden.
 - `maxspeed:type` and `source:maxspeed` count the same and can both be set: OSM has no standard for which to use
-  (Tobias, 2026-12-15). `source:maxspeed=DE:zone` without a number takes the speed from `maxspeed`. TILDA reads neither
-  the other spellings nor `maxspeed:type=DE:bicycle_zone` (told on 2026-12-16). "Add to the zone" writes the tag most of
+  (Tobias, 2026-12-15). `source:maxspeed=DE:zone` without a number takes the speed from `maxspeed`. TILDA reads them
+  the same way since 2026-12-16 (`c2bd2a465`), and some rare spellings more: `maxspeed=DE:zone30`, `maxspeed:type=DE:30`,
+  `zone30` without a country, `DE:sign`. "Add to the zone" writes the tag most of
   the neighbouring zone uses, else `maxspeed:type=DE:zone30`; a bicycle zone always gets `maxspeed=30` and
   `maxspeed:type=DE:bicycle_zone`, as a bicycle road does (Tobias, 2026-12-16). A contradicting kind of limit in
   `source:maxspeed` goes, a free-text source stays ([counts](../../docs/research/maxspeed-tagging-wiki.md)).

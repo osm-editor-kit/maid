@@ -11,11 +11,11 @@
  * - Assumed: `highway=residential|living_street|unclassified` or a public service road (see isPublicService) with `maxspeed=30|20|10`, no zone signal for the speed
  *   and no sign along the road that states it (`maxspeed:type=sign`, `source:maxspeed=sign`).
  *
- * Where Maid reads more than TILDA (as of tilda-geo `af60d9be2`, 2026-12-15): `maxspeed:type` and `source:maxspeed` count the
+ * As TILDA since tilda-geo `c2bd2a465` (2026-12-16, `maxspeed_type_value.lua`): `maxspeed:type` and `source:maxspeed` count the
  * same, in every spelling the speed limit field reads (`normalizeType`: `DE:zone:30`, `de:zone30`, `DE;zone30`), since
- * OSM has no standard for which of them to use and both can be set (Tobias, 2026-12-15). TILDA reads the bicycle zone
- * from `source:maxspeed` only. `DE:zone` without a number takes the speed from `maxspeed` (about 19,000 ways in
- * Germany). Counts: docs/research/maxspeed-tagging-wiki.md.
+ * OSM has no standard for which of them to use and both can be set (Tobias, 2026-12-15). `DE:zone` without a number takes the speed from `maxspeed` (about 19,000 ways in
+ * Germany). Counts: docs/research/maxspeed-tagging-wiki.md. Only TILDA also reads a zone value in `maxspeed` itself
+ * (`maxspeed=DE:zone30`), `DE:30` in the two keys, `zone` and `zone30` without a country, and `DE:sign`.
  */
 import { normalizeType } from '@osm-editor-kit/maid-maxspeed'
 
