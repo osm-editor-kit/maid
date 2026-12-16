@@ -719,8 +719,11 @@ traffic sign zone map there (tilda-geo PR 442).
       **Test for Tobias:** <http://127.0.0.1:5185/?scene=zones&map=18/52.6015/13.3612>: row B3 (bicycle zone in
       `maxspeed:type`) is green, Z7 (`source:maxspeed=DE:zone`) blue; select Z3: the speed limit field says zone 30. Then
       Maid Bicycle, "Map style" → "Traffic sign zones", select a residential street.
-- [ ] TILDA answers 404 for the zone areas (`deutschland-traffic-sign-zones-exploration.pmtiles`, 2026-12-15): no areas
-      under the lines until the file is back or its address changes (`TILDA_ZONE_AREAS`).
+- [x] Bicycle zones and zone areas (2026-12-16, Tobias): "Add to the zone" gives a bicycle zone `maxspeed=30` +
+      `maxspeed:type=DE:bicycle_zone`. The zone areas come from TILDA's vector tiles instead of the PMTiles file
+      (`atlas_generalized_trafficsignzones`, all of Germany). Data layers read MapLibre Tiles as well as Mapbox Vector Tiles.
+- [ ] The zone tiles are not on tiles.tilda-geo.de yet (404 on 2026-12-16): they come with TILDA's branch
+      `traffic-signs-processing`, its deploy and the first nightly run. Then look at the areas in Maid Zones.
 - [ ] `zone_signals.lua` in TILDA reads `maxspeed:type=DE:bicycle_zone`, `DE:zone` without a number and the other
       spellings as no zone (tilda-geo `af60d9be2`): to change there, not here.
 - [ ] A screenshot for the overview page (`tools/deploy/showcase/shots/maid-zones.webp`).

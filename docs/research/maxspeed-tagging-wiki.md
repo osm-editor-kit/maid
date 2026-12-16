@@ -255,8 +255,9 @@ Counted in the Geofabrik extract of Germany of 2026-10-25 (`osmium tags-filter`,
   read as the same zone, each in its spellings; more than one on a way is fine.
 - `source:maxspeed=DE:zone` without a number: 19,208 ways, nearly all with `maxspeed=30`. Maid's zones take the speed from
   `maxspeed`.
-- Bicycle zones are the exception: `source:maxspeed=DE:bicycle_zone` 462 ways, `maxspeed:type=DE:bicycle_zone` 2. Both
-  are read; the zone hint writes `source:maxspeed`, which is also the only one TILDA reads.
+- Bicycle zones: `source:maxspeed=DE:bicycle_zone` 462 ways, `maxspeed:type=DE:bicycle_zone` 2. There are too few bicycle
+  zones yet for the counts to say much, so Maid writes `maxspeed:type=DE:bicycle_zone` with `maxspeed=30`, as for bicycle
+  roads and tempo 30 zones (Tobias, 2026-12-16). Both are read; TILDA's zones read only `source:maxspeed` so far.
 
 ### Example tag sets: Germany
 

@@ -2,12 +2,10 @@
 // the zone rules of TILDA's traffic sign zone map (tempo, bicycle, living street, pedestrian and parking zones, gaps,
 // candidates, assumed zones), the lens with the legend, and an inspector section with hints and the tags that join a
 // road to its zone or say it is not part of it. The roles run on the tags of the loaded data; only the optional areas
-// (`areas`) are read from TILDA's PMTiles archive, never under automation.
+// (`areas`) are read from TILDA's tile server, never under automation.
 import { defineModule, isAutomated } from '@osm-editor-kit/maid-core'
 import type { LensSource } from '@osm-editor-kit/maid-style'
 import type { InspectorSectionProps } from '@osm-editor-kit/maid-ui'
-import { addProtocol } from 'maplibre-gl'
-import { Protocol } from 'pmtiles'
 import { createElement } from 'react'
 import { m } from './messages.ts'
 import { connectZones } from './shown.ts'
@@ -23,7 +21,7 @@ export type TrafficSignZonesOptions = {
    */
   lenses?: LensSource
   /**
-   * The address of TILDA's PMTiles archive of the zone areas, gaps and candidates (`TILDA_ZONE_AREAS`), drawn under
+   * The tile address (`…/{z}/{x}/{y}`) of TILDA's zone areas, gaps and candidates (`TILDA_ZONE_AREAS`), drawn under
    * the OSM data while the zone lines show. Absent: no areas, no request.
    */
   areas?: string
@@ -40,9 +38,6 @@ export function trafficSignZones(options: TrafficSignZonesOptions = {}) {
     id: 'traffic-sign-zones',
     setup(api) {
       if (options.areas !== undefined && !isAutomated()) {
-        // the PMTiles protocol of MapLibre: a static of the library, so an imperative call (the data layers module makes
-        // the same one; a second call only replaces the loader under the name)
-        addProtocol('pmtiles', new Protocol().tile)
         api.register('map.content', {
           id: 'traffic-sign-zone-areas',
           component: zoneAreasContent(options.areas),

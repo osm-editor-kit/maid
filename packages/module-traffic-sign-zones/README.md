@@ -5,7 +5,7 @@ role in the zone rules, so the streets that miss a zone tag stand out, and a sec
 add. The rules are those of the traffic sign zone map of TILDA on osm-verkehrswende.org (tilda-geo PR 442,
 `processing/topics/trafficSigns/helper/zone_signals.lua` and `processing/topics/trafficSignZones/trafficSignZones.sql`),
 run on the loaded data (as of tilda-geo commit `ada8cf1eb`, 2026-12-05). The roles make no network request; the
-optional areas (`areas`) come from TILDA's public PMTiles archive, never under automation.
+optional areas (`areas`) come from TILDA's public vector tiles, never under automation.
 
 ## What a person sees / can do
 
@@ -30,8 +30,9 @@ optional areas (`areas`) come from TILDA's public PMTiles archive, never under a
   `ST_Polygonize`. Parts of an assumed zone are joined through shared nodes; TILDA also joins parts whose 15 m bands
   touch.
 - Areas (`areas.ts`, option `areas`, Maid Zones passes `TILDA_ZONE_AREAS`): the zones, gaps and candidates of TILDA's
-  archive under the OSM data, styled as on osm-verkehrswende.org. Only Berlin and Brandenburg, made nightly, so they can
-  lag behind an edit; the lines show the loaded data.
+  vector tiles under the OSM data from zoom 9, styled as on osm-verkehrswende.org. Made nightly for all of Germany, so they
+  can lag behind an edit; the lines show the loaded data. Mapbox Vector Tiles; an address that ends in `.mlt` is read as
+  MapLibre Tiles.
 
 - Roads are cut into segments where two roads meet (as TILDA's segments), so only the part of a long street between the
   zone streets is a gap.
@@ -49,9 +50,10 @@ optional areas (`areas`) come from TILDA's public PMTiles archive, never under a
   read-only; the rest hidden.
 - `maxspeed:type` and `source:maxspeed` count the same and can both be set: OSM has no standard for which to use
   (Tobias, 2026-12-15). `source:maxspeed=DE:zone` without a number takes the speed from `maxspeed`. TILDA reads neither
-  the other spellings nor `maxspeed:type=DE:bicycle_zone`. "Add to the zone" writes the tag most of the neighbouring zone uses,
-  else `maxspeed:type=DE:zone30`, for a bicycle zone `source:maxspeed=DE:bicycle_zone`
-  ([counts](../../docs/research/maxspeed-tagging-wiki.md)).
+  the other spellings nor `maxspeed:type=DE:bicycle_zone` (told on 2026-12-16). "Add to the zone" writes the tag most of
+  the neighbouring zone uses, else `maxspeed:type=DE:zone30`; a bicycle zone always gets `maxspeed=30` and
+  `maxspeed:type=DE:bicycle_zone`, as a bicycle road does (Tobias, 2026-12-16). A contradicting kind of limit in
+  `source:maxspeed` goes, a free-text source stays ([counts](../../docs/research/maxspeed-tagging-wiki.md)).
 - Public service roads (`highway=service` without `service=driveway|parking_aisle|drive-through` and without private
   access) belong to the zone (Tobias, 2026-12-05): they are part of the road network, can be gaps and assumed zones.
   TILDA leaves service roads out, so here Maid differs from the map on osm-verkehrswende.org.
@@ -94,7 +96,5 @@ fails when a case does not get its role.
 
 ## Open
 
-- The zone areas, gaps and candidates of TILDA's PMTiles (`traffic-sign-zones.pmtiles`, layer `default`) as a styled
-  layer of this module. Until then a link with `data=<PMTiles URL>` shows them in one colour through the data layers module.
 - TILDA's candidate rule asks for "within 50 m of a zone area" and an assumed zone for a whole block; here a candidate
   touches a zone street, and every other assumed street is "assumed".

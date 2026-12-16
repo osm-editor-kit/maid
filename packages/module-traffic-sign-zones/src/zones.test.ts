@@ -372,9 +372,18 @@ describe('hints', () => {
     expect(joinTags('speed:30')).toEqual({ maxspeed: '30', 'maxspeed:type': 'DE:zone30' })
   })
 
+  test('a fix with maxspeed:type takes an opposite kind of limit out of source:maxspeed, nothing else', () => {
+    const fix = { kind: 'join' as const, set: joinTags('speed:30')! }
+    expect(applyFix({ 'source:maxspeed': 'DE:urban' }, fix)).not.toHaveProperty('source:maxspeed')
+    for (const source of ['survey', 'DE:zone:30'])
+      expect(applyFix({ 'source:maxspeed': source }, fix)).toMatchObject({
+        'source:maxspeed': source,
+      })
+  })
+
   test('the tags that join a zone', () => {
     expect(joinTags('speed:20', 'type')).toEqual({ maxspeed: '20', 'maxspeed:type': 'DE:zone20' })
-    expect(joinTags('bicycle')).toEqual({ 'source:maxspeed': 'DE:bicycle_zone' })
+    expect(joinTags('bicycle')).toEqual({ maxspeed: '30', 'maxspeed:type': 'DE:bicycle_zone' })
     expect(joinTags('parking:yes')).toBeUndefined()
   })
 })
@@ -438,7 +447,7 @@ describe('blocks', () => {
 
 describe('TILDA areas', () => {
   test('one layer per kind of the archive, all on its layer "default"', () => {
-    expect(AREA_LAYERS.every((layer) => layer['source-layer'] === 'default')).toBe(true)
+    expect(AREA_LAYERS.every((layer) => layer['source-layer'] === 'trafficSignZones')).toBe(true)
     const kinds = new Set(
       JSON.stringify(AREA_LAYERS.map((layer) => layer.filter)).match(/"(zone|gap|candidate)"/g),
     )

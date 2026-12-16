@@ -1,23 +1,25 @@
 /**
- * The zone areas, gaps and candidates of TILDA (`trafficSignZones.sql`), from its public PMTiles archive, as the map on
+ * The zone areas, gaps and candidates of TILDA (`trafficSignZones.sql`), from its public tile server, as the map on
  * osm-verkehrswende.org draws them (tilda-geo, `subcat_trafficSignPositions.const.ts`): a fill per zone class, paler
  * and with a dashed outline where the zone is assumed from a speed limit; gaps in orange, candidates in dark blue.
  * They lie under the zone lines of the loaded roads (layers.ts): the areas show the whole quarter, the lines what to
  * edit. Pure: the layers as data, ZoneAreasOnMap draws them.
  *
- * The archive holds one layer `default` with `kind` (`zone`, `gap`, `candidate`), `zone_class`, `zone_value`,
- * `zone_source` (`maxspeed` for an assumed zone) and `streets`. TILDA makes it nightly, for Berlin and Brandenburg.
+ * The tiles hold one layer `trafficSignZones` with `kind` (`zone`, `gap`, `candidate`), `zone_class`, `zone_value` and
+ * `zone_source` (`maxspeed` for an assumed zone). TILDA makes the areas nightly, for all of Germany. A tile that is not
+ * there (404) draws nothing.
  */
 import type { Expression } from './layers.ts'
 
-/** The archive of the website's map; the app passes it to the module (`areas`) */
+/** The tiles of the website's map; the app passes them to the module (`areas`). Mapbox Vector Tiles; `….mlt` would be MLT */
 export const TILDA_ZONE_AREAS =
-  'https://tilda-geo.de/api/uploads/deutschland-traffic-sign-zones-exploration.pmtiles'
+  'https://tiles.tilda-geo.de/atlas_generalized_trafficsignzones/{z}/{x}/{y}'
 
 export const AREA_SOURCE = 'traffic-sign-zone-areas'
-const SOURCE_LAYER = 'default'
-/** The archive starts at zoom 8 */
-const MIN_ZOOM = 8
+const SOURCE_LAYER = 'trafficSignZones'
+/** TILDA makes the tiles from zoom 9; from 14 on the map enlarges them */
+export const MIN_ZOOM = 9
+export const MAX_ZOOM = 14
 
 /** The colours of the zone classes on the website's map */
 export const AREA_COLOURS = {

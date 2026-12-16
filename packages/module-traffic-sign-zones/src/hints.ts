@@ -6,6 +6,7 @@
  * other tools read one. The hint names the scheme most ways of the connected zone use, and adds it; without a majority
  * `maxspeed:type=DE:zone30` with `maxspeed=30`, the key Maid's speed limit field writes.
  */
+import { isTypeValue, normalizeType } from '@osm-editor-kit/maid-maxspeed'
 import type { OutsideReason, WayResult, ZoneRole } from './network.ts'
 import type { SpeedScheme } from './signals.ts'
 
@@ -70,8 +71,8 @@ export function joinTags(
     const speed = zone.slice('speed:'.length)
     return { maxspeed: speed, ...schemeTag(scheme, speed) }
   }
-  // not `maxspeed:type`: 2 ways in Germany have the bicycle zone there, 462 here, and TILDA reads only this key
-  if (zone === 'bicycle') return { 'source:maxspeed': 'DE:bicycle_zone' }
+  // as a bicycle road and a tempo 30 zone are tagged; there are too few bicycle zones yet to follow a majority (Tobias, 2026-12-16)
+  if (zone === 'bicycle') return { maxspeed: '30', 'maxspeed:type': 'DE:bicycle_zone' }
   if (zone === 'living') return { highway: 'living_street' }
   if (zone === 'pedestrian') return { highway: 'pedestrian' }
   if (zone.startsWith('parking:')) {
@@ -169,7 +170,13 @@ export function hintsOf(
 
 /** The tags of the way after a fix: the fix's tags replace or add, nothing is removed */
 export function applyFix(tags: Readonly<Record<string, string>>, fix: Fix): Record<string, string> {
-  return { ...tags, ...fix.set }
+  const after = { ...tags, ...fix.set }
+  // a kind of limit in `source:maxspeed` would say the same or the opposite of the new one; a free-text source stays
+  const source = after['source:maxspeed']
+  if (fix.set['maxspeed:type'] !== undefined && source !== undefined && isTypeValue(source)) {
+    if (normalizeType(source) !== fix.set['maxspeed:type']) delete after['source:maxspeed']
+  }
+  return after
 }
 
 /** Whether the way already has every tag of the fix */
