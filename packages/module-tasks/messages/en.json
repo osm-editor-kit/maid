@@ -26,6 +26,8 @@
   "tasks_links": "Links",
   "tasks_open_link": "Open link: {link}",
   "tasks_mapillary_link": "Mapillary image {id}",
+  "tasks_links_more": "Show all {count} links and photos",
+  "tasks_links_less": "Show fewer links",
   "tasks_options": "Actions",
   "tasks_this_way": "this way",
   "tasks_this_node": "this point",

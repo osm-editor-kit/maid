@@ -625,15 +625,15 @@ function Detail({
   return (
     <div data-testid="tasks-current" className="flex min-h-0 flex-1 flex-col">
       {/* the heading stays while the task scrolls under it */}
-      <header className="flex shrink-0 items-start justify-between gap-2 border-b border-zinc-950/10 px-4 py-2.5 dark:border-white/15">
-        <h3 className="min-w-0 text-sm/5 font-semibold break-words">
+      <header className="flex shrink-0 flex-wrap items-start gap-x-0.5 gap-y-1 border-b border-zinc-950/10 px-4 py-2.5 dark:border-white/15">
+        <h3 className="min-w-48 flex-1 text-sm/5 font-semibold break-words">
           {task.properties.title}{' '}
           <span className="inline-block align-middle">
             <StatusBadge status={status} />
           </span>
         </h3>
+        <TaskLinks task={task} />
         <span className="flex shrink-0 items-center gap-0.5">
-          <TaskLinks task={task} />
           {/* in the heading, so it is in view in a low dock too */}
           <button
             type="button"

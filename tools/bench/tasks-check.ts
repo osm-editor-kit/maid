@@ -17,6 +17,7 @@
  * - a task whose way is deleted in OSM (the mock's 410 for w9900000001, history/README.md) says so, with who deleted
  *   it and a link to its history, marks its row and is ignored with one click; a way that is nowhere (404) and one
  *   whose load fails (a 503 routed here) have their own texts, and "Try again" asks again;
+ * - a task with 20 photos: the title keeps its room, the photos fold behind a button;
  * - performance: a list of 20 000 tasks, from the URL to the counts, and a status click to the new count
  *   (`reports/tasks-perf.json`).
  *
@@ -39,6 +40,8 @@ const BIG_URL = `${MOCK}/tasks-big/synthetic-20000.geojson`
 const EDIT_URL = `${MOCK}/tasks-edit/create-delete.geojson`
 /** A list whose ways are not in OSM: deleted, never there, and one whose load fails */
 const GONE_URL = `${MOCK}/tasks-gone/gone.geojson`
+/** A task with 20 photos and a long title */
+const PHOTOS_URL = `${MOCK}/tasks-photos/photos.geojson`
 const REPORT = join(import.meta.dir, '../../reports/tasks-perf.json')
 
 /** Screenshots of the list's order and of the hint in the inspector */
@@ -511,6 +514,49 @@ const code = await runCheck(
     failingStatus = 404
     await byId('tasks-absence-retry-w9900000003').click()
     report('"Try again" asks again', 'not-found', await absenceKind('w9900000003'))
+
+    // --- many photos leave room for the title ---
+    const photos = syntheticTasks(2, 7)
+    photos.features[0]!.properties = {
+      ...photos.features[0]!.properties,
+      title: 'Check the speed: OSM 20, city 30, the sign at the corner is missing',
+      links: ['https://www.openstreetmap.org/way/1'],
+      mapillary: Array.from({ length: 20 }, (_, i) => `${1000 + i}`),
+    }
+    await page.route(PHOTOS_URL, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/geo+json',
+        body: JSON.stringify(photos),
+        headers: { 'Access-Control-Allow-Origin': '*' },
+      }),
+    )
+    const photosUrl = new URL(page.url())
+    photosUrl.searchParams.set('tasks', PHOTOS_URL)
+    await page.goto(photosUrl.toString())
+    await ready()
+    await byId(`tasks-row-${photos.features[0]!.properties.task_id}`).click()
+    await settle()
+    const heading = () =>
+      byId('tasks-current').evaluate((detail) => {
+        const header = detail.querySelector('header')!
+        return {
+          links: header.querySelectorAll('a').length,
+          titleWide: header.querySelector('h3')!.getBoundingClientRect().width > 190,
+          inside: header.scrollWidth <= header.clientWidth,
+        }
+      })
+    const roomy = { titleWide: true, inside: true }
+    report('20 photos fold behind a button', { links: 3, ...roomy }, await heading())
+    await page.screenshot({ path: join(SHOTS, 'tasks-photos-folded.png') })
+    await byId('tasks-links-more').click()
+    report('the button shows all of them', { links: 21, ...roomy }, await heading())
+    await page.screenshot({ path: join(SHOTS, 'tasks-photos-open.png') })
+    await page.setViewportSize({ width: 800, height: 900 })
+    await settle()
+    report('also in a narrow window', { links: 21, ...roomy }, await heading())
+    await page.screenshot({ path: join(SHOTS, 'tasks-photos-narrow.png') })
+    await page.setViewportSize({ width: 1600, height: 1000 })
 
     // --- performance: 20 000 tasks ---
     const big = JSON.stringify(syntheticTasks(20_000, 7))

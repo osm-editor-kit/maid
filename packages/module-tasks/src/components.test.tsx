@@ -130,6 +130,21 @@ describe('TaskContent', () => {
     expect(out).toContain('rel="noopener noreferrer"')
     expect(out).not.toContain('<img')
   })
+
+  it('folds many photos behind a button with their number, so the title keeps its room', () => {
+    const links = (photos: number) => {
+      const many = makeFile([{ id: 'm' }])
+      many.features[0]!.properties.mapillary = Array.from({ length: photos }, (_, i) => `${i + 1}`)
+      const out = render(
+        <TaskContent store={openedStore(many)} index={0} editor={editor} hasRefs={false} />,
+      )
+      return { out, shown: out.split('mapillary.com/app').length - 1 }
+    }
+    expect(links(20).shown).toBe(3)
+    expect(links(20).out).toContain('+17')
+    expect(links(4).shown).toBe(4)
+    expect(links(4).out).not.toContain('tasks-links-more')
+  })
 })
 
 describe('TasksView', () => {

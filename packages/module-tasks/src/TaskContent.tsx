@@ -1,4 +1,9 @@
-import { ArrowTopRightOnSquareIcon, CameraIcon, CheckCircleIcon } from '@heroicons/react/20/solid'
+import {
+  ArrowTopRightOnSquareIcon,
+  CameraIcon,
+  CheckCircleIcon,
+  ChevronUpIcon,
+} from '@heroicons/react/20/solid'
 import type { Editor } from '@osm-editor-kit/maid-core'
 import type { EntityInfo } from '@osm-editor-kit/maid-renderer'
 import {
@@ -66,16 +71,30 @@ const LINK_PREFIX: Record<LinkKind['kind'], string | undefined> = {
   other: undefined,
 }
 
+/** More links than this and the heading shows only the first LINKS_FOLDED of them, with a button for the rest */
+const LINKS_MAX = 4
+const LINKS_FOLDED = 3
+
 /**
  * The links of a task (and its Mapillary images) for the heading of a task, short: "OSM", "Wiki", or the host of
- * anything else; the element or page and the whole address are the tooltip (Tobias, 2026-11-26).
+ * anything else; the element or page and the whole address are the tooltip (Tobias, 2026-11-26). A task can have 20
+ * photos, which left no room for the title: the rest waits behind "+17", which opens all of them in rows of their own
+ * under the title. Opened once, it stays open for the next tasks. The parent is a wrapping flex row.
  */
 export function TaskLinks({ task }: { task: Task }) {
+  const [open, setOpen] = useState(false)
   const { links = [], mapillary = [] } = task.properties
-  if (links.length === 0 && mapillary.length === 0) return null
+  const count = links.length + mapillary.length
+  if (count === 0) return null
+  const folds = count > LINKS_MAX
+  const unfolded = folds && open
+  const shown = folds && !open ? LINKS_FOLDED : count
   return (
-    <span className="flex flex-wrap items-center justify-end" data-testid="tasks-links">
-      {links.map((link) => {
+    <span
+      className={`flex items-center ${unfolded ? 'order-last basis-full flex-wrap' : 'shrink-0'}`}
+      data-testid="tasks-links"
+    >
+      {links.slice(0, shown).map((link) => {
         const { kind, label } = linkKind(link)
         // only the kind on the chip ("Wiki", "OSM"); which page or element is in the tooltip
         const short = LINK_PREFIX[kind] ?? label
@@ -95,7 +114,7 @@ export function TaskLinks({ task }: { task: Task }) {
           </a>
         )
       })}
-      {mapillary.map((id) => (
+      {mapillary.slice(0, Math.max(0, shown - links.length)).map((id) => (
         <a
           key={id}
           href={`https://www.mapillary.com/app/?pKey=${id}`}
@@ -108,6 +127,23 @@ export function TaskLinks({ task }: { task: Task }) {
           <CameraIcon aria-hidden="true" className="size-4" />
         </a>
       ))}
+      {folds && (
+        <button
+          type="button"
+          data-testid="tasks-links-more"
+          aria-expanded={open}
+          aria-label={open ? m.tasks_links_less() : m.tasks_links_more({ count })}
+          title={open ? m.tasks_links_less() : m.tasks_links_more({ count })}
+          onClick={() => setOpen(!open)}
+          className={`${LINK_CHIP} h-7 cursor-pointer font-semibold`}
+        >
+          {open ? (
+            <ChevronUpIcon aria-hidden="true" className="size-4" />
+          ) : (
+            `+${count - LINKS_FOLDED}`
+          )}
+        </button>
+      )}
     </span>
   )
 }
@@ -359,12 +395,10 @@ function TaskBody({
       className="flex flex-col gap-3"
     >
       {headed && (
-        <header className="flex items-start justify-between gap-2">
-          <h3 className="text-sm/5 font-semibold break-words">{p.title}</h3>
-          <span className="flex shrink-0 items-center gap-1">
-            <TaskLinks task={task} />
-            <StatusBadge status={status} />
-          </span>
+        <header className="flex flex-wrap items-start gap-x-1 gap-y-1">
+          <h3 className="min-w-40 flex-1 text-sm/5 font-semibold break-words">{p.title}</h3>
+          <TaskLinks task={task} />
+          <StatusBadge status={status} />
         </header>
       )}
       {website && onRetry && (
