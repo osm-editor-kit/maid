@@ -20,6 +20,7 @@ import { UndoRedo } from './components/UndoRedo'
 import { UserButton } from './components/UserButton'
 import { ZoomControls } from './components/ZoomControls'
 import { openRelationActions, useOpenRelationId } from './modules/relations-open-store'
+import { PaletteButton, PaletteSlot } from './palette/PaletteSlot'
 import { useSelection } from './selection'
 import { useShell } from './shell-context'
 import { useDisplayUrl } from './url/display'
@@ -74,6 +75,7 @@ function Editor() {
           }
           end={
             <>
+              <PaletteButton />
               <SearchButton />
               <TopBarPanels />
               <FilterButton />
@@ -96,6 +98,7 @@ function Editor() {
       <RelationBar />
       <ZoomControls />
       <RestorePrompt />
+      <PaletteSlot />
     </Shell>
   )
 }

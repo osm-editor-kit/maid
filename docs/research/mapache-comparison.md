@@ -30,7 +30,7 @@ Read on 2026-12-02 at Mapache `6099a4565` (release 2026.12.2), pinned in `tools/
 | Loading | Box download (key D), Overpass queries, "download along a line" | By view; no box download |
 | Selection | Click, Shift+click, box drag, Alt lasso | Click, Shift+click; no lasso or box select |
 | Tools | About 35, with a hover preview and an "Adjust" card to rerun with new values | iD's operations plus module-shapes; hover preview and reasons on greyed commands |
-| Command palette | Ctrl+K: actions, presets, tags, ids, coordinates, places | Search for places, ids and coordinates; no palette |
+| Command palette | Ctrl+K: actions, presets, tags, ids, coordinates, places | Ctrl/Cmd+K: commands, presets, filters, map styles, backgrounds, ids, coordinates; places in the search flyout |
 | Shortcuts | Rebindable, with a JOSM preset | Fixed keys, no shortcut help |
 | Tags | Session changes coloured with the old value, "often with" chips, "already implied" notes, find and replace with regex | Tag table with taginfo suggestions and edits highlighted |
 | Tag docs | Wiki card for any key (book icon) | Wiki info for Wikidata fields only |
@@ -56,7 +56,7 @@ Read on 2026-12-02 at Mapache `6099a4565` (release 2026.12.2), pinned in `tools/
 
 Ranked by what they bring a mapper against their size in a web editor.
 
-1. **Command palette (Ctrl+K).** One box for commands, presets, ids, coordinates and places; commands that cannot run stay in the list, greyed with their reason. Maid's `Command` objects (`packages/shell/src/commands.ts`) already carry the reason, shortcut and preview a palette needs. *Medium.* Design: [command-palette.md](command-palette.md).
+1. **Command palette (Ctrl+K).** One box for commands, presets, ids, coordinates and places; commands that cannot run stay in the list, greyed with their reason. Maid's `Command` objects (`packages/shell/src/commands.ts`) already carry the reason, shortcut and preview a palette needs. *Medium.* **Done 2026-12-15:** [command palette](../design/command-palette.md), [ADR 0022](../adr/0022-command-palette.md).
 2. **Review before upload, on the map.** Chips for created / modified / deleted filter the list; hovering a changed object draws its old shape over the new one. This is the last chance to catch a stray node drag. Maid has the flyout and the edit highlight (key G) to build on. *Medium.*
 3. **A changeset comment written from the changes.** "Added 3 buildings, 1 bench; edited 2 residential roads", in the mapper's language; typing replaces it, a button brings it back. *Small.*
 4. **Conflict merge on a normal save.** Today a conflict leaves the mapper with the server's message. Maid already has three-way merge code for `.osc` files (`packages/module-osmchange/src/merge.ts`). *Medium.* **Done 2026-12-02:** one merge core for both, [save-conflicts](save-conflicts.md), [ADR 0020](../adr/0020-one-merge-core-for-save-and-osmchange.md).

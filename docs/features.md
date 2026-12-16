@@ -118,6 +118,7 @@ What a single-purpose editor adds.
 | **Validation** ([docs](../packages/validation/README.md)): Issues in the inspector and in a list, with fixes and "ignore this issue". | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Unsaved work survives** ([docs](../packages/journal/README.md)): Edits are kept in the browser and restored after a reload, safe with two tabs. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Place search** ([docs](../packages/shell/README.md)): Find a place by name, an id or coordinates. | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Command palette** ([docs](../packages/shell/README.md)): One key and a few letters run a command, add a feature type, switch the map style, the background or a filter, or go to a feature. | – | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Interface languages** ([docs](../packages/i18n/README.md)): The interface and the presets in your language. _Maid: English, German, French, Spanish. iD and Rapid: about 100 languages._ | ✓ | ✓ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ |
 | **Walkthrough, shortcut help, history and measurement panels**: iD's tutorial and info panels. _Maid has none of them yet; the walkthrough is not planned._ | ✓ | ✓ | – | – | – | – | – | – | – | – | – | – |
 

@@ -21,6 +21,7 @@ import {
   cloneElement,
   createContext,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type ReactElement,
@@ -29,6 +30,7 @@ import {
 import { twMerge } from 'tailwind-merge'
 import { autoFocusFields, lastInputWasKeyboard } from './auto-focus.ts'
 import { UI_SPRING } from './motion.tsx'
+import { onPaletteOpened } from './palette/palette-store.ts'
 import { TooltipGroupContext } from './Tooltip.tsx'
 
 /** The arrow is a square turned by 45°, half of it behind the panel's edge */
@@ -95,6 +97,11 @@ export function Flyout(props: {
     setOwnOpen(next)
     props.onOpenChange?.(next)
   }
+  const closeUnderPalette = useEffectEvent(() => {
+    if (open) setOpen(false)
+  })
+  // the palette lies over the top bar, where the flyouts are: an open one would look out from under it
+  useEffect(() => onPaletteOpened(() => closeUnderPalette()), [])
   const arrowRef = useRef<HTMLSpanElement>(null)
   const reducedMotion = useReducedMotion()
 

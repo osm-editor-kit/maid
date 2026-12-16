@@ -1,16 +1,15 @@
 import { MagnifyingGlassIcon, MapPinIcon } from '@heroicons/react/20/solid'
 import { isAutomated } from '@osm-editor-kit/maid-core'
 import { device, getLocale, m } from '@osm-editor-kit/maid-i18n'
-import { Flyout, listRow, notify, toolButtonClass, Tooltip } from '@osm-editor-kit/maid-ui'
+import { Flyout, listRow, toolButtonClass, Tooltip } from '@osm-editor-kit/maid-ui'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { followActions, useFollowState, useFollowWanted } from '../location-store'
 import { modKey } from '../platform'
-import { useSearchActions, useSearchFocus, useSearchOpen } from '../search/flyout'
-import { findLoaded, type LoadedFeature, MIN_LOADED_QUERY } from '../search/loaded'
-import { mapZoomOf, type OsmId, parseSearch, type Position } from '../search/parse'
+import { useSearchActions, useSearchFocus, useSearchOpen, useSearchText } from '../search/flyout'
+import { findOnMap, goToLabel, useGoTo } from '../search/go-to'
+import { type OsmId, parseSearch, type Position } from '../search/parse'
 import { createPlaceSearch, type Place } from '../search/places'
-import { useSelection } from '../selection'
 import { useEngine, useShell } from '../shell-context'
 import { useCameraParam } from '../url/state'
 
@@ -81,11 +80,6 @@ interface PlacesView {
   places: Place[]
 }
 
-/** A number for a label: up to six decimals, no trailing zeros */
-function figure(value: number, digits = 6): string {
-  return String(Number(value.toFixed(digits)))
-}
-
 /**
  * "Follow my location": the toggle and its status. The map side is FollowLocation (location-store.ts). In the
  * background state the button stays pressed, and a press follows again instead of stopping.
@@ -133,13 +127,14 @@ function FollowRow() {
 
 function SearchPanel() {
   const { editor, engine } = useShell()
-  const { select } = useSelection()
+  const goTo = useGoTo()
+  const start = useSearchText()
   const focus = useSearchFocus()
   const { setOpen: setSearchOpen } = useSearchActions()
   const inputRef = useRef<HTMLInputElement>(null)
   const inputId = useId()
   const listId = useId()
-  const [text, setText] = useState('')
+  const [text, setText] = useState(start)
   const [activeKey, setActiveKey] = useState<string | null>(null)
   // the text the person sent (Enter or "Search places"): the places query runs for it, and only for it
   const [submitted, setSubmitted] = useState<string | null>(null)
@@ -162,26 +157,11 @@ function SearchPanel() {
       const info = e.entity(id.id)
       return { ...id, known: info !== undefined, name: info?.tags.name, preset: info?.preset?.name }
     })
-    if (query.length < MIN_LOADED_QUERY) return { objects, loaded: [] }
-    const all = e.data.all()
-    const hits = findLoaded(entitiesOf(all), query, {
-      centre: centreOf(e.map),
-      placeOf: (id) => {
-        const at = e.centreOf(id)
-        return at && { lon: at[0], lat: at[1] }
-      },
-    })
-    const loaded = hits.map((hit) => ({ ...hit, preset: e.entity(hit.id)?.preset?.name }))
-    return { objects, loaded }
+    return { objects, loaded: findOnMap(e, query) }
   })
 
   const fly = (position: Position) => {
-    const map = engine.map
-    if (map) {
-      const zoom =
-        position.zoom === undefined ? Math.max(map.getZoom(), 17) : mapZoomOf(position.zoom)
-      map.easeTo({ center: [position.lon, position.lat], zoom, duration: 400 })
-    }
+    goTo.position(position)
     setSearchOpen(false)
   }
 
@@ -207,20 +187,13 @@ function SearchPanel() {
   }
 
   const selectObject = (id: string) => {
-    select(id)
-    engine.fitTo([id])
+    goTo.object(id)
     setSearchOpen(false)
   }
 
   const loadObject = (id: string) => {
     setSearchOpen(false)
-    engine.loadEntity(id).then(
-      () => {
-        select(id)
-        engine.fitTo([id])
-      },
-      (error: unknown) => notify.failed(error),
-    )
+    goTo.load(id)
   }
 
   const searchPlaces = () => {
@@ -252,14 +225,7 @@ function SearchPanel() {
       key: `position-${index}`,
       group: 'position',
       kind: 'choice',
-      label:
-        position.zoom === undefined
-          ? m.search_go_to({ lat: figure(position.lat), lon: figure(position.lon) })
-          : m.search_go_to_zoom({
-              lat: figure(position.lat),
-              lon: figure(position.lon),
-              zoom: figure(position.zoom, 2),
-            }),
+      label: goToLabel(position),
       run: () => fly(position),
     })
   })
@@ -474,21 +440,4 @@ function SearchPanel() {
       )}
     </form>
   )
-}
-
-/** Every entity of the data, as the loaded-data search reads them: nodes, ways, then relations */
-function* entitiesOf(all: {
-  nodes: LoadedFeature[]
-  ways: LoadedFeature[]
-  relations: LoadedFeature[]
-}) {
-  yield* all.nodes
-  yield* all.ways
-  yield* all.relations
-}
-
-/** The centre of the view, for ordering the loaded features */
-function centreOf(map: { getCenter(): { lng: number; lat: number } } | undefined) {
-  const centre = map?.getCenter()
-  return centre ? { lon: centre.lng, lat: centre.lat } : undefined
 }

@@ -22,3 +22,4 @@ One file per decision: what we decided, why, and what we measured. Number them i
 | [0018](0018-expected-vertices-in-the-type-picker.md) | The type picker of a vertex lists what its ways expect there (the schema's `expectedVertices`) |
 | [0019](0019-street-areas.md) | Street areas (`area:highway`): a building-like look in both styles and a filter category of their own |
 | [0020](0020-one-merge-core-for-save-and-osmchange.md) | One merge core (`packages/merge`) for the save's conflicts and osmChange files; existence as a part, "all mine" / "all theirs", the unsure-upload guard, the mock's upload trial |
+| [0022](0022-command-palette.md) | The command palette lists what is registered; `palette.source` for the rest; the place search stays a flyout |

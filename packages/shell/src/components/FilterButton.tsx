@@ -7,8 +7,10 @@ import {
   settingsActions,
   toolButtonClass,
   Tooltip,
+  useFlyoutRequest,
   useStoredShown,
 } from '@osm-editor-kit/maid-ui'
+import { useState } from 'react'
 import { filterHistoryActions, useFilterSteps } from '../filter-history'
 import { useEngine, useShell } from '../shell-context'
 import { differsFromStored, writesFor } from '../url/shown'
@@ -28,11 +30,24 @@ const LINK_BUTTON =
  * locked bubble (LockedBubble.tsx) uses it for "make editable" and "hide".
  */
 export function useFilterChange() {
+  const { engine } = useShell()
+  const write = useFilterWrite()
+  return (id: string, state: FilterState) => write(engine.filters.with(id, state).toParam())
+}
+
+/** Puts every filter back to the state the editor starts with, as one step that can be undone in the panel */
+export function useFilterReset() {
+  const write = useFilterWrite()
+  return () => write('')
+}
+
+/** Sets the states of all filters (a filter set's `toParam`): the engine, the URL, the stored choice, the history */
+function useFilterWrite() {
   const { editor, engine } = useShell()
   const [, setParam] = useFiltersParam()
-  return (id: string, state: FilterState) => {
+  return (param: string) => {
     filterHistoryActions.record(engine.filters.toParam())
-    const change = writesFor(engine.filters.with(id, state).toParam())
+    const change = writesFor(param)
     engine.setFilters(createFilterSet(editor.filters, change.stored))
     void setParam(change.url)
     settingsActions.setShown('filters', change.stored)
@@ -112,6 +127,8 @@ export function FilterButton() {
   const { editor, normalizeFilters } = useShell()
   const shown = useEngine((e) => e.filters.toParam())
   const stored = useStoredShown('filters')
+  const [open, setOpen] = useState(false)
+  useFlyoutRequest('filters', () => setOpen(true))
   if (editor.filters.length === 0) return null
   const changed = shown ? shown.split(',').length : 0
   const fromLink = differsFromStored(shown, stored, '', normalizeFilters)
@@ -127,6 +144,8 @@ export function FilterButton() {
         label={m.shell_filters()}
         placement="bottom-end"
         className="w-[46rem]"
+        open={open}
+        onOpenChange={setOpen}
         trigger={
           <button
             type="button"

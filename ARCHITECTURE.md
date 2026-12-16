@@ -132,6 +132,7 @@ merging into `ExtensionPoints` of `@osm-editor-kit/maid-core`, in its `src/exten
 | `topbar.panel` | ui | A flyout behind an icon in the top bar; `badge` shows a short state next to the icon | imagery, MapRoulette |
 | `account.item` | ui | An entry in the account menu, for a rarely needed job | osmchange |
 | `changeset.tags` | ui | Tags of a module on the changeset of an upload, and a comment and a source the save form starts with; `component` adds a block to the save form | osmchange, MapRoulette |
+| `palette.source` | ui | Rows in the [command palette](docs/design/command-palette.md) for what is not an operation, drawing tool, top bar panel or dock view; those are listed without it | lenses, imagery, photos |
 | `note.selection` | module-notes | What the notes panel shows for a selected note | notes |
 | `data-layers.section` | module-data-layers | A block in the data layers panel, below the layers | imagery (the index's overlays) |
 

@@ -1,7 +1,7 @@
 import { useExtensionPoint } from '@osm-editor-kit/maid-core/react'
 import { deleteOperation, supersededIDs } from '@osm-editor-kit/maid-operations'
 import type { Operation } from '@osm-editor-kit/maid-operations'
-import { chooseDisplay } from '@osm-editor-kit/maid-ui'
+import { chooseDisplay, paletteActions } from '@osm-editor-kit/maid-ui'
 import {
   useHotkeys,
   type RegisterableHotkey,
@@ -43,6 +43,7 @@ const PAN = 80
  *   direction tag turns the numeric direction field of its preset (a bench's `direction`), written from the first move
  * - Cmd/Ctrl+C copies the selection, Cmd/Ctrl+V pastes it where the pointer is
  * - Cmd/Ctrl+F opens the search (SearchButton) and focuses its input; the browser's find stays off
+ * - Cmd/Ctrl+K opens the command palette, from a text field too; pressed again it closes (PalettePanel)
  * - Cmd/Ctrl+Backspace or Delete deletes the selection; Escape leaves a mode, then the selection
  * - the letters of the edit menu run its operations (V reverse, X split, C merge, ...)
  * - 3 again before the first click steps through the drawing tools of the Area dropdown (33, 333) and back
@@ -55,7 +56,7 @@ const PAN = 80
  *   the next one. Not [ and ], which iD uses for the nodes of a way
  */
 export function useShortcuts() {
-  const { editor, engine } = useShell()
+  const { config, editor, engine } = useShell()
   const { ids: selected, select } = useSelection()
   const operations = useExtensionPoint(editor, 'edit.operation')
   // the drawing tools of the Area dropdown: 3 again steps to them (stepAreaTool, ADR 0011 hook 3); a tool with a
@@ -185,6 +186,13 @@ export function useShortcuts() {
     },
     { hotkey: 'Mod+V', callback: paste },
     { hotkey: 'Mod+F', callback: () => openSearch() },
+    {
+      hotkey: 'Mod+K',
+      callback: () => {
+        if (config.ui && !dialogOpen()) paletteActions.setOpen(true)
+      },
+      options: { ignoreInputs: false },
+    },
     { hotkey: 'ArrowLeft', callback: () => pan(-PAN, 0) },
     { hotkey: 'ArrowRight', callback: () => pan(PAN, 0) },
     { hotkey: 'ArrowUp', callback: () => pan(0, -PAN) },
@@ -227,6 +235,9 @@ export function useShortcuts() {
   ]
   useHotkeys(keys, { ignoreInputs: true })
 }
+
+/** Whether a dialog waits for an answer (the restore question, a modal): nothing may be changed behind it */
+const dialogOpen = () => document.querySelector('dialog[open], [role="alertdialog"]') !== null
 
 /** Whether the focus is in a text field, which keeps the keys it types (, and . in a tag value) */
 function isTypingTarget(element: Element | null) {

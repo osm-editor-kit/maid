@@ -1020,3 +1020,16 @@ Decision: [ADR 0017](../adr/0017-line-direction-glyphs.md), overview: [docs/desi
       ([table](../research/multi-selection.md)). `check-multi-fields --app bicycle` 27 ok, `check-parking` 32 ok.
       **Test for Tobias:** `bun run dev`, <http://localhost:5176/?scene=small>, give two streets different traffic
       signs, Shift-click both and a third one: click a sign in the list, then Ctrl+Z.
+
+### Command palette (2026-12-15)
+
+- [x] 2026-12-15: Ctrl/Cmd+K runs commands, adds or changes feature types, sets filters, map styles and backgrounds, and
+      goes to features ([how it works](../design/command-palette.md), [ADR 0022](../adr/0022-command-palette.md)).
+      `bun run check`; `check-palette` 40 ok in every app.
+      **Test for Tobias:** `bun run dev`, <http://localhost:5173/?scene=small>: Ctrl/Cmd+K, "cafe", Enter, click the map.
+      Select a house, Ctrl/Cmd+K, "squ": the map shows the squared outline before Enter. Ctrl/Cmd+K, "#", Shift+Enter on
+      several filters. Ctrl/Cmd+K, "mapillary", Enter: the photos are on.
+- [x] 2026-12-16: Merge (C) says "Merge (create a relation)" when the selected areas become a new multipolygon
+      (`Operation.labelFor`); lines, points and areas that join an existing one stay "Merge", as iD.
+- [ ] Palette rows of the task modules: next open task, apply, set a status.
+- [ ] Tobias decides: should the palette come to the phone, as a bottom sheet?

@@ -8,6 +8,7 @@ import {
   SuggestTextarea,
   toolButtonClass,
   Tooltip,
+  useFlyoutRequest,
 } from '@osm-editor-kit/maid-ui'
 import { osmcha2ChangesetUrl, osmchaChangesetUrl } from '@osm-editor-kit/osm-editor-links'
 import { useQueryStates } from 'nuqs'
@@ -609,6 +610,18 @@ export function SaveButton() {
     },
     [uploading],
   )
+  const change = (next: boolean) => {
+    if (uploading) return
+    // the draft starts when the flyout is opened, once per opening (iD's initChangeset), not on each render
+    // a module may suggest the comment and the source (`changeset.tags`: a loaded osmChange file says where it
+    // came from)
+    if (next) openDraft(Date.now(), moduleChangesetSuggestion(editor))
+    setOpen(next)
+  }
+  // the palette opens the form
+  useFlyoutRequest('save', () => {
+    if (hasChanges) change(true)
+  })
   const auth = useAuth()
   // Nobody can save before logging in, so the button is not shown then (the hooks above stay: the address links are read either way)
   if (auth.user === undefined) return null
@@ -623,14 +636,7 @@ export function SaveButton() {
         placement="bottom-end"
         className="w-[26rem]"
         open={open}
-        onOpenChange={(next) => {
-          if (uploading) return
-          // the draft starts when the flyout is opened, once per opening (iD's initChangeset), not on each render
-          // a module may suggest the comment and the source (`changeset.tags`: a loaded osmChange file says where it
-          // came from)
-          if (next) openDraft(Date.now(), moduleChangesetSuggestion(editor))
-          setOpen(next)
-        }}
+        onOpenChange={change}
         trigger={
           <button type="button" disabled={!hasChanges} className={toolButtonClass(true)}>
             <ArrowUpTrayIcon aria-hidden="true" className="size-5" />

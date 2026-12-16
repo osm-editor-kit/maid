@@ -9,6 +9,8 @@ import { create } from 'zustand'
 
 interface SearchFlyoutState {
   open: boolean
+  /** The text the search starts with, from the palette; empty otherwise */
+  text: string
   /** Counts the requests for the input's focus */
   focus: number
   /** The start has been looked at: only the first page load can open the flyout by itself */
@@ -16,8 +18,8 @@ interface SearchFlyoutState {
 }
 
 interface SearchFlyoutActions {
-  /** Opens the flyout and asks for the focus */
-  open: () => void
+  /** Opens the flyout and asks for the focus. `text`: what the search starts with. */
+  open: (text?: string) => void
   setOpen: (open: boolean) => void
   /** At the first start of the page without a position, opens the flyout once (the rule is written at the action) */
   openAtStart: (hasUrlPosition: boolean) => void
@@ -28,11 +30,13 @@ type SearchFlyoutStore = SearchFlyoutState & { actions: SearchFlyoutActions }
 /** The store is in this file. Components read the state through the hooks below, and the actions through `useSearchActions`. */
 const useSearchFlyoutStore = create<SearchFlyoutStore>()((set, get) => ({
   open: false,
+  text: '',
   focus: 0,
   started: false,
   actions: {
-    open: () => set((state) => ({ open: true, focus: state.focus + 1 })),
-    setOpen: (open) => set({ open }),
+    open: (text = '') => set((state) => ({ open: true, text, focus: state.focus + 1 })),
+    // without the palette's text: the button opens an empty search
+    setOpen: (open) => set({ open, text: '' }),
     /**
      * At the first start of the page without a position (no `map=` in the URL and no last position
      * stored), the flyout opens once by itself. Never under automation, so checks and benchmarks see no change.
@@ -50,6 +54,11 @@ const useSearchFlyoutStore = create<SearchFlyoutStore>()((set, get) => ({
 /** Whether the flyout is open */
 export function useSearchOpen(): boolean {
   return useSearchFlyoutStore((flyout) => flyout.open)
+}
+
+/** The text the search starts with: read when the panel opens */
+export function useSearchText(): string {
+  return useSearchFlyoutStore((flyout) => flyout.text)
 }
 
 /** Counts the requests for the input's focus: each change asks the input for the focus */

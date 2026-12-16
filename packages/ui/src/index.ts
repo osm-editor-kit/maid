@@ -5,6 +5,11 @@ export { ContextMenu, type MenuItem } from './ContextMenu.tsx'
 export { DetailsBox, type MenuDetails } from './DetailsBox.tsx'
 export { Dock, type DockTab } from './Dock.tsx'
 export { openDockView } from './dock-request.ts'
+export { requestFlyout, useFlyoutRequest } from './open-request.ts'
+export { PalettePanel } from './palette/PalettePanel.tsx'
+export { paletteActions, usePaletteOpen, usePaletteRecents } from './palette/palette-store.ts'
+export { paletteGroups, type PaletteGroup } from './palette/rank.ts'
+export type { PaletteEntry, PaletteScope, PaletteSource } from './palette/types.ts'
 export {
   clearPhotoTarget,
   getPhotoTarget,

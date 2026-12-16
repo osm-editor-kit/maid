@@ -548,6 +548,14 @@ export const GROUPS: FeatureGroup[] = [
         rapid: 'yes',
       },
       {
+        title: 'Command palette',
+        text: 'One key and a few letters run a command, add a feature type, switch the map style, the background or a filter, or go to a feature.',
+        maid: 'core',
+        pkg: 'shell',
+        iD: 'no',
+        rapid: 'no',
+      },
+      {
         title: 'Interface languages',
         text: 'The interface and the presets in your language.',
         maid: 'core',

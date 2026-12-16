@@ -7,6 +7,7 @@ import {
   toolButtonClass,
   Tooltip,
   useAppliedTheme,
+  useFlyoutRequest,
 } from '@osm-editor-kit/maid-ui'
 import { useState } from 'react'
 import { useAuth } from '../auth'
@@ -29,6 +30,7 @@ export function UserButton() {
   const { auth: authActions, config, editor, engine } = useShell()
   const items = useExtensionPoint(editor, 'account.item')
   const [open, setOpen] = useState(false)
+  useFlyoutRequest('account', () => setOpen(true))
   const { login, logout } = authActions
   // always mounted (the top bar), so the page's theme follows the URL even while the flyout is closed
   const theme = useThemeSetting()

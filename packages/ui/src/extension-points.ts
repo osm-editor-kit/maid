@@ -6,6 +6,7 @@ import type { Editor } from '@osm-editor-kit/maid-core'
 import type { EntityInfo, MaidEngine, MapDisplay } from '@osm-editor-kit/maid-renderer'
 import type { ComponentType, ReactNode } from 'react'
 import type { FieldComponent, FieldFocus } from './inspector/fields/shared.ts'
+import type { PaletteSource } from './palette/types.ts'
 import type { TagSuggestSource } from './sheet/tags/tag-suggest.ts'
 
 /** What a section is given. It edits through `editor.history`; the map follows every change. */
@@ -190,5 +191,6 @@ declare module '@osm-editor-kit/maid-core' {
     'topbar.panel': TopBarPanel
     'account.item': AccountMenuItem
     'changeset.tags': ChangesetContribution
+    'palette.source': PaletteSource
   }
 }

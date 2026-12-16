@@ -5,10 +5,12 @@ import {
   isSecondClick,
   toolButtonClass,
   Tooltip,
+  useFlyoutRequest,
   type PanelSwitchState,
   type TopBarPanel,
 } from '@osm-editor-kit/maid-ui'
-import { useState, type MouseEvent } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
+import { panelSwitchActions } from '../panel-switches'
 import { useShell } from '../shell-context'
 
 /** The panels of modules (`topbar.panel`): one icon button each, opening a flyout */
@@ -42,6 +44,16 @@ function PanelButton({ panel, state }: { panel: TopBarPanel; state?: PanelSwitch
   const [open, setOpen] = useState(false)
   const active = state?.active === true
   const toggle = state?.toggle
+  // the palette opens the panel by its id, and switches it
+  useFlyoutRequest(`panel:${panel.id}`, () => setOpen(true))
+  useEffect(
+    function reportSwitch() {
+      if (!toggle) return
+      panelSwitchActions.set(panel.id, { active, toggle })
+      return () => panelSwitchActions.remove(panel.id)
+    },
+    [panel.id, active, toggle],
+  )
   const onClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (!toggle || !isSecondClick(event)) return
     toggle()

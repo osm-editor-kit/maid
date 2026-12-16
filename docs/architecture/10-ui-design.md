@@ -45,7 +45,7 @@ The map is a separate question from the chrome. iD's data colours were designed 
 | Dialogs: upload, conflicts | Dialog, alert | |
 | Toasts | Notifications from the Plus catalogue | |
 | Shortcut help | Dialog, description list, shortcut labels | A `kbd` style |
-| Command palette (new for an OSM editor) | Command palettes in the Plus catalogue: a combobox in a dialog | Fuzzy search needs checking |
+| Command palette (new for an OSM editor) | Command palettes in the Plus catalogue | Built: [docs/design/command-palette.md](../design/command-palette.md) |
 
 What a map editor needs and no kit like this has: toolbars and panels that float over a canvas, split and resizable panes, tree views for relations, tooltips, and density. Those are ours to design, in the same visual language.
 

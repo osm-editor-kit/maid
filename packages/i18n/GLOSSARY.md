@@ -55,6 +55,7 @@ words of this table. Where Maid deliberately differs from iD, the table says so.
 | street-level images | Straßenfotos | |
 | overlay | Überlagerung | |
 | filter | Filter | |
+| command palette | Befehlspalette | the box of Ctrl/Cmd+K; its rows are "Befehle" |
 | level (indoor, `level=*`) | Ebene | as in "Ebene 2" |
 | lens | Linse | Maid's colour views of a theme |
 | note (OSM note) | Hinweis | as iD's German |
