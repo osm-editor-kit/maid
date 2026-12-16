@@ -6,6 +6,7 @@ import { lazyComponent, PANEL_FALLBACK } from '@osm-editor-kit/maid-ui'
 import { BUILT_IN_LENSES } from './builtin.ts'
 import { chosenLensId, lensActions } from './lens-store.ts'
 import { m } from './messages.ts'
+import { lensPalette } from './palette.tsx'
 import { useLensUrl } from './sync.ts'
 import { parseAsLens } from './url.ts'
 
@@ -71,6 +72,7 @@ export function lenses(options: { lenses?: Lens[]; editorDefault?: string } = {}
         component: LensPanel,
         width: 'w-96',
       })
+      api.register('palette.source', lensPalette)
     },
   })
 }

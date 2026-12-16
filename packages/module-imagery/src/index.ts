@@ -11,6 +11,7 @@ import { drawnShown, ImageryLayers } from './ImageryLayers.tsx'
 import { m } from './messages.ts'
 import { setOamFetch } from './oam.ts'
 import { registerOffsetProtocol } from './offset-protocol.ts'
+import { imageryPalette } from './palette.ts'
 import {
   ID_BACKGROUND,
   ID_OFFSET,
@@ -104,6 +105,7 @@ export function imagery(options: ImageryOptions = {}) {
         component: Panel,
         width: 'w-96',
       })
+      api.register('palette.source', imageryPalette(store))
       // the overlays of the index, in the data layers panel (OverlaysSection.tsx): a chunk of its own, as the panel
       const Overlays = lazyComponent(
         () =>

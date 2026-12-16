@@ -54,6 +54,8 @@ default (100 %) is shown and no link asked for it (`omitFallback`).
   (`shown.ts`), and only then is the URL written with what is shown. Before that the pending value stands.
 - A choice writes the URL and remembers the value for the next visit (`background`, `overlayIds` and `brightness` in
   `maid:imagery`, version 3). A link alone writes nothing to storage.
+- The command palette (`palette.ts`) lists the backgrounds and the previous one. It asks through the store
+  (`requestBackground`); the map layer makes the choice, so a choice there is the same as one in the panel.
 - A custom template in a link is shown as it is. The panel shows a hint when a part of the template looks like a key
   (`keyLikeNames`), because a shared link includes it.
 - Under automation the start does not run and nothing is written; a local template from a link is still drawn.

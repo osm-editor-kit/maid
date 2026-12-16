@@ -10,6 +10,7 @@ import { oamDrawQuery } from './oam.ts'
 import { useCannotShift } from './offset-protocol.ts'
 import { isZeroOffset, metersToUnits, NO_OFFSET, shiftedTileUrl, type Meters } from './offset.ts'
 import {
+  useBackgroundRequest,
   useImageryStart,
   useLiveBrightness,
   useLiveImagery,
@@ -127,6 +128,7 @@ export function ImageryLayers(props: { belowOsm: string }) {
 
   useImageryStart(view)
   useSwitchOnMove(view)
+  useBackgroundRequest()
   useMirrorShown(shown)
   useMirrorBrightness(brightness)
   // the shift of the background: none with no offset (the plain tile URLs cost nothing), none where it cannot be drawn

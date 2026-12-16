@@ -7,7 +7,7 @@
 import { isAutomated } from '@osm-editor-kit/maid-core'
 import { useUrlParam, useUrlSetting } from '@osm-editor-kit/maid-core/react'
 import { notify } from '@osm-editor-kit/maid-ui'
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { bestBackgrounds, coverageOf, knownLayer, layerName, listViewRows } from './eli.ts'
 import { BRIGHTNESS_MAX, listingView, type View } from './helpers.ts'
 import {
@@ -221,6 +221,22 @@ export function useSwitchOnMove(view: View | null) {
       },
     )
   }, [view, ready, chosen, fallback, switchBackground])
+}
+
+/** Takes the choice made in the command palette (`requestBackground`): the URL and the remembered value follow */
+export function useBackgroundRequest() {
+  const request = useImagerySelector((state) => state.request)
+  const { answerRequest } = useImageryActions()
+  const { chooseBackground } = useLiveImagery()
+  const onRequest = useEffectEvent(chooseBackground)
+  useEffect(
+    function takeRequest() {
+      if (request === null) return
+      onRequest(request.background)
+      answerRequest()
+    },
+    [request, answerRequest],
+  )
 }
 
 /** Mirrors what is shown into the store, for readers outside React (the measure and the changeset read it) */

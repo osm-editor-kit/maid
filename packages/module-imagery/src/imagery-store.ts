@@ -40,6 +40,10 @@ export type ImageryState = ImageryStored & {
   start: StartState
   /** What the map shows now, mirrored by the map layer for readers outside React (the measure, the changeset) */
   shown: Shown | null
+  /** The background that was shown before the person chose the present one, this visit */
+  previous: string | null
+  /** A choice made outside React (the command palette), until the map layer has taken it. A new object for each. */
+  request: { background: string } | null
   /** The brightness the map draws now (the URL's, see shown.ts), mirrored for the magnifier; null until drawn */
   shownBrightness: number | null
   /**
@@ -53,6 +57,10 @@ export type ImageryState = ImageryStored & {
 export type ImageryActions = {
   /** Remembers the background the person chose, for the next visit (the URL is written by the caller) */
   rememberBackground: (value: string) => void
+  /** Asks for a background from outside React: the map layer chooses it as the panel does (useBackgroundRequest) */
+  requestBackground: (background: string) => void
+  /** The map layer has taken the request */
+  answerRequest: () => void
   /** Remembers the overlays the person chose, in the order chosen */
   rememberOverlays: (ids: string[]) => void
   /** Remembers the brightness the person chose, for the next visit (the URL is written by the caller, see shown.ts) */
@@ -98,10 +106,19 @@ export function createImageryStore(defaultBackground: string | null) {
         view: null,
         start: { status: 'idle' },
         shown: null,
+        previous: null,
+        request: null,
         shownBrightness: null,
         offsets: {},
         actions: {
-          rememberBackground: (background) => set({ background }),
+          rememberBackground: (background) =>
+            set(({ shown, previous }) => ({
+              background,
+              previous:
+                shown !== null && shown.background !== background ? shown.background : previous,
+            })),
+          requestBackground: (background) => set({ request: { background } }),
+          answerRequest: () => set({ request: null }),
           rememberOverlays: (overlayIds) => set({ overlayIds }),
           setBrightness: (value) => set({ brightness: clampBrightness(value) }),
           setView: (view) => set({ view }),

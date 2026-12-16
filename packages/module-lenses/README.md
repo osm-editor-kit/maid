@@ -41,6 +41,7 @@ Every app ([list](../../docs/features.md)) calls `lenses()`, with or without opt
 | `src/lens-file.ts` | Reading and writing lens files (`parseLensFile`, `serialiseLenses`, `MAX_FILE_BYTES`) |
 | `src/lens-store.ts` | The lens state (zustand): built-in, imported, the chosen one (`maid:lenses`) and the one on the map. `lensChoice` is the read for other modules |
 | `src/sync.ts`, `src/url.ts` | Keeps the `lens` URL parameter and the lens on the map in step (`useUrlSetting`) |
+| `src/palette.tsx` | The map styles as rows of the command palette |
 | `src/LensPanel.tsx`, `src/LegendSwatch.tsx` | The flyout, the legend, the import and export buttons, the legend's pictures |
 
 A lens can put a sign on some of its lines (`mark`: `icon` `clock`, the `keys` of which one must be set, the legend's `label`), beside their colour. The renderer draws it (`layers.ts` `line-mark`, `line-mark-centre`), from OSM zoom 16. A lens file can have one too.

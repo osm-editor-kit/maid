@@ -154,6 +154,11 @@ export const lensChoice = {
   subscribe: (listener: () => void): (() => void) => useLensStore.subscribe(() => listener()),
 }
 
+/** Every lens to choose from now, for code outside React (the command palette) */
+export function listedLenses(): Lens[] {
+  return allLenses(useLensStore.getState())
+}
+
 /** The lens the person chose last (the stored default), for code outside React and for tests */
 export function chosenLensId(): string | null {
   return useLensStore.getState().activeId

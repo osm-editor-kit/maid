@@ -84,5 +84,7 @@
   "imagery_offset_cannot_shift": "Cette imagerie ne peut pas être décalée",
   "imagery_overlays_on": "{on} sur {count} actives",
   "imagery_overlays_intro": "Couches de l’index d’imagerie, dessinées sur le fond : limites, parcelles, itinéraires, contrôles.",
-  "imagery_background_changed": "Fond de carte changé pour {layer} : {from} ne couvre pas cette zone"
+  "imagery_background_changed": "Fond de carte changé pour {layer} : {from} ne couvre pas cette zone",
+  "imagery_palette_none": "Aucun fond de carte",
+  "imagery_palette_previous": "Fond de carte précédent"
 }
