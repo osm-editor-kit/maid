@@ -17,7 +17,7 @@ import { useUrlParam, useUrlSetting } from '@osm-editor-kit/maid-core/react'
 import type { MapContentProps } from '@osm-editor-kit/maid-renderer'
 import type { NormalizedPhoto } from '@osm-editor-kit/street-imagery'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 import { useMap } from 'react-map-gl/maplibre'
 import { isFarFromView, type ViewBox } from './far-away.ts'
 import { photoKey, seedPhoto, useOpenPhotoQuery } from './photo-query.ts'
@@ -196,12 +196,31 @@ function useCloseFarPhoto() {
   )
 }
 
+/** Keeps the settings shown in the store (`settings`), for the command palette */
+function useSettingsForPalette({ kind, providers, chooseKind, chooseProviders }: ShownPhotos) {
+  const { setSettings } = useStreetImageryActions()
+  const onKind = useEffectEvent(chooseKind)
+  const onProviders = useEffectEvent(chooseProviders)
+  useEffect(
+    function shareSettings() {
+      setSettings({
+        kind,
+        providers,
+        chooseKind: (next) => onKind(next),
+        chooseProviders: (next) => onProviders(next),
+      })
+      return () => setSettings(null)
+    },
+    [kind, providers, setSettings],
+  )
+}
+
 /**
  * The writer of the photo settings and of the URL's photo. Mounted once in the map's content (index.ts), from the
  * start. Renders nothing.
  */
 export function PhotoUrlSync(_props: MapContentProps) {
-  useShownPhotos(true)
+  useSettingsForPalette(useShownPhotos(true))
   usePhotoWriter()
   useCloseFarPhoto()
   return null

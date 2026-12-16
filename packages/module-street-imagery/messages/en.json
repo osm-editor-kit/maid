@@ -119,5 +119,11 @@
   "use_after": "After",
   "use_target_explain": "The field that asked for a photo gets it under {key}.",
   "use_undo_add": "Added a photo to {key}",
-  "use_undo_remove": "Removed a photo from {key}"
+  "use_undo_remove": "Removed a photo from {key}",
+  "palette_photos": "{provider} photos",
+  "palette_signs": "Mapillary traffic signs",
+  "palette_kind_all": "Show flat and 360° photos",
+  "palette_kind_flat": "Show only flat photos",
+  "palette_kind_pano": "Show only 360° photos",
+  "palette_photos_off": "Turn on photos first"
 }

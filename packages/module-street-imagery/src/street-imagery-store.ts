@@ -42,6 +42,17 @@ export type ImageWriter = {
 export type ActiveImage = { rowId: string; key: string }
 
 /**
+ * The photo settings as the URL shows them, with the person's choices, for code outside React (the command palette).
+ * PhotoUrlSync keeps it while it is mounted.
+ */
+export type PhotoSettings = {
+  kind: PhotoKind
+  providers: readonly OverlayId[]
+  chooseKind: (kind: PhotoKind) => void
+  chooseProviders: (ids: OverlayId[]) => void
+}
+
+/**
  * Writes the photo of the URL (`photo`). PhotoUrlSync registers it while it is mounted, with the query client and the
  * URL setter, so an action changes the URL and the photo in the same event. `photo`, when given, is the photo the
  * caller already has: it is put in the photo's query, so opening it makes no request.
@@ -60,6 +71,8 @@ export type Session = {
   mapillaryToken: string
   /** Writes the URL's photo. Set by PhotoUrlSync while the map is mounted. Not stored. */
   photoWriter: PhotoWriter | null
+  /** The photo settings shown. Set by PhotoUrlSync while the map is mounted. Not stored. */
+  settings: PhotoSettings | null
   /** Moves the map to a place. Set by the map layer while it is mounted. */
   easeTo: ((lng: number, lat: number) => void) | null
   /** The field's feature, while a "Street-level images" field is shown. Not stored. */
@@ -98,6 +111,7 @@ type Actions = {
   /** Closes the photo in the dock: the URL's `photo` is removed */
   closePhoto: () => void
   setPhotoWriter: (writer: PhotoWriter | null) => void
+  setSettings: (settings: PhotoSettings | null) => void
   setEaseTo: (easeTo: Session['easeTo']) => void
   /** Called by the field while it is shown. A field of another feature replaces it. */
   setImageWriter: (writer: ImageWriter | null) => void
@@ -127,6 +141,7 @@ const useStreetImageryStore = create<StreetImageryStore>()(
       ...DEFAULT_STORED,
       mapillaryToken: '',
       photoWriter: null,
+      settings: null,
       easeTo: null,
       imageWriter: null,
       activeImage: null,
@@ -148,6 +163,7 @@ const useStreetImageryStore = create<StreetImageryStore>()(
         showPhoto: (ref, photo) => get().photoWriter?.open(ref, photo),
         closePhoto: () => get().photoWriter?.close(),
         setPhotoWriter: (photoWriter) => set({ photoWriter }),
+        setSettings: (settings) => set({ settings }),
         setEaseTo: (easeTo) => set({ easeTo }),
         setImageWriter: (imageWriter) => set({ imageWriter }),
         setActiveImage: (activeImage) => set({ activeImage }),
@@ -260,11 +276,20 @@ export const streetImageryActions: StreetImageryActions = useStreetImageryStore.
  * shown photo setting and no open photo (those are the URL's, shown.ts).
  */
 export function getStreetImagery(): Session {
-  const { mapillaryToken, photoWriter, easeTo, imageWriter, activeImage, selectedSign, hovered } =
-    useStreetImageryStore.getState()
+  const {
+    mapillaryToken,
+    photoWriter,
+    settings,
+    easeTo,
+    imageWriter,
+    activeImage,
+    selectedSign,
+    hovered,
+  } = useStreetImageryStore.getState()
   return {
     mapillaryToken,
     photoWriter,
+    settings,
     easeTo,
     imageWriter,
     activeImage,
@@ -272,3 +297,10 @@ export function getStreetImagery(): Session {
     hovered,
   }
 }
+
+/** Calls the listener when the photo settings or the token change, for code outside React */
+export const onPhotoSettings = (listener: () => void) =>
+  useStreetImageryStore.subscribe((state, previous) => {
+    if (state.settings !== previous.settings || state.mapillaryToken !== previous.mapillaryToken)
+      listener()
+  })

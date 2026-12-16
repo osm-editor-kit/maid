@@ -119,5 +119,11 @@
   "use_after": "Nachher",
   "use_target_explain": "Das Feld, das um ein Foto gebeten hat, bekommt es unter {key}.",
   "use_undo_add": "Foto zu {key} hinzugefügt",
-  "use_undo_remove": "Foto aus {key} entfernt"
+  "use_undo_remove": "Foto aus {key} entfernt",
+  "palette_photos": "{provider}-Fotos",
+  "palette_signs": "Mapillary-Verkehrszeichen",
+  "palette_kind_all": "Normale und 360°-Fotos zeigen",
+  "palette_kind_flat": "Nur normale Fotos zeigen",
+  "palette_kind_pano": "Nur 360°-Fotos zeigen",
+  "palette_photos_off": "Schalte zuerst Fotos an"
 }

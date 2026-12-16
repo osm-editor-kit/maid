@@ -16,6 +16,7 @@ import { STREET_IMAGES_FIELD_TYPE } from './image-keys.ts'
 import { madeUpAdapters } from './made-up-photos.ts'
 import { StreetImageryLayers } from './map.tsx'
 import { m } from './messages.ts'
+import { photosPalette } from './palette.ts'
 import { PhotoUrlSync } from './shown.ts'
 import { AUTOMATED, NO_MAP_PHOTOS, streetImageryActions } from './street-imagery-store.ts'
 import { PhotosSwitch } from './switch.tsx'
@@ -159,6 +160,7 @@ export function streetImagery(options: StreetImageryOptions = {}) {
         switch: PhotosSwitch,
       }
       api.register('topbar.panel', topBar)
+      api.register('palette.source', photosPalette)
       // the field edits tags only: nothing of it is network or automation-sensitive
       api.register('inspector.field', {
         id: 'street-imagery-images',

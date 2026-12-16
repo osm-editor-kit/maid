@@ -69,6 +69,11 @@ Look Around are left out on purpose: their images may not be used for mapping (T
   once for the nearest photo turned to the place; until the answer is there the plain link opens.
 - **Apps:** every app with this module gets the links; `apps/maid-bicycle` adds infra3D Berlin.
 
+## Command palette
+
+`palette.ts`: a switch each for Panoramax, Mapillary and Mapillary's traffic signs, and the kind of photos. `PhotoUrlSync`
+keeps what is shown in the store (`settings`), so a choice there is the same as one in the panel.
+
 ## Viewer, signs and colours
 
 - **Viewer:** the package's `FloatingPhotoViewer` over the map (`viewer.tsx`, a `map.content` item), not the bottom dock

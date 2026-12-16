@@ -119,5 +119,11 @@
   "use_after": "Después",
   "use_target_explain": "El campo que pidió una foto la recibe en {key}.",
   "use_undo_add": "Foto añadida a {key}",
-  "use_undo_remove": "Foto quitada de {key}"
+  "use_undo_remove": "Foto quitada de {key}",
+  "palette_photos": "Fotos de {provider}",
+  "palette_signs": "Señales de Mapillary",
+  "palette_kind_all": "Mostrar fotos normales y de 360°",
+  "palette_kind_flat": "Mostrar solo fotos normales",
+  "palette_kind_pano": "Mostrar solo fotos de 360°",
+  "palette_photos_off": "Activa primero las fotos"
 }
