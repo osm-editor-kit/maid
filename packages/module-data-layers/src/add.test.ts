@@ -37,15 +37,15 @@ describe('checkAddInput (the form, no network)', () => {
     expect(checkAddInput({ ...BASE, color: 'pink' })).toEqual(['Pick a colour.'])
   })
 
-  test('vector tiles need source layers and a template', () => {
+  test('vector tiles need a template, or the address of one tile', () => {
     const vector = {
       ...BASE,
       kind: 'vector' as const,
       url: 'https://t.example.org/{z}/{x}/{y}.pbf',
     }
-    expect(checkAddInput(vector)).toEqual([
-      'Vector tiles need the names of their source layers, separated by commas.',
-    ])
+    // without names the server is asked for them (addDataLayer)
+    expect(checkAddInput(vector)).toEqual([])
+    expect(checkAddInput({ ...vector, url: 'https://t.example.org/roads/11/1100/672' })).toEqual([])
     expect(checkAddInput({ ...vector, sourceLayers: 'roads, water' })).toEqual([])
     expect(
       checkAddInput({ ...vector, sourceLayers: 'roads', url: 'https://t.example.org/t.pbf' }),
@@ -95,6 +95,36 @@ describe('addDataLayer makes no request for input the form already refuses', () 
     const result = await addDataLayer(BASE, send)
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.errors[0]).toContain('could not be reached from this page')
+  })
+
+  test('the address of one tile is stored as a template, with the source layers of its TileJSON', async () => {
+    const tile = {
+      ...BASE,
+      kind: 'vector' as const,
+      url: 'https://t.example.org/roads/11/1100/672',
+      sourceLayers: '',
+    }
+    respond = () =>
+      Promise.resolve(new Response('{"vector_layers":[{"id":"roads"},{"id":"water"}]}'))
+    const result = await addDataLayer(tile, send)
+    expect(urls).toEqual(['https://t.example.org/roads', 'https://t.example.org/roads/0/0/0'])
+    expect(result).toMatchObject({
+      ok: true,
+      value: {
+        layer: { url: 'https://t.example.org/roads/{z}/{x}/{y}', sourceLayers: ['roads', 'water'] },
+      },
+    })
+    // typed names are used as they are, without asking
+    urls = []
+    const typed = await addDataLayer({ ...tile, sourceLayers: 'water' }, send)
+    expect(urls).toEqual(['https://t.example.org/roads/0/0/0'])
+    expect(typed).toMatchObject({ value: { layer: { sourceLayers: ['water'] } } })
+    // a server without a description: the names are asked for
+    respond = () => Promise.resolve(new Response('<html>'))
+    expect(await addDataLayer(tile, send)).toEqual({
+      ok: false,
+      errors: [expect.stringContaining('does not name the source layers')],
+    })
   })
 
   test('vector tiles are stored as MLT when the tile says so, and without a format otherwise', async () => {

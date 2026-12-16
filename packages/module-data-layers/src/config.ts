@@ -93,6 +93,31 @@ export function guessKind(url: string): DataLayerKind {
   return 'geojson'
 }
 
+/** The end of one tile's address: `/11/1100/672`, with a vector tile's extension or none, and a query */
+const ONE_TILE = /\/(\d{1,2})\/(\d+)\/(\d+)(\.(?:pbf|mvt|mlt))?(?=$|[?#])/i
+
+/**
+ * An address of one tile as a template: `…/roads/11/1100/672` becomes `…/roads/{z}/{x}/{y}`, so an address copied from
+ * the browser's network list can be pasted. Anything else comes back unchanged: an address with placeholders, an
+ * image tile, and numbers that are no tile (the zoom above 24, a column or row outside the world at that zoom).
+ */
+export function tileTemplate(url: string): string {
+  const match = ONE_TILE.exec(url)
+  if (!match || url.includes('{z}')) return url
+  const [z, x, y] = [Number(match[1]), Number(match[2]), Number(match[3])]
+  if (z > 24 || x >= 2 ** z || y >= 2 ** z) return url
+  return url.replace(ONE_TILE, '/{z}/{x}/{y}$4')
+}
+
+/**
+ * The address of the description (TileJSON) of a tile template: the part before `/{z}/{x}/{y}`, as the Martin tile server
+ * has it. Undefined for a template of another form.
+ */
+export function tileJsonAddress(template: string): string | undefined {
+  const match = /^(.+)\/\{z\}\/\{x\}\/\{y\}(?:\.[a-z]+)?(\?[^#]*)?(?:#.*)?$/i.exec(template)
+  return match ? `${match[1]}${match[2] ?? ''}` : undefined
+}
+
 /** Source layer names typed by a person: separated by commas, blanks and repeats dropped */
 export function parseSourceLayers(text: string) {
   const names: string[] = []

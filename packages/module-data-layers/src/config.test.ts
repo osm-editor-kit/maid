@@ -4,6 +4,8 @@ import {
   checkDataLayerConfig,
   checkLayerUrl,
   guessKind,
+  tileJsonAddress,
+  tileTemplate,
   parseSourceLayers,
   pickColor,
   PALETTE,
@@ -244,5 +246,31 @@ describe('the schema refuses what is not a layer, and names a scheme that is not
     expect(checkLayerUrl('http:/x', 'geojson')).toBe(
       'The address is not valid. It must start with https://.',
     )
+  })
+})
+
+describe('the address of one tile', () => {
+  test('gets placeholders for the zoom, the column and the row', () => {
+    const base = 'https://tiles.tilda-geo.de/atlas_generalized_bikelanes'
+    expect(tileTemplate(`${base}/11/1100/672`)).toBe(`${base}/{z}/{x}/{y}`)
+    expect(tileTemplate(`${base}/11/1100/672.mlt?key=1`)).toBe(`${base}/{z}/{x}/{y}.mlt?key=1`)
+  })
+
+  test('is left alone with placeholders, as an image tile, and when the numbers are no tile', () => {
+    for (const url of [
+      'https://t.org/a/{z}/{x}/{y}',
+      'https://t.org/a/11/1100/672.png',
+      'https://t.org/a/2/7/1',
+      'https://t.org/a/30/1/1',
+      'https://t.org/2026/12/16/roads.geojson',
+    ])
+      expect(tileTemplate(url)).toBe(url)
+  })
+
+  test('the description is at the address before the placeholders', () => {
+    expect(tileJsonAddress('https://t.org/roads/{z}/{x}/{y}.pbf?key=1')).toBe(
+      'https://t.org/roads?key=1',
+    )
+    expect(tileJsonAddress('https://t.org/roads/{z}/{y}/{x}')).toBeUndefined()
   })
 })

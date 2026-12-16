@@ -8,6 +8,9 @@ Other data drawn under the OSM data: GeoJSON, GPX, PMTiles and vector tiles (Map
 
 - "Data layers" in the top bar. Each layer has a switch (shown or hidden) and a row with its kind, its colour and a remove button.
 - "Add a layer" (a link next to the heading "Layers"; the form opens in the flyout only then, as the background panel's custom form, and closes after adding or on Cancel): a name, a kind (GeoJSON, GPX, PMTiles or vector tiles), an address (`https://`, or a path on the same server) or a GeoJSON or GPX file from the computer, a colour from five swatches or any hex colour, and for vector tiles and PMTiles the source layer names.
+- The address of one vector tile (`…/11/1100/672`, copied from the network list) becomes `…/{z}/{x}/{y}`. Without typed source
+  layers Maid reads their names from the server's TileJSON at the address before the placeholders (Martin, so TILDA's tiles).
+  A link (`data`) still needs placeholders and `layers`.
 - Vector tiles are Mapbox Vector Tiles (MVT) or MapLibre Tiles (MLT). An address that ends in `.mlt` is MLT; without it the
   content type of the test tile (0/0/0) tells, if the server has one there, else it is read as MVT. For PMTiles the header
   of the archive tells. A config layer can say it (`encoding: 'mlt'`).

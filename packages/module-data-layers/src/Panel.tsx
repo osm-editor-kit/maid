@@ -20,6 +20,7 @@ import { ColorSwatches } from './ColorSwatches.tsx'
 import {
   DATA_LAYER_KINDS,
   guessKind,
+  tileTemplate,
   kindLabel,
   pickColor,
   type DataLayer,
@@ -261,7 +262,8 @@ function AddLayerForm({
   const [busy, setBusy] = useState(false)
   // Cancel while the address is checked: the check's answer must not add the layer afterwards
   const cancelled = useRef(false)
-  const kind = chosen ?? guessKind(url)
+  // the address of one vector tile counts as vector tiles: it gets its placeholders on blur, or when it is added
+  const kind = chosen ?? guessKind(tileTemplate(url))
 
   function cancel() {
     cancelled.current = true
@@ -344,6 +346,10 @@ function AddLayerForm({
           inputMode="url"
           value={url}
           onChange={(event) => setUrl(event.target.value)}
+          // not while typing: `/1/0/1` is a tile before the rest of it is typed
+          onBlur={() => {
+            if (kind === 'vector') setUrl(tileTemplate(url))
+          }}
           placeholder={kind === 'vector' ? 'https://…/{z}/{x}/{y}.pbf' : 'https://…'}
         />
       </label>

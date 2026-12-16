@@ -1,6 +1,6 @@
 /**
  * Adding a layer from the form: the checks of the form (no network), then the checks that need the
- * data (one request per layer, made only when a person adds it). Errors are plain sentences.
+ * data (one request per layer, a second one for vector tiles without layer names; made only when a person adds it). Errors are plain sentences.
  */
 import {
   HttpError,
@@ -19,6 +19,8 @@ import {
   kmlMessage,
   KML_PATTERN,
   parseSourceLayers,
+  tileJsonAddress,
+  tileTemplate,
   type Checked,
   type DataLayerConfig,
   type DataLayerKind,
@@ -28,13 +30,13 @@ import { parseFilterText } from './filter.ts'
 import { parseGeoJson, type GeoJsonData } from './geojson.ts'
 import { isGpxText, isKmlText, parseGpx } from './gpx.ts'
 import { m } from './messages.ts'
-import { readPmtilesLayers } from './pmtiles.ts'
+import { readPmtilesLayers, sourceLayerNames } from './pmtiles.ts'
 
 export type AddInput = {
   name: string
   kind: DataLayerKind
   url: string
-  /** Vector tiles: the source layers, separated by commas */
+  /** Vector tiles: the source layers, separated by commas. Empty: read from the server's description of the tiles */
   sourceLayers: string
   /** `key=value`, or empty for every feature (filter.ts) */
   filter: string
@@ -45,6 +47,12 @@ export type AddInput = {
 
 export type Added = { kind: 'url'; layer: DataLayerConfig } | { kind: 'file'; layer: FileLayer }
 
+/** The address of the form; the address of one vector tile is read as the template of all */
+function addressOf(input: AddInput): string {
+  const url = input.url.trim()
+  return input.kind === 'vector' ? tileTemplate(url) : url
+}
+
 /** The checks of the form that need no network */
 export function checkAddInput(input: AddInput) {
   const errors: string[] = []
@@ -53,13 +61,11 @@ export function checkAddInput(input: AddInput) {
     if (input.kind !== 'geojson' && input.kind !== 'gpx')
       errors.push(m.data_layers_error_file_kind())
   } else {
-    const urlError = checkLayerUrl(input.url, input.kind)
+    const urlError = checkLayerUrl(addressOf(input), input.kind)
     if (urlError) errors.push(urlError)
   }
   if (!colorSchema.safeParse(input.color).success) errors.push(m.data_layers_error_colour_missing())
   if (parseFilterText(input.filter) === null) errors.push(m.data_layers_error_filter())
-  if (input.kind === 'vector' && !input.file && parseSourceLayers(input.sourceLayers).length === 0)
-    errors.push(m.data_layers_error_vector_needs_layers())
   return errors
 }
 
@@ -121,12 +127,26 @@ async function readText(
   return geojson.ok ? { ok: true, value: { kind: 'geojson', data: geojson.value } } : geojson
 }
 
+/** The source layers a tile server names in its description of the tiles (TileJSON); none when it has no such description */
+async function readTileJsonLayers(send: RemoteFetch, template: string): Promise<string[]> {
+  const address = tileJsonAddress(template)
+  if (address === undefined) return []
+  const response = await probe(send, address)
+  if (!response.ok) return []
+  try {
+    return sourceLayerNames(await response.json())
+  } catch {
+    // an answer that is no JSON (a web page) names no layers
+    return []
+  }
+}
+
 /** What the address told: the kind the layer has, its source layers and the format of its tiles */
 type Found = { kind: DataLayerKind; sourceLayers?: string[]; encoding?: TileEncoding | undefined }
 
 /**
  * The checks that need the data: GeoJSON and GPX are fetched and read (a GeoJSON address that answers with GPX is
- * a GPX layer), PMTiles has its header and layer names read, vector tiles get one test tile. Returns the kind the
+ * a GPX layer), PMTiles has its header and layer names read, vector tiles get one test tile and, without typed source layers, the server's TileJSON. Returns the kind the
  * layer has, the source layers it needs and the format of its tiles (MVT or MLT).
  */
 async function checkRemote(send: RemoteFetch, input: AddInput, url: string): Promise<Found> {
@@ -145,13 +165,16 @@ async function checkRemote(send: RemoteFetch, input: AddInput, url: string): Pro
       throw describeFailure(error, 'pmtiles')
     }
   }
+  const typed = parseSourceLayers(input.sourceLayers)
+  const sourceLayers = typed.length > 0 ? typed : await readTileJsonLayers(send, url)
+  if (sourceLayers.length === 0) throw new Error(m.data_layers_error_vector_needs_layers())
   // Any answer to the test tile counts as reachable: a server may answer an empty tile with 404.
   const tile = url.replaceAll('{z}', '0').replaceAll('{x}', '0').replaceAll('{y}', '0')
   const response = await probe(send, tile)
   await response.body?.cancel()
   return {
     kind: 'vector',
-    sourceLayers: parseSourceLayers(input.sourceLayers),
+    sourceLayers,
     // the address says it, else the content type of the tile
     encoding:
       tileEncodingOfUrl(url) === 'mlt'
@@ -185,7 +208,7 @@ export function gpxAddressOptions(url: string, send: RemoteFetch) {
 
 /**
  * Checks a layer the person typed or chose and turns it into what the module stores. Makes at most
- * one request per layer, through `send` (the editor's fetch), and none when the form's own checks fail.
+ * one request per layer (two for vector tiles whose layer names it has to read), through `send` (the editor's fetch), and none when the form's own checks fail.
  */
 export async function addDataLayer(input: AddInput, send: RemoteFetch): Promise<Checked<Added>> {
   const errors = checkAddInput(input)
@@ -219,7 +242,7 @@ export async function addDataLayer(input: AddInput, send: RemoteFetch): Promise<
     return { ok: true, value: { kind: 'file', layer } }
   }
 
-  const url = input.url.trim()
+  const url = addressOf(input)
   let found: Found
   try {
     found = await checkRemote(send, input, url)
