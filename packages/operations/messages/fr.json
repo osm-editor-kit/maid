@@ -74,6 +74,7 @@
   "operations_merge_conflicting_tags": "Ces éléments ne peuvent être fusionnés car certains de leurs attributs ont des valeurs conflictuelles.",
   "operations_merge_incomplete_relation": "Ces éléments ne peuvent pas être fusionnés parce qu'au moins l'un d'entre eux n'a pas été complètement téléchargé.",
   "operations_merge_label": "Fusionner",
+  "operations_merge_label_creates_relation": "Fusionner (créer une relation)",
   "operations_merge_label_point": "Point",
   "operations_merge_label_relation": "Relation",
   "operations_merge_label_way": "Chemin",

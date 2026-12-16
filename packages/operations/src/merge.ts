@@ -118,6 +118,15 @@ export const mergeOperation: Operation = {
   get label() {
     return m.operations_merge_label()
   },
+  // the one merge whose result is not what was selected: areas become members of a new relation
+  labelFor: (context) => {
+    const plan = mergePlan(context)
+    const creates =
+      plan?.kind === 'polygon' &&
+      !plan.ids.some((id) => context.graph.hasEntity(id)?.type === 'relation') &&
+      reasonOf(plan.action, context.graph) === undefined
+    return creates ? m.operations_merge_label_creates_relation() : m.operations_merge_label()
+  },
   shortcut: 'c',
   group: 'structure',
   applies: (context) => mergePlan(context) !== undefined,

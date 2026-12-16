@@ -64,6 +64,40 @@ function run(base: Graph, selected: string[]) {
   return { result, after, select: result.select?.(after) ?? [] }
 }
 
+describe('merge: the label', () => {
+  const areas = [...rectangle('wA', 0, 0, 5, 5), ...rectangle('wB', 8, 8, 9, 9)]
+
+  it('says that a relation is created when two areas become one', () => {
+    expect(mergeOperation.labelFor?.(at(['wA', 'wB'], graphOf(...areas)))).toBe(
+      'Merge (create a relation)',
+    )
+  })
+
+  it('does not when the area joins a multipolygon that is there', () => {
+    const relation = new OsmRelation(context, {
+      id: 'r1',
+      tags: { type: 'multipolygon' },
+      members: [{ type: 'way', id: 'wA', role: 'outer' }],
+    })
+    const graph = graphOf(...areas, relation)
+    expect(mergeOperation.disabled(at(['r1', 'wB'], graph))).toBeUndefined()
+    expect(mergeOperation.labelFor?.(at(['r1', 'wB'], graph))).toBe('Merge')
+  })
+
+  it('does not for points and for lines', () => {
+    const points = graphOf(node('nA', 0, 0), node('nB', 1, 1))
+    expect(mergeOperation.labelFor?.(at(['nA', 'nB'], points))).toBe('Merge')
+    const lines = graphOf(
+      node('n1', 0, 0),
+      node('n2', 1, 1),
+      node('n3', 2, 0),
+      way('wC', ['n1', 'n2']),
+      way('wD', ['n2', 'n3']),
+    )
+    expect(mergeOperation.labelFor?.(at(['wC', 'wD'], lines))).toBe('Merge')
+  })
+})
+
 describe('merge: the chain of iD', () => {
   it('two closed untagged rings that do not meet become one multipolygon (join is not adjacent)', () => {
     const base = graphOf(...rectangle('wA', 0, 0, 5, 5), ...rectangle('wB', 8, 8, 9, 9))

@@ -143,6 +143,8 @@ export type OperationGroup = (typeof OPERATION_GROUPS)[number]
 export type Operation = {
   id: string
   label: string
+  /** The label for this selection, when it can say more than `label`: that a merge creates a relation */
+  labelFor?(context: OperationContext): string
   /**
    * Its icon in the edit menu and the command bar: a name in iD's sprites (`fas-th`, `temaki-…`). iD's own
    * operations need none (the shell knows their icons by id); a module's operation without one shows an empty square.

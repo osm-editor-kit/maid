@@ -74,6 +74,7 @@
   "operations_merge_conflicting_tags": "Diese Objekte können nicht vereinigt werden, weil einige ihrer Tags widersprüchliche Werte haben.",
   "operations_merge_incomplete_relation": "Diese Objekte können nicht vereinigt werden, weil mindestens eines noch nicht vollständig heruntergeladen wurde.",
   "operations_merge_label": "Vereinigen",
+  "operations_merge_label_creates_relation": "Vereinigen (Relation erstellen)",
   "operations_merge_label_point": "Punkt",
   "operations_merge_label_relation": "Relation",
   "operations_merge_label_way": "Weg",

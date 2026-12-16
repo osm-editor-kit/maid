@@ -196,7 +196,7 @@ export function useEditCommands(at?: { lon: number; lat: number }) {
       return {
         submenu,
         id: operation.id,
-        label: operation.label,
+        label: operation.labelFor?.(context) ?? operation.label,
         icon: commandIcon(operation.id, operation.icon),
         // delete has a key with a modifier, which an operation's one-letter shortcut cannot say
         shortcut: operation.id === 'delete' ? modKey('⌫') : operation.shortcut?.toUpperCase(),

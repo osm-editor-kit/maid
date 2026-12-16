@@ -74,6 +74,7 @@
   "operations_merge_conflicting_tags": "These features can't be merged because some of their tags have conflicting values.",
   "operations_merge_incomplete_relation": "These features can't be merged because at least one hasn't been fully downloaded.",
   "operations_merge_label": "Merge",
+  "operations_merge_label_creates_relation": "Merge (create a relation)",
   "operations_merge_label_point": "Point",
   "operations_merge_label_relation": "Relation",
   "operations_merge_label_way": "Way",

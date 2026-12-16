@@ -74,6 +74,7 @@
   "operations_merge_conflicting_tags": "Estos elementos no se pueden combinar porque algunas de sus etiquetas tienen valores conflictivos.",
   "operations_merge_incomplete_relation": "Estos elementos no se pueden combinar porque al menos uno no se ha descargado por completo.",
   "operations_merge_label": "Combinar",
+  "operations_merge_label_creates_relation": "Combinar (crear una relación)",
   "operations_merge_label_point": "Punto",
   "operations_merge_label_relation": "Relación",
   "operations_merge_label_way": "Vía",
