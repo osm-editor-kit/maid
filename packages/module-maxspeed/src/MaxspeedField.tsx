@@ -66,6 +66,7 @@ import { CHIP, ChoiceChips } from './ChoiceChips.tsx'
 import {
   RULE_TEMPLATES,
   editsOf,
+  hasLimit,
   REASONS,
   rulesOf,
   setDirectionRules,
@@ -117,10 +118,9 @@ export const MaxspeedField: FieldComponent = (props: FieldProps) => {
   const others = otherMaxspeedKeys(tags)
   const implied = impliedSpeed(tags)
   const chartOpen = useChartOpen()
-  // a reason without a speed says nothing; an existing one stays visible, so that it can be removed
-  const tagged = (['both', 'forward', 'backward'] as const).some(
-    (direction) => model[direction].speed !== '' || model[direction].rules.length > 0,
-  )
+  // the sub rows say something about a limit: without any value there is only the speed to choose
+  const tagged = hasLimit(model)
+  const subRows = tagged || model.reason !== '' || typeOf(tags).value !== ''
   return (
     <div id={props.id} className="grid min-w-0 gap-3">
       {chartOpen ? <Charts model={model} implied={implied?.speed} /> : null}
@@ -184,6 +184,7 @@ export const MaxspeedField: FieldComponent = (props: FieldProps) => {
               tags={tags}
               setTag={setPhoto(direction)}
               labelActions={props.labelActions}
+              showRules={subRows}
             />
           ))}
           {model.both.speed !== '' ? (
@@ -196,6 +197,7 @@ export const MaxspeedField: FieldComponent = (props: FieldProps) => {
               tags={tags}
               setTag={setPhoto('both')}
               labelActions={props.labelActions}
+              showRules={subRows}
             />
           ) : null}
         </>
@@ -210,12 +212,15 @@ export const MaxspeedField: FieldComponent = (props: FieldProps) => {
           tags={tags}
           setTag={setPhoto('both')}
           labelActions={props.labelActions}
+          showRules={subRows}
         />
       )}
       {tagged || model.reason !== '' ? (
         <ReasonEditor model={model} write={write} load={props.loadReference} />
       ) : null}
-      <TypeEditor tags={tags} model={model} write={write} load={props.loadReference} />
+      {subRows ? (
+        <TypeEditor tags={tags} model={model} write={write} load={props.loadReference} />
+      ) : null}
       {others.length > 0 ? (
         <p className={HINT}>
           {m.maxspeed_other_keys()}{' '}
@@ -270,6 +275,8 @@ function DirectionEditor(props: {
   setTag: ((key: string, value: string | undefined) => void) | undefined
   /** The field's title bar, for the camera while the speed is one for both directions */
   labelActions: HTMLElement | null | undefined
+  /** The row of the rules: off while the field has no value at all */
+  showRules: boolean
 }) {
   const { model, direction, write } = props
   const photo = useSignPhoto({ direction, tags: props.tags, onChange: props.setTag })
@@ -306,7 +313,7 @@ function DirectionEditor(props: {
           {photo.line}
         </>
       )}
-      {model.split && direction === 'both' ? null : (
+      {!props.showRules || (model.split && direction === 'both') ? null : (
         <RulesRow model={model} direction={direction} load={props.load} write={write} />
       )}
     </>

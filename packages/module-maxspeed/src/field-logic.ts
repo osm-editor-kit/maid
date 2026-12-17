@@ -22,6 +22,13 @@ export function editsOf(tags: Tags, model: MaxspeedModel): Edit[] {
   }))
 }
 
+/** Whether a speed or a rule is tagged, in any direction */
+export function hasLimit(model: MaxspeedModel): boolean {
+  return (['both', 'forward', 'backward'] as const).some(
+    (direction) => model[direction].speed !== '' || model[direction].rules.length > 0,
+  )
+}
+
 export function setSpeed(model: MaxspeedModel, direction: Direction, speed: string): MaxspeedModel {
   return { ...model, [direction]: { ...model[direction], speed } }
 }
