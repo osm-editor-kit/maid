@@ -88,11 +88,12 @@ describe('overlay requests', () => {
     expect(requestedOverlay(withOverlayRequest(requests, 'fields', null))).toBeNull()
   })
 
-  test("the field list's next request ends a section's that was never taken away", () => {
+  test("the field list's request goes over a focused cell's and gives it back when it ends", () => {
     let requests = withOverlayRequest({}, 'other', left)
     requests = withOverlayRequest(requests, 'fields', right)
+    expect(requestedOverlay(requests)).toBe(right)
     requests = withOverlayRequest(requests, 'fields', null)
-    expect(requestedOverlay(requests)).toBeNull()
+    expect(requestedOverlay(requests)).toBe(left)
   })
 })
 

@@ -57,5 +57,5 @@ Decided by Tobias on 2026-12-17. Numbers and shapes: `packages/renderer/src/fiel
 - **Form:** white 3 px, dashes 8 5, casing 6 px; an arrow 16 px wide and 15 px long every 80 px. The broad head says "this side", not a riding direction.
 - **Every way has it,** bent or closed. There is no rule that hides it: a mark that is missing without a reason looks broken.
 - **Shown** while the pointer is on the field (title, "Left" and "Right", the space around them, the buttons, the input) or the input has the focus, dropdown included. The title over a column means that side; a sub row's name means both.
-- **Pointer against focus:** the newer one counts, and one with nothing to show is passed over (`field-focus.ts`). The modules' sections and the tags sheet never take away what the focused field shows (`withOverlayRequest`).
+- **Pointer against focus:** the newer one counts, and one with nothing to show is passed over (`field-focus.ts`). Between the field list and the rest of the sidebar (modules' sections, the tags sheet) the newer request is shown, and neither takes away the other's (`withOverlayRequest`).
 - **In the title line** (`SidePiece`, 24 px): the way as a grey arrow in its drawing direction, beside it the same dashed line and arrow, turned as on the map.

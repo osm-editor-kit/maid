@@ -179,25 +179,28 @@ function sidesOf(choice: SideChoice) {
  * the rest of the sidebar (`other`: the modules' sections and the tags sheet share one), while the pointer is on it.
  */
 export type OverlaySource = 'fields' | 'other'
-export type OverlayRequests = Partial<Record<OverlaySource, FieldOverlay>>
+export type OverlayRequests = Partial<Record<OverlaySource, FieldOverlay>> & {
+  /** Who asked last: its overlay is shown over the other one */
+  latest?: OverlaySource
+}
 
 /**
  * The requests after `source` asks for `overlay` (null: for none). A null takes away only the source's own, so a pointer
- * that leaves a module's section does not clear the overlay of the field with the focus. An overlay of the field list
- * ends the other one too, whose "leave" may never have come (its element was rebuilt).
+ * that leaves a module's section does not clear the overlay of the field with the focus, and a pointer that crosses the
+ * field list does not clear that of the tags sheet's focused cell. A module's section takes its own away when it goes.
  */
 export function withOverlayRequest(
   requests: OverlayRequests,
   source: OverlaySource,
   overlay: FieldOverlay | null,
 ): OverlayRequests {
-  if (overlay && source === 'fields') return { fields: overlay }
-  return { ...requests, [source]: overlay ?? undefined }
+  return { ...requests, [source]: overlay ?? undefined, ...(overlay ? { latest: source } : {}) }
 }
 
-/** The overlay to show of the requests: the passing one over the field list's */
+/** The overlay to show of the requests: the newer one, else the one that is left */
 export function requestedOverlay(requests: OverlayRequests): FieldOverlay | null {
-  return requests.other ?? requests.fields ?? null
+  const newer = requests.latest === 'fields' ? requests.fields : requests.other
+  return newer ?? requests.fields ?? requests.other ?? null
 }
 
 /**

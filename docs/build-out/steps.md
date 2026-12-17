@@ -1051,7 +1051,7 @@ Decision: [ADR 0017](../adr/0017-line-direction-glyphs.md), overview: [docs/desi
       while the field list took it for shown; a focus in any other field blocked the hover; a way that is not nearly
       straight in view never got it (fixtures, zoom 18.4: 15 to 24 % of the streets). Every form field has an id or a name
       now, and a row's title is a `<label>` only when it names a control (`tools/checks/form-names.test.ts`).
-      New: `check-field-sides` 25 ok.
+      New: `check-field-sides` 28 ok.
       **Test for Tobias:** `bun run dev-api` and `bun run dev-bicycle`, open
       <http://127.0.0.1:5176/?scene=bicycle&lens=bike-infrastructure&id=w1000000116#map=18/52.60225/13.3045>, move over
       "Bike Lanes", open the right dropdown, pass over the TILDA box and come back. The dashed line stays on the right side.

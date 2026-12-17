@@ -44,6 +44,32 @@ process.exit(
         })
       }
       const only = (...sides: string[]) => ({ arrows: sides, lines: sides })
+      /**
+       * Where the dashed line is on screen, seen from the way's direction: MapLibre's hit test of a line counts its
+       * offset, so the line is looked for on both sides of the way's middle
+       */
+      const onScreen = () =>
+        page.evaluate((id) => {
+          const { map, engine } = window.__maid
+          const nodes = engine.data
+            .way(id)!
+            .nodes.map((node) => map.project(engine.data.node(node)!.loc!))
+          const i = Math.floor((nodes.length - 1) / 2)
+          const [a, b] = [nodes[i]!, nodes[i + 1]!]
+          const length = Math.hypot(b.x - a.x, b.y - a.y)
+          // the right of the way's direction on screen (y grows downwards)
+          const right = { x: -(b.y - a.y) / length, y: (b.x - a.x) / length }
+          const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+          const layers = ['field-side-left-line', 'field-side-right-line']
+          const [line] = map.queryRenderedFeatures({ layers })
+          const off = Number(line?.properties.off ?? 0)
+          const hit = (sign: number) =>
+            map.queryRenderedFeatures(
+              [middle.x + sign * off * right.x, middle.y + sign * off * right.y],
+              { layers },
+            ).length > 0
+          return [hit(-1) ? 'left' : '', hit(1) ? 'right' : ''].filter(Boolean)
+        }, ROAD)
       const input = (side: string) => page.locator(`[data-focus-key="cycleway:${side}"] input`)
       const title = (side: string) =>
         page.locator(`[data-side-title][data-focus-key="cycleway:${side}"]`)
@@ -95,6 +121,13 @@ process.exit(
       )
       await input('right').click()
       report('and the side answers to a click', only('right'), await drawn())
+      report('the line is right of the way on screen', ['right'], await onScreen())
+      // another lens builds every feature again and sets the selection's highlight anew: the side stays
+      await page.evaluate(() => {
+        const { engine } = window.__maid
+        engine.setLens(engine.lens ? { ...engine.lens } : null)
+      })
+      report('the side stays when the lens is set again', only('right'), await drawn())
       await blur()
       await toMap()
       report('gone after the focus left', only(), await drawn())
@@ -135,6 +168,7 @@ process.exit(
         true,
         before !== after && after.endsWith('with it'),
       )
+      report('after the reverse the line is left of the way on screen', ['left'], await onScreen())
       await page.keyboard.press('ControlOrMeta+z')
       await page.keyboard.press('ControlOrMeta+z')
       await toMap()
