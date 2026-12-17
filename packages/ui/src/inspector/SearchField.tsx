@@ -17,7 +17,7 @@ export function SearchField(props: ComponentProps<'input'>) {
         focusable="false"
         className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400 dark:text-zinc-500"
       />
-      <input {...props} className={twMerge(SEARCH_FIELD, 'pl-9', props.className)} />
+      <input name="search" {...props} className={twMerge(SEARCH_FIELD, 'pl-9', props.className)} />
     </div>
   )
 }

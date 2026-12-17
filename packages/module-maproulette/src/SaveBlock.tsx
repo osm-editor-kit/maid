@@ -38,6 +38,7 @@ export function createSaveBlock(shared: Shared) {
             <li key={earmark.taskId}>
               <label className="flex cursor-pointer items-center gap-2">
                 <input
+                  name="maproulette-include"
                   type="checkbox"
                   checked={earmark.includeInUpload}
                   onChange={(event) => controller.include(earmark.taskId, event.target.checked)}

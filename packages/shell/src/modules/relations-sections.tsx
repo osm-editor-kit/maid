@@ -505,6 +505,7 @@ function AddToRelation({
       <span className={`text-xs ${SECONDARY}`}>{m.relations_add_to()}</span>
       <div className="flex min-w-0 items-center gap-1.5">
         <select
+          name="relation"
           aria-label={m.relations_add_to_label()}
           disabled={readOnly}
           className={`${FIELD} min-w-0 flex-1 cursor-pointer`}

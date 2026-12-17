@@ -476,6 +476,7 @@ function RuleValue(props: {
   const choices = value === '' || ruleValues.includes(value) ? ruleValues : [value, ...ruleValues]
   return (
     <select
+      name="restriction-value"
       aria-label={labels.value}
       className={`${INPUT_CLASS} min-w-0 flex-1`}
       value={value}
@@ -577,6 +578,7 @@ function ConditionEditor(props: {
       <div className="flex min-w-0 flex-wrap items-center gap-1">
         <span className={HINT}>{labels.months}</span>
         <select
+          name="month-from"
           aria-label={labels.monthFrom}
           className={`${INPUT_CLASS} w-auto`}
           value={ends.from}
@@ -591,6 +593,7 @@ function ConditionEditor(props: {
           ))}
         </select>
         <select
+          name="month-to"
           aria-label={labels.monthTo}
           className={`${INPUT_CLASS} w-auto`}
           value={ends.to}
@@ -620,6 +623,7 @@ function TimeInput(props: {
   const [text, setText] = useState(value)
   return (
     <input
+      name="restriction-time"
       type="time"
       aria-label={label}
       className={`${INPUT_CLASS} w-28`}

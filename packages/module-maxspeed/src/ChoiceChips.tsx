@@ -95,6 +95,7 @@ function OtherText(props: {
   const [text, setText] = useState(value)
   return (
     <input
+      name="maxspeed-choice"
       type="text"
       autoComplete="off"
       spellCheck={false}

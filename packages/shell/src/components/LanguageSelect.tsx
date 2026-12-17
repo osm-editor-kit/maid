@@ -28,6 +28,7 @@ export function chooseLanguage(next: Locale) {
 export function LanguageSelect() {
   return (
     <select
+      name="language"
       aria-label={m.topbar_language()}
       value={getLocale()}
       onChange={(event) => {

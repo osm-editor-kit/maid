@@ -2,7 +2,7 @@ import { ArrowUturnLeftIcon, TrashIcon } from '@heroicons/react/16/solid'
 import { device, m } from '@osm-editor-kit/maid-i18n'
 import type { Field, Tags } from '@osm-editor-kit/maid-presets'
 import { showsDirectionRotateHint } from '@osm-editor-kit/maid-renderer'
-import { useId, useState } from 'react'
+import { useId, useLayoutEffect, useState } from 'react'
 import { ChangeDot } from '../../ChangeDot.tsx'
 import { InfoPopover, type ReferenceLoader } from '../../InfoPopover.tsx'
 import type { FieldChange } from '../../tag-changes.ts'
@@ -87,6 +87,22 @@ const STEADY_TYPES = new Set([
  */
 const COMPACT_TYPES = new Set(['check', 'defaultCheck', 'onewayCheck'])
 
+/**
+ * Whether the row's control gave `id` to an element a `<label for>` can name. A field of several inputs or of buttons (a
+ * module's own field, radios) has none, and its control knows that, not the row: so the row looks after each render.
+ * A label that points at nothing is an error of the page (Chrome's Issues panel) and names nothing for a screen reader.
+ */
+function useLabelTarget(id: string): boolean {
+  const [found, setFound] = useState(true)
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- every render: the control can change with the tags
+  useLayoutEffect(() => {
+    const target = document.getElementById(id)
+    // oxlint-disable-next-line react/set-state-in-effect -- it reads the page: only a control that ignores `id` renders twice
+    setFound(target !== null && 'labels' in target)
+  })
+  return found
+}
+
 export function FieldRow(props: {
   field: Field
   tags: Tags
@@ -145,6 +161,7 @@ export function FieldRow(props: {
   // the label bar's container for the control's own buttons: set by a callback ref, so no ref is read in render
   const [labelActions, setLabelActions] = useState<HTMLElement | null>(null)
   const key = field.key
+  const labelled = useLabelTarget(id)
   // The keys of this row that the features differ on (several features only; none for one feature)
   const mixedKeys = mixedKeysOf(field, combined)
   // A type with no several-values control of its own gets the generic mixed control over a mixed key
@@ -198,10 +215,12 @@ export function FieldRow(props: {
       renderIcon={renderIcon}
     />
   )
+  // a title that names no single control names the row as a group
+  const grouped = key === undefined || !labelled
   return (
     <div
-      role={key === undefined ? 'group' : undefined}
-      aria-labelledby={key === undefined ? labelId : undefined}
+      role={grouped ? 'group' : undefined}
+      aria-labelledby={grouped ? labelId : undefined}
       className="group/field grid min-w-0 gap-1"
     >
       <div
@@ -217,7 +236,7 @@ export function FieldRow(props: {
               ↳
             </span>
           ) : null}
-          {key === undefined ? (
+          {grouped ? (
             <span id={labelId} className={part ? LABEL : TITLE}>
               {field.label}
             </span>

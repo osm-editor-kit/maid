@@ -726,6 +726,7 @@ function TypeEditor({
     <FieldSubRow label={m.maxspeed_type()} tagKey={TYPE_KEY} load={load} hint={info}>
       <div className="relative min-w-0">
         <select
+          name="maxspeed-type"
           aria-label={m.maxspeed_type()}
           className={`${INPUT_CLASS} appearance-none pr-8`}
           value={value}

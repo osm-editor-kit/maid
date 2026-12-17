@@ -335,6 +335,7 @@ function SpeedControl({
       </div>
       <div className="w-20 shrink-0">
         <select
+          name="unit"
           ref={registerPart(parts, 'unit')}
           aria-label={m.ui_number_unit({ label: field.label })}
           className={`${FRAME} rounded-l-none border-l-0 px-2`}
@@ -475,6 +476,7 @@ function HeightControl({
       ) : null}
       <div className="w-20 shrink-0">
         <select
+          name="unit"
           ref={registerPart(parts, 'unit')}
           aria-label={m.ui_number_unit({ label: field.label })}
           className={`${FRAME} px-2`}

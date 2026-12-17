@@ -251,6 +251,7 @@ function JunctionEditor({ entity, editor, defaults, onRelated }: TurnRestriction
           {m.turn_restrictions_distance_label()}
           <Tooltip label={m.turn_restrictions_distance_tip()}>
             <select
+              name="turn-distance"
               className={selectClass}
               value={distance}
               onChange={(event) => setDistanceTo(Number(event.target.value))}
@@ -267,6 +268,7 @@ function JunctionEditor({ entity, editor, defaults, onRelated }: TurnRestriction
           {m.turn_restrictions_via_label()}
           <Tooltip label={m.turn_restrictions_via_tip()}>
             <select
+              name="turn-via"
               className={selectClass}
               value={maxVia}
               onChange={(event) => setViaTo(Number(event.target.value))}

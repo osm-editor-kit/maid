@@ -788,6 +788,7 @@ function ChangeTo({
       <label className="flex flex-col gap-1">
         <span className="text-xs font-semibold">{m.tilda_target()}</span>
         <select
+          name="tilda-infrastructure"
           className={INPUT_CLASS}
           value={choice?.kind ?? ''}
           onChange={(event) => {
@@ -1155,6 +1156,7 @@ function AttributeRow({
             {freeInput && (
               <>
                 <input
+                  name="tilda-value"
                   type="text"
                   className={INPUT_CLASS}
                   placeholder={m.tilda_enter_value()}

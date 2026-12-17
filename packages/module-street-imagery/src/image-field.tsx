@@ -110,6 +110,7 @@ export function StreetImagesField({ tags, id, onChange }: FieldProps) {
       ))}
       {onChange && (free.length > 0 || more) ? (
         <select
+          name="image-key"
           aria-label={m.field_add_key_label()}
           className={INPUT}
           value=""

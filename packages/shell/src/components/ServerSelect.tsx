@@ -26,6 +26,7 @@ export function ServerSelect() {
       <div className="flex items-center justify-between gap-3">
         <span className="font-medium">{m.topbar_server()}</span>
         <select
+          name="server"
           aria-label={m.topbar_server()}
           value={current}
           disabled={hasEdits}

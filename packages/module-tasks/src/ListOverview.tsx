@@ -78,6 +78,7 @@ export function ListOverview({ deps }: { deps: OpenDeps }) {
           </button>
         </span>
         <input
+          name="task-file"
           ref={input}
           type="file"
           accept=".geojson,.json,application/geo+json,application/json"

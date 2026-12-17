@@ -53,6 +53,7 @@ export function createLoadChangesItem(
           </span>
         </button>
         <input
+          name="osmchange-file"
           ref={input}
           type="file"
           accept=".osc,.xml,application/xml,text/xml"

@@ -169,6 +169,7 @@ export function TaskCard({
               <label key={field.name} className="flex flex-col gap-1">
                 <span className="font-medium">{field.label}</span>
                 <select
+                  name={field.name}
                   className="rounded-md border border-zinc-950/10 bg-white px-2 py-1 dark:border-white/10 dark:bg-zinc-950"
                   value={
                     typeof answers[field.name] === 'string' ? (answers[field.name] as string) : ''
@@ -186,6 +187,7 @@ export function TaskCard({
             ) : (
               <label key={field.name} className="flex items-center gap-2">
                 <input
+                  name={field.name}
                   type="checkbox"
                   checked={answers[field.name] === true}
                   onChange={(event) =>
@@ -297,6 +299,7 @@ export function TaskCard({
           </p>
           {effectiveTiming === 'right_away' && (
             <textarea
+              name="maproulette-comment"
               rows={2}
               maxLength={COMMENT_MAX_LENGTH}
               value={comment}

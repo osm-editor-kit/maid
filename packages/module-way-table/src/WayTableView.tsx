@@ -234,6 +234,7 @@ export function WayTableView(props: WayTableViewProps) {
   const onlyDifferingBox = (
     <label className="flex items-center gap-1.5 text-xs touch:py-1">
       <input
+        name="only-differing"
         type="checkbox"
         checked={onlyDiffering}
         onChange={actions.toggleOnlyDiffering}

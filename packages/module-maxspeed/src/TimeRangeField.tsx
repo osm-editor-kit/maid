@@ -128,6 +128,7 @@ function TimeText(props: {
   const [text, setText] = useState(value)
   return (
     <input
+      name="maxspeed-time"
       type="text"
       inputMode="numeric"
       autoComplete="off"
