@@ -41,7 +41,14 @@ footer's "Use this photo" wrote through the field and so did nothing while the f
   then any other image key the feature has. Choosing a key appends the id with `;`; on a key that has it (✓) it removes it again.
   One undo step each (`engine.changeTags`, annotated), written to the one selected feature, so the field need not be
   shown. Each row's tooltip says what the photo stands for there and what choosing it does. The row last focused in the
-  field is outlined as the suggestion. With no, several or a read-only selection the menu says why and offers only the copy.
+  field is outlined as the suggestion.
+- **Shift and a click (or Shift+Enter) replaces** (Tobias, 2026-12-17): the photo becomes the key's only one, `7;8` → `42`,
+  in one undo step; the same on every key and on "Save as evidence". A key without a value gets the photo as with a plain
+  click; where the photo is the only one already, nothing changes (Shift never removes it). While Shift is held
+  (`use-shift-held.ts`) the rows, the heading and the before/after box say so; the menu's foot names the key. Why Shift:
+  Alt held starts a favourite, Ctrl+click is the context menu on a Mac, and Shift already varies a choice (Shift+Enter
+  in the command palette). Browsers do nothing of their own with Shift on a button.
+- With no, several or a read-only selection the menu says why and offers only the copy.
 
 Another field can ask for the next photo as evidence: it sets a target with `setPhotoTarget` of maid-ui (the maxspeed
 field's camera, for `source:traffic_sign:mapillary`). While it is set, the menu's first row says
@@ -159,7 +166,8 @@ that open or close a photo, or switch a provider off, write the URL in the same 
 ## Tests
 
 `bun test packages/module-street-imagery`: the pick order (`photo-pick.test.ts`), the key grammar and labels, the id lists, the link parsing, the target rule, the
-choices of "Use" (`use-photo.test.ts`), the links with a view, and the photo that "show" builds. The viewer's header, menu,
+choices of "Use" (`use-photo.test.ts`), its labels with Shift (`use-photo-menu.test.tsx`), the links with a view, and the photo that "show" builds. The viewer's header, menu,
 footer and details were checked in the dev server against the mock (2026-12-12); the clipboard there only with a stub.
 
-`bun run check-photos` clicks on made-up photos in the browser (`made-up-photos.ts`: an automated browser gets no others).
+`bun run check-photos` clicks on made-up photos in the browser (`made-up-photos.ts`: an automated browser gets no others), and
+runs the "Use" menu on its own beside the map; the menu inside the viewer stays unchecked, since the viewer is off there.

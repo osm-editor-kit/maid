@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { photoUseKeys, photoUseOptions, sourceTagOf } from './use-photo.ts'
+import { changeOf, photoUseKeys, photoUseOptions, sourceTagOf } from './use-photo.ts'
 
 describe('photoUseKeys', () => {
   it('offers the Mapillary keys of the field for a Mapillary photo, no Panoramax key', () => {
@@ -25,7 +25,14 @@ describe('photoUseOptions', () => {
       activeKey: null,
     })
     const plain = options.find((option) => option.key === 'mapillary')
-    expect(plain).toEqual({ key: 'mapillary', present: false, value: '7;42', suggested: true })
+    expect(plain).toEqual({
+      key: 'mapillary',
+      present: false,
+      value: '7;42',
+      others: 1,
+      only: false,
+      suggested: true,
+    })
   })
 
   it('removes the id from a key that has it already; the last id removes the tag', () => {
@@ -52,6 +59,61 @@ describe('photoUseOptions', () => {
     expect(options.filter((option) => option.suggested).map((option) => option.key)).toEqual([
       'cycleway:right:mapillary',
     ])
+  })
+})
+
+describe('changeOf', () => {
+  const change = (key: string, value: string | undefined, replace: boolean) => {
+    const option = photoUseOptions({
+      photoId: '42',
+      provider: 'mapillary',
+      tags: { [key]: value },
+      activeKey: null,
+    }).find((each) => each.key === key)
+    if (!option) throw new Error(`no option for ${key}`)
+    return changeOf(option, '42', replace)
+  }
+  const set = (key: string, value: string) => ({ set: { [key]: value } })
+
+  it('a plain click appends, or takes the photo out again', () => {
+    expect(change('mapillary', '7', false)).toEqual({ kind: 'add', tags: set('mapillary', '7;42') })
+    expect(change('mapillary', '7;42', false)).toEqual({
+      kind: 'remove',
+      tags: set('mapillary', '7'),
+    })
+    expect(change('mapillary', '42', false)).toEqual({
+      kind: 'remove',
+      tags: { remove: ['mapillary'] },
+    })
+  })
+
+  it('Shift replaces every other photo, on a key of a side or a sign too', () => {
+    for (const key of [
+      'mapillary',
+      'cycleway:right:mapillary',
+      'source:traffic_sign:forward:mapillary',
+    ]) {
+      expect(change(key, '7; 8', true)).toEqual({ kind: 'replace', tags: set(key, '42') })
+    }
+  })
+
+  it('Shift keeps only the photo where it is one of several', () => {
+    expect(change('mapillary', '7;42;8', true)).toEqual({
+      kind: 'replace',
+      tags: set('mapillary', '42'),
+    })
+  })
+
+  it('Shift on a key without a value adds the photo, as a plain click', () => {
+    expect(change('mapillary', undefined, true)).toEqual(change('mapillary', undefined, false))
+    expect(change('mapillary', undefined, true)).toEqual({
+      kind: 'add',
+      tags: set('mapillary', '42'),
+    })
+  })
+
+  it('Shift changes nothing where the photo is the only one already', () => {
+    expect(change('mapillary', '42', true)).toBeNull()
   })
 })
 

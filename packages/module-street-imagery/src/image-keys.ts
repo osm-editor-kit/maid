@@ -174,6 +174,16 @@ export function removeId(value: string | undefined, id: string) {
   return ids.length === 0 ? undefined : joinIds(ids)
 }
 
+/** How many other photos the value has: the ones a replacement takes out. An id listed twice counts once. */
+export function otherIds(value: string | undefined, id: string) {
+  return new Set(splitIds(value).filter((item) => item !== id)).size
+}
+
+/** Whether the photo is in the value and no other is: replacing would change nothing */
+export function isOnlyId(value: string | undefined, id: string) {
+  return hasId(value, id) && otherIds(value, id) === 0
+}
+
 /**
  * The keys of the feature that have a value, in the field's order (the offered keys first, then any other image
  * key of the tags, by name).
@@ -286,18 +296,19 @@ export function planUse(input: {
 /**
  * "Use this photo" for a field that asked for the photo as evidence (`setPhotoTarget` of maid-ui, the maxspeed
  * field's sign): the field's key, when the photo is of that key's provider. Null when the photo is not for it, and
- * the field's row target (`planUse`) applies.
+ * the field's row target (`planUse`) applies. With `replace` the photo becomes the key's only one.
  */
 export function planTargetUse(input: {
   photoId: string
   provider: ImageProvider
   target: { key: string; tags: Readonly<Record<string, string | undefined>> } | null
+  replace?: boolean
 }): UsePlan | null {
-  const { photoId, provider, target } = input
+  const { photoId, provider, target, replace = false } = input
   if (target === null || providerOfKey(target.key) !== provider) return null
   const current = target.tags[target.key]
-  if (hasId(current, photoId)) {
+  if (replace ? isOnlyId(current, photoId) : hasId(current, photoId)) {
     return { ok: false, key: target.key, reason: m.dock_use_already({ key: target.key }) }
   }
-  return { ok: true, key: target.key, value: appendId(current, photoId) }
+  return { ok: true, key: target.key, value: replace ? photoId : appendId(current, photoId) }
 }

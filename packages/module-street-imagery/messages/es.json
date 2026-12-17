@@ -120,6 +120,30 @@
   "use_target_explain": "El campo que pidió una foto la recibe en {key}.",
   "use_undo_add": "Foto añadida a {key}",
   "use_undo_remove": "Foto quitada de {key}",
+  "use_as_only": "Poner como única foto del elemento seleccionado",
+  "use_replaces": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "sustituye {count} foto",
+        "countPlural=*": "sustituye {count} fotos"
+      }
+    }
+  ],
+  "use_only_already": "ya es la única foto",
+  "use_replace_hint": [
+    {
+      "declarations": ["input input"],
+      "selectors": ["input"],
+      "match": {
+        "input=touch": "Sustituye las fotos que ya están en la etiqueta, en lugar de añadir esta",
+        "input=*": "+ clic sustituye las fotos que ya están en la etiqueta, en lugar de añadir esta"
+      }
+    }
+  ],
+  "use_for_only": "Guardar como única prueba: {label}",
+  "use_undo_replace": "Una foto puesta como única en {key}",
   "palette_photos": "Fotos de {provider}",
   "palette_signs": "Señales de Mapillary",
   "palette_kind_all": "Mostrar fotos normales y de 360°",

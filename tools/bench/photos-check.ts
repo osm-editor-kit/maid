@@ -2,11 +2,12 @@
  * Photos check for Maid: what a click and the pointer pick where street-level photos lie on a road. The photos are made
  * up (`window.__madeUpPhotos`, module-street-imagery/src/made-up-photos.ts) and placed on and beside a road of the
  * fixture; no photo service is asked, and every request outside localhost is blocked and fails the check.
+ * Then the viewer's "Use" menu on its own: the viewer is off in an automated browser.
  * Real mouse moves and clicks; the selection and the open photo (the URL's `photo`) are read back after each.
  *
  *   bun tools/bench/photos-check.ts [scene] --app maid
  *
- * `PHOTO_SHOTS=<dir>` saves the map at a middle and a close zoom, and with a photo open.
+ * `PHOTO_SHOTS=<dir>` saves the map at a middle and a close zoom, with a photo open, and the menu.
  * Prints one line per check: `ok <check>`, or `FAIL <check>` with expected and actual. Exits 1 on any failure.
  */
 import { checkHelpers, type XY } from './check-helpers'
@@ -25,6 +26,9 @@ const SIDES = [9, -9, 12, -12, 15, -15, 18, -18]
 const SIGN_VALUE = 'regulatory--maximum-speed-limit-30--g1'
 /** Drawn here: the icons of a person's signs come from a server */
 const SIGN_ICON = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="17" fill="#fff" stroke="#c8102e" stroke-width="5"/><text x="20" y="27" font-family="sans-serif" font-size="19" font-weight="700" text-anchor="middle">30</text></svg>')}`
+
+/** The dev server's address of the viewer's menu */
+const USE_MENU = `/@fs${new URL('../../packages/module-street-imagery/src/use-photo-menu.tsx', import.meta.url).pathname}`
 
 type LngLat = [number, number]
 
@@ -328,5 +332,86 @@ process.exit(
     )
     await click(outside)
     report('click beside the ring keeps the open photo', 'panoramax/pano-2', openPhoto())
+
+    // --- the viewer's "Use" menu: its own component beside the map, since the viewer is off in an automated browser ---
+    await page.evaluate(
+      async ({ id, menu }) => {
+        const { engine } = window.__maid
+        void window.__bench.select(id)
+        engine.changeTags([id], { set: { mapillary: '7;8' } }, 'two photos')
+        // through the dev server, so that the menu shares the app's React, stores and texts
+        const load = (path: string) => import(/* @vite-ignore */ path)
+        const [react, dom, { UsePhotoMenu }] = await Promise.all([
+          load('/@id/react'),
+          load('/@id/react-dom/client'),
+          load(menu),
+        ])
+        const host = document.createElement('div')
+        host.id = 'use-menu'
+        host.style.cssText = 'position:fixed;top:120px;left:420px;z-index:30;background:#fff'
+        document.body.append(host)
+        const photo = { providerId: 'mapillary', photoId: '42' }
+        const { createElement } = react.default ?? react
+        ;(dom.default ?? dom)
+          .createRoot(host)
+          .render(createElement(UsePhotoMenu, { photo, engine }))
+      },
+      { id: roadId, menu: USE_MENU },
+    )
+    const value = (key = 'mapillary') =>
+      page.evaluate(
+        ([id, k]) => window.__maid.engine.data.way(id!)?.tags[k!] ?? null,
+        [roadId, key],
+      )
+    const undo = () => page.evaluate(() => window.__maid.engine.undo())
+    const panel = page.getByRole('dialog', { name: /Use this photo/ })
+    const row = panel.locator('button', { has: page.locator('code', { hasText: /^mapillary$/ }) })
+    const replaces = async () => (await row.innerText()).includes('replaces 2 photos')
+    const menuShot = async (name: string) => {
+      if (!shots) return
+      await page.waitForTimeout(300)
+      await page.screenshot({
+        path: `${shots}/${name}.png`,
+        clip: { x: 400, y: 100, width: 800, height: 720 },
+      })
+    }
+    await page.locator('#use-menu button').click()
+    await row.hover()
+    report('Use menu: the label without Shift names no replacement', false, await replaces())
+    await menuShot('use-menu')
+    await page.keyboard.down('Shift')
+    report('Use menu: holding Shift says what is replaced', true, await replaces())
+    await menuShot('use-menu-shift')
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+    report('Use menu: the window loses the focus: the label is back', false, await replaces())
+    await row.click()
+    report('Use menu: Shift and a click replace the value', '42', await value())
+    // force: the row says that it is no choice now (aria-disabled), and Playwright would wait for it
+    await row.click({ force: true })
+    report('Use menu: Shift and a click on the only photo keep it', '42', await value())
+    await page.keyboard.up('Shift')
+    await undo()
+    report('Use menu: one undo brings both photos back', '7;8', await value())
+    await row.focus()
+    await page.keyboard.press('Shift+Enter')
+    report('Use menu: Shift+Enter replaces as well', '42', await value())
+    await undo()
+    report('Use menu: let go, the label is back', false, await replaces())
+    await row.click()
+    report('Use menu: a plain click appends', '7;8;42', await value())
+    await undo()
+    await panel
+      .locator('button', { has: page.locator('code', { hasText: /^mapillary:forward$/ }) })
+      .click({ modifiers: ['Shift'] })
+    report(
+      'Use menu: Shift on a key without a value adds the photo and leaves the others',
+      { forward: '42', plain: '7;8' },
+      { forward: await value('mapillary:forward'), plain: await value() },
+    )
+    report(
+      'Use menu: no text of the page got selected',
+      '',
+      await page.evaluate(() => String(getSelection())),
+    )
   }),
 )

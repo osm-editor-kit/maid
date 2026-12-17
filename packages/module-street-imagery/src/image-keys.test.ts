@@ -218,6 +218,15 @@ describe('planTargetUse', () => {
   test('a photo already there is not added twice', () => {
     expect(planTargetUse({ photoId: '1', provider: 'mapillary', target })?.ok).toBe(false)
   })
+  test('with replace the photo becomes the only one, also where it is one of several', () => {
+    const replaced = { ok: true as const, key: 'source:traffic_sign:mapillary', value: '2' }
+    const use = { photoId: '2', provider: 'mapillary', replace: true } as const
+    expect(planTargetUse({ ...use, target })).toEqual(replaced)
+    const several = { ...target, tags: { [target.key]: '1;2' } }
+    expect(planTargetUse({ ...use, target: several })).toEqual(replaced)
+    const only = { ...target, tags: { [target.key]: '2' } }
+    expect(planTargetUse({ ...use, target: only })?.ok).toBe(false)
+  })
   test('a Panoramax photo or no target leaves it to the row', () => {
     expect(planTargetUse({ photoId: '2', provider: 'panoramax', target })).toBeNull()
     expect(planTargetUse({ photoId: '2', provider: 'mapillary', target: null })).toBeNull()

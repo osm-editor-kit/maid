@@ -120,6 +120,30 @@
   "use_target_explain": "The field that asked for a photo gets it under {key}.",
   "use_undo_add": "Added a photo to {key}",
   "use_undo_remove": "Removed a photo from {key}",
+  "use_as_only": "Set as the only photo on the selected feature",
+  "use_replaces": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "replaces {count} photo",
+        "countPlural=*": "replaces {count} photos"
+      }
+    }
+  ],
+  "use_only_already": "already the only photo",
+  "use_replace_hint": [
+    {
+      "declarations": ["input input"],
+      "selectors": ["input"],
+      "match": {
+        "input=touch": "Replaces the photos already in the tag, instead of adding to them",
+        "input=*": "+ click replaces the photos already in the tag, instead of adding to them"
+      }
+    }
+  ],
+  "use_for_only": "Save as the only evidence: {label}",
+  "use_undo_replace": "Set one photo as the only one in {key}",
   "palette_photos": "{provider} photos",
   "palette_signs": "Mapillary traffic signs",
   "palette_kind_all": "Show flat and 360° photos",

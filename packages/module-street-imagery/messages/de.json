@@ -120,6 +120,30 @@
   "use_target_explain": "Das Feld, das um ein Foto gebeten hat, bekommt es unter {key}.",
   "use_undo_add": "Foto zu {key} hinzugefügt",
   "use_undo_remove": "Foto aus {key} entfernt",
+  "use_as_only": "Als einziges Foto am ausgewählten Objekt setzen",
+  "use_replaces": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "ersetzt {count} Foto",
+        "countPlural=*": "ersetzt {count} Fotos"
+      }
+    }
+  ],
+  "use_only_already": "schon das einzige Foto",
+  "use_replace_hint": [
+    {
+      "declarations": ["input input"],
+      "selectors": ["input"],
+      "match": {
+        "input=touch": "Ersetzt die Fotos, die schon im Tag stehen, statt dieses anzuhängen",
+        "input=*": "+ Klick ersetzt die Fotos, die schon im Tag stehen, statt dieses anzuhängen"
+      }
+    }
+  ],
+  "use_for_only": "Als einzigen Beleg speichern: {label}",
+  "use_undo_replace": "Ein Foto als einziges in {key} gesetzt",
   "palette_photos": "{provider}-Fotos",
   "palette_signs": "Mapillary-Verkehrszeichen",
   "palette_kind_all": "Normale und 360°-Fotos zeigen",

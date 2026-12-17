@@ -8,7 +8,9 @@ import {
   appendId,
   hasId,
   imageKeysWithValue,
+  isOnlyId,
   OFFERED_KEYS,
+  otherIds,
   providerOfKey,
   removeId,
   targetKey,
@@ -23,6 +25,10 @@ export type UseOption = {
   present: boolean
   /** The value the key gets: the id added, or (when present) removed; undefined removes the tag */
   value: string | undefined
+  /** How many other photos the key has: the ones a replacement takes out */
+  others: number
+  /** The photo is the key's only one already: a replacement changes nothing */
+  only: boolean
   /** The key the person is working on: the row last focused in the field, else the provider's default key */
   suggested: boolean
 }
@@ -58,9 +64,31 @@ export function photoUseOptions(input: {
       key,
       present,
       value: present ? removeId(tags[key], photoId) : appendId(tags[key], photoId),
+      others: otherIds(tags[key], photoId),
+      only: isOnlyId(tags[key], photoId),
       suggested: key === suggested,
     }
   })
+}
+
+/** What choosing an option writes: the change of the tags, and which of the undo texts names it */
+export type UseChange =
+  | { kind: 'add' | 'replace'; tags: { set: Record<string, string> } }
+  | { kind: 'remove'; tags: { set: Record<string, string> } | { remove: string[] } }
+
+/**
+ * The change for a choice. A plain one adds the photo, or takes it out where it is already. With `replace` (Shift) the
+ * photo becomes the key's only one: the other ids go, a key without a value gets the photo as with a plain choice, and
+ * where it is the only one already nothing changes (null), so that Shift never removes the photo.
+ */
+export function changeOf(option: UseOption, photoId: string, replace: boolean): UseChange | null {
+  const { key, value } = option
+  if (replace) {
+    if (option.only) return null
+    return { kind: option.others > 0 ? 'replace' : 'add', tags: { set: { [key]: photoId } } }
+  }
+  if (value === undefined) return { kind: 'remove', tags: { remove: [key] } }
+  return { kind: option.present ? 'remove' : 'add', tags: { set: { [key]: value } } }
 }
 
 /**
