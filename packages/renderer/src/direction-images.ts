@@ -9,7 +9,6 @@
  */
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import {
-  FIELD_SIDE_ARROW,
   GLYPH_BOX_HEIGHT,
   GLYPH_BOX_WIDTH,
   GLYPH_MIN_SCALE,
@@ -35,6 +34,13 @@ import {
   sideIconSize,
   type SideKind,
 } from './direction'
+import {
+  FIELD_SIDE_ARROW,
+  HELPER_CASING_PAD,
+  HELPER_COLOUR,
+  HIGHLIGHT_EDGE,
+  SIDE_ARROW,
+} from './field-side'
 import {
   GLYPH_EDGE,
   glyphPaths,
@@ -169,34 +175,23 @@ function clockImage(turn: number) {
   return { data: ctx.getImageData(0, 0, el.width, el.height), options: { pixelRatio: RATIO } }
 }
 
-const FIELD_ARROW_SIZE = 14
-
 /**
- * The field's side arrow, pointing to the top of its image: an icon laid on a line with `icon-offset` up stands left of
- * the line's direction, so it points away from the way on the left; the right layer turns it round (layers.ts).
+ * The field's side arrow, pointing to the top of its image, its foot on the image's bottom edge: an icon laid on a line
+ * with `icon-offset` up stands left of the line's direction, so it points away from the way on the left; the right
+ * layer turns it round (layers.ts).
  */
 function fieldSideArrow() {
-  const size = FIELD_ARROW_SIZE
-  const el = canvas(size, size)
+  const { path, halfWidth, height } = SIDE_ARROW
+  const el = canvas(2 * halfWidth, height)
   const ctx = el.getContext('2d')!
-  ctx.scale(RATIO, RATIO)
-  ctx.beginPath()
-  // a broad head at the top and a short stem, so it reads as "this way" and not as a riding direction
-  ctx.moveTo(size / 2, 1.5)
-  ctx.lineTo(size - 2, 7.5)
-  ctx.lineTo(size / 2 + 2, 7.5)
-  ctx.lineTo(size / 2 + 2, size - 1.5)
-  ctx.lineTo(size / 2 - 2, size - 1.5)
-  ctx.lineTo(size / 2 - 2, 7.5)
-  ctx.lineTo(2, 7.5)
-  ctx.closePath()
+  ctx.setTransform(RATIO, 0, 0, RATIO, RATIO * halfWidth, RATIO * height)
+  const shape = new Path2D(path)
   ctx.lineJoin = 'round'
-  // a helper, white on navy (layers.ts HELPER_COLOUR, HIGHLIGHT_EDGE)
-  ctx.lineWidth = 2
-  ctx.strokeStyle = '#0b1f33'
-  ctx.stroke()
-  ctx.fillStyle = '#ffffff'
-  ctx.fill()
+  ctx.lineWidth = 2 * HELPER_CASING_PAD
+  ctx.strokeStyle = HIGHLIGHT_EDGE
+  ctx.stroke(shape)
+  ctx.fillStyle = HELPER_COLOUR
+  ctx.fill(shape)
   return { data: ctx.getImageData(0, 0, el.width, el.height), options: { pixelRatio: RATIO } }
 }
 

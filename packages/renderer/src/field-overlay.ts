@@ -1,20 +1,18 @@
 /**
  * The map's picture of the field that has the focus or the pointer on it, drawn on the selected way:
  *
- * - `side`: a blue line a few pixels off the way on one side (or both). Hidden when the visible
- *   part of the way is too curved, as the fork does (way_viewport_straightness.ts).
+ * - `side`: a dashed helper line with arrows beside the way on one side (or both), however the way bends.
  * - `width`: the width as a translucent band on the ground, beside the way (on a side) or around
  *   it, with its value as a label. The band is a polygon built in metres, not a line of pixels, so
  *   it keeps its real width at every zoom and latitude: MapLibre's line-width is in pixels, and a
  *   pixel expression would need the zoom inside a data-driven expression.
- *
  * - `cones`: the viewfield cones a selected node would have with a direction value, while a button of that value is
  *   hovered or focused (a sign's "Forward" / "Backward" / "Both"), drawn as a preview (viewfield.ts).
  *
- * The fork's features 7 and 10 (WORKDOC.md) are the source of the rules. Pure: no MapLibre here.
- * The engine (engine.ts setFieldOverlay) puts the features into the highlight source.
+ * Pure: no MapLibre here. The engine (engine.ts setFieldOverlay) puts the features into the highlight source.
  */
 import type { Feature, LineString, Point, Polygon } from 'geojson'
+import { fieldSideOffset } from './field-side'
 
 export type Side = 'left' | 'right'
 /** Which side of the way a feature is about: left or right of its direction, or both */
@@ -45,142 +43,10 @@ export type FieldOverlay =
 export type LonLat = [number, number]
 /** A position on screen, in CSS pixels */
 export type Point2 = [number, number]
-export type Viewport = { width: number; height: number }
-
-/** The fork's thresholds (way_viewport_straightness.ts) */
-export const STRAIGHTNESS = {
-  /** Shorter visible paths give no side indicator */
-  minVisibleLength: 40,
-  maxTurnDeg: 38,
-  maxTotalTurnDeg: 55,
-  maxSpreadDeg: 45,
-  /** Visible length divided by the chord between its ends */
-  maxTortuosity: 1.15,
-} as const
 
 /** A miter at a corner of an offset band is cut when it would be longer than this many offsets */
 const MITER_LIMIT = 3
 const EARTH_RADIUS = 6378137
-
-/** Whether the visible part of a way (screen points, in order) is straight enough for a side line */
-export function isStraightEnough(points: Point2[], viewport: Viewport, closed: boolean) {
-  return straightEnough(visiblePolyline(points, viewport, closed))
-}
-
-/**
- * The part of a polyline inside the viewport, in order. Segments are clipped to the viewport's
- * rectangle; a closed way includes its closing segment.
- */
-export function visiblePolyline(points: Point2[], viewport: Viewport, closed: boolean) {
-  const out: Point2[] = []
-  if (points.length < 2) return out
-  const count = closed ? points.length : points.length - 1
-  for (let i = 0; i < count; i++) {
-    const a = points[i]!
-    const b = points[(i + 1) % points.length]!
-    const range = clipToViewport(a, b, viewport)
-    if (!range) continue
-    appendPoint(out, lerp(a, b, range[0]))
-    appendPoint(out, lerp(a, b, range[1]))
-  }
-  return out
-}
-
-function appendPoint(out: Point2[], p: Point2) {
-  const last = out[out.length - 1]
-  if (!last || last[0] !== p[0] || last[1] !== p[1]) out.push(p)
-}
-
-function lerp(a: Point2, b: Point2, t: number): Point2 {
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
-}
-
-/** Liang-Barsky: the parameters (0..1) of the part of segment a-b inside the viewport, or undefined */
-export function clipToViewport(
-  a: Point2,
-  b: Point2,
-  viewport: Viewport,
-): [number, number] | undefined {
-  const dx = b[0] - a[0]
-  const dy = b[1] - a[1]
-  const p = [-dx, dx, -dy, dy]
-  const q = [a[0], viewport.width - a[0], a[1], viewport.height - a[1]]
-  let t0 = 0
-  let t1 = 1
-  for (let i = 0; i < 4; i++) {
-    const pi = p[i]!
-    const qi = q[i]!
-    if (pi === 0) {
-      if (qi < 0) return undefined
-      continue
-    }
-    const r = qi / pi
-    if (pi < 0) {
-      if (r > t1) return undefined
-      if (r > t0) t0 = r
-    } else {
-      if (r < t0) return undefined
-      if (r < t1) t1 = r
-    }
-  }
-  return [t0, t1]
-}
-
-/** The fork's rule on a visible polyline: length, turns, spread of headings, and how straight the chord is */
-function straightEnough(points: Point2[]) {
-  if (points.length < 2) return false
-  let length = 0
-  for (let i = 0; i < points.length - 1; i++) length += distance(points[i]!, points[i + 1]!)
-  if (length < STRAIGHTNESS.minVisibleLength) return false
-
-  const headings: number[] = []
-  let maxTurn = 0
-  let totalTurn = 0
-  for (let i = 0; i < points.length - 1; i++) {
-    const heading = Math.atan2(points[i + 1]![1] - points[i]![1], points[i + 1]![0] - points[i]![0])
-    if (headings.length > 0) {
-      const turn =
-        (Math.abs(angleDifference(heading, headings[headings.length - 1]!)) * 180) / Math.PI
-      maxTurn = Math.max(maxTurn, turn)
-      totalTurn += turn
-    }
-    headings.push(heading)
-  }
-  const spread = (headingSpread(headings) * 180) / Math.PI
-  const chord = distance(points[0]!, points[points.length - 1]!)
-  const tortuosity = chord > 1 ? length / chord : Number.POSITIVE_INFINITY
-
-  return (
-    maxTurn <= STRAIGHTNESS.maxTurnDeg &&
-    totalTurn <= STRAIGHTNESS.maxTotalTurnDeg &&
-    spread <= STRAIGHTNESS.maxSpreadDeg &&
-    tortuosity <= STRAIGHTNESS.maxTortuosity
-  )
-}
-
-function distance(a: Point2, b: Point2) {
-  return Math.hypot(b[0] - a[0], b[1] - a[1])
-}
-
-function angleDifference(a: number, b: number) {
-  let d = a - b
-  while (d > Math.PI) d -= 2 * Math.PI
-  while (d < -Math.PI) d += 2 * Math.PI
-  return d
-}
-
-/** The smallest arc (radians) that contains all headings on a circle */
-function headingSpread(headings: number[]) {
-  if (headings.length < 2) return 0
-  const sorted = [...headings].sort((a, b) => a - b)
-  let maxGap = 0
-  for (let i = 0; i < sorted.length; i++) {
-    const gap =
-      i === sorted.length - 1 ? sorted[0]! + 2 * Math.PI - sorted[i]! : sorted[i + 1]! - sorted[i]!
-    maxGap = Math.max(maxGap, gap)
-  }
-  return 2 * Math.PI - maxGap
-}
 
 /** A flat frame in metres around `origin`: x east, y north. Good for a band a few tens of metres wide. */
 function frame(origin: LonLat) {
@@ -240,23 +106,21 @@ export function formatMetres(metres: number) {
 }
 
 /**
- * The features that draw `overlay` on the way `line` (lon/lat, at least two points). Nothing when a
- * side line would be hidden: the visible part of the way is too curved or too short on screen.
- * `project` gives the screen position of a lon/lat, and `viewport` the map's size in CSS pixels.
+ * The features that draw `overlay` on the way `line` (lon/lat, at least two points). `casing` is the width of the way's
+ * casing in px, which a side line keeps clear of (field-side.ts).
  */
-export function fieldOverlayFeatures(
-  overlay: FieldOverlay,
-  line: LonLat[],
-  options: { closed: boolean; viewport: Viewport; project: (p: LonLat) => Point2 },
-): Feature[] {
+export function fieldOverlayFeatures(overlay: FieldOverlay, line: LonLat[], casing = 0): Feature[] {
   if (overlay.kind === 'cones') return []
   if (line.length < 2) return []
   if (overlay.kind === 'side') {
-    const screen = line.map(options.project)
-    if (!isStraightEnough(screen, options.viewport, options.closed)) return []
     return sidesOf(overlay.side).map((side) => ({
       type: 'Feature',
-      properties: { id: `field-side-${side}`, state: 'field-side', side },
+      properties: {
+        id: `field-side-${side}`,
+        state: 'field-side',
+        side,
+        off: fieldSideOffset(casing),
+      },
       geometry: { type: 'LineString', coordinates: line } satisfies LineString,
     }))
   }
@@ -308,6 +172,32 @@ export function fieldOverlayFeatures(
 
 function sidesOf(choice: SideChoice) {
   return choice === 'both' ? ['left', 'right'] : [choice]
+}
+
+/**
+ * Who asks for an overlay: the inspector's field list (`fields`), which keeps its own while a control has the focus, or
+ * the rest of the sidebar (`other`: the modules' sections and the tags sheet share one), while the pointer is on it.
+ */
+export type OverlaySource = 'fields' | 'other'
+export type OverlayRequests = Partial<Record<OverlaySource, FieldOverlay>>
+
+/**
+ * The requests after `source` asks for `overlay` (null: for none). A null takes away only the source's own, so a pointer
+ * that leaves a module's section does not clear the overlay of the field with the focus. An overlay of the field list
+ * ends the other one too, whose "leave" may never have come (its element was rebuilt).
+ */
+export function withOverlayRequest(
+  requests: OverlayRequests,
+  source: OverlaySource,
+  overlay: FieldOverlay | null,
+): OverlayRequests {
+  if (overlay && source === 'fields') return { fields: overlay }
+  return { ...requests, [source]: overlay ?? undefined }
+}
+
+/** The overlay to show of the requests: the passing one over the field list's */
+export function requestedOverlay(requests: OverlayRequests): FieldOverlay | null {
+  return requests.other ?? requests.fields ?? null
 }
 
 /**

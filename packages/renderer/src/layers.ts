@@ -11,7 +11,6 @@ import type {
 } from 'maplibre-gl'
 import { LOCKED_DASH, READ_ONLY_OPACITY } from './build'
 import {
-  FIELD_SIDE_ARROW,
   GLYPH_BOX_HEIGHT,
   GLYPH_BOX_WIDTH,
   GLYPH_IMAGE_PREFIX,
@@ -28,6 +27,14 @@ import {
   SIDE_SPACING,
   squarePadding,
 } from './direction'
+import {
+  FIELD_SIDE_ARROW,
+  HELPER_CASING_PAD,
+  HELPER_COLOUR,
+  HELPER_DASHED,
+  HIGHLIGHT_EDGE,
+  SIDE_ARROW,
+} from './field-side'
 import { GLYPH_HEIGHT } from './glyph'
 import {
   CONE_IMAGE,
@@ -371,17 +378,7 @@ function lowZoomThreshold(lat: number) {
  */
 export const SELECTION_COLOUR = '#00e5ff'
 const HOVER = SELECTION_COLOUR
-/** The dark edge on both sides of the selection's outline, and the casing of helpers: it reads on light ground */
-export const HIGHLIGHT_EDGE = '#0b1f33'
 const HOVER_EDGE = HIGHLIGHT_EDGE
-/**
- * Helper lines and marks of commands and tools (previews, guides, measurement, field sides, shape tools, rotate,
- * reroute): white on a casing of HIGHLIGHT_EDGE (docs/design/map-highlights.md). Not blue: the bike, parking and zone
- * lenses draw their categories in blue, and a blue helper was lost among them.
- */
-export const HELPER_COLOUR = '#ffffff'
-/** The casing of a helper line, in px on each side of it */
-export const HELPER_CASING_PAD = 1.5
 /** The fill of a helper shape (a tool's rectangle, room or extrusion) */
 export const HELPER_FILL_OPACITY = 0.15
 /** The colour of the hover and selection marks the app draws as images (PIN_OUTLINE, PLAQUE_SHADOW) */
@@ -1385,6 +1382,8 @@ function buildMainLayers(options: LayerOptions) {
   // `preview-mark`: the part it is about (the segment delete segment takes out), a solid band. `preview-helper`: a line
   // it would add that is not there yet (the sidewalk extract makes), dashed like the result. The `-glow` layers are the
   // casings; their ids stay, modules stack under them.
+  // MapLibre counts dashes in line widths
+  const helperDashes = (width: number) => [HELPER_DASHED.dash / width, HELPER_DASHED.gap / width]
   const helperLine = (
     id: string,
     state: string,
@@ -1411,12 +1410,11 @@ function buildMainLayers(options: LayerOptions) {
         type: 'line',
         source: SOURCES.highlight,
         filter,
-        // MapLibre counts dashes in line widths: 8 px on, 5 px off for a 3 px line
         layout: dashed ? { 'line-join': 'round' } : layout,
         paint: {
           'line-color': HELPER_COLOUR,
           'line-width': width,
-          ...(dashed ? { 'line-dasharray': [8 / width, 5 / width] } : {}),
+          ...(dashed ? { 'line-dasharray': helperDashes(width) } : {}),
         },
       },
     ]
@@ -1428,32 +1426,75 @@ function buildMainLayers(options: LayerOptions) {
   )
 
   // The field that has the focus or the pointer on it (field-overlay.ts), in the helpers' white on navy. A side is a
-  // row of arrows a few pixels off the way. A band is a polygon in metres, so its width on the ground is right at every
-  // zoom; its label sits in its middle.
-  /** From the way's middle to the arrow's middle, in px: clear of a wide road and of the lens's side lines */
-  const FIELD_SIDE_OFFSET = 16
+  // dashed helper line beside the way, outside the selection's ring, with arrows on it that point away from the way
+  // (field-side.ts). A band is a polygon in metres, so its width on the ground is right at every zoom; its label sits
+  // in its middle.
   const isField = (state: string): ExpressionSpecification => ['==', ['get', 'state'], state]
+  const sideLayout = { 'line-cap': 'round', 'line-join': 'round' } as const
+  // the arrow's foot is on the line, so its middle is half its height further out. `icon-offset` takes no array of
+  // expressions; between two literal ones it can interpolate.
+  const arrowAt = (off: number) => ['literal', [0, -(off + SIDE_ARROW.height / 2)]]
+  const arrowOffset = [
+    'interpolate',
+    ['linear'],
+    ['get', 'off'],
+    ...[0, 200].flatMap((off) => [off, arrowAt(off)]),
+  ] as unknown as ExpressionSpecification
   layers.push(
-    // the side as arrows beside the way, pointing away from it: lens and module lines run along the sides already,
-    // and one more line there was lost among them (Tobias, 2026-12-02). The arrow image points to the right of the
-    // line's left, as the top of an icon on a line is (direction-images.ts fieldSideArrow); the right one is turned
-    // round, and its offset with it.
-    ...(['left', 'right'] as const).map((side): LayerSpecification => ({
-      id: `field-side-${side}`,
-      type: 'symbol',
-      source: SOURCES.highlight,
-      filter: ['all', isField('field-side'), ['==', ['get', 'side'], side]],
-      layout: {
-        'symbol-placement': 'line',
-        'symbol-spacing': 70,
-        'icon-image': FIELD_SIDE_ARROW,
-        'icon-rotation-alignment': 'map',
-        'icon-rotate': side === 'right' ? 180 : 0,
-        'icon-offset': [0, -FIELD_SIDE_OFFSET],
-        'icon-allow-overlap': true,
-        'icon-ignore-placement': true,
-      },
-    })),
+    ...(['left', 'right'] as const).flatMap((side): LayerSpecification[] => {
+      const filter: ExpressionSpecification = [
+        'all',
+        isField('field-side'),
+        ['==', ['get', 'side'], side],
+      ]
+      // line-offset is positive on the right of the line's direction
+      const offset: ExpressionSpecification = ['*', ['get', 'off'], side === 'left' ? -1 : 1]
+      return [
+        {
+          id: `field-side-${side}-casing`,
+          type: 'line',
+          source: SOURCES.highlight,
+          filter,
+          layout: sideLayout,
+          paint: {
+            'line-color': HIGHLIGHT_EDGE,
+            'line-width': HELPER_DASHED.width + 2 * HELPER_CASING_PAD,
+            'line-offset': offset,
+          },
+        },
+        {
+          id: `field-side-${side}-line`,
+          type: 'line',
+          source: SOURCES.highlight,
+          filter,
+          layout: { 'line-join': 'round' },
+          paint: {
+            'line-color': HELPER_COLOUR,
+            'line-width': HELPER_DASHED.width,
+            'line-dasharray': helperDashes(HELPER_DASHED.width),
+            'line-offset': offset,
+          },
+        },
+        {
+          // The arrow image points to the left of the line, as the top of an icon on a line does; the right one is
+          // turned round, and its offset with it.
+          id: `field-side-${side}`,
+          type: 'symbol',
+          source: SOURCES.highlight,
+          filter,
+          layout: {
+            'symbol-placement': 'line',
+            'symbol-spacing': 80,
+            'icon-image': FIELD_SIDE_ARROW,
+            'icon-rotation-alignment': 'map',
+            'icon-rotate': side === 'right' ? 180 : 0,
+            'icon-offset': arrowOffset,
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true,
+          },
+        },
+      ]
+    }),
     {
       id: 'field-band',
       type: 'fill',

@@ -27,7 +27,8 @@ export function revealFieldRow(row: HTMLElement) {
  */
 export function rowForKey(within: ParentNode, key: string, fieldId: string | undefined) {
   const shown = (element: HTMLElement) => element.getClientRects().length > 0
-  const keyed = [...within.querySelectorAll<HTMLElement>('[data-focus-key]')]
+  // a side's word in the title line has the side's key too, for the map, but not its control (SidedField.tsx)
+  const keyed = [...within.querySelectorAll<HTMLElement>('[data-focus-key]:not([data-side-title])')]
   const rows = [...within.querySelectorAll<HTMLElement>('[data-field-id]')]
   return (
     keyed.find((element) => element.dataset.focusKey === key && shown(element)) ??

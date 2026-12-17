@@ -33,7 +33,13 @@ import type { Geometry, Preset } from '@osm-editor-kit/maid-presets'
 import type { Lens, Tags } from '@osm-editor-kit/maid-style'
 import type { Feature } from 'geojson'
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl'
-import { dashPatterns, FeatureBuilder, type FeatureBatch, type SourceName } from './build'
+import {
+  dashPatterns,
+  FeatureBuilder,
+  type FeatureBatch,
+  type SourceName,
+  wayOutline,
+} from './build'
 import { Camera } from './camera'
 import { type ChangeTagsResult, type TagChangeEach, type TagChangeRequest } from './change-tags'
 import { queueRemoval, SOURCE_NAMES } from './channels'
@@ -51,7 +57,11 @@ import {
   fieldOverlayFeatures,
   type FieldOverlay,
   type LonLat,
+  type OverlayRequests,
+  type OverlaySource,
   type Point2,
+  requestedOverlay,
+  withOverlayRequest,
 } from './field-overlay'
 import {
   ACTIVE_SOURCE,
@@ -402,11 +412,9 @@ export class MaidEngine {
   }
 
   /**
-   * The map came to rest: what depends on the view is made again (the side line of a field, whose visible part may
-   * bend or leave the screen). The shell's map view calls it on each move end.
+   * The map came to rest: what depends on the view is made again. The shell's map view calls it on each move end.
    */
   refreshForView() {
-    this.refreshFieldOverlay()
     // a sharply bent way's hull is made for one zoom: after a zoom it is made again
     const zoom = this.map?.getZoom()
     const outlined = this.outlineFeatures.length > 0 || this.hoverFeatures.length > 0
@@ -1898,6 +1906,8 @@ export class MaidEngine {
     this.previousSelectedIds = previous
     this.selectedIds = ids
     this.selectedSet = new Set(ids)
+    // the field that had the focus was about the selection before: it goes with it
+    this.overlayRequests = {}
     this.relockUnselected()
     this.syncSelectTier(previous, ids)
     this.syncActive()
@@ -1965,9 +1975,6 @@ export class MaidEngine {
     for (const id of previous) set(id, false)
     for (const id of kind === 'hover' ? (hoverId ? [hoverId] : []) : selectedIds) set(id, true)
     if (kind === 'selected') {
-      // the field that had the focus was about the selection before: it goes with it
-      this.fieldOverlay = null
-      this.fieldFeatures = []
       this.refreshShape()
     }
     // a feature that is not on the map changes nothing, so ask for a frame explicitly
@@ -1983,6 +1990,8 @@ export class MaidEngine {
     // a preview was for the selection and the data as they were
     this.previewFeatures = []
     this.hoverFeatures = hoverOutline(this.data, this.hoverId, this.selectedIds)
+    // the field's side or band follows the way too: turned round, moved or with another width
+    this.fieldFeatures = this.featuresOfField()
     this.pushHighlight()
   }
 
@@ -2030,16 +2039,16 @@ export class MaidEngine {
     })
   }
 
-  private fieldOverlay: FieldOverlay | null = null
+  private overlayRequests: OverlayRequests = {}
   private fieldFeatures: Feature[] = []
 
   /**
    * What a field that has the focus or the pointer on it is about, drawn on the selected way: a
    * side line or a width band (field-overlay.ts). Only for exactly one selected way. Nothing is
-   * rebuilt per pointer move: this is one or two features. `null` takes it away.
+   * rebuilt per pointer move: this is one or two features. `null` takes away what the same `source` asked for.
    */
-  setFieldOverlay(overlay: FieldOverlay | null) {
-    this.fieldOverlay = overlay
+  setFieldOverlay(overlay: FieldOverlay | null, source: OverlaySource = 'other') {
+    this.overlayRequests = withOverlayRequest(this.overlayRequests, source, overlay)
     this.refreshFieldOverlay()
   }
 
@@ -2069,52 +2078,34 @@ export class MaidEngine {
   }
 
   private refreshFieldOverlay() {
+    const before = this.fieldFeatures
+    this.fieldFeatures = this.featuresOfField()
+    if (before.length > 0 || this.fieldFeatures.length > 0) this.pushHighlight()
+  }
+
+  private featuresOfField(): Feature[] {
     // the field's overlay is kept as it is; while a measure runs it is not drawn (drawnFieldOverlay)
-    const overlay = drawnFieldOverlay(this.fieldOverlay, this.measuring)
+    const overlay = drawnFieldOverlay(requestedOverlay(this.overlayRequests), this.measuring)
     const id = this.selectedIds.length === 1 ? this.selectedIds[0] : undefined
-    if (overlay?.kind === 'cones') {
+    if (!overlay || !id || !this.map) return []
+    if (overlay.kind === 'cones') {
       // the cones the selected node would have with this value: a preview on top of its real ones
-      const node = id?.[0] === 'n' ? this.data.node(id) : undefined
+      const node = id[0] === 'n' ? this.data.node(id) : undefined
+      if (!node?.loc) return []
       const graph = this.data.history.staging.graph
-      const features =
-        node?.loc && this.map
-          ? conePreviewFeatures(
-              previewBearings(node, graph, overlay.key, overlay.value),
-              [node.loc[0], node.loc[1]],
-              node.geometry(graph) === 'vertex' ? 'vertex' : 'point',
-            )
-          : []
-      if (features.length === 0 && this.fieldFeatures.length === 0) return
-      this.fieldFeatures = features
-      this.pushHighlight()
-      return
+      return conePreviewFeatures(
+        previewBearings(node, graph, overlay.key, overlay.value),
+        [node.loc[0], node.loc[1]],
+        node.geometry(graph) === 'vertex' ? 'vertex' : 'point',
+      )
     }
-    const way = overlay && id?.[0] === 'w' ? this.data.way(id) : undefined
-    const map = this.map
-    const line: LonLat[] = []
-    if (way) {
-      for (const nodeId of way.nodes) {
-        const loc = this.data.node(nodeId)?.loc
-        if (loc) line.push([loc[0], loc[1]])
-      }
-    }
-    const features =
-      way && overlay && map && line.length >= 2
-        ? fieldOverlayFeatures(overlay, line, {
-            closed: way.nodes[0] === way.nodes[way.nodes.length - 1],
-            viewport: {
-              width: map.getContainer().clientWidth,
-              height: map.getContainer().clientHeight,
-            },
-            project: (p) => {
-              const at = map.project(p)
-              return [at.x, at.y]
-            },
-          })
-        : []
-    if (features.length === 0 && this.fieldFeatures.length === 0) return
-    this.fieldFeatures = features
-    this.pushHighlight()
+    const way = id[0] === 'w' ? this.data.way(id) : undefined
+    if (!way) return []
+    const line = way.nodes.flatMap((nodeId): LonLat[] => {
+      const loc = this.data.node(nodeId)?.loc
+      return loc ? [[loc[0], loc[1]]] : []
+    })
+    return fieldOverlayFeatures(overlay, line, wayOutline(this.data, way.id)?.properties.cw)
   }
 
   // --- Measuring a distance on the map, for a width field (measure.ts, measure-session.ts) ---

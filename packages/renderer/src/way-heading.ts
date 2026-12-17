@@ -1,4 +1,6 @@
-import { clipToViewport, type Point2, type Viewport } from './field-overlay'
+import type { Point2 } from './field-overlay'
+
+type Viewport = { width: number; height: number }
 
 /**
  * Below this share of its visible length, the summed direction of a way says little (a loop, a U): the longest visible
@@ -9,7 +11,7 @@ const WEAK_DIRECTION = 0.3
 /**
  * The main direction of the visible part of a way on screen, in degrees clockwise from the screen's up (0 is up, 90
  * is right), in the way's drawing direction. `points` are the way's nodes on screen, in order; each segment is clipped
- * to the viewport (field-overlay.ts clipToViewport), so only what the person sees counts. The direction is the sum of
+ * to the viewport (clipToViewport), so only what the person sees counts. The direction is the sum of
  * the visible segments (their length weighs them); when that sum is short against the visible length (a loop, a U
  * turn) the longest visible segment decides. Undefined when nothing of the way is visible.
  */
@@ -41,4 +43,31 @@ export function visibleHeading(points: readonly Point2[], viewport: Viewport, cl
   // screen y grows downwards: up is -y
   const degrees = (Math.atan2(dx, -dy) * 180) / Math.PI
   return (degrees + 360) % 360
+}
+
+/** Liang-Barsky: the parameters (0..1) of the part of segment a-b inside the viewport, or undefined */
+function clipToViewport(a: Point2, b: Point2, viewport: Viewport): [number, number] | undefined {
+  const dx = b[0] - a[0]
+  const dy = b[1] - a[1]
+  const p = [-dx, dx, -dy, dy]
+  const q = [a[0], viewport.width - a[0], a[1], viewport.height - a[1]]
+  let t0 = 0
+  let t1 = 1
+  for (let i = 0; i < 4; i++) {
+    const pi = p[i]!
+    const qi = q[i]!
+    if (pi === 0) {
+      if (qi < 0) return undefined
+      continue
+    }
+    const r = qi / pi
+    if (pi < 0) {
+      if (r > t1) return undefined
+      if (r > t0) t0 = r
+    } else {
+      if (r < t0) return undefined
+      if (r < t1) t1 = r
+    }
+  }
+  return [t0, t1]
 }

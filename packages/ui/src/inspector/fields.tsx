@@ -20,6 +20,7 @@ import {
   rowFields,
 } from './add-field-logic.ts'
 import { AddField } from './AddField.tsx'
+import { shownFieldFocus, type FieldPointers } from './field-focus.ts'
 import { accessFieldKeys } from './fields/access-logic.ts'
 import { AccessField } from './fields/Access.tsx'
 import { AddressField } from './fields/Address.tsx'
@@ -147,10 +148,13 @@ export function PresetFields(props: {
   loadReference?: ReferenceLoader
   /**
    * Told when the focus or the pointer moves onto a control of one key, with its value (the draft,
-   * while it is typed), and with null when it leaves. The focus wins over the pointer. Delegated
-   * from the list: a control only needs its row's data attributes (data-focus-key, data-focus-side).
+   * while it is typed), and with null when it leaves. Of the focus and the pointer the newer one counts
+   * (field-focus.ts). Delegated from the list: a control only needs its row's data attributes (data-focus-key,
+   * data-focus-side).
    */
   onFieldFocus?: (focus: FieldFocus | null) => void
+  /** Whether the map has something to show for a control; one without is passed over. Absent: every one has. */
+  showsFieldFocus?: (focus: FieldFocus) => boolean
   /** The measuring tape of the width fields: their "Measure on the map" button (fields/shared.ts FieldMeasure) */
   measure?: FieldMeasure
   /** The address field's country and the features near the feature (fields/shared.ts AddressContext) */
@@ -181,6 +185,7 @@ export function PresetFields(props: {
     components,
     loadReference,
     onFieldFocus,
+    showsFieldFocus,
     measure,
     address,
     renderIcon,
@@ -228,18 +233,16 @@ export function PresetFields(props: {
     row?.querySelector<HTMLElement>('input, textarea, select')?.focus()
   }, [picked])
 
-  // what the map was last told: the focused control, else the hovered one. Set in the handlers only.
-  const focusRef = useRef<FieldFocus | null>(null)
-  const hoverRef = useRef<FieldFocus | null>(null)
+  // the focused and the hovered control and what the map was last told. Set in the handlers only.
+  const pointers = useRef<FieldPointers>({ focused: null, hovered: null, latest: 'hovered' })
   const shownRef = useRef<FieldFocus | null>(null)
   const report = () => {
-    // an option button under the pointer shows its own value, also while another button of the row has the focus
-    const hovered = hoverRef.current
-    const next = hovered?.option ? hovered : (focusRef.current ?? hovered)
+    const next = shownFieldFocus(pointers.current, showsFieldFocus ?? (() => true))
     if (sameFocus(shownRef.current, next)) return
     shownRef.current = next
     onFieldFocus?.(next)
   }
+  const reportLater = useEffectEvent(report)
 
   // A write remounts the control that had the focus or was under the pointer, and no blur or
   // leave event tells. After every change of the tags, what is no longer focused or hovered is
@@ -247,14 +250,11 @@ export function PresetFields(props: {
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
-    if (focusRef.current && !container.contains(document.activeElement)) focusRef.current = null
-    if (hoverRef.current && !container.querySelector('[data-focus-key]:hover'))
-      hoverRef.current = null
-    const next = focusRef.current ?? hoverRef.current
-    if (sameFocus(shownRef.current, next)) return
-    shownRef.current = next
-    onFieldFocus?.(next)
-  }, [tags, onFieldFocus])
+    const now = pointers.current
+    if (now.focused && !container.contains(document.activeElement)) now.focused = null
+    if (now.hovered && !container.querySelector('[data-focus-key]:hover')) now.hovered = null
+    reportLater()
+  }, [tags])
 
   // The pointer can leave the list without a leave event reaching it: when the control under it
   // was just rebuilt, the event goes to an element that is no longer in the page. So the page
@@ -262,17 +262,14 @@ export function PresetFields(props: {
   useEffect(() => {
     const outside = (event: PointerEvent) => {
       const container = containerRef.current
-      if (!hoverRef.current || !container) return
+      if (!pointers.current.hovered || !container) return
       if (event.target instanceof Node && container.contains(event.target)) return
-      hoverRef.current = null
-      const next = focusRef.current
-      if (sameFocus(shownRef.current, next)) return
-      shownRef.current = next
-      onFieldFocus?.(next)
+      pointers.current.hovered = null
+      reportLater()
     }
     document.addEventListener('pointerover', outside)
     return () => document.removeEventListener('pointerover', outside)
-  }, [onFieldFocus])
+  }, [])
 
   const registry = { ...defaultFieldComponents, ...components }
   // a sided field's choice that opens a sub field (parking on a side: its orientation) shows that sub field at once
@@ -346,24 +343,27 @@ export function PresetFields(props: {
       // the space between fields is larger than inside one, so a field's sub rows read as its group
       className="flex flex-col gap-5"
       onFocus={(event) => {
-        focusRef.current = focusOf(event.target, containerRef.current, tags)
+        pointers.current.focused = focusOf(event.target, containerRef.current, tags)
+        pointers.current.latest = 'focused'
         report()
       }}
       onBlur={() => {
-        focusRef.current = null
+        pointers.current.focused = null
         report()
       }}
       onInput={(event) => {
-        if (focusRef.current === null) return
-        focusRef.current = focusOf(event.target, containerRef.current, tags)
+        if (pointers.current.focused === null) return
+        pointers.current.focused = focusOf(event.target, containerRef.current, tags)
+        pointers.current.latest = 'focused'
         report()
       }}
       onPointerOver={(event) => {
-        hoverRef.current = focusOf(event.target, containerRef.current, tags)
+        pointers.current.hovered = focusOf(event.target, containerRef.current, tags)
+        pointers.current.latest = 'hovered'
         report()
       }}
       onPointerLeave={() => {
-        hoverRef.current = null
+        pointers.current.hovered = null
         report()
       }}
     >

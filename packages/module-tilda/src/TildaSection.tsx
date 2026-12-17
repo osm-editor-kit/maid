@@ -46,7 +46,16 @@ import {
   type RequirementsProfile,
   type ResultSide,
 } from '@tilda-geo/bicycle-infrastructure-tagging'
-import { createContext, use, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  createContext,
+  use,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import {
   attributeDone,
   attributeRank,
@@ -128,6 +137,9 @@ export type TildaSectionProps = InspectorSectionProps & {
   profiles: readonly RequirementsProfile[]
   defaultProfile: RequirementsProfile
 }
+
+/** A side can have two cards (a lane and a sidewalk bicycles may use): the prefix keeps them apart */
+const cardKey = (card: SideCard) => `${card.twin ? 'both' : card.side}:${card.result._prefix ?? ''}`
 
 /** The section; keyed by the way, so a newly selected way starts with nothing chosen */
 export function TildaSection(props: TildaSectionProps) {
@@ -288,6 +300,10 @@ function TildaBox({
       })
     else onFieldFocus(null)
   }
+  // a card that goes away under the pointer gets no leave event: its side on the map ends when the cards change
+  const endSide = useEffectEvent(() => onFieldFocus?.(null))
+  const cardKeys = cards.map(cardKey).join()
+  useEffect(() => () => endSide(), [cardKeys])
 
   const setChoice = (side: ResultSide, next: MappingChoice | undefined) => {
     const copy = new Map(choices)
@@ -365,8 +381,7 @@ function TildaBox({
           const isEditing = editing.has(card.side) || !!card.choice
           return (
             <div
-              // a side can have two cards (a lane and a sidewalk bicycles may use): the prefix keeps them apart
-              key={`${card.twin ? 'both' : card.side}:${card.result._prefix ?? ''}`}
+              key={cardKey(card)}
               data-tilda-card={card.twin ? 'both' : card.side}
               className="rounded-lg border border-zinc-950/10 dark:border-white/15"
               onPointerEnter={() => showSide(card)}

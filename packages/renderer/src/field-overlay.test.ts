@@ -5,120 +5,12 @@ import {
   fieldOverlayFeatures,
   formatMetres,
   type FieldOverlay,
-  isStraightEnough,
   offsetLine,
-  visiblePolyline,
   type LonLat,
-  type Point2,
+  requestedOverlay,
+  withOverlayRequest,
 } from './field-overlay'
-
-const viewport = { width: 1000, height: 800 }
-
-describe('isStraightEnough (the fork: way_viewport_straightness.ts)', () => {
-  test('a straight line across the view is straight enough', () => {
-    expect(
-      isStraightEnough(
-        [
-          [100, 100],
-          [900, 100],
-        ],
-        viewport,
-        false,
-      ),
-    ).toBe(true)
-  })
-
-  test('a visible part shorter than 40 px gives no indicator', () => {
-    expect(
-      isStraightEnough(
-        [
-          [100, 100],
-          [130, 100],
-        ],
-        viewport,
-        false,
-      ),
-    ).toBe(false)
-  })
-
-  test('a sharp bend within the view is too curved', () => {
-    expect(
-      isStraightEnough(
-        [
-          [100, 100],
-          [400, 100],
-          [400, 400],
-        ],
-        viewport,
-        false,
-      ),
-    ).toBe(false)
-  })
-
-  test('a gentle bend under the limits stays straight enough', () => {
-    // two 300 px segments with a 10 degree turn at the vertex: the chord is almost the path
-    const angle = (10 * Math.PI) / 180
-    const far: Point2 = [350 + 300 * Math.cos(angle), 100 + 300 * Math.sin(angle)]
-    expect(isStraightEnough([[50, 100], [350, 100], far], viewport, false)).toBe(true)
-  })
-
-  test('the part outside the view does not count', () => {
-    // the bend lies off screen: only the straight part is visible
-    expect(
-      isStraightEnough(
-        [
-          [100, 100],
-          [900, 100],
-          [1400, 100],
-          [1400, 700],
-        ],
-        viewport,
-        false,
-      ),
-    ).toBe(true)
-  })
-})
-
-describe('visiblePolyline', () => {
-  test('clips a segment that leaves the view to the part inside', () => {
-    const out = visiblePolyline(
-      [
-        [-100, 100],
-        [1100, 100],
-      ],
-      viewport,
-      false,
-    )
-    expect(out).toEqual([
-      [0, 100],
-      [1000, 100],
-    ])
-  })
-
-  test('drops a segment that lies outside', () => {
-    expect(
-      visiblePolyline(
-        [
-          [-100, -100],
-          [-10, -50],
-        ],
-        viewport,
-        false,
-      ),
-    ).toEqual([])
-  })
-
-  test('a closed way includes its closing segment', () => {
-    const square: Point2[] = [
-      [100, 100],
-      [200, 100],
-      [200, 200],
-      [100, 200],
-    ]
-    expect(visiblePolyline(square, viewport, false)).toHaveLength(4)
-    expect(visiblePolyline(square, viewport, true)).toHaveLength(5)
-  })
-})
+import { RING_EDGE_WIDTH, ringRadii } from './way-hull'
 
 describe('offsetLine', () => {
   test('a positive distance is left of the direction (north up)', () => {
@@ -151,34 +43,56 @@ describe('fieldOverlayFeatures: side', () => {
     [13.4, 52.5],
     [13.41, 52.5],
   ]
-  const project = (p: LonLat): Point2 => [(p[0] - 13.4) * 100000, (52.5 - p[1]) * 100000]
-  const options = { closed: false, viewport, project }
 
   test('one line for a side, tagged with the side', () => {
-    const features = fieldOverlayFeatures({ kind: 'side', side: 'left' }, line, options)
+    const features = fieldOverlayFeatures({ kind: 'side', side: 'left' }, line)
     expect(features.map((f) => f.properties?.state)).toEqual(['field-side'])
     expect(features[0]?.properties?.side).toBe('left')
   })
 
   test('both sides give two lines', () => {
-    const features = fieldOverlayFeatures({ kind: 'side', side: 'both' }, line, options)
+    const features = fieldOverlayFeatures({ kind: 'side', side: 'both' }, line)
     expect(features.map((f) => f.properties?.side)).toEqual(['left', 'right'])
   })
 
-  test('a curved way on screen gives no line', () => {
-    // a right-angle corner inside the view: 500 px east, then 500 px north
+  test('a bent way and a loop have their side too', () => {
     const corner: LonLat[] = [
       [13.4, 52.5],
       [13.405, 52.5],
       [13.405, 52.505],
+      [13.4, 52.5],
     ]
-    // the view's y grows downwards: north is up, 500 px for 0.005 degree of latitude
-    const onScreen = (p: LonLat): Point2 => [(p[0] - 13.4) * 100000, 700 - (p[1] - 52.5) * 100000]
-    const features = fieldOverlayFeatures({ kind: 'side', side: 'left' }, corner, {
-      ...options,
-      project: onScreen,
-    })
-    expect(features).toEqual([])
+    const features = fieldOverlayFeatures({ kind: 'side', side: 'left' }, corner)
+    expect(features).toHaveLength(1)
+  })
+
+  test('the side line lies outside the selection ring, further out on a wide road', () => {
+    const offsetOf = (casing: number) =>
+      fieldOverlayFeatures({ kind: 'side', side: 'left' }, line, casing)[0]?.properties?.off
+    for (const casing of [0, 8, 18, 22])
+      expect(offsetOf(casing)).toBeGreaterThan(ringRadii(casing).edge + RING_EDGE_WIDTH / 2 + 3)
+    expect(offsetOf(22)).toBeGreaterThan(offsetOf(8))
+  })
+})
+
+describe('overlay requests', () => {
+  const right: FieldOverlay = { kind: 'side', side: 'right' }
+  const left: FieldOverlay = { kind: 'side', side: 'left' }
+
+  test("a section that takes away its own leaves the focused field's overlay", () => {
+    let requests = withOverlayRequest({}, 'fields', right)
+    requests = withOverlayRequest(requests, 'other', left)
+    expect(requestedOverlay(requests)).toBe(left)
+    requests = withOverlayRequest(requests, 'other', null)
+    expect(requestedOverlay(requests)).toBe(right)
+    expect(requestedOverlay(withOverlayRequest(requests, 'fields', null))).toBeNull()
+  })
+
+  test("the field list's next request ends a section's that was never taken away", () => {
+    let requests = withOverlayRequest({}, 'other', left)
+    requests = withOverlayRequest(requests, 'fields', right)
+    requests = withOverlayRequest(requests, 'fields', null)
+    expect(requestedOverlay(requests)).toBeNull()
   })
 })
 
@@ -188,8 +102,6 @@ describe('fieldOverlayFeatures: width band', () => {
     [13.4, 52.5],
     [13.4, 52.501],
   ]
-  const project = (): Point2 => [0, 0]
-  const options = { closed: false, viewport, project }
 
   function ringOf(feature: Feature | undefined): LonLat[] {
     const polygon = feature?.geometry as Polygon | undefined
@@ -204,7 +116,7 @@ describe('fieldOverlayFeatures: width band', () => {
   }
 
   test('a centred band is as wide as the metres given, on the ground', () => {
-    const features = fieldOverlayFeatures({ kind: 'width', metres: 10 }, line, options)
+    const features = fieldOverlayFeatures({ kind: 'width', metres: 10 }, line)
     const ring = ringOf(features.find((f) => f.properties?.id === 'field-band-way'))
     // across a northward way the band runs east-west: its extent is the width, centred on the way
     const xs = ring.map((p) => p[0])
@@ -216,7 +128,6 @@ describe('fieldOverlayFeatures: width band', () => {
     const features = fieldOverlayFeatures(
       { kind: 'width', metres: 2, side: 'left', offsetMetres: 4 },
       line,
-      options,
     )
     const ring = ringOf(features.find((f) => f.properties?.id === 'field-band-left'))
     // left of a northward way is west: every point is west of the way, between 4 and 6 m away
@@ -230,26 +141,21 @@ describe('fieldOverlayFeatures: width band', () => {
     const features = fieldOverlayFeatures(
       { kind: 'width', metres: 1.5, side: 'both', offsetMetres: 3 },
       line,
-      options,
     )
     expect(features.filter((f) => f.properties?.state === 'field-band')).toHaveLength(2)
     expect(features.filter((f) => f.properties?.state === 'field-label')).toHaveLength(2)
   })
 
   test('the label is the width unless one is given', () => {
-    const [, label] = fieldOverlayFeatures({ kind: 'width', metres: 3.5 }, line, options)
+    const [, label] = fieldOverlayFeatures({ kind: 'width', metres: 3.5 }, line)
     expect(label?.properties?.label).toBe('3.5 m')
-    const [, named] = fieldOverlayFeatures(
-      { kind: 'width', metres: 3.5, label: 'custom' },
-      line,
-      options,
-    )
+    const [, named] = fieldOverlayFeatures({ kind: 'width', metres: 3.5, label: 'custom' }, line)
     expect(named?.properties?.label).toBe('custom')
   })
 
   test('no width or a line with one point gives nothing', () => {
-    expect(fieldOverlayFeatures({ kind: 'width', metres: 0 }, line, options)).toEqual([])
-    expect(fieldOverlayFeatures({ kind: 'width', metres: 2 }, [line[0]!], options)).toEqual([])
+    expect(fieldOverlayFeatures({ kind: 'width', metres: 0 }, line)).toEqual([])
+    expect(fieldOverlayFeatures({ kind: 'width', metres: 2 }, [line[0]!])).toEqual([])
   })
 })
 
@@ -282,13 +188,9 @@ describe('fieldOverlayFeatures: cones', () => {
       [0, 0],
       [0.001, 0],
     ]
-    const options = {
-      closed: false,
-      viewport: { width: 800, height: 600 },
-      project: () => [0, 0] as [number, number],
-    }
+
     expect(
-      fieldOverlayFeatures({ kind: 'cones', key: 'direction', value: 'forward' }, line, options),
+      fieldOverlayFeatures({ kind: 'cones', key: 'direction', value: 'forward' }, line),
     ).toEqual([])
   })
 })

@@ -43,6 +43,7 @@ const CHECKS = [
   'sidepaths',
   'maxspeed-style',
   'bike-style',
+  'field-sides',
   'zones',
   'rectangle',
   'room',
@@ -83,6 +84,7 @@ const MODULE_CHECKS = new Set<CheckName>([
   'sidepaths',
   'maxspeed-style',
   'bike-style',
+  'field-sides',
   'zones',
   'rectangle',
   'room',
@@ -134,6 +136,8 @@ const RUNS: Run[] = [
   { name: 'maxspeed-style', check: 'maxspeed-style', scene: 'relations', only: ['maid'] },
   // module-bike-infrastructure, the bicycle app's own style (its lens): every case of the made-up scene, signs, preset, lenses
   { name: 'bike-style', check: 'bike-style', scene: 'bicycle', only: ['bicycle'] },
+  // the side of a left/right field on the map, in the app whose TILDA section asks the map for it too
+  { name: 'field-sides', check: 'field-sides', scene: 'bicycle', only: ['bicycle'] },
   // module-traffic-sign-zones, the zone app's own style: every case of the made-up scene, filters, hints, "Add to the zone"
   { name: 'zones', check: 'zones', scene: 'zones', only: ['zones'] },
   // the drawing tools of module-shapes, on in the parking and the indoor app
@@ -452,6 +456,18 @@ const EXPECTED_OK: Record<string, Record<AppName, number>> = {
     maid: 0,
     // 2026-11-27: + 4 for the two "not tagged" cases (ADR 0017)
     bicycle: 80,
+    parking: 0,
+    indoor: 0,
+    lanes: 0,
+    golf: 0,
+    climbing: 0,
+    buildings: 0,
+    maproulette: 0,
+    zones: 0,
+  },
+  'field-sides': {
+    maid: 0,
+    bicycle: 25,
     parking: 0,
     indoor: 0,
     lanes: 0,

@@ -12,7 +12,7 @@ export { ElementLoadError } from './tile-loader'
 export type { ChangeTagsResult, TagChangeRequest } from './change-tags'
 // the map the engine draws on, for code outside the workspace packages that cannot resolve maplibre-gl itself
 export type { Map as MapLibreMap } from 'maplibre-gl'
-export { type FieldOverlay, type SideChoice } from './field-overlay'
+export { type FieldOverlay, type OverlaySource, type SideChoice } from './field-overlay'
 export { distanceMetres, formatMetres, pathLengthMetres, ringAreaMetres } from './measure'
 // A module's own map mode: the pointer on the map goes to the module while it is on (module-mode.ts)
 export {
@@ -52,9 +52,6 @@ export {
   PLAQUE_SHADOW,
   SHADOW_COLOUR,
   SELECTION_COLOUR,
-  HIGHLIGHT_EDGE,
-  HELPER_COLOUR,
-  HELPER_CASING_PAD,
   HELPER_FILL_OPACITY,
   SHADOW_PAD,
   SOURCES,
@@ -85,6 +82,14 @@ export { showsDirectionRotateHint } from '@osm-editor-kit/maid-operations'
 
 // how far a click or a corner reaches to snap to a node or a way, in screen pixels
 export { SNAP_PX, type SnapTarget } from './snap'
+// the look of helpers, and the mark of a field's side: the map's layers and the ui's SidePiece draw it from the same numbers
+export {
+  HELPER_CASING_PAD,
+  HELPER_COLOUR,
+  HELPER_DASHED,
+  HIGHLIGHT_EDGE,
+  SIDE_ARROW,
+} from './field-side'
 // the direction glyphs as SVG path data: the files in assets/direction and the ui's DirectionIcon
 export {
   DIRECTION_SHAPES,

@@ -801,8 +801,8 @@ let failed = await runCheck(process.argv[2] ?? 'small', async ({ page, report, s
   await click(free(0))
 
   // --- a field that has the focus or the pointer on it draws on the selected street: a side line
-  // for a directional side (hidden when the way is too curved on screen), a band with its width for
-  // a width field (the fork's features 7 and 10; field-overlay.ts) ---
+  // for a directional side (on a bent street too), a band with its width for a width field (the fork's features 7
+  // and 10; field-overlay.ts) ---
   const setUpStreet = (id: string) =>
     page.evaluate((id) => {
       const { engine } = window.__maid
@@ -836,13 +836,13 @@ let failed = await runCheck(process.argv[2] ?? 'small', async ({ page, report, s
     await settle()
   }
 
-  // a curved street on screen: its side line is hidden
+  // a curved street on screen has its side line too
   await setUpStreet(found.road.id)
   await click(found.road.mid)
   await page.locator('[data-focus-key="sidewalk:left"] input').click()
   report(
-    'a side line is hidden on a street that is too curved on screen',
-    { sides: [], bands: 0, labels: [] },
+    'a street that is curved on screen has its side line',
+    { sides: ['left'], bands: 0, labels: [] },
     await overlay(),
   )
   await leaveFields()

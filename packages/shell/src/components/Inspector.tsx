@@ -9,7 +9,7 @@ import {
   type Geometry,
   type Preset,
 } from '@osm-editor-kit/maid-presets'
-import type { EntityInfo, MaidEngine } from '@osm-editor-kit/maid-renderer'
+import type { EntityInfo, MaidEngine, OverlaySource } from '@osm-editor-kit/maid-renderer'
 import {
   type FieldFocus,
   fieldKeys,
@@ -55,11 +55,20 @@ const SEARCH_FOR_BOOST = 400
 
 /**
  * The map shows the field that has the focus or the pointer on it, on the selected way: a side line
- * or a width band (field-overlay.ts). Module-level, so its identity is stable for PresetFields.
+ * or a width band (field-overlay.ts).
  */
-function showFieldFocus(engine: MaidEngine, focus: FieldFocus | null) {
+function showFieldFocus(
+  engine: MaidEngine,
+  focus: FieldFocus | null,
+  source: OverlaySource = 'other',
+) {
   const id = engine.selection[0]
-  engine.setFieldOverlay(fieldOverlayFor(focus, id ? engine.entity(id)?.tags : undefined))
+  engine.setFieldOverlay(fieldOverlayFor(focus, id ? engine.entity(id)?.tags : undefined), source)
+}
+
+/** Whether the map has something to show for a field: the field list passes over those without (PresetFields) */
+function showsFieldFocus(focus: FieldFocus) {
+  return fieldOverlayFor(focus, undefined) !== null
 }
 
 /**
@@ -364,7 +373,8 @@ export function Inspector() {
                     reveal={wanted}
                     onRevealed={() => setReveal(undefined)}
                     {...fieldWiring}
-                    onFieldFocus={(focus) => showFieldFocus(engine, focus)}
+                    onFieldFocus={(focus) => showFieldFocus(engine, focus, 'fields')}
+                    showsFieldFocus={showsFieldFocus}
                     // a width field of a single way has the "Measure on the map" button
                     measure={{
                       can: (key) =>

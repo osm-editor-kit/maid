@@ -1,7 +1,14 @@
 import { ArrowUturnLeftIcon, TrashIcon } from '@heroicons/react/16/solid'
 import { device, m } from '@osm-editor-kit/maid-i18n'
 import type { Field, Tags } from '@osm-editor-kit/maid-presets'
-import { showsDirectionRotateHint } from '@osm-editor-kit/maid-renderer'
+import {
+  HELPER_CASING_PAD,
+  HELPER_COLOUR,
+  HELPER_DASHED,
+  HIGHLIGHT_EDGE,
+  SIDE_ARROW,
+  showsDirectionRotateHint,
+} from '@osm-editor-kit/maid-renderer'
 import { useId, useState } from 'react'
 import { useBearing } from '../../bearing.ts'
 import { ChangeDot } from '../../ChangeDot.tsx'
@@ -87,6 +94,12 @@ function SidedFieldRow(props: BlockProps & { row: SidedRow }) {
   // the side whose combo has the focus: the title line shows it on the piece of the way
   const [focused, setFocused] = useState<DirectionalSide | undefined>(undefined)
   const ids = { left: useId(), right: useId() }
+  // the words and the space around them show the side on the map too, not only the inputs (PresetFields onFieldFocus)
+  const keys = field.key === undefined ? undefined : directionalKeys(field.key)
+  const about = (side: DirectionalSide | 'both') => ({
+    'data-focus-key': side === 'both' ? field.key : keys?.[side],
+    'data-focus-side': side,
+  })
   // the side piece while a side has the focus, and the field's buttons, at the end of the title line
   const buttons = (
     <span className="ml-auto flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1 self-center">
@@ -101,7 +114,9 @@ function SidedFieldRow(props: BlockProps & { row: SidedRow }) {
       aria-label={field.label}
       data-field-id={field.id}
       data-sub-row={parent ? '' : undefined}
-      className="group/field grid min-w-0 grid-cols-2 items-center gap-x-2 gap-y-1"
+      // between the cells: the field as a whole
+      {...about('both')}
+      className="group/field grid min-w-0 grid-cols-2 items-center gap-x-2"
       onFocus={(event) => {
         const side = (event.target as Element).closest<HTMLElement>('[data-focus-side]')?.dataset
           .focusSide
@@ -113,7 +128,7 @@ function SidedFieldRow(props: BlockProps & { row: SidedRow }) {
     >
       {parent ? (
         // a sub row: its name runs over both columns, without Left and Right; the words of the row above say it
-        <div className="col-span-2 flex min-w-0 items-baseline gap-1.5">
+        <div className="col-span-2 flex min-w-0 items-baseline gap-1.5 pb-1">
           <span aria-hidden="true" className="shrink-0 text-zinc-400 dark:text-zinc-500">
             ↳
           </span>
@@ -129,7 +144,11 @@ function SidedFieldRow(props: BlockProps & { row: SidedRow }) {
         </div>
       ) : (
         <>
-          <div className="flex min-w-0 items-baseline self-baseline">
+          <div
+            {...about('left')}
+            data-side-title
+            className="flex min-w-0 items-baseline self-baseline pb-1"
+          >
             <label
               htmlFor={ids.left}
               // "Left" at the end of its column, next to "Right": the two side words face each other across the gap
@@ -147,7 +166,11 @@ function SidedFieldRow(props: BlockProps & { row: SidedRow }) {
               <span className={`${SIDE_WORD} ${SIDE_INSET.left}`}>{sideLabel('left')}</span>
             </label>
           </div>
-          <div className="flex min-w-0 items-baseline gap-1 self-baseline">
+          <div
+            {...about('right')}
+            data-side-title
+            className="flex min-w-0 items-baseline gap-1 self-baseline pb-1"
+          >
             <label htmlFor={ids.right} className={`${SIDE_WORD} ${SIDE_INSET.right} truncate`}>
               {sideLabel('right')}
             </label>
@@ -257,12 +280,17 @@ function compassName(point: CompassPoint): string {
   return names[point]()
 }
 
+/** The map's mark of a side (renderer field-side.ts), drawn smaller: three dashes and one arrow fit in the side piece */
+const PIECE_SCALE = 0.58
+/** Half of three dashes and the two gaps between them */
+const PIECE_HALF = (3 * HELPER_DASHED.dash + 2 * HELPER_DASHED.gap) / 2
+
 /**
- * Which side the focused combo is on, as a piece of the way, 18 px: a grey line with an arrow head in the drawing
- * direction, and the side as a blue line beside it (the blue of the map's side line, renderer layers.ts FIELD_BLUE).
- * It turns as the selected way runs on screen (useWayHeading: the main direction of the part in view), so it turns with
- * the map. Its description names the compass point the side faces. Without a heading (several features, the way out
- * of view) it points up, as the drawing direction, and has no compass point.
+ * Which side the focused combo is on, as a piece of the way, 24 px: a grey line with an arrow head in the drawing
+ * direction, and beside it what the map draws there, the dashed white helper line on navy with the arrow away from the
+ * way. It turns as the selected way runs on screen (useWayHeading: the main direction of the part in view), so it turns
+ * with the map. Its description names the compass point the side faces. Without a heading (several features, the way
+ * out of view) it points up, as the drawing direction, and has no compass point.
  */
 export function SidePiece(props: { side: DirectionalSide }) {
   const { side } = props
@@ -273,10 +301,11 @@ export function SidePiece(props: { side: DirectionalSide }) {
   const description = shown
     ? m.sided_head_title({ side: sideLabel(side), direction: compassName(shown.compass) })
     : sideLabel(side)
-  const x = side === 'left' ? -4 : 4
+  const line = `M0 ${PIECE_HALF} V${-PIECE_HALF}`
   return (
     <span
-      className="grid size-5 shrink-0 place-items-center"
+      // larger than the line's buttons, without making the line taller
+      className="-my-0.5 grid size-6 shrink-0 place-items-center"
       title={description}
       data-side-piece={side}
       data-compass={shown?.compass}
@@ -285,13 +314,37 @@ export function SidePiece(props: { side: DirectionalSide }) {
       <svg
         role="img"
         aria-label={description}
-        viewBox="-9 -9 18 18"
-        className="size-[18px] text-zinc-500 dark:text-zinc-400"
+        viewBox="-12 -12 24 24"
+        className="size-6 overflow-visible text-zinc-500 dark:text-zinc-400"
       >
-        <g transform={`rotate(${rotation})`} strokeLinecap="round" fill="none">
-          <path d="M0 7.5 V-7" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M-2.5 -4.5 L0 -7.5 L2.5 -4.5" stroke="currentColor" strokeWidth="1.5" />
-          <path d={`M${x} 6 V-6`} stroke="#2563eb" strokeWidth="2.5" />
+        {/* drawn for the right side of a way that runs up; the left one is its mirror image */}
+        <g transform={`rotate(${rotation}) scale(${side === 'left' ? -1 : 1} 1)`} fill="none">
+          <g stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M-7 10 V-10" />
+            <path d="M-10 -7 L-7 -10 L-4 -7" />
+          </g>
+          <g
+            transform={`translate(1 0) scale(${PIECE_SCALE})`}
+            stroke={HIGHLIGHT_EDGE}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d={line} strokeWidth={HELPER_DASHED.width + 2 * HELPER_CASING_PAD} />
+            <path
+              d={SIDE_ARROW.path}
+              transform="rotate(90)"
+              fill={HELPER_COLOUR}
+              strokeWidth={2 * HELPER_CASING_PAD}
+              paintOrder="stroke"
+            />
+            <path
+              d={line}
+              stroke={HELPER_COLOUR}
+              strokeWidth={HELPER_DASHED.width}
+              strokeDasharray={`${HELPER_DASHED.dash} ${HELPER_DASHED.gap}`}
+              strokeLinecap="butt"
+            />
+          </g>
         </g>
       </svg>
     </span>
