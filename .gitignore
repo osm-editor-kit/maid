@@ -44,3 +44,6 @@ reports/rmgl-bench*.json
 /site/
 reports/sprites-subset.json
 reports/street-quality*.json
+reports/changelog.json
+reports/changelog.md
+reports/changelog-gaps.json
