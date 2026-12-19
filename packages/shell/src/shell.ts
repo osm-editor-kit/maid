@@ -17,13 +17,14 @@ import { createShellJournal } from './journal'
 import { migrateIdHash } from './url/id-url'
 import { shellUrlParamNames } from './url/params'
 import { startShown } from './url/shown'
+import { MAID_VERSION } from './version'
 
 /** The central Maid's pinned issue on what its beta means (Tobias, 2026-11-08) */
 export const BETA_URL = 'https://github.com/osm-editor-kit/maid/issues/9'
 
 /** The app's name and look, see `AppConfig.brand` */
 export type AppBrand = {
-  /** The short name, for example "Maid Parking": the tab's title and the changeset's `created_by` */
+  /** The short name, for example "Maid Parking": the tab's title */
   name: string
   /**
    * The long name, for example "Street-side parking": under the name on hover. In English; the apps of this repository
@@ -62,7 +63,7 @@ export type AppConfig = {
   lineFocus?: boolean
   /**
    * Who the app is. The top bar shows the logo; its name and detail appear on hover, as the buttons' labels do.
-   * The browser tab shows the favicon and the name. The name is also the changeset's `created_by` (with `version`).
+   * The browser tab shows the favicon and the name.
    * The SVGs are made by `bun run logo-build` into `apps/<app>/src/brand/`; an app imports them, so Vite gives
    * their URLs. Without a logo the top bar shows the name.
    */
@@ -73,10 +74,11 @@ export type AppConfig = {
    */
   beta?: string | false
   /**
-   * The app's version, as in its package.json: `created_by` of every changeset is `<brand.name> <version>`,
-   * e.g. `Maid Parking 0.1.0`. Each app passes its own; the value is checked when a changeset is uploaded.
+   * The version in `created_by` (`Maid <version>`) and the account menu. Default: the build's, `<date>-<hash>` of the
+   * deployed commit, `dev` without one (`version.ts`, ADR 0024). The apps of this repository leave it out: one
+   * version for all of them.
    */
-  version: string
+  version?: string
   /** Login to OpenStreetMap and its development server. Without a client id, "Log in" explains what is missing. */
   osm?: {
     /**
@@ -185,7 +187,7 @@ export function createShell(app: AppConfig) {
     id,
     brand: localizedBrand(id, app.brand ?? { name: 'Maid', detail: 'MapLibre iD Editor' }),
     beta: app.beta === false ? undefined : (app.beta ?? BETA_URL),
-    version: app.version,
+    version: app.version ?? MAID_VERSION,
     config,
     editor,
     engine,

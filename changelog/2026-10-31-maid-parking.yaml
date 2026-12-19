@@ -1,0 +1,5 @@
+date: 2026-10-31
+kind: added
+apps: [maid-parking]
+text: >-
+  **Maid Parking**, an editor for street-side parking, in German by default. Quick buttons per street side, a restriction field, the parking of each side drawn on the map, and drawing tools for rectangles, right angles, cutting, dividing and merging areas.

@@ -1,0 +1,4 @@
+date: 2026-12-19
+kind: added
+text: >-
+  The element section shows the length of a way and the area of a polygon. Fields say when a value is only the default, such as **No (default)** for an untagged oneway, and the type picker of a vertex lists what its ways expect there.

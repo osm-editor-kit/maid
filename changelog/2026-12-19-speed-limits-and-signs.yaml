@@ -1,0 +1,5 @@
+date: 2026-12-19
+kind: added
+apps: [maid-bicycle, maid-zones]
+text: >-
+  A speed limit field covers every `maxspeed` key, per direction and with times. The traffic sign field works per way and direction, and picking a real sign replaces `traffic_sign=yes`.

@@ -1,0 +1,5 @@
+date: 2026-12-19
+kind: added
+apps: [maid-zones]
+text: >-
+  **Maid Zones** maps the zones of German traffic signs: tempo zones, bicycle zones, living streets, pedestrian and parking zones. Every road is coloured by its role in its zone, so streets that miss a zone tag stand out, and a selected road shows the tags that would join it to its zone.

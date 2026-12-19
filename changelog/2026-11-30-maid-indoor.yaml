@@ -1,0 +1,5 @@
+date: 2026-11-30
+kind: added
+apps: [maid-indoor]
+text: >-
+  **Maid Indoor**, an editor for stations, malls and public buildings. Pick a floor on the map and edit it while the others are dimmed and locked; new features get that level, rooms are drawn from wall to wall, and rooms and stairs show in 3D.

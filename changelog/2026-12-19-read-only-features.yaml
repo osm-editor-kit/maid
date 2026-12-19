@@ -1,0 +1,4 @@
+date: 2026-12-19
+kind: changed
+text: >-
+  Features that a filter locks are drawn as a dashed outline, and a click on one opens a small bubble to unlock it. Street areas (`area:highway`) are drawn as plain grey areas with a filter of their own.

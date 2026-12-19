@@ -1,0 +1,5 @@
+date: 2026-12-19
+kind: changed
+apps: [maid-bicycle, maid-lanes, maid-zones]
+text: >-
+  The way table highlights each value you changed and each value that differs from the selected way, takes over another way's value from its cell, and steps to the previous or next way with Ctrl+← and Ctrl+→.

@@ -136,6 +136,33 @@ describe('changesetTags', () => {
     })
   })
 
+  it('writes theme, host and locale, never taken from a module', () => {
+    expect(
+      changesetTags(
+        { comment: 'Parking' },
+        'Maid 2026-12-19-a1b2c3d',
+        [],
+        { theme: 'not this', locale: 'xx' },
+        { theme: 'maid-parking', host: 'https://example.org/maid/maid-parking/', locale: 'de' },
+      ),
+    ).toEqual({
+      created_by: 'Maid 2026-12-19-a1b2c3d',
+      comment: 'Parking',
+      theme: 'maid-parking',
+      host: 'https://example.org/maid/maid-parking/',
+      locale: 'de',
+    })
+  })
+
+  it('leaves out theme, host and locale when they are empty', () => {
+    expect(
+      changesetTags({ comment: 'Bench' }, 'Maid dev', [], {}, { theme: ' ', host: '' }),
+    ).toEqual({
+      created_by: 'Maid dev',
+      comment: 'Bench',
+    })
+  })
+
   it('sets the editor and the trimmed comment', () => {
     expect(changesetTags({ comment: '  Added a cafe ' }, 'Maid 0.1')).toEqual({
       created_by: 'Maid 0.1',

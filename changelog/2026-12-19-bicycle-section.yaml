@@ -1,0 +1,5 @@
+date: 2026-12-19
+kind: changed
+apps: [maid-bicycle]
+text: >-
+  The bicycle infrastructure section asks its open question in plain words, links a missing value straight to its field, and lets you switch the checklist profile. Choosing a cycle lane on a road side asks at once for its kind, and the parts of a segregated foot and cycle path get their widths.

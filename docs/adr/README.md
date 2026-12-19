@@ -23,3 +23,4 @@ One file per decision: what we decided, why, and what we measured. Number them i
 | [0019](0019-street-areas.md) | Street areas (`area:highway`): a building-like look in both styles and a filter category of their own |
 | [0020](0020-one-merge-core-for-save-and-osmchange.md) | One merge core (`packages/merge`) for the save's conflicts and osmChange files; existence as a part, "all mine" / "all theirs", the unsure-upload guard, the mock's upload trial |
 | [0022](0022-command-palette.md) | The command palette lists what is registered; `palette.source` for the rest; the place search stays a flyout |
+| [0024](0024-every-push-a-release.md) | Every push to `main` is a release: version `<day>-<hash>` from the commit, `created_by=Maid <version>` with `theme`, `host` and `locale`, an English changelog from one YAML file per entry |

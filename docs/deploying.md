@@ -29,6 +29,19 @@ and publishes them to GitHub Pages, on every push to `main` and by hand from the
 
 Maid is a public OAuth client with PKCE. It has no client secret; never put one in the repository or in a variable.
 
+## Versions and the changelog
+
+Every push to `main` is a release ([ADR 0024](adr/0024-every-push-a-release.md)):
+
+- `pages-build` gives every app the version of the commit it builds, `<day>-<hash>` (`2026-12-19-a1b2c3d`, the day in
+  Berlin time; `tools/deploy/version.ts`). The account menu shows it, and each changeset carries
+  `created_by=Maid <version>`, `theme=<app id>`, `host` (the page's address, so a fork's changesets name the fork)
+  and `locale`.
+- It writes `changelog/index.html` from the entries in `changelog/` ([rules](../changelog/README.md)) and stops on a
+  wrong entry. The page shows every app; `?app=<folder>` shows one. The account menu links to it with its app, the
+  overview page in its top bar and on each tile. A single-app deploy has it at `<path>changelog/` too.
+- A fork's changelog starts with ours; it can delete the entries it does not want and add its own.
+
 ## Setup for a fork
 
 1. Settings, Pages, Build and deployment: Source "GitHub Actions".

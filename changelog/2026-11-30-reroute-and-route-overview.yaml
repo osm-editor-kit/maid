@@ -1,0 +1,4 @@
+date: 2026-11-30
+kind: changed
+text: >-
+  The route overview shows the whole route as a preview before it is loaded, lists the routes of a superroute, and lets you remove a member from its row. In Maid Bicycle, a route can now be rerouted from a way's edit menu by dragging it like in a route planner.

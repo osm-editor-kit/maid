@@ -1,0 +1,5 @@
+date: 2026-11-30
+kind: added
+apps: [maid-bicycle]
+text: >-
+  Maid Bicycle draws every road by its bicycle infrastructure category, and each road side gets a section that says what is missing and how to tag it. Tags of a separately mapped sidewalk or cycle track can be moved from the road to its own way, or a side can be extracted into a new way.

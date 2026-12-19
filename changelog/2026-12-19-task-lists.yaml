@@ -1,0 +1,4 @@
+date: 2026-12-19
+kind: changed
+text: >-
+  Task lists show their progress in the list overview, Shift+A applies a task's action and Shift+N goes to the next open task, and a task says when its feature was deleted in OSM.

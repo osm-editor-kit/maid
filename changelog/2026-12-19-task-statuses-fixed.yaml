@@ -1,0 +1,4 @@
+date: 2026-12-19
+kind: fixed
+text: >-
+  Saving no longer reopens tasks that **Apply** had marked as done; task statuses now also survive undo and a reload.

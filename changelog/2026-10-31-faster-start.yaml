@@ -1,0 +1,4 @@
+date: 2026-10-31
+kind: changed
+text: >-
+  Maid starts faster: the map shows before the presets have loaded, a spinner appears at once, and the download of icons is about a quarter of its former size.

@@ -41,7 +41,6 @@ import dense from '../../../fixtures/dense.meta.json'
 import medium from '../../../fixtures/medium.meta.json'
 import small from '../../../fixtures/small.meta.json'
 import { mapillaryToken } from '../../mapillary-token.ts'
-import { version } from '../package.json'
 import favicon from './brand/favicon.svg'
 import logo from './brand/logo.svg'
 
@@ -122,7 +121,6 @@ function editorConfig(config: Config) {
 export const app: AppConfig = {
   id: 'maid-parking',
   brand: { name: 'Maid Parking', detail: 'Street-side parking', logo, favicon },
-  version,
   // German unless the URL (`?lang=`), the stored choice or the browser names a language; automation stays English
   defaultLocale: 'de',
   osm: {

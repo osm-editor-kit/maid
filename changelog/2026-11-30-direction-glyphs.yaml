@@ -1,0 +1,4 @@
+date: 2026-11-30
+kind: changed
+text: >-
+  Lines show their riding and drawing direction with one clear arrow, also in the middle of short lines, and `oneway=-1` is visible on the map. **Reverse** shows which tags it will turn before it runs.

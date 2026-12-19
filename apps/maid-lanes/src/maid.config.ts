@@ -40,7 +40,6 @@ import lanesScene from '../../../fixtures/lanes.meta.json'
 import medium from '../../../fixtures/medium.meta.json'
 import small from '../../../fixtures/small.meta.json'
 import { mapillaryToken } from '../../mapillary-token.ts'
-import { version } from '../package.json'
 import favicon from './brand/favicon.svg'
 import logo from './brand/logo.svg'
 
@@ -144,7 +143,6 @@ const lanesFilters = [
 export const app: AppConfig = {
   id: 'maid-lanes',
   brand: { name: 'Maid Lanes', detail: 'Lanes of roads', logo, favicon },
-  version,
   // German unless the URL (`?lang=`), the stored choice or the browser names a language; automation stays English
   defaultLocale: 'de',
   // the wireframe (W) on the first visit: the street drawing of the lanes module is the map here, the OSM lines thin on

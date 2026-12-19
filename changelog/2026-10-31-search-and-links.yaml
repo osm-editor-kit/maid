@@ -1,0 +1,4 @@
+date: 2026-10-31
+kind: added
+text: >-
+  Search for places, names in the loaded data, OSM ids or coordinates. Links keep the map view, the selection, the background, filters, lens and photos, so a shared link opens the same view.

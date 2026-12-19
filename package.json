@@ -116,6 +116,8 @@
     "osm2world-fetch": "bun tools/osm2world-prototype/fetch.ts",
     "osm2world-prototype": "bun tools/osm2world-prototype/serve.ts",
     "pages-build": "bun tools/deploy/build-pages.ts",
+    "changelog": "bun tools/changelog/changelog.ts",
+    "changelog-gaps": "bun tools/changelog/gaps.ts",
     "direction-svgs": "bun tools/renderer/direction-svgs.ts",
     "docs-line-arrows": "bun tools/docs/line-arrows.ts",
     "features-doc": "bun tools/deploy/features-doc.ts",

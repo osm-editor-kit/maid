@@ -46,8 +46,21 @@ Skill `tech-stack`; the map with skill `react-map-gl`. Rules for the look of the
 1. Pick the next open step in [docs/build-out/steps.md](docs/build-out/steps.md): about an hour, ending with one thing for Tobias to test.
 2. Stay inside the step. Findings go to `docs/research/`, decisions to `docs/adr/`.
 3. For apps or the benchmark, also run the script the step names.
-4. Tick the step with its result and the test for Tobias, then skill `finish-work`.
-5. Work on a branch or in a worktree, then merge into `main` and push `main`. No pull requests (Tobias, 2026-10-28).
+4. Tick the step with its result and the test for Tobias. When users can see, do or notice something new, add a
+   changelog entry in the same commit ([changelog/README.md](changelog/README.md)). Then skill `finish-work`.
+5. Work on a branch or in a worktree, then merge into `main`, run `bun run changelog-gaps`, and push `main`. No pull
+   requests (Tobias, 2026-10-28).
+
+## Releases and the changelog
+
+Every push to `main` is a release ([ADR 0024](docs/adr/0024-every-push-a-release.md), Tobias, 2026-12-19):
+
+- **The version is computed, never committed**: `<day>-<hash>` of the deployed commit, the day in Berlin time
+  (`2026-12-19-a1b2c3d`), the same for every app. A dev server says `dev`. Changesets get `created_by=Maid <version>`,
+  `theme=<app id>`, `host` and `locale`.
+- **The changelog is written by agents**, in English, from the users' view: one file per entry in `changelog/`, in the
+  commit of the change. The rules: [changelog/README.md](changelog/README.md). Global skill `user-changelog` (German,
+  weekly) does not apply here.
 
 ## Working with subagents
 
@@ -73,7 +86,9 @@ These names are the contract.
 | `bun run i18n-compile`                                 | Paraglide output for the app (`packages/i18n`) and each module with its own `project.inlang` (list in `packages/i18n/scripts/projects.ts`). Runs first in `check`, `type-check`, `dev` and the builds; skips when up to date. |
 | `bun run i18n-check`                                   | Keys a language lacks, per project, in `reports/i18n-missing.json`; exits 1 on a missing key or placeholder.                                                                                                                  |
 | `bun run dev`                                          | Every app in `apps/` (`maid` on 5173, the others' ports in `tools/ports.ts`) and the mock API (8090, with a made-up MapRoulette under `/maproulette` and a made-up Tasking Manager under `/tasking-manager`). `dev-<app>` starts one (`dev-maid`, `dev-parking`, …), `dev-api` the mock API. |
-| `bun run pages-build`                                  | The GitHub Pages site into `site/`: the apps of `MAID_APP` in `deploy.env`, one at the path or several in folders with a page of links ([docs/deploying.md](docs/deploying.md)).                                              |
+| `bun run changelog`                                    | Checks the changelog entries (`changelog/*.yaml`) and writes `reports/changelog.json` and `reports/changelog.md`; exits 1 on a wrong entry. |
+| `bun run changelog-gaps [range]`                       | Commits (default `origin/main..HEAD`) that users notice and that came without a changelog entry or a `No changelog` line, into `reports/changelog-gaps.json`; exits 1 when there are any. Before every push to `main`. |
+| `bun run pages-build`                                  | The GitHub Pages site into `site/`: the apps of `MAID_APP` in `deploy.env`, one at the path or several in folders with a page of links, and the changelog page `changelog/`; the apps get the version of the commit ([docs/deploying.md](docs/deploying.md)).                                              |
 | `bun run features-doc`                                 | The feature index `docs/features.md` from `tools/deploy/showcase/features.ts`, the apps' `overview.json` and configs (the same data as the overview page); a test fails when it is out of date. |
 | `bun run docs-line-arrows` | The sketches of `docs/design/line-arrows.md` from the renderer's glyph geometry into `docs/design/line-arrows/`; a test fails when one is out of date. `bun run direction-svgs` writes the glyph files of `packages/renderer/assets/direction`. |
 | `bun run refs-setup`                                   | Clone and build iD and Rapid at their pinned commits into `.reference/`, copy their sprites; clone the source of Mapache and OSM Simple 3D Editor (`refs-setup-mapache`, `refs-setup-simple3d` alone, no build).                                                                                                                                  |

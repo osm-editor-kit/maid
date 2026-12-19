@@ -1,0 +1,4 @@
+date: 2026-10-31
+kind: added
+text: >-
+  The inspector shows the fields of each feature type, with combo, address, access, Wikipedia and Wikidata fields, and the raw tags as an editable table with key and value suggestions. Select several features to edit the tags they share.

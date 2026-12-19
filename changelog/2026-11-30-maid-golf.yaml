@@ -1,0 +1,5 @@
+date: 2026-11-30
+kind: added
+apps: [maid-golf]
+text: >-
+  **Maid Golf**, a prototype for mapping golf courses hole by hole: a golf map style with hole numbers, the holes as a scorecard with par, handicap and what is missing, and golf rules with fixes.

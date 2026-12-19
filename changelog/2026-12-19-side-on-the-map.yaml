@@ -1,0 +1,4 @@
+date: 2026-12-19
+kind: changed
+text: >-
+  While you edit a field for one side of a road, the map shows that side as a dashed line with arrows. Hover and selection share one cyan outline, and a selected line stays visible above the lens colours.

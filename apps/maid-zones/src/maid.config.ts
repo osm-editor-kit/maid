@@ -43,7 +43,6 @@ import medium from '../../../fixtures/medium.meta.json'
 import small from '../../../fixtures/small.meta.json'
 import zonesScene from '../../../fixtures/zones.meta.json'
 import { mapillaryToken } from '../../mapillary-token.ts'
-import { version } from '../package.json'
 import favicon from './brand/favicon.svg'
 import logo from './brand/logo.svg'
 
@@ -112,7 +111,6 @@ function editorConfig(config: Config) {
 export const app: AppConfig = {
   id: 'maid-zones',
   brand: { name: 'Maid Zones', detail: 'Traffic sign zones', logo, favicon },
-  version,
   // German unless the URL (`?lang=`), the stored choice or the browser names a language: the zones are German signs
   defaultLocale: 'de',
   osm: {

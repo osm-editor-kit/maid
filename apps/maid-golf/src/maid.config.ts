@@ -42,7 +42,6 @@ import golfScene from '../../../fixtures/golf.meta.json'
 import medium from '../../../fixtures/medium.meta.json'
 import small from '../../../fixtures/small.meta.json'
 import { mapillaryToken } from '../../mapillary-token.ts'
-import { version } from '../package.json'
 import favicon from './brand/favicon.svg'
 import logo from './brand/logo.svg'
 
@@ -144,7 +143,6 @@ const golfFilters = defaultFilters.map((filter) => ({
 export const app: AppConfig = {
   id: 'maid-golf',
   brand: { name: 'Maid Golf', detail: 'Golf courses', logo, favicon },
-  version,
   // English unless the URL (`?lang=`), the stored choice or the browser names a language: golf mapping is international
   defaultLocale: 'en',
   osm: {

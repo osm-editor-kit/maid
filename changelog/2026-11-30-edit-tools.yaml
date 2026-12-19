@@ -1,0 +1,4 @@
+date: 2026-11-30
+kind: added
+text: >-
+  New in the edit menu: **Delete segment** takes out the piece of a line between two nodes, **Merge** says what blocks it, and **Square** handles ways that share nodes together. On touch screens, rotate with a handle or with two fingers.

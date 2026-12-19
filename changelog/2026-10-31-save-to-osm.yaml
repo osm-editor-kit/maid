@@ -1,0 +1,4 @@
+date: 2026-10-31
+kind: added
+text: >-
+  Log in and save your changes to OpenStreetMap or to the development server. Unsaved edits are kept in the browser and come back after a reload, and the save form suggests the comment and source you used before.

@@ -1,5 +1,5 @@
 import type { Editor } from '@osm-editor-kit/maid-core'
-import { m } from '@osm-editor-kit/maid-i18n'
+import { getLocale, m } from '@osm-editor-kit/maid-i18n'
 import { type Choice, isGone, type State } from '@osm-editor-kit/maid-merge'
 import { discardedTags } from '@osm-editor-kit/maid-presets'
 import {
@@ -14,6 +14,7 @@ import { imageryOnMap } from '../imagery-used'
 import { overridesFromSearch } from '../modules/validation'
 import { clearIgnoredIssues } from '../modules/validation-ignored'
 import type { Shell } from '../shell'
+import { PRODUCT_NAME } from '../version'
 import {
   assignedIds,
   changesetsOf,
@@ -96,17 +97,23 @@ export function moduleChangesetSuggestion(editor: Editor): ChangesetSuggestion {
 }
 
 export async function uploadEdits(
-  shell: Pick<Shell, 'config' | 'editor' | 'auth' | 'engine' | 'brand' | 'version'>,
+  shell: Pick<Shell, 'id' | 'config' | 'editor' | 'auth' | 'engine' | 'version'>,
   draft: Draft,
   known?: ReadonlyMap<string, State>,
 ) {
-  const { config, editor, auth, engine, brand, version } = shell
+  const { id, config, editor, auth, engine, version } = shell
   if (config.source === 'mock' && !config.mockUpload) throw new Error(m.shell_save_server_only())
   const [first] = uploadErrors(editor)
   if (first !== undefined) throw new Error(errorSentence(first))
   const change = known ? adjustForServer(pendingChange(editor), known) : pendingChange(editor)
-  // the app's name and version: created_by says which Maid made the changeset (checked before the upload)
-  const createdBy = createdByValue(brand.name, version)
+  // created_by names the editor and its build, the same for every app; theme names the app, host the deployment
+  // (a fork's too) and locale the language, as MapComplete writes them (ADR 0024)
+  const createdBy = createdByValue(PRODUCT_NAME, version)
+  const about = {
+    theme: id,
+    host: typeof location === 'undefined' ? undefined : `${location.origin}${location.pathname}`,
+    locale: getLocale(),
+  }
   const OSM = await auth.api()
   // the element shape is osm-api's, without the read-only attributes the server sets itself
   type Diff = Parameters<typeof OSM.uploadChangeset>[1]
@@ -116,6 +123,7 @@ export async function uploadEdits(
     createdBy,
     imageryOnMap(editor).used,
     moduleChangesetTags(editor),
+    about,
   )
   if (change.create.length + change.modify.length + change.delete.length === 0) {
     // the merge left nothing of these edits that the server does not have: nothing to send, start again from it

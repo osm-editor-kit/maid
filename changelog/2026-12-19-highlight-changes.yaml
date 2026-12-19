@@ -1,0 +1,4 @@
+date: 2026-12-19
+kind: changed
+text: >-
+  **Highlight changes** now also marks the edited fields and tags in the inspector, with one yellow for every changed or differing value.

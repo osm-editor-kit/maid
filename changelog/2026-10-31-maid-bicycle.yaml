@@ -1,0 +1,5 @@
+date: 2026-10-31
+kind: added
+apps: [maid-bicycle]
+text: >-
+  **Maid Bicycle**, an editor for cycling infrastructure and routes. A way table lines up a way with the ways before and after it, you can move a stretch of a bicycle or hiking route onto other ways by clicking two points, and you can load and upload an osmChange file made in another app.

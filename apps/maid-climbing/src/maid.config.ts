@@ -35,7 +35,6 @@ import climbingScene from '../../../fixtures/climbing.meta.json'
 import dense from '../../../fixtures/dense.meta.json'
 import small from '../../../fixtures/small.meta.json'
 import { mapillaryToken } from '../../mapillary-token.ts'
-import { version } from '../package.json'
 import favicon from './brand/favicon.svg'
 import logo from './brand/logo.svg'
 
@@ -123,7 +122,6 @@ const climbingFilters = defaultFilters.map((filter) => ({
 export const app: AppConfig = {
   id: 'maid-climbing',
   brand: { name: 'Maid Climbing', detail: 'Climbing and bouldering', logo, favicon },
-  version,
   // German unless the URL (`?lang=`), the stored choice or the browser names a language; automation stays English
   defaultLocale: 'de',
   osm: {

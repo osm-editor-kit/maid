@@ -1,0 +1,5 @@
+date: 2026-11-30
+kind: added
+apps: [maid-buildings]
+text: >-
+  **Maid Buildings**, an editor for building mapping campaigns: every building coloured by its type, quick drawing tools, roads and water locked so buildings do not get glued to them. A Tasking Manager link opens a task with its area, its instructions and the project's changeset comment.

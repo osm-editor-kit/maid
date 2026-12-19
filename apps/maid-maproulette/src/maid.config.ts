@@ -43,7 +43,6 @@ import dense from '../../../fixtures/dense.meta.json'
 import medium from '../../../fixtures/medium.meta.json'
 import small from '../../../fixtures/small.meta.json'
 import { mapillaryToken } from '../../mapillary-token.ts'
-import { version } from '../package.json'
 import favicon from './brand/favicon.svg'
 import logo from './brand/logo.svg'
 
@@ -116,7 +115,6 @@ function editorConfig(config: Config) {
 export const app: AppConfig = {
   id: 'maid-maproulette',
   brand: { name: 'Maid MapRoulette', detail: 'MapRoulette challenges', logo, favicon },
-  version,
   osm: {
     servers: ['osm', 'dev'],
     clientId: import.meta.env.VITE_OSM_CLIENT_ID || undefined,

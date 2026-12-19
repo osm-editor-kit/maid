@@ -119,9 +119,10 @@ export function imageryUsedValue(names: readonly string[]) {
 }
 
 /**
- * The changeset's `created_by`: the app's name and version, as `Maid 0.1.0` or `Maid Parking 0.1.0`.
- * `name` is the app's brand name and `version` its package version. Throws when either is empty or
- * the value is longer than OSM's 255 characters, so nothing is uploaded under a wrong name.
+ * The changeset's `created_by`: the editor's name and version, as `Maid 2026-12-19-a1b2c3d`. Every app of the
+ * repository writes the same name (`PRODUCT_NAME`); which app made the changeset is the tag `theme` (ADR 0024).
+ * Throws when either is empty or the value is longer than OSM's 255 characters, so nothing is uploaded under a wrong
+ * name.
  */
 export function createdByValue(name: string, version: string) {
   const value = `${name.trim()} ${version.trim()}`
@@ -135,17 +136,28 @@ export function createdByValue(name: string, version: string) {
 }
 
 /**
+ * Where the changeset was made, as MapComplete writes it: `theme` the app (its id, for example `maid-parking`),
+ * `host` the page's origin and path (names the deployment, a fork's too, as iD and Rapid), `locale` the language
+ * of the interface. Each is left out when empty.
+ */
+export type ChangesetAbout = { theme?: string; host?: string; locale?: string }
+
+const ABOUT_KEYS = ['theme', 'host', 'locale'] as const
+
+/**
  * The changeset's tags, as iD writes them from the draft (changeset-draft.ts): `comment` cleaned, `hashtags` from the
  * comment and the hashtags the draft keeps, and `source` when there is one. `created_by` (from `createdByValue`) is
  * set by every editor. `imagery_used` lists the imagery on the map (`imagery` in the order given, background first)
  * as iD writes it; it is left out when there is none, where iD writes `None`. `extra` are the tags modules add
- * (`changeset.tags`): cleaned as the others, and never in place of one of the keys above.
+ * (`changeset.tags`): cleaned as the others, and never in place of one of the keys above. `about` adds `theme`,
+ * `host` and `locale`.
  */
 export function changesetTags(
   draft: Draft,
   createdBy: string,
   imagery: readonly string[] = [],
   extra: Readonly<Record<string, string>> = {},
+  about: ChangesetAbout = {},
 ) {
   const tags: Record<string, string> = {}
   for (const [key, value] of Object.entries(extra)) {
@@ -156,7 +168,11 @@ export function changesetTags(
     created_by: createdBy,
     comment: cleanTagValue(draft.comment),
   })
-  for (const key of ['hashtags', 'source', 'imagery_used']) delete tags[key]
+  for (const key of ['hashtags', 'source', 'imagery_used', ...ABOUT_KEYS]) delete tags[key]
+  for (const key of ABOUT_KEYS) {
+    const value = cleanTagValue(about[key] ?? '')
+    if (value !== '') tags[key] = value
+  }
   const hashtags = draftHashtags(draft)
   if (hashtags !== undefined) tags.hashtags = hashtags
   const source = cleanTagValue(draft.source ?? '')

@@ -1,0 +1,4 @@
+date: 2026-12-19
+kind: added
+text: >-
+  The account menu shows which version of Maid runs (the day and the commit, such as `2026-12-19-a1b2c3d`) and links to this changelog. Changesets now say `created_by=Maid <version>` in every editor, and name the editor in `theme`, the page in `host` and the language in `locale`.

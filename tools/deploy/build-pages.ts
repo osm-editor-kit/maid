@@ -16,8 +16,11 @@
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { appFolders, loadEntries } from '../changelog/entries.ts'
+import { changelogPage } from '../changelog/page.ts'
 import { factoriesOf, indexPage } from './showcase/page.ts'
 import { MATURITIES, type ListedApp, type Maturity, type Overview } from './showcase/types.ts'
+import { gitVersion } from './version.ts'
 
 export { indexPage }
 
@@ -99,6 +102,25 @@ export function listedApp(app: string): ListedApp {
   }
 }
 
+/** The app's display name from its config ("Maid Parking"), or its folder */
+export function appName(app: string) {
+  const config = readFileSync(join(ROOT, 'apps', app, 'src', 'maid.config.ts'), 'utf8')
+  return /brand:\s*\{\s*name:\s*'([^']+)'/.exec(config)?.[1] ?? app
+}
+
+/** `changelog/index.html` of the site from the entries; stops the build when one is wrong */
+function writeChangelog(repository: string) {
+  const folders = appFolders(ROOT)
+  const { entries, errors } = loadEntries(join(ROOT, 'changelog'), folders)
+  if (errors.length > 0) throw new Error(`The changelog has wrong entries:\n${errors.join('\n')}`)
+  const names = Object.fromEntries(folders.map((app) => [app, appName(app)]))
+  mkdirSync(join(SITE, 'changelog'), { recursive: true })
+  writeFileSync(
+    join(SITE, 'changelog', 'index.html'),
+    changelogPage(entries, names, '../', repository),
+  )
+}
+
 async function build(app: string, env: Record<string, string>) {
   const proc = Bun.spawn([process.execPath, 'run', 'build'], {
     cwd: join(ROOT, 'apps', app),
@@ -122,14 +144,20 @@ if (import.meta.main) {
   if (apps.length === 0) throw new Error('MAID_APP names no app')
 
   rmSync(SITE, { recursive: true, force: true })
+  // every push to main deploys, so every build is a release with its own version (ADR 0024)
+  const version = gitVersion(ROOT)
   const [only] = apps
   if (apps.length === 1 && only !== undefined) {
-    await build(only, { VITE_BASE: base })
+    await build(only, { VITE_BASE: base, VITE_MAID_VERSION: version })
     cpSync(join(ROOT, 'apps', only, 'dist'), SITE, { recursive: true })
   } else {
     mkdirSync(SITE)
     for (const app of apps) {
-      await build(app, { VITE_BASE: `${base}${app}/`, VITE_LOGIN_BASE: base })
+      await build(app, {
+        VITE_BASE: `${base}${app}/`,
+        VITE_LOGIN_BASE: base,
+        VITE_MAID_VERSION: version,
+      })
       cpSync(join(ROOT, 'apps', app, 'dist'), join(SITE, app), { recursive: true })
     }
     cpSync(join(ROOT, 'packages/shell/public/land.html'), join(SITE, 'land.html'))
@@ -137,7 +165,11 @@ if (import.meta.main) {
     writeFileSync(join(SITE, 'index.html'), indexPage(apps.map(listedApp), repository))
   }
 
-  const lines = [`Deployed with the path ${base}:`]
+  writeChangelog(repository)
+
+  const lines = [
+    `Version ${version}, deployed with the path ${base} (changelog at ${base}changelog/):`,
+  ]
   if (apps.length === 1) lines.push(`- ${only}: ${base}`)
   else for (const app of apps) lines.push(`- ${app}: ${base}${app}/`)
   console.log(lines.join('\n'))

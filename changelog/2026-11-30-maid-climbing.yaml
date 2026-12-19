@@ -1,0 +1,5 @@
+date: 2026-11-30
+kind: added
+apps: [maid-climbing]
+text: >-
+  **Maid Climbing**, a prototype for crags, boulders and routes. A crag lists its routes in order with grade, length and bolts, a new route can join a crag nearby, and the terrain shows in relief and on a tilted 3D map.

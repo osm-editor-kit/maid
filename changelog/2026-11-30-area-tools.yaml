@@ -1,0 +1,5 @@
+date: 2026-11-30
+kind: added
+apps: [maid-parking, maid-buildings, maid-golf, maid-indoor]
+text: >-
+  Merging areas with different tags opens a dialog that shows the differences and lets you pick a value per key, also for three or more areas. In the parking and buildings editors, **Extrude** pulls one side of an area out or in.

@@ -1,0 +1,4 @@
+date: 2026-12-19
+kind: changed
+text: >-
+  When someone else changed the same features while you were editing, saving now merges both versions instead of stopping with the server's error message.

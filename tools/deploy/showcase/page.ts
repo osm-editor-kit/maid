@@ -195,6 +195,7 @@ function tile(app: ListedApp, repository: string) {
   <div class="actions">
     <a class="button primary" ${appLink(app)}>Open ${escapeHtml(app.name)}</a>
     <a class="button" href="https://github.com/${repository}/blob/main/apps/${app.folder}/src/maid.config.ts">Its config</a>
+    <a class="button" href="changelog/?app=${app.folder}">Changelog</a>
   </div>
 </article>`
 }
@@ -241,6 +242,7 @@ ${CSS}
     <a href="#compare">Differences</a>
     <a href="#fork">Your own editor</a>
     <a href="#thanks">Thanks</a>
+    <a href="changelog/">Changelog</a>
     <a href="https://github.com/${repository}">GitHub</a>
   </nav>
 </header>

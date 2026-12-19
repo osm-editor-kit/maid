@@ -1,0 +1,5 @@
+date: 2026-11-30
+kind: added
+apps: [maid-lanes]
+text: >-
+  **Maid Lanes**, an editor for the lanes of roads. A cross-section with turn arrows and a table with a column per lane, the lanes drawn on the map along the whole street, a lens for how complete the lane data is, and rules for lane tags.

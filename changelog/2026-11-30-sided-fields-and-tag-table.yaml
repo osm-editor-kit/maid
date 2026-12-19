@@ -1,0 +1,4 @@
+date: 2026-11-30
+kind: changed
+text: >-
+  Fields for both sides of a road sit in two columns, Left and Right, and the tag table can be grouped by sides like a spreadsheet. The access field lists every mode of transport that is set, and **+** adds another.

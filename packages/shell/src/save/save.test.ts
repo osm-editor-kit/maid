@@ -106,8 +106,9 @@ function setUp(
     editor,
     engine,
     auth: { api: async () => OSM, getState: () => ({ user: 'Mapper' }) },
+    id: 'maid-parking',
     brand: { name: options.brand ?? 'Maid Parking' },
-    version: options.version ?? '0.1.0',
+    version: options.version ?? '2026-12-19-a1b2c3d',
   } as unknown as Shelled
   return { editor, history, context, shell, uploads, reloads, hookRuns, hookArgs, fetched }
 }
@@ -132,8 +133,10 @@ describe('uploadEdits', () => {
     expect(done.selection).toEqual(['n555'])
     expect(uploads).toHaveLength(1)
     expect(uploads[0]?.tags.comment).toBe('Moved and added')
-    // the changeset names the app that made it: its brand name and version
-    expect(uploads[0]?.tags.created_by).toBe('Maid Parking 0.1.0')
+    // the changeset names the editor and its build, the same for every app, and the app in theme (ADR 0024)
+    expect(uploads[0]?.tags.created_by).toBe('Maid 2026-12-19-a1b2c3d')
+    expect(uploads[0]?.tags.theme).toBe('maid-parking')
+    expect(uploads[0]?.tags.locale).toBe('en')
     expect(uploads[0]?.diff.create.map((e) => e.id)).toEqual([-1])
     expect(uploads[0]?.diff.modify.map((e) => e.id)).toEqual([1])
     // nothing is left to save and nothing to undo, as after iD's flush

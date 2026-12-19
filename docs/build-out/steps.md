@@ -1055,3 +1055,18 @@ Decision: [ADR 0017](../adr/0017-line-direction-glyphs.md), overview: [docs/desi
       **Test for Tobias:** `bun run dev-api` and `bun run dev-bicycle`, open
       <http://127.0.0.1:5176/?scene=bicycle&lens=bike-infrastructure&id=w1000000116#map=18/52.60225/13.3045>, move over
       "Bike Lanes", open the right dropdown, pass over the TILDA box and come back. The dashed line stays on the right side.
+
+### Releases: a version per push and a changelog (2026-12-19)
+
+- [x] 2026-12-19: every push to `main` is a release ([ADR 0024](../adr/0024-every-push-a-release.md), research:
+      [release management](../research/release-management.md)). `pages-build` gives the apps the version
+      `<day>-<hash>` of the commit (Berlin time), shown in the account menu with a link "Changelog ↗" (new tab, filtered
+      to the app). Changesets say `created_by=Maid <version>` for every app, with `theme`, `host` and `locale` as
+      MapComplete writes them; before, they said `Maid Parking 0.1.0` since October. The changelog is one YAML file per
+      entry in `changelog/` (48 first entries for October to December, from this file), checked in `bun run check`,
+      made into the page `changelog/` of the site; the overview page links to it. Agents write the entries with the
+      change; `bun run changelog-gaps` lists commits that came without one.
+      **Test for Tobias:** after the deploy, open the account menu of any editor: it shows the version (today's date and
+      the commit) and "Changelog ↗", which opens the changelog of that editor in a new tab. On the overview page,
+      "Changelog" in the top bar opens all of them. Save something on the development server and look at the
+      changeset's tags: `created_by=Maid <version>`, `theme`, `host`, `locale`.

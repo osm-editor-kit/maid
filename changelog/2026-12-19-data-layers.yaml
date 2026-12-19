@@ -1,0 +1,4 @@
+date: 2026-12-19
+kind: added
+text: >-
+  A link can carry several data layers with name, colour and filter. Data layers also load MapLibre vector tiles, and the address of a single vector tile is enough to add a layer.
